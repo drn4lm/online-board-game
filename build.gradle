@@ -1,0 +1,109 @@
+plugins {
+  id 'java'
+  id 'eclipse'
+  id 'application'
+  id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+group = 'com.boardgame'
+version = '1.0.0'
+
+java {
+  toolchain {
+    languageVersion = JavaLanguageVersion.of(23)
+  }
+  modularity.inferModulePath.set(true)
+}
+
+compileJava {
+  doFirst {
+    options.compilerArgs = [
+      '--add-modules', 'javafx.base,javafx.controls,javafx.graphics,javafx.fxml'
+    ]
+  }
+}
+
+repositories {
+  mavenCentral()
+  mavenLocal()
+}
+
+dependencies {
+  implementation     'org.openjfx:javafx-controls:23.0.2'
+  implementation     'org.openjfx:javafx-graphics:23.0.2'
+  implementation     'org.openjfx:javafx-fxml:23.0.2'
+
+  testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+  testRuntimeOnly    'org.junit.jupiter:junit-jupiter-engine:5.11.4'
+  testRuntimeOnly    'org.junit.platform:junit-platform-launcher'
+}
+
+application {
+  mainModule.set('com.boardgame')
+  mainClass.set('com.boardgame.MainApplication')
+
+  mainClass = 'com.boardgame.MainApplication'
+}
+
+processResources {
+  duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+sourceSets {
+  main {
+    resources {
+      srcDirs "src/main/resources"
+    }
+  }
+}
+
+test {
+  useJUnitPlatform()
+
+  testLogging {
+    events "passed", "skipped", "failed"
+
+    showStandardStreams = true
+  }
+}
+
+javafx {
+  version = "23.0.2"
+  modules = [ 'javafx.base', 'javafx.controls', 'javafx.graphics', 'javafx.fxml' ]
+}
+
+run {
+  // args = ['Data.csv']
+}
+
+plugins.withType(JavaPlugin).configureEach {
+  java {
+    modularity.inferModulePath = true
+  }
+}
+
+task packageJAR(type: Jar) {
+  duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
+  from {
+    configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    configurations.compileClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+  }
+  manifest {
+    attributes 'Main-Class': 'com.boardgame.MainApplication'
+  }
+  exclude 'META-INF/*.RSA', 'META-INF/*.SF','META-INF/*.DSA'
+}
+
+task runGUI(type: JavaExec) {
+  run {
+    doFirst {
+      jvmArgs = [
+        '--add-modules', 'javafx.base,javafx.controls,javafx.graphics,javafx.fxml'
+      ]
+    }
+  }
+
+  classpath = sourceSets.main.runtimeClasspath
+  mainClass = 'com.boardgame.MainApplication'
+}
