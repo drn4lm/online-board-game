@@ -1,4 +1,4 @@
-package com.boardgame.temp;
+package com.omg.temp;
 
 import org.junit.jupiter.api.Test;
 

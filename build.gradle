@@ -5,7 +5,7 @@ plugins {
   id 'org.openjfx.javafxplugin' version '0.1.0'
 }
 
-group = 'com.boardgame'
+group = 'com.omg'
 version = '1.0.0'
 
 java {
@@ -39,10 +39,10 @@ dependencies {
 }
 
 application {
-  mainModule.set('com.boardgame')
-  mainClass.set('com.boardgame.MainApplication')
+  mainModule.set('com.omg')
+  mainClass.set('com.omg.MainApplication')
 
-  mainClass = 'com.boardgame.MainApplication'
+  mainClass = 'com.omg.MainApplication'
 }
 
 processResources {
@@ -90,7 +90,7 @@ task packageJAR(type: Jar) {
     configurations.compileClasspath.collect { it.isDirectory() ? it : zipTree(it) }
   }
   manifest {
-    attributes 'Main-Class': 'com.boardgame.MainApplication'
+    attributes 'Main-Class': 'com.omg.MainApplication'
   }
   exclude 'META-INF/*.RSA', 'META-INF/*.SF','META-INF/*.DSA'
 }
@@ -105,5 +105,5 @@ task runGUI(type: JavaExec) {
   }
 
   classpath = sourceSets.main.runtimeClasspath
-  mainClass = 'com.boardgame.MainApplication'
+  mainClass = 'com.omg.MainApplication'
 }

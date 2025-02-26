@@ -1,11 +1,11 @@
-module com.boardgame
+module com.omg
 {
   requires javafx.controls;
   requires javafx.fxml;
   requires transitive javafx.graphics;
   requires javafx.base;
 
-  opens com.boardgame.gui to javafx.fxml;
+  opens com.omg.gui to javafx.fxml;
 
-  exports com.boardgame;
+  exports com.omg;
 }

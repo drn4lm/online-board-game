@@ -1,4 +1,4 @@
-package com.boardgame.gui;
+package com.omg.gui;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;

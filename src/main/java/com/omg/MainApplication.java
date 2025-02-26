@@ -1,4 +1,4 @@
-package com.boardgame;
+package com.omg;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
