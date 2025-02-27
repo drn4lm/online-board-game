@@ -1,53 +1,54 @@
 # Project Team
-## Group P- 1
 
-Abdullah Anwar | 
+## Group P- 1 (25 Members)
 
-Abdullah Nawaz Sheikh | 
+**Abdullah Anwar** | **UCID**: 30206820
 
-Abdullah Yousaf  |
+**Abdullah Nawaz Sheikh** | **UCID**:
 
-Alaik Rahim Kadiwar | 
+**Abdullah Yousaf**  | **UCID**: 30204506
 
-Alisha Tasleem | 
+**Alaik Rahim Kadiwar** | **UCID**: 30227659
 
-Ambrat Oad | 
+**Alisha Tasleem** | **UCID**: 30209093
 
-Connor Bren | 
+**Ambrat Oad** | **UCID**: 
 
-Darren Lam | 
+**Connor Bren** | **UCID**: 30214673
 
-Daud Tahir |
+**Darren Lam** | **UCID**:
 
-Grace Ilori | 
+**Daud Tahir** | **UCID**: 30208183
 
-Lan Khan | 
+**Grace Ilori** | **UCID**: 30202278
 
-Maher Suleiman | 
+**Lan Khan** | **UCID**: 30207253
 
-Muhammad Annas | 
+**Maher Suleiman** | **UCID**: 30205147
 
-Muhammad Shafique | 
+**Muhammad Annas** | **UCID**:
 
-Muneera Noor | 
+**Muhammad Shafique** | **UCID**: 30206053
 
-Nicolaas Pankras | 
+**Muneera Noor** | **UCID**: 30235899
 
-Preye Igoniderigha | 
+**Nicolaas Pankras** | **UCID**: 30213380
 
-Saif Anwar | 
+**Preye Igoniderigha** | **UCID**: 30205195
 
-Saira Fatima |  
+**Saif Anwar** | **UCID**: 30208283
 
-Theophilus Eriata | 
+**Saira Fatima** |  **UCID**: 30232060
 
-Vraj Dudhat | 
+**Theophilus Eriata** | **UCID**: 30186476
 
-Wallis Siemens | 
+**Vraj Dudhat** | **UCID**: 30210200
 
-Zainab Majid | 
+**Wallis Siemens** | **UCID**: 30230102
 
-Zohair Omar | 
+**Zainab Majid** | **UCID**: 10192965
 
-Zunaira Bhatti |
+**Zohair Omar** | **UCID**: 30269686
+
+**Zunaira Bhatti** | **UCID**: 30214048
 
