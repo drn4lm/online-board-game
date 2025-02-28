@@ -1,0 +1,88 @@
+@startuml chess
+
+package "com.omg.chess"{
+
+class "ChessGame"{
++ startGame(): void
++ endGame(): void
++ isCheckmate(): boolean
++ isStalemate(): boolean
++ switchPlayer(): void
+}
+
+class "Timer"{
++ startTimer(color: PieceColor): void
++ timeUp(color: PieceColor): void
+}
+
+class "Move"{
+fromSquare : Position
+toSquare : Position
++ isValidMove(): boolean
+}
+
+class "ChessBoard"{
+board: Board[8][8]
++ setBoard():
+}
+
+enum "PieceType"{
+KNIGHT
+KING
+PAWN
+ROOK
+BISHOP
+QUEEN
+}
+
+enum "PieceColor"{
+BLACK
+WHITE
+}
+abstract "ChessPiece"{
+Type : PieceType
+Color : PieceColor
+position : Position
++ validMove(): boolean
+}
+
+class "Knight"{
++ moveLShape(): boolean
+}
+
+class "King"{
++ moveBackward(): boolean
++ moveDiagonally(): boolean
++ moveVertically(): boolean
++ moveHorizontally(): boolean
+}
+class "Pawn"{
++ moveForward(): boolean
+}
+
+class "Rook"{
++ moveVertically(): boolean
++ moveHorizontally(): boolean
+}
+
+class "Bishop"{
++ moveDiagonally(): Boolean
+}
+
+class "Queen"{
++ moveDiagonally(): boolean
+
+}
+"ChessPiece" <|-- "Knight"
+"ChessPiece" <|-- "King"
+"ChessPiece" <|-- "Pawn"
+"ChessPiece" <|-- "Rook"
+"ChessPiece" <|-- "Bishop"
+"ChessPiece" <|-- "Queen"
+"ChessBoard" *-- "ChessGame"
+"ChessGame" --> "Move"
+"Move" --> "ChessPiece"
+
+
+}
+@enduml
