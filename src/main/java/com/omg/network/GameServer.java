@@ -7,6 +7,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import com.omg.log.Log;
+import com.omg.types.Result;
+import com.omg.types.Result.ResultException;
+import com.omg.types.ResultEnum;
 
 /**
  * A game server that listens for client connections and handles requests
@@ -14,9 +17,10 @@ import com.omg.log.Log;
  */
 public class GameServer
 {
-  private int             m_uiPort     = 0;
-  private String          m_sAddress   = "";
-  private ExecutorService m_ThreadPool = null;
+  private int             m_uiPort       = 0;
+  private String          m_sAddress     = "";
+  private ExecutorService m_ThreadPool   = null;
+  private ServerSocket    m_ServerSocket = null;
 
   /**
    * Constructs a GameServer with the specified address and port.
@@ -38,30 +42,62 @@ public class GameServer
   private void initializeThreadPool()
   {
     int uiAvailableProcessors = Runtime.getRuntime().availableProcessors();
+
     Log.info(String.format("Instantiating server at %s:%d with %d processors.", m_sAddress, m_uiPort, uiAvailableProcessors));
+
     m_ThreadPool = Executors.newFixedThreadPool(uiAvailableProcessors);
   }
 
   /**
-   * Starts the server and listens for client connections.
+   * Initializes the server socket.
+   *
+   * @return a Result indicating whether the server socket was successfully
+   *         initialized.
    */
-  public void startServer()
+  public Result initializeServerSocket()
   {
-    try (ServerSocket serverSocket = new ServerSocket(m_uiPort))
+    try
     {
+      m_ServerSocket = new ServerSocket(m_uiPort);
+
       Log.info(String.format("Server is listening on port %s.", m_uiPort));
 
+      return new Result(ResultEnum.SUCCESS);
+    } catch (IOException e)
+    {
+      Log.error("Server encountered an error during initialization: " + e.getMessage());
+
+      e.printStackTrace();
+
+      return new Result(ResultEnum.FAILURE);
+    }
+  }
+
+  /**
+   * Starts the server and listens for client connections.
+   *
+   * @throws ResultException
+   */
+  public void runServer() throws ResultException
+  {
+    Result result = initializeServerSocket();
+    result.assertSuccess("Server failed to start. Please check the configuration and try again.");
+
+    try
+    {
       while (true)
       {
-        Socket socket = serverSocket.accept();
+        Socket socket = m_ServerSocket.accept();
         Log.info(String.format("Client Connected: %s.", socket.getInetAddress().getHostAddress()));
 
         m_ThreadPool.submit(new ClientHandler(socket));
+
         yieldTimeSlice();
       }
     } catch (IOException e)
     {
-      Log.error("Server encountered an error: " + e.getMessage());
+      Log.error("Server encountered an error while running: " + e.getMessage());
+
       e.printStackTrace();
     }
   }
@@ -77,6 +113,7 @@ public class GameServer
     } catch (InterruptedException e)
     {
       Log.error("Thread interrupted: " + e.getMessage());
+
       e.printStackTrace();
     }
   }

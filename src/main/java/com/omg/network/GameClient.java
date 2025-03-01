@@ -7,6 +7,8 @@ import java.io.PrintWriter;
 import java.net.Socket;
 
 import com.omg.log.Log;
+import com.omg.types.Result;
+import com.omg.types.ResultEnum;
 
 /**
  * A game client that connects to a game server and handles communication.
@@ -33,8 +35,10 @@ public class GameClient
 
   /**
    * Connects to the game server.
+   *
+   * @return a Result indicating whether the connection was successful.
    */
-  public void connect()
+  public Result connect()
   {
     try
     {
@@ -43,11 +47,13 @@ public class GameClient
       m_BufferedReader = new BufferedReader(new InputStreamReader(m_Socket.getInputStream()));
 
       Log.info("Connected to server.");
+
+      return new Result(ResultEnum.SUCCESS);
     } catch (IOException ex)
     {
       Log.error("Connection failed: " + ex.getMessage());
 
-      reconnect();
+      return new Result(ResultEnum.FAILURE);
     }
   }
 
@@ -58,27 +64,30 @@ public class GameClient
   {
     while (true)
     {
+      Result result = connect();
+
+      if (result.succeeded())
+      {
+        Log.info("Reconnected to the server.");
+        break;
+      }
+
       try
       {
         Thread.sleep(2000); // Wait for 2 seconds before trying to reconnect.
-
-        m_Socket         = new Socket(m_sAddress, m_uiPort);
-        m_PrintWriter    = new PrintWriter(m_Socket.getOutputStream(), true);
-        m_BufferedReader = new BufferedReader(new InputStreamReader(m_Socket.getInputStream()));
-
-        Log.info("Reconnected to the server.");
-        break;
-      } catch (IOException | InterruptedException ex)
+      } catch (InterruptedException ex)
       {
-        Log.error("Reconnection failed: " + ex.getMessage());
+        Log.error("Reconnection attempt interrupted: " + ex.getMessage());
       }
     }
   }
 
   /**
    * Disconnects from the game server.
+   *
+   * @return a Result indicating whether the disconnection was successful.
    */
-  public void disconnect()
+  public Result disconnect()
   {
     try
     {
@@ -87,10 +96,15 @@ public class GameClient
         m_Socket.close();
 
         Log.info("Disconnected from the server.");
+
+        return new Result(ResultEnum.SUCCESS);
       }
+      return new Result(ResultEnum.FAILURE);
     } catch (IOException ex)
     {
       Log.error("Disconnection failed: " + ex.getMessage());
+
+      return new Result(ResultEnum.FAILURE);
     }
   }
 }
