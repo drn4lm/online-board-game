@@ -40,7 +40,7 @@ public class GameServerTest
   {
     gameServer.shutdownServerSocket();
 
-    gameServer = new GameServer("localhost", -1); // Invalid port to simulate failure
+    gameServer = new GameServer("localhost", -1); // Invalid port to simulate failure.
 
     Result result = gameServer.initializeServerSocket();
 
@@ -61,7 +61,5 @@ public class GameServerTest
     {
       e.printStackTrace();
     }
-
-    // Additional assertions can be added here to verify specific behavior.
   }
 }

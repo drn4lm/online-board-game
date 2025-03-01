@@ -1,12 +1,9 @@
 package com.omg.network;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.omg.types.Result;
 import com.omg.types.Result.ResultException;
 
 import java.io.IOException;
