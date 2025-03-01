@@ -3,11 +3,26 @@
 package "com.omg.chess"{
 
 class "ChessGame"{
++ setPlayer(player: Player): void
 + startGame(): void
 + endGame(): void
 + isCheckmate(): boolean
 + isStalemate(): boolean
 + switchPlayer(): void
+}
+
+class "SpecialMoves"{
++ enPassant(Pawn pawn, Position target): boolean
++ castling(King king, Rook rook): boolean
++ pawnPromotion(Pawn pawn, PieceType newType): boolean
+}
+
+class "Player"{
+name: "String"
+color: "PieceColor"
+pieces: List<ChessPiece>
++ makeMove(): "Move"
++ removePiece(ChessPiece piece): void
 }
 
 class "Timer"{
@@ -21,9 +36,14 @@ toSquare : Position
 + isValidMove(): boolean
 }
 
+class "Position" {
+x: int
+y: int
+}
+
 class "ChessBoard"{
 board: Board[8][8]
-+ setBoard():
++ setBoard(): void
 }
 
 enum "PieceType"{
@@ -39,11 +59,13 @@ enum "PieceColor"{
 BLACK
 WHITE
 }
+
 abstract "ChessPiece"{
-Type : PieceType
-Color : PieceColor
+type : PieceType
+color : PieceColor
 position : Position
-+ validMove(): boolean
++ validMove(Position): boolean
++ move(Position target): boolean
 }
 
 class "Knight"{
@@ -70,19 +92,34 @@ class "Bishop"{
 }
 
 class "Queen"{
-+ moveDiagonally(): boolean
++ moveHorizontally(): boolean
++ moveVertically(): boolean
 
 }
+
 "ChessPiece" <|-- "Knight"
 "ChessPiece" <|-- "King"
 "ChessPiece" <|-- "Pawn"
 "ChessPiece" <|-- "Rook"
 "ChessPiece" <|-- "Bishop"
 "ChessPiece" <|-- "Queen"
+"ChessPiece" -- "PieceType"
+"ChessPiece" -- "PieceColor"
+"ChessPiece" <-- "Move"
+
 "ChessBoard" *-- "ChessGame"
-"ChessGame" --> "Move"
-"Move" --> "ChessPiece"
+"Timer" <-- "Player"
+"Position" <-- "Move"
 
+"ChessGame" *-- "Player"
+"ChessGame" o-- "SpecialMoves"
 
+"Player" *-- "PieceColor"
+"Player" *-- "Move"
+"Player" *-- "ChessPiece"
+
+"SpecialMoves" --> "Pawn"
+"SpecialMoves" --> "Rook"
+"SpecialMoves" --> "King"
 }
 @enduml
