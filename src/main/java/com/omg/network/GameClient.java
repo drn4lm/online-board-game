@@ -49,9 +49,9 @@ public class GameClient
       Log.info("Connected to server.");
 
       return new Result(ResultEnum.SUCCESS);
-    } catch (IOException ex)
+    } catch (IOException e)
     {
-      Log.error("Connection failed: " + ex.getMessage());
+      Log.error("Connection failed: " + e.getMessage());
 
       return new Result(ResultEnum.FAILURE);
     }
@@ -75,9 +75,9 @@ public class GameClient
       try
       {
         Thread.sleep(2000); // Wait for 2 seconds before trying to reconnect.
-      } catch (InterruptedException ex)
+      } catch (InterruptedException e)
       {
-        Log.error("Reconnection attempt interrupted: " + ex.getMessage());
+        Log.error("Reconnection attempt interrupted: " + e.getMessage());
       }
     }
   }
@@ -100,9 +100,9 @@ public class GameClient
         return new Result(ResultEnum.SUCCESS);
       }
       return new Result(ResultEnum.FAILURE);
-    } catch (IOException ex)
+    } catch (IOException e)
     {
-      Log.error("Disconnection failed: " + ex.getMessage());
+      Log.error("Disconnection failed: " + e.getMessage());
 
       return new Result(ResultEnum.FAILURE);
     }
