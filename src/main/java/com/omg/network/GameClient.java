@@ -24,13 +24,13 @@ public class GameClient
   /**
    * Constructs a GameClient with the specified port and address.
    *
-   * @param uiPort   the port number of the server.
    * @param sAddress the address of the server.
+   * @param uiPort   the port number of the server.
    */
-  public GameClient(int uiPort, String sAddress)
+  public GameClient(String sAddress, int uiPort)
   {
-    m_uiPort   = uiPort;
     m_sAddress = sAddress;
+    m_uiPort   = uiPort;
   }
 
   /**
