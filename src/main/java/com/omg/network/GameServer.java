@@ -63,13 +63,34 @@ public class GameServer
       Log.info(String.format("Server is listening on port %s.", m_uiPort));
 
       return new Result(ResultEnum.SUCCESS);
-    } catch (IOException e)
+    } catch (IOException | IllegalArgumentException e)
     {
       Log.error("Server encountered an error during initialization: " + e.getMessage());
 
-      e.printStackTrace();
+      // e.printStackTrace();
 
       return new Result(ResultEnum.FAILURE);
+    }
+  }
+
+  /**
+   * Closes the server socket.
+   */
+  public void shutdownServerSocket()
+  {
+    try
+    {
+      if (m_ServerSocket != null && !m_ServerSocket.isClosed())
+      {
+        m_ServerSocket.close();
+
+        Log.info("Server socket has been successfully shut down.");
+      }
+    } catch (IOException e)
+    {
+      Log.error("Failed to close server socket: " + e.getMessage());
+
+      // e.printStackTrace();
     }
   }
 
@@ -98,7 +119,7 @@ public class GameServer
     {
       Log.error("Server encountered an error while running: " + e.getMessage());
 
-      e.printStackTrace();
+      // e.printStackTrace();
     }
   }
 
@@ -114,7 +135,7 @@ public class GameServer
     {
       Log.error("Thread interrupted: " + e.getMessage());
 
-      e.printStackTrace();
+      // e.printStackTrace();
     }
   }
 }

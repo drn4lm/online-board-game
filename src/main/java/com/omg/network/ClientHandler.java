@@ -37,26 +37,28 @@ public class ClientHandler implements Runnable
   {
     try (InputStream input = m_Socket.getInputStream(); BufferedReader reader = new BufferedReader(new InputStreamReader(input)); OutputStream output = m_Socket.getOutputStream(); PrintWriter writer = new PrintWriter(output, true))
     {
-
       String sRequest;
       while ((sRequest = reader.readLine()) != null)
       {
         Log.info("Received: " + sRequest);
+
         writer.println(String.format("Server Response: %s.", sRequest));
       }
-    } catch (IOException ex)
+    } catch (IOException e)
     {
-      Log.error(String.format("Server Exception: %s.", ex.getMessage()));
-      ex.printStackTrace();
+      Log.error(String.format("Server Exception: %s.", e.getMessage()));
+
+      // e.printStackTrace();
     } finally
     {
       try
       {
         m_Socket.close();
-      } catch (IOException ex)
+      } catch (IOException e)
       {
-        Log.error(String.format("Failed to close socket: %s.", ex.getMessage()));
-        ex.printStackTrace();
+        Log.error(String.format("Failed to close socket: %s.", e.getMessage()));
+
+        // e.printStackTrace();
       }
     }
   }
