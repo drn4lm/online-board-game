@@ -1,60 +1,100 @@
 @startuml
 
+skinparam classAttributeIconSize 0
+
+' Singleton
 class HomepageHubController {
-    + navigateToSettings()
-    + navigateToProfile()
-    + chooseGame()
-    + viewLeaderboard()
-    + manageGameSessions()
-    + searchForPlayer()
-    + startGame()
-    + joinGame()
-    + challengePlayer()
-    + initiateGameplay()
+    - static instance: HomepageHubController
+    - settingsController: SettingsController
+    - profileController: ProfileController
+    - gameController: GameController
+    - leaderboardController: LeaderboardController
+    - gameSessionController: GameSessionController
+    - playerSearchController: PlayerSearchController
+    - gameplayController: GameplayController
+
+    - HomepageHubController()  ' Private constructor
+    + static getInstance(): HomepageHubController
+    + navigateToSettings(): void
+    + navigateToProfile(): void
+    + chooseGame(gameId: int): void
+    + viewLeaderboard(): void
+    + manageGameSessions(): void
+    + searchForPlayer(playerName: String): List<Player>
+    + startGame(gameId: int): GameSession
+    + joinGame(sessionId: int): GameSession
+    + challengePlayer(playerId: int): boolean
+    + initiateGameplay(sessionId: int): void
 }
 
+' Singleton
 class SettingsController {
-    + updatePreferences()
-    + changePassword()
+    - static instance: SettingsController
+    - preferences: Map<String, String>
+
+    - SettingsController()  ' Private constructor
+    + static getInstance(): SettingsController
+    + updatePreferences(preferences: Map<String, String>): boolean
+    + changePassword(oldPassword: String, newPassword: String): boolean
 }
+
 
 class ProfileController {
-    + viewProfile()
-    + editProfile()
-    + manageFriends()
+    - profiles: Map<int, Profile>
+
+    + viewProfile(userId: int): Profile
+    + editProfile(userId: int, newDetails: Profile): boolean
+    + manageFriends(userId: int, action: String, friendId: int): boolean
 }
+
 
 class GameController {
-    + chooseGame()
-    + startGame()
-    + joinGame()
-    + challengePlayer()
+    - availableGames: List<Game>
+
+    + chooseGame(gameId: int): Game
+    + startGame(gameId: int): GameSession
+    + joinGame(sessionId: int): GameSession
+    + challengePlayer(playerId: int): boolean
 }
 
+' Singleton
 class LeaderboardController {
-    + viewLeaderboard()
+    - static instance: LeaderboardController
+    - leaderboardEntries: List<LeaderboardEntry>
+
+    - LeaderboardController()  ' Private constructor
+    + static getInstance(): LeaderboardController
+    + viewLeaderboard(): List<LeaderboardEntry>
 }
+
 
 class GameSessionController {
-    + manageGameSessions()
-    + inGameChat()
-    + viewGameResult()
+    - activeSessions: List<GameSession>
+
+    + manageGameSessions(): void
+    + inGameChat(sessionId: int, message: String): boolean
+    + viewGameResult(sessionId: int): GameResult
 }
+
 
 class PlayerSearchController {
-    + searchForPlayer()
+    - playerDatabase: List<Player>
+
+    + searchForPlayer(playerName: String): List<Player>
 }
+
 
 class GameplayController {
-    + initiateGameplay()
+    + initiateGameplay(sessionId: int): void
 }
 
-HomepageHubController --> SettingsController
-HomepageHubController --> ProfileController
-HomepageHubController --> GameController
-HomepageHubController --> LeaderboardController
-HomepageHubController --> GameSessionController
-HomepageHubController --> PlayerSearchController
-HomepageHubController --> GameplayController
+
+HomepageHubController *-- SettingsController
+HomepageHubController *-- ProfileController
+HomepageHubController *-- GameController
+HomepageHubController *-- LeaderboardController
+HomepageHubController *-- GameSessionController
+HomepageHubController *-- PlayerSearchController
+HomepageHubController *-- GameplayController
 
 @enduml
