@@ -9,12 +9,13 @@ class "ChessGame"{
 + isCheckmate(): boolean
 + isStalemate(): boolean
 + switchPlayer(): void
++ getGameStatus(): GameStatus
 }
 
 class "Player"{
-name: "String"
-color: "PieceColor"
-pieces: List<ChessPiece>
++ name: "String"
++ color: "PieceColor"
++ pieces: List<ChessPiece>
 + makeMove(): "Move"
 + removePiece(ChessPiece piece): void
 }
@@ -25,20 +26,20 @@ class "Timer"{
 }
 
 class "Move"{
-piece: ChessPiece
-fromSquare : Position
-toSquare : Position
++ piece: ChessPiece
++ fromSquare : Position
++ toSquare : Position
 + isValidMove(): boolean
 + doMove(ChessBoard board): void
 }
 
 class "Position" {
-x: int
-y: int
++ x: int
++ y: int
 }
 
 class "ChessBoard"{
-board: Board[8][8]
++ board: Board[8][8]
 + setBoard(): void
 }
 
@@ -56,10 +57,18 @@ BLACK
 WHITE
 }
 
+enum "GameStatus" {
+IN_PROGRESS
+CHECK
+CHECKMATE
+STALEMATE
+DRAW
+}
+
 abstract "ChessPiece"{
-type : PieceType
-color : PieceColor
-position : Position
++ type : PieceType
++ color : PieceColor
++ position : Position
 + validMove(Position): boolean
 + capture(ChessPiece target): boolean
 }
@@ -74,6 +83,7 @@ class "King"{
 + moveHorizontally(): boolean
 + castling(King king, Rook rook): boolean
 }
+
 class "Pawn"{
 + moveForward(): boolean
 + enPassant(Pawn pawn, Position target): boolean
@@ -93,7 +103,6 @@ class "Queen"{
 + moveHorizontally(): boolean
 + moveVertically(): boolean
 + moveDiagonally(): boolean
-
 }
 
 "ChessPiece" <|-- "Knight"
@@ -111,9 +120,11 @@ class "Queen"{
 "Position" <-- "Move"
 
 "ChessGame" *-- "Player"
+"ChessGame" -- "GameStatus"
 
 "Player" -- "PieceColor"
 "Player" o-- "Move"
 "Player" *-- "ChessPiece"
 }
+
 @enduml
