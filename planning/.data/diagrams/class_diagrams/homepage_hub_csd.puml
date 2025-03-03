@@ -1,0 +1,60 @@
+@startuml
+
+class HomepageHubController {
+    + navigateToSettings()
+    + navigateToProfile()
+    + chooseGame()
+    + viewLeaderboard()
+    + manageGameSessions()
+    + searchForPlayer()
+    + startGame()
+    + joinGame()
+    + challengePlayer()
+    + initiateGameplay()
+}
+
+class SettingsController {
+    + updatePreferences()
+    + changePassword()
+}
+
+class ProfileController {
+    + viewProfile()
+    + editProfile()
+    + manageFriends()
+}
+
+class GameController {
+    + chooseGame()
+    + startGame()
+    + joinGame()
+    + challengePlayer()
+}
+
+class LeaderboardController {
+    + viewLeaderboard()
+}
+
+class GameSessionController {
+    + manageGameSessions()
+    + inGameChat()
+    + viewGameResult()
+}
+
+class PlayerSearchController {
+    + searchForPlayer()
+}
+
+class GameplayController {
+    + initiateGameplay()
+}
+
+HomepageHubController --> SettingsController
+HomepageHubController --> ProfileController
+HomepageHubController --> GameController
+HomepageHubController --> LeaderboardController
+HomepageHubController --> GameSessionController
+HomepageHubController --> PlayerSearchController
+HomepageHubController --> GameplayController
+
+@enduml
