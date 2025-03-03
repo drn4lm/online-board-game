@@ -6,8 +6,6 @@ class "ChessGame"{
 + setPlayer(player: Player): void
 + startGame(): void
 + endGame(): void
-+ isCheckmate(): boolean
-+ isStalemate(): boolean
 + switchPlayer(): void
 + getGameStatus(): GameStatus
 }
@@ -60,7 +58,7 @@ WHITE
 enum "GameStatus" {
 IN_PROGRESS
 CHECKMATE
-DRAW
+STALEMATE
 }
 
 abstract "ChessPiece"{
@@ -118,10 +116,10 @@ class "Queen"{
 "Position" <-- "Move"
 
 "ChessGame" *-- "Player"
-"ChessGame" <|-- "GameStatus"
+"ChessGame" --> "GameStatus"
 
-"Player" <|-- "PieceColor"
-"Player" o-- "Move"
+"Player" --> "PieceColor"
+"Player" *-- "Move"
 "Player" *-- "ChessPiece"
 }
 
