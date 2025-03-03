@@ -3,11 +3,9 @@
 
 
 
- skinparam classFontStyle normal
- skinparam enumerationFontStyle normal
 
 
- skinparam wrapWidth 200
+
 
 
  enum Marker {
