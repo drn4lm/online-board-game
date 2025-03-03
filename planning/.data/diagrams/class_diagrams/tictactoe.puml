@@ -1,8 +1,6 @@
 @startuml
 
- skinparam classAttributeIconSize 0
- skinparam defaultFontName "Arial"
- skinparam defaultFontSize 12
+
 
 
  skinparam classFontStyle normal
@@ -82,7 +80,7 @@
 
 
  class Cell {
-   - marker : Marker
+   -  marker : Marker
 
    + getMarker() : Marker
    + setMarker(marker : Marker) : void
@@ -91,7 +89,7 @@
 
 
  class Move {
-   - row : int
+   -  row : int
    - col : int
    - marker : Marker
 
