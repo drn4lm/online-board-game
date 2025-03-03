@@ -11,12 +11,6 @@ class "ChessGame"{
 + switchPlayer(): void
 }
 
-class "SpecialMoves"{
-+ enPassant(Pawn pawn, Position target): boolean
-+ castling(King king, Rook rook): boolean
-+ pawnPromotion(Pawn pawn, PieceType newType): boolean
-}
-
 class "Player"{
 name: "String"
 color: "PieceColor"
@@ -31,9 +25,11 @@ class "Timer"{
 }
 
 class "Move"{
+piece: ChessPiece
 fromSquare : Position
 toSquare : Position
 + isValidMove(): boolean
++ doMove(ChessBoard board): void
 }
 
 class "Position" {
@@ -65,7 +61,7 @@ type : PieceType
 color : PieceColor
 position : Position
 + validMove(Position): boolean
-+ move(Position target): boolean
++ capture(ChessPiece target): boolean
 }
 
 class "Knight"{
@@ -73,13 +69,15 @@ class "Knight"{
 }
 
 class "King"{
-+ moveBackward(): boolean
 + moveDiagonally(): boolean
 + moveVertically(): boolean
 + moveHorizontally(): boolean
++ castling(King king, Rook rook): boolean
 }
 class "Pawn"{
 + moveForward(): boolean
++ enPassant(Pawn pawn, Position target): boolean
++ pawnPromotion(Pawn pawn, PieceType newType): boolean
 }
 
 class "Rook"{
@@ -88,12 +86,13 @@ class "Rook"{
 }
 
 class "Bishop"{
-+ moveDiagonally(): Boolean
++ moveDiagonally(): boolean
 }
 
 class "Queen"{
 + moveHorizontally(): boolean
 + moveVertically(): boolean
++ moveDiagonally(): boolean
 
 }
 
@@ -105,21 +104,16 @@ class "Queen"{
 "ChessPiece" <|-- "Queen"
 "ChessPiece" -- "PieceType"
 "ChessPiece" -- "PieceColor"
-"ChessPiece" <-- "Move"
+"ChessPiece" --> "Move"
 
 "ChessBoard" *-- "ChessGame"
 "Timer" <-- "Player"
 "Position" <-- "Move"
 
 "ChessGame" *-- "Player"
-"ChessGame" o-- "SpecialMoves"
 
-"Player" *-- "PieceColor"
-"Player" *-- "Move"
+"Player" -- "PieceColor"
+"Player" o-- "Move"
 "Player" *-- "ChessPiece"
-
-"SpecialMoves" --> "Pawn"
-"SpecialMoves" --> "Rook"
-"SpecialMoves" --> "King"
 }
 @enduml
