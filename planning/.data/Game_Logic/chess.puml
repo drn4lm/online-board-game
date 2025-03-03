@@ -107,8 +107,8 @@ class "Queen"{
 "ChessPiece" <|-- "Rook"
 "ChessPiece" <|-- "Bishop"
 "ChessPiece" <|-- "Queen"
-"ChessPiece" <|-- "PieceType"
-"ChessPiece" <|-- "PieceColor"
+"ChessPiece" --> "PieceType"
+"ChessPiece" --> "PieceColor"
 "ChessPiece" --> "Move"
 
 "ChessBoard" *-- "ChessGame"
