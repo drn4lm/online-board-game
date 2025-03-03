@@ -11,8 +11,8 @@ class "ChessGame"{
 }
 
 class "Player"{
-+ name: "String"
-+ color: "PieceColor"
++ name: String
++ color: PieceColor
 + pieces: List<ChessPiece>
 + makeMove(): "Move"
 + removePiece(ChessPiece piece): void
@@ -118,8 +118,8 @@ class "Queen"{
 "ChessGame" *-- "Player"
 "ChessGame" --> "GameStatus"
 
-"Player" --> "PieceColor"
-"Player" *-- "Move"
+"Player" --> PieceColor
+"Player" *-- Move
 "Player" *-- "ChessPiece"
 }
 
