@@ -1,0 +1,32 @@
+@startuml profile
+
+package "com.omg.profile"{
+
+class User {
+name: String
+username: String
+passwordHash: String
+email: String
+region: String
+gameStats: Map<String, GameStats>
+
++ getName(): String
++ getUsername(): String
++ getEmail(): String
++ getRegion(): String
++ getGameStats(game: String): GameStats
++ setUsername(username: String): void
++ setPassword(password: String): void
+}
+
+class AccountService {
++ register(username: String, password: String): void
++ login(username: String, password: String): boolean
+}
+
+class ProfileService {
++ getProfile(username: String): User
++ updateProfile(username: String, updates: Map<String, Object>): void
+}
+
+@enduml
