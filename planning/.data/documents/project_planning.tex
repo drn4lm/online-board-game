@@ -1,5 +1,6 @@
-\documentclass{report}
+\documentclass[11pt]{report}
 \usepackage{hyperref}
+\usepackage[utf8]{inputenc}
 
 \usepackage[letterpaper, top=0.8in, bottom=0.8in, left=1.4in, right=1.4in,heightrounded]{geometry}
 
@@ -20,11 +21,33 @@
 
 \chapter{Introduction}
 
-This document is designed with the intent to outline the general planning and diagrams produced during the first iteration of the project.
-Through the time period between 2025-02-24 to 2025-03-07, our group
+\section{General}
+
+This document is designed with the intent to outline and compile the general planning and diagrams produced during the first iteration of the project.
+Through the time period between \texttt{2025-02-24} to \texttt{2025-03-07}, our group, through continuous communication and collaboration, produced several
+diagrams and plans in correspondence to the requirements for the first iteration of the project. The work of this project iteration was divided amongst five
+teams- an authentication / profiling team, a game logic team, a GUI team, an integration team, a leaderboard / matchmaking team and a networking team.
+
+\section{Practices}
+
+Being a medium-large scale project, strict practices needed to be put into place to ensure processes were done in an orderly manner. To this end, a system
+for branching was implemented. All feature developments would be done in branches created off of the \texttt{main} branch, which is locked from any sort
+of modification. All branches created from \texttt{main} must follow a specific naming convention:
+
+\vspace{5mm}
+\\ Feature / bug-fix branches made by an individual author, the naming convention is as follows - "\texttt{Initials/{FeatureName, BugFixName}}"
+
+\vspace{5mm}
+\\ Feature / bug-fix branches being developed by several authors, the naming convention is as follows - "\texttt{{Feature, BugFix}/{Feature, BugFix}-Name}"
+
+\vspace{5mm}
+For example, if I (Lan) were to implement a feature developing an interface for a Chess game, my branch name would something like \texttt{LK/chess-interface}.
+If this feature were to be working on by multiple authors, then the branch would be something akin to \texttt{chess/chess-interface}. This naming system allows
+for consistency and helps organize feature development.
+
 \pagebreak
 \section{Group Members}
-\textbf{Listed below are the members of our project team and their corresponding UCID: \newline}
+\textbf{Listed below are all members of our project team and their corresponding UCID: \newline}
 \begin{itemize}
   \item[] Abdullah Anwar | \textbf{UCID}: \texttt{30206820}
   \item[] Abdullah Nawaz Sheikh | \textbf{UCID}: \texttt{}
@@ -52,8 +75,6 @@ Through the time period between 2025-02-24 to 2025-03-07, our group
   \item[] Zohair Omar | \textbf{UCID}: \texttt{30269686}
   \item[] Zunaira Bhatti | \textbf{UCID}: \texttt{30214048}
 \end{itemize}
-
-
 
 \chapter{Game Logic Planning}
 \input{game_logic}
