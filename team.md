@@ -4,7 +4,7 @@
 
 **Abdullah Anwar** | **UCID**: 30206820
 
-**Abdullah Nawaz Sheikh** | **UCID**:
+**Abdullah Nawaz Sheikh** | **UCID**: 30180348
 
 **Abdullah Yousaf**  | **UCID**: 30204506
 
@@ -12,11 +12,11 @@
 
 **Alisha Tasleem** | **UCID**: 30209093
 
-**Ambrat Oad** | **UCID**: 
+**Ambrat Oad** | **UCID**: 30208027
 
 **Connor Bren** | **UCID**: 30214673
 
-**Darren Lam** | **UCID**:
+**Darren Lam** | **UCID**: 30205437
 
 **Daud Tahir** | **UCID**: 30208183
 
@@ -26,7 +26,7 @@
 
 **Maher Suleiman** | **UCID**: 30205147
 
-**Muhammad Annas** | **UCID**:
+**Muhammad Annas** | **UCID**: 30220674
 
 **Muhammad Shafique** | **UCID**: 30206053
 
