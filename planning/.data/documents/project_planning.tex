@@ -16,7 +16,6 @@
 }
 \maketitle
 
-
 \tableofcontents
 
 \chapter{Introduction}
@@ -25,14 +24,17 @@
 
 This document is designed with the intent to outline and compile the general planning and diagrams produced during the first iteration of the project.
 Through the time period between \texttt{2025-02-24} to \texttt{2025-03-07}, our group, through continuous communication and collaboration, produced several
-diagrams and plans in correspondence to the requirements for the first iteration of the project. The work of this project iteration was divided amongst five
-teams- an authentication / profiling team, a game logic team, a GUI team, an integration team, a leaderboard / matchmaking team and a networking team.
+diagrams and plans in correspondence to the requirements for the first iteration of the project.
+The work of this project iteration was divided amongst five teams- an authentication / profiling team, a game logic team, a GUI team, an integration team, a leaderboard / matchmaking team and a networking team.
 
+\pagebreak
 \section{Practices}
 
-Being a medium-large scale project, strict practices needed to be put into place to ensure processes were done in an orderly manner. To this end, a system
-for branching was implemented. All feature developments would be done in branches created off of the \texttt{main} branch, which is locked from any sort
-of modification. All branches created from \texttt{main} must follow a specific naming convention:
+Being a medium-large scale project, strict practices needed to be put into place to ensure processes were done in an orderly manner.
+To this end, a system for branching was implemented.
+All feature developments would be done in branches created off of the \texttt{main} branch, which is locked from any sort
+of modification.
+All branches created from \texttt{main} must follow a specific naming convention:
 
 \vspace{5mm}
 \\ Feature / bug-fix branches made by an individual author, the naming convention is as follows - "\texttt{Initials/{FeatureName, BugFixName}}"
@@ -41,9 +43,24 @@ of modification. All branches created from \texttt{main} must follow a specific 
 \\ Feature / bug-fix branches being developed by several authors, the naming convention is as follows - "\texttt{{Feature, BugFix}/{Feature, BugFix}-Name}"
 
 \vspace{5mm}
-For example, if I (Lan) were to implement a feature developing an interface for a Chess game, my branch name would something like \texttt{LK/chess-interface}.
-If this feature were to be working on by multiple authors, then the branch would be something akin to \texttt{chess/chess-interface}. This naming system allows
-for consistency and helps organize feature development.
+For example, if I (Lan) were to implement a feature developing an interface for a Chess game, my branch name would be something like \texttt{LK/chess-interface}.
+If this feature were to be working on by multiple authors, then the branch would be something akin to \texttt{chess/chess-interface}.
+This naming system allows for consistency and helps organize feature development.
+
+Because the \texttt{main} branch cannot be directly modified, instead, merge requests for branches onto \texttt{main} are done instead.
+Once a feature branch
+has completed development, a merge request for that branch is created.
+Then, maintainers / owners review the changes of said branch.
+For this project iteration, the only maintainers / owners of the repository are Theophilius and Lan.
+After a review has been completed, comments are made to offer any suggestions for
+improvement.
+Once the quality of the branch implentations are sufficient, it is then merged onto \texttt{main}.
+The purpose of this process is to maintain a form of quality control, and to ensure that \texttt{main} is not tampered with in any form - whether it be unintentional or not.
+
+To designate certain tasks to different group members, during our early planning stages, we allowed everyone to assign themselves to one or more teams. While
+some teams have more members than others, the distribution of people between teams was sufficient so that every team had enough members to fulfill their
+tasks.
+From thereon, teams held meetings and discussions to determine what tasks needed doing, and who was responsible for completing said tasks.
 
 \pagebreak
 \section{Group Members}
