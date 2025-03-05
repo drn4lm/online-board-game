@@ -4,13 +4,14 @@ package "com.omg.connect_four"{
 
     class "ConnectFourGame"{
     - gameStatus: GameStatus
+    + board: ConnectFourBoard
+    + currentPlayer: Player
 
     + setPlayer(player: Player): void
     + startGame(): void
     + endGame(): void
     + switchPlayer(): void
     + getGameStatus(): GameStatus
-    + checkForConnectFour(checker: Checker): bool
     }
 
     class "Player"{
@@ -18,7 +19,7 @@ package "com.omg.connect_four"{
     + colour: CheckerColour
     + timer: Timer
 
-    + dropChecker(): "Move"??????
+    + dropChecker(checker: Checker): void
     + forfeit(): void
     }
 
@@ -33,10 +34,9 @@ package "com.omg.connect_four"{
     }
 
     class "ConnectFourBoard"{
-    + board: Board[6][7]
-
-    + setBoard(): void
     + checkValidColumn(column: int): bool
+    + checkForConnectFour(checker: Checker): bool
+    + checkFullBoard(): bool
     }
 
     enum "CheckerColour"{
@@ -59,7 +59,8 @@ package "com.omg.connect_four"{
     "ConnectFourGame" *.. "ConnectFourBoard"
     "ConnectFourGame" --> "GameStatus"
      "Player" --> "Timer"
-     "Player" <-- "ConnectFourBoard"
+     "Player" --> "CheckerColour"
+     "Player" ..> "Checker"
 
     "Checker" --> "CheckerColour"
     "Checker" --> "Position"
