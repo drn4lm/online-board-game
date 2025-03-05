@@ -1,0 +1,44 @@
+@startuml profile
+
+package "com.omg.Authentication and Profile Team "{
+
+class User {
+- username: String
+- passwordHash: String
++ getUsername(): String
++ getPasswordHash(): String
++ setUsername(username: String): void
++ setPassword(password: String): void
+}
+
+class AccountService {
++ register(username: String, password: String): void
++ login(username: String, password: String): boolean
+}
+
+class ProfileService {
++ getProfile(username: String): User
++ updateProfile(username: String, updates: Map<String, Object>): void
+}
+
+class AuthenticationService {
++ hashPassword(password: String): String
++ validateUser(username: String, password: String): boolean
++ generateToken(username: String): String
+}
+
+class UserDatabase {
++ findByUsername(username: String): User
++ save(user: User): void
++ update(user: User): void
+
+UserDatabase --> User
+AccountService --> User
+ProfileService --> User
+AuthenticationService --> User
+AccountService --> AuthenticationService
+ProfileService --> UserDatabase
+AuthenticationService --> UserDatabase
+
+}
+@enduml
