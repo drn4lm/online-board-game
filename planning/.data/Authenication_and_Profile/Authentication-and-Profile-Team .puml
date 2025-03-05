@@ -31,6 +31,7 @@ class UserDatabase {
 + findByUsername(username: String): User
 + save(user: User): void
 + update(user: User): void
+}
 
 UserDatabase --> User
 AccountService --> User
