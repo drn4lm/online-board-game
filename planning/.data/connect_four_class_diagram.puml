@@ -1,0 +1,69 @@
+@startuml
+
+package "com.omg.connect_four"{
+
+    class "ConnectFourGame"{
+    - gameStatus: GameStatus
+
+    + setPlayer(player: Player): void
+    + startGame(): void
+    + endGame(): void
+    + switchPlayer(): void
+    + getGameStatus(): GameStatus
+    + checkForConnectFour(checker: Checker): bool
+    }
+
+    class "Player"{
+    + name: String
+    + colour: CheckerColour
+    + timer: Timer
+
+    + dropChecker(): "Move"??????
+    + forfeit(): void
+    }
+
+    class "Timer"{
+    + startTimer(): void
+    + timeUp()????: void
+    }
+
+    class "Position" {
+    + x: int
+    + y: int
+    }
+
+    class "ConnectFourBoard"{
+    + board: Board[6][7]
+
+    + setBoard(): void
+    + checkValidColumn(column: int): bool
+    }
+
+    enum "CheckerColour"{
+    BLACK
+    RED
+    }
+
+    enum "GameStatus" {
+    IN_PROGRESS
+    WON
+    DRAW
+    }
+
+    class "Checker"{
+    + colour : CheckerColour
+    + position : Position
+    }
+
+    "ConnectFourGame" *.. "Player"
+    "ConnectFourGame" *.. "ConnectFourBoard"
+    "ConnectFourGame" --> "GameStatus"
+     "Player" --> "Timer"
+     "Player" <-- "ConnectFourBoard"
+
+    "Checker" --> "CheckerColour"
+    "Checker" --> "Position"
+
+}
+
+@enduml
