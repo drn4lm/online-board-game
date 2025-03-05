@@ -1,0 +1,33 @@
+@startuml
+
+top to bottom direction
+
+package "com.omg.gui"{
+class ChatController {
+  + ChatController(): 
+  + sendMessage(String): void
+  + handleChatSend(): void
+}
+class ConnectFourController {
+  + ConnectFourController(): 
+  + handleMove(int): void
+  + checkWinner(): void
+  + handleBackButton(ActionEvent): void
+  + initialize(): void
+  + createBoard(): void
+  + updateBoard(int, int, DiscColor): void
+  + updateGameStatus(): void
+  + createCircle(): Circle
+  - goToGameLobby(): void
+  + GameResult(GameStatus): void
+}
+class LobbyController {
+  + LobbyController(): 
+  - goToHomePage(): void
+  - challengeAPlayer(ActionEvent): void
+  - startConnectFour(ActionEvent): void
+  - displayLeaderboard(ActionEvent): void
+}
+
+ConnectFourController *--> ChatController
+@enduml
