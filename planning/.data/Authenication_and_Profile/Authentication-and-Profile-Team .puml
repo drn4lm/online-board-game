@@ -5,20 +5,25 @@ package "com.omg.Authentication and Profile Team "{
 class User {
 - username: String
 - passwordHash: String
+- email: String
 + getUsername(): String
 + getPasswordHash(): String
++ getEmail(): String
 + setUsername(username: String): void
 + setPassword(password: String): void
++ setEmail(email: String): void
 }
 
 class AccountService {
 + register(username: String, password: String): void
 + login(username: String, password: String): boolean
++ logout(username: String): void
 }
 
 class ProfileService {
 + getProfile(username: String): User
 + updateProfile(username: String, updates: Map<String, Object>): void
++ deleteProfile(username: String): void
 }
 
 class AuthenticationService {
@@ -35,9 +40,9 @@ class UserDatabase {
 
 UserDatabase --> User
 AccountService --> User
+AccountService --> AuthenticationService
 ProfileService --> User
 AuthenticationService --> User
-AccountService --> AuthenticationService
 ProfileService --> UserDatabase
 AuthenticationService --> UserDatabase
 
