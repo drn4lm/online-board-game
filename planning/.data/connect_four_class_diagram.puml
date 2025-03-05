@@ -4,8 +4,9 @@ package "com.omg.connect_four"{
 
     class "ConnectFourGame"{
     - gameStatus: GameStatus
-    + board: ConnectFourBoard
+    + connectFourBoard: ConnectFourBoard
     + currentPlayer: Player
+    + players: Player[2]
 
     + setPlayer(player: Player): void
     + startGame(): void
@@ -25,7 +26,7 @@ package "com.omg.connect_four"{
 
     class "Timer"{
     + startTimer(): void
-    + timeUp()????: void
+    + timeUp(): void
     }
 
     class "Position" {
@@ -37,6 +38,13 @@ package "com.omg.connect_four"{
     + checkValidColumn(column: int): bool
     + checkForConnectFour(checker: Checker): bool
     + checkFullBoard(): bool
+    + createBoard(): Cell[6][7]
+    }
+
+    class "Cell"{
+    + setChecker(checker: Checker): void
+    + getChecker(): Checker
+    + checkEmptyCell(): bool
     }
 
     enum "CheckerColour"{
@@ -46,7 +54,8 @@ package "com.omg.connect_four"{
 
     enum "GameStatus" {
     IN_PROGRESS
-    WON
+    RED_WON
+    BLACK_WON
     DRAW
     }
 
@@ -55,13 +64,14 @@ package "com.omg.connect_four"{
     + position : Position
     }
 
-    "ConnectFourGame" *.. "Player"
-    "ConnectFourGame" *.. "ConnectFourBoard"
+    "ConnectFourGame" *-- "Player"
+    "ConnectFourGame" *-- "ConnectFourBoard"
     "ConnectFourGame" --> "GameStatus"
-     "Player" --> "Timer"
-     "Player" --> "CheckerColour"
-     "Player" ..> "Checker"
-
+    "Player" --> "Timer"
+    "Player" --> "CheckerColour"
+    "Player" ..> "Checker"
+    "ConnectFourBoard" *-- Cell
+    "Cell" ..> "Checker"
     "Checker" --> "CheckerColour"
     "Checker" --> "Position"
 
