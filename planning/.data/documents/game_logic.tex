@@ -60,16 +60,17 @@ It is to be packaged in \texttt{com.omg.chess}.
 
 \textbf{Defined in this package:}
 \begin{enumerate}
-  \item[\texttt{\textbf{ChessBoard}}: ]
-  \item[\texttt{\textbf{ChessGame}}: ]
-  \item[\texttt{\textbf{Timer}}: ]
-  \item[\texttt{\textbf{Player}}: ]
-  \item[\texttt{\textbf{Direction}}: ]
-  \item[\texttt{\textbf{GameStatus}}: ]
-  \item[\texttt{\textbf{PieceType}}: ]
-  \item[\texttt{\textbf{PieceColor}}: ]
-  \item[\texttt{\textbf{ChessPiece}}: ]
-  \item[\texttt{\textbf{Move}}: ]
+  \item[\texttt{\textbf{ChessBoard}}: ] Represents the game board and maintains the board state.
+  \item[\texttt{\textbf{ChessGame}}: ] Manages the state of the game, including the current player moving and the status of the game.
+  \item[\texttt{\textbf{Timer}}: ] Timing mechanism for players during a round.
+  \item[\texttt{\textbf{Player}}: ] Represents a player in the game, storing attributes like their name and colour.
+  \item[\texttt{\textbf{Direction}}: ] Enum that represents movement directions for all chess pieces.
+  \item[\texttt{\textbf{GameStatus}}: ] Enum that defines all possible game states.
+  \item[\texttt{\textbf{PieceType}}: ] Enum that defines all different types of chess pieces.
+  \item[\texttt{\textbf{PieceColor}}: ] Specifies the two possible piece colours (black and white).
+  \item[\texttt{\textbf{ChessPiece}}: ] The base abstract for all chess pieces containing information about type, colour and position on the board.
+  All piece types extend from this class.
+  \item[\texttt{\textbf{Move}}: ] Represents a move made in a game, storing information like the piece being moved, and start / end positions.
 \end{enumerate}
 
 \pagebreak
