@@ -28,18 +28,60 @@ From this list, the team has chosen Chess, Tic-tac-toe and Connect Four.
 
 \section{Diagrams}
 
+\textbf{NOTE}: \textit{If any of the following diagrams are not readable, unfortunately that is because of the size limit this document entails.
+You may zoom in if needed, however it is suggested to also refer to the source images for these diagrams.
+The class diagrams source images can be found, from the root directory, in} \texttt{./planning/diagrams/class_diagrams}.
+\vspace{5mm}
+
+\textbf{The corresponding class structure diagrams in the aforementioned directory for each game are}:
+
+\vspace{5mm}
+
+\begin{enumerate}
+  \item[\texttt{\textbf{Chess}}: ] class_diagram_0x.png
+  \item[\texttt{\textbf{Tic-Tac-Toe}}: ] class_diagram_0x.png
+  \item[\texttt{\textbf{Connect Four}}: ] class_diagram_0x.png
+\end{enumerate}
+
 \subsection{Class Structure Diagrams}
 
+\pagebreak
 \subsubsection{Chess}
-
-\subsubsection{Tic-tac-toe}
+\noindent\rule{8cm}{0.4pt}
 
 \begin{figure}[h]
-  \includegraphics[width=\textwidth]{tictactoe_class_diagram}
-  \caption{\textit{Class structure diagram for built-in tic-tac-toe game}}\label{fig:tictactoe_class_diagram}
+  \centering
+  \includegraphics[width=\textwidth]{chess_class_diagram}
+  \caption{\textit{Class structure diagram for built-in Chess game}}\label{fig:chess_class_diagram}
 \end{figure}
 
-This class structure diagram outlines the general structure of how our group intends for the game to be programmed.
+These class structure diagrams outlines the general structure of how our group intends for these games to be programmed.
+It is to be packaged in \texttt{com.omg.chess}.
+
+\textbf{Defined in this package:}
+\begin{enumerate}
+  \item[\texttt{\textbf{ChessBoard}}: ]
+  \item[\texttt{\textbf{ChessGame}}: ]
+  \item[\texttt{\textbf{Timer}}: ]
+  \item[\texttt{\textbf{Player}}: ]
+  \item[\texttt{\textbf{Direction}}: ]
+  \item[\texttt{\textbf{GameStatus}}: ]
+  \item[\texttt{\textbf{PieceType}}: ]
+  \item[\texttt{\textbf{PieceColor}}: ]
+  \item[\texttt{\textbf{ChessPiece}}: ]
+  \item[\texttt{\textbf{Move}}: ]
+\end{enumerate}
+
+\pagebreak
+\subsubsection{Tic-tac-toe}
+\noindent\rule{8cm}{0.4pt}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{tictactoe_class_diagram}
+  \caption{\textit{Class structure diagram for built-in Tic-tac-toe game}}\label{fig:tictactoe_class_diagram}
+\end{figure}
+
 It is to be packaged in \texttt{com.omg.tictactoe}.
 
 \textbf{Defined in this package:}
@@ -53,4 +95,27 @@ It is to be packaged in \texttt{com.omg.tictactoe}.
   \item[\texttt{\textbf{Player}}: ]
 \end{enumerate}
 
+\pagebreak
 \subsubsection{Connect Four}
+\noindent\rule{8cm}{0.4pt}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[scale=0.45]{connect4_class_diagram}
+  \caption{\textit{Class structure diagram for built-in Connect 4 game}}\label{fig:connect4_class_diagram}
+\end{figure}
+
+It is to be packaged in \texttt{com.omg.connect_four}.
+
+\textbf{Defined in this package:}
+\begin{enumerate}
+  \item[\texttt{\textbf{ConnectFourGame}}: ]
+  \item[\texttt{\textbf{ConnectFourBoard}}: ]
+  \item[\texttt{\textbf{GameStatus}}: ]
+  \item[\texttt{\textbf{Player}}: ]
+  \item[\texttt{\textbf{Timer}}: ]
+  \item[\texttt{\textbf{Cell}}: ]
+  \item[\texttt{\textbf{Checker}}: ]
+  \item[\texttt{\textbf{CheckerColour}}:] 
+  \item[\texttt{\textbf{Position}}:]
+\end{enumerate}

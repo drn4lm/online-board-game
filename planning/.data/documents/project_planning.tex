@@ -5,18 +5,13 @@
 \usepackage[letterpaper, top=0.8in, bottom=0.8in, left=1.4in, right=1.4in,heightrounded]{geometry}
 \usepackage{comment}
 \usepackage{graphics}
+\usepackage{underscore}
 \graphicspath{ {imagesrc/} }
 
 \begin{document}
 
 \title{\textbf{SENG 300 W25 Project General Planning}}
-\author{
-  Lan Khan\\
-  \texttt{30207253}
-  \and
-  Theophilus Eriata\\
-  \texttt{30186476}
-}
+
 \maketitle
 
 \tableofcontents
@@ -46,7 +41,7 @@ All branches created from \texttt{main} must follow a specific naming convention
 \\ Feature / bug-fix branches being developed by several authors, the naming convention is as follows - "\texttt{{Feature, BugFix}/{Feature, BugFix}-Name}"
 
 \vspace{5mm}
-For example, if I (Lan) were to implement a feature developing an interface for a Chess game, my branch name would be something like \texttt{LK/chess-interface}.
+For example, if someone named John Bob were to implement a feature developing an interface for a Chess game, my branch name would be something like \texttt{JB/chess-interface}.
 If this feature were to be working on by multiple authors, then the branch would be something akin to \texttt{chess/chess-interface}.
 This naming system allows for consistency and helps organize feature development.
 
@@ -54,9 +49,7 @@ Because the \texttt{main} branch cannot be directly modified, instead, merge req
 Once a feature branch
 has completed development, a merge request for that branch is created.
 Then, maintainers / owners review the changes of said branch.
-For this project iteration, the only maintainers / owners of the repository are Theophilius and Lan.
-After a review has been completed, comments are made to offer any suggestions for
-improvement.
+After a review has been completed, comments are made to offer any suggestions for improvement.
 Once the quality of the branch implementations are sufficient, it is then merged onto \texttt{main}.
 The purpose of this process is to maintain a form of quality control, and to ensure that \texttt{main} is not tampered with in any form - whether it be unintentional or not.
 
