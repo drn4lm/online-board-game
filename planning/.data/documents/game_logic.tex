@@ -87,13 +87,13 @@ It is to be packaged in \texttt{com.omg.tictactoe}.
 
 \textbf{Defined in this package:}
 \begin{enumerate}
-  \item[\texttt{\textbf{Game}}: ]
-  \item[\texttt{\textbf{Board}}: ]
-  \item[\texttt{\textbf{Cell}}: ]
-  \item[\texttt{\textbf{Move}}: ]
-  \item[\texttt{\textbf{HumanPlayer}}: ]
-  \item[\texttt{\textbf{AIPlayer}}: ]
-  \item[\texttt{\textbf{Player}}: ]
+  \item[\texttt{\textbf{Game}}: ] Manages the state of the game, including the current player moving and the status of the game.
+  \item[\texttt{\textbf{Board}}: ] Represents the game board. The board consists of a 2D array of Cell instances.
+  \item[\texttt{\textbf{Cell}}: ] Represents an individual tile in the game board. Can be modified to be marked with an X or an O.
+  \item[\texttt{\textbf{Move}}: ] Represents a move made in a game, storing information like position and shape of the Cell being marked.
+  \item[\texttt{\textbf{Player}}: ] The base abstract for all game participants, detailing variables and functions such as their name, and marker type (X or O).
+  \item[\texttt{\textbf{HumanPlayer}}: ] Extension of the Player abstract, representing a regular player.
+  \item[\texttt{\textbf{AIPlayer}}: ] Extension of the Player abstract, representing an AI player.
 \end{enumerate}
 
 \pagebreak
