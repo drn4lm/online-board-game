@@ -1,4 +1,4 @@
-@startuml profile
+@startuml UserManagement
 
 package "com.omg.UserManagement"{
 
