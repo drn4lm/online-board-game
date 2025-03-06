@@ -6,7 +6,6 @@ package com.omg.tictactoe.controller {
         - currentPlayer : Player
         - gameState : GameState
 
-        + TicTacToeController()
         + handleMove(row : int, col : int) : void
         + checkWinner() : void
         + resetBoard() : void
@@ -17,13 +16,11 @@ package com.omg.tictactoe.controller {
     }
 
     class ChatController {
-        + ChatController()
         + sendMessage(message : String) : void
         + handleChatSend() : void
     }
 
     class LobbyController {
-        + LobbyController()
         + goToHomePage() : void
         + challengeAPlayer(event : ActionEvent) : void
         + startTicTacToe(event : ActionEvent) : void
