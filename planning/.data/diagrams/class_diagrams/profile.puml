@@ -1,5 +1,4 @@
 @startuml Profile
-
 package "com.omg.auth" {
   class Profile {
     - name: Optional<String>
@@ -58,5 +57,4 @@ package "com.omg.auth" {
   Profile "1" o-- "0..*" GameStats : gameStats
   Profile --> Region : region
 }
-
 @enduml
