@@ -1,0 +1,23 @@
+@startuml
+package "com.omg.gui.login" {
+
+    ' Define GUI controller classes
+    class LoginController {
+        + handleLoginButtonAction()
+        + handleRegisterButtonAction()
+        + displayStatus(message: String)
+        + clearFields()
+    }
+
+    class RegistrationController {
+        + handleRegisterButtonAction()
+        + handleCancelButtonAction()
+        + displayStatus(message: String)
+        + clearFields()
+        + validateEmail(email: String): boolean
+    }
+
+    '
+}
+
+@enduml
