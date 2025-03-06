@@ -56,6 +56,9 @@ enum Region {
   + ASIA
 }
 
+Profile "1" o-- "0..*" GameStats : gameStats
+Profile --> Region : region
+
 }
 
 @enduml
