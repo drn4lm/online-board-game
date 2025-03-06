@@ -1,4 +1,16 @@
 # Game Design Document
+
+## Common functions across the games:
+- initializeGame() → Sets up players, board, and game loop.
+- switchTurn() → Alternates between players.
+- isMoveValid() → Checks if a move is allowed.
+- checkWin() → Checks if a winning condition is met.
+- checkDraw() → Determines if the game is tied.
+- forfeitGame() → Handles quitting scenarios.
+- assignPlayers() → Chooses color of players randomly or allows players to choose color/(X/O for tictactoe). 
+
+
+
 ## Chess:
 
 ## 1. Game Overview
@@ -9,12 +21,46 @@ Chess is a two player board game played on a 8x8 board of alternating black and 
 - The board is set up with pieces in their starting positions.
 - The player with the white moves first. The players then take turns making moves.
 
+**Implementation Measures:**
+
+  **Data Structures:**
+
+- Board: A 2D array (8x8) storing piece positions.
+- Piece: A base class for all chess pieces with movement rules.
+- Player: Stores player info (name, color, timer, captured pieces).
+
+**Functions Required:**
+
+- initializeBoard(): Sets up an empty grid.
+- assignPlayers(): Randomly or predefines who plays X and O.
+- startGame(): Begins the match.
+
+
 ### 2. Game  Flow:
 - A player selects a piece to move. There is a timer implemented to move a piece. A player must move a piece within that span of time.
 - The system checks whether the move is valid according to chess rules.
 - If it's valid, the move is executed. Otherwise, the piece will not move to the selected square.
 - If the move results in checkmate or a stalemate, the system notifies the players.
 - The turn switches to the opponent after.
+
+**Implementation Measures:**
+
+**Turn Management:**
+- **currentPlayer** toggles after every valid move.
+
+**Move Validation:**
+
+- isMoveValid(piece, startPos, endPos): Checks if a piece can move legally.
+- isCheck(player): Detects if the player is in check.
+- isCheckmate(player): Detects if checkmate occurs.
+- isStalemate(player): Detects stalemate conditions.
+
+**Game Execution:**
+
+- movePiece(piece, startPos, endPos): Executes the move if valid.
+- removePiece(piece): If move is valid, removes a piece and adds it to the player’s captured list.
+- displayCapturedPieces(player): Allows UI or logs to show which pieces have been captured.
+
 
 ### 3. Special Moves:
 **Castling:** The only move where two pieces, the king and rook, move at the same time.The king moves two squares towards the rook, and the rook moves to the other side of the king, landing in the adjacent square. Castling is only legal if all the following conditions are met:
@@ -28,6 +74,24 @@ Chess is a two player board game played on a 8x8 board of alternating black and 
 
 **Pawn Promotion:** When a pawn reaches the last rank (the eighth rank for White, the first rank for Black), it must be promoted to another piece of the player’s choice, except a king.
 
+**Implementation Measures:**
+
+**Castling Implementation:**
+
+- canCastle(king, rook): Checks all castling conditions before allowing.
+- performCastle(king, rook): Moves both pieces accordingly.
+
+
+**En Passant Implementation:**
+
+- canEnPassant(pawn, targetPawn): Checks if en passant is possible.
+- performEnPassant(pawn, targetPawn): Executes the capture.
+
+
+**Pawn Promotion Implementation:**
+
+- promotePawn(pawn, newPieceType): Promotes a pawn upon reaching the last rank, replacing with selected piece type.
+
 ### 4. Game End Conditions:
 - **Checkmate:** The opposing king is in checkmate and has no legal moves.
 - **Stalemate:** The player to move has no legal moves and the king is not in checkmate.
@@ -35,6 +99,20 @@ Chess is a two player board game played on a 8x8 board of alternating black and 
   - **Threefold repetition:** If the same position occurs three times with the same possible moves for both players, a draw can occur.
   - **50-move rule:** If 50 consecutive moves occur without a pawn move or a capture, the player may call for a draw.
 - **Player forfeits:** A player loses if they resign from the match.
+
+**Implementation Measures:**
+
+**Game Status Checks:**
+
+- isCheckmate(player): Determines checkmate.
+- isStalemate(player): Detects if no legal moves exist.
+- isDraw(): Checks for threefold repetition or 50-move rule.
+
+**Forfeit Handling:**
+
+
+- forfeitGame(player): Ends the game if a player resigns.
+
 
 
 ## Tic-Tac-Toe:
