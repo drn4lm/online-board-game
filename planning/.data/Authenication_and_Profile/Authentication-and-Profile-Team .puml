@@ -1,6 +1,6 @@
 @startuml profile
 
-package "com.omg.Authentication and Profile Team "{
+package "com.omg.UserManagement"{
 
 class User {
 - username: String
