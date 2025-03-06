@@ -1,0 +1,109 @@
+@startuml
+package com.omg.chess {
+
+    enum PieceType {
+       KING
+       QUEEN
+       ROOK
+       BISHOP
+       KNIGHT
+       PAWN
+    }
+
+    enum Color {
+       WHITE
+       BLACK
+    }
+
+    enum GameState {
+       IN_PROGRESS
+       WHITE_WIN
+       BLACK_WIN
+       STALEMATE
+       DRAW
+    }
+
+    abstract class Player {
+       - name : String
+       - color : Color
+
+       + getName() : String
+       + setName(name : String) : void
+       + getColor() : Color
+       + setColor(color : Color) : void
+       + Move(board : Board) : Move
+    }
+
+    class HumanPlayer {
+       + Move(board : Board) : Move
+    }
+
+    class Game {
+       - board : Board
+       - players : List<Player>
+       - CurrentPlayer : Player
+       - state : GameState
+
+       + getBoard() : Board
+       + setBoard(board : Board) : void
+       + getPlayers() : List<Player>
+       + setPlayers(players : List<Player>) : void
+       + getCurrentPlayer() : Player
+       + setCurrentPlayer(player : Player) : void
+       + getState() : GameState
+       + setState(state : GameState) : void
+
+       + start() : void
+       + playTurn() : void
+       + switchPlayer() : void
+       + checkGameOver() : boolean
+    }
+
+    class Board {
+       - cells : Cell[][]
+
+       + getCells() : Cell[][]
+       + setCells(cells : Cell[][]) : void
+       + display() : void
+       + movePiece(move : Move) : boolean
+       + isCheckmate(color : Color) : boolean
+       + isStalemate(color : Color) : boolean
+    }
+
+    class Cell {
+       - piece : Piece
+
+       + getPiece() : Piece
+       + setPiece(piece : Piece) : void
+       + isEmpty() : boolean
+    }
+
+    class Piece {
+       - type : PieceType
+       - color : Color
+
+       + getType() : PieceType
+       + setType(type : PieceType) : void
+       + getColor() : Color
+       + setColor(color : Color) : void
+       + getValidMoves(board : Board, currentPos : Cell) : List<Move>
+    }
+
+    class Move {
+       - from : Cell
+       - to : Cell
+       - piece : Piece
+
+       + getFrom() : Cell
+       + setFrom(from : Cell) : void
+       + getTo() : Cell
+       + setTo(to : Cell) : void
+       + getPiece() : Piece
+       + setPiece(piece : Piece) : void
+    }
+
+    Player <|-- HumanPlayer
+    Cell  *-- Piece
+    Move  *-- Piece
+}
+@enduml
