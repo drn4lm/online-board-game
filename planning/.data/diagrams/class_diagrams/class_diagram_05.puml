@@ -1,0 +1,36 @@
+@startuml
+package com.omg.tictactoe.controller {
+
+    class TicTacToeController {
+        - board : Board
+        - currentPlayer : Player
+        - gameState : GameState
+
+        + handleMove(row : int, col : int) : void
+        + checkWinner() : void
+        + resetBoard() : void
+        + updateBoard(row : int, col : Marker) : void
+        + initialize() : void
+        + goToGameLobby() : void
+        + displayGameResult(GameState) : void
+    }
+
+    class ChatController {
+        + sendMessage(message : String) : void
+        + handleChatSend() : void
+    }
+
+    class LobbyController {
+        + goToHomePage() : void
+        + challengeAPlayer(event : ActionEvent) : void
+        + startTicTacToe(event : ActionEvent) : void
+        + displayLeaderboard(event : ActionEvent) : void
+    }
+
+    TicTacToeController --> Board
+    TicTacToeController --> Player
+    TicTacToeController --> GameState
+    TicTacToeController --> LobbyController
+    TicTacToeController --> ChatController
+}
+@enduml
