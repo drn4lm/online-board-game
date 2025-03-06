@@ -18,6 +18,8 @@ class AccountService {
 + register(username: String, password: String): void
 + login(username: String, password: String): boolean
 + logout(username: String): void
++ changePassword(username: String, oldPassword: String, newPassword: String): boolean
++ resetPassword(username: String, newPassword: String): boolean
 }
 
 class ProfileService {
@@ -40,11 +42,11 @@ class UserDatabase {
 
 UserDatabase --> User
 AccountService --> User
+AccountService --> UserDatabase
 AccountService --> AuthenticationService
 ProfileService --> User
 AuthenticationService --> User
 ProfileService --> UserDatabase
-AuthenticationService --> UserDatabase
 
 }
 @enduml
