@@ -9,7 +9,6 @@ package "com.omg.auth" {
     - friends: Set<String>
     - picture: String
 
-    + Profile(name: String, username: String, email: String, region: Region, picture: String)
     + getName(): Optional<String>
     + getUsername(): String
     + getEmail(): String
@@ -31,7 +30,6 @@ package "com.omg.auth" {
     - avgMovesPerGame: double
     - bestWinStreak: int
 
-    + GameStats()
     + getGamesPlayed(): int
     + setGamesPlayed(gamesPlayed: int): void
     + getWins(): int
