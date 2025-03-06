@@ -28,12 +28,14 @@ Chess is a two player board game played on a 8x8 board of alternating black and 
 - Board: A 2D array (8x8) storing piece positions.
 - Piece: A base class for all chess pieces with movement rules.
 - Player: Stores player info (name, color, timer, captured pieces).
+- Timer: Tracks time for each player. Start when it's a player's turn and stops when they complete their turn.
 
 **Functions Required:**
 
 - initializeBoard(): Sets up an empty grid.
 - assignPlayers(): Randomly or predefines who plays X and O.
 - startGame(): Begins the match.
+- initializeTimer(): Initializes both players timers to specified game time.
 
 
 ### 2. Game  Flow:
@@ -95,9 +97,10 @@ Chess is a two player board game played on a 8x8 board of alternating black and 
 ### 4. Game End Conditions:
 - **Checkmate:** The opposing king is in checkmate and has no legal moves.
 - **Stalemate:** The player to move has no legal moves and the king is not in checkmate.
-- **Draw:** The game ends in a draw due to threefold repetition, or 50-move rule.
+- **Draw:** The game ends in a draw due to threefold repetition, 50-move rule, or if a draw is proposed and agreed upon.
   - **Threefold repetition:** If the same position occurs three times with the same possible moves for both players, a draw can occur.
   - **50-move rule:** If 50 consecutive moves occur without a pawn move or a capture, the player may call for a draw.
+  - **Draw Proposed:** If a player offers a draw, the other player can accept it. Resulting in the match ending voluntarily.
 - **Player forfeits:** A player loses if they resign from the match.
 
 **Implementation Measures:**
