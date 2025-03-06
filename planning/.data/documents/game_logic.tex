@@ -110,13 +110,15 @@ It is to be packaged in \texttt{com.omg.connect_four}.
 
 \textbf{Defined in this package:}
 \begin{enumerate}
-  \item[\texttt{\textbf{ConnectFourGame}}: ]
-  \item[\texttt{\textbf{ConnectFourBoard}}: ]
-  \item[\texttt{\textbf{GameStatus}}: ]
-  \item[\texttt{\textbf{Player}}: ]
-  \item[\texttt{\textbf{Timer}}: ]
-  \item[\texttt{\textbf{Cell}}: ]
-  \item[\texttt{\textbf{Checker}}: ]
-  \item[\texttt{\textbf{CheckerColour}}:] 
-  \item[\texttt{\textbf{Position}}:]
+  \item[\texttt{\textbf{ConnectFourGame}}: ] Represents and manages the state of the game, including the current player moving and the status of the game.
+  \item[\texttt{\textbf{ConnectFourBoard}}: ] Represents the Connect 4 game board.
+  The board consists of a 2D array of Cell instances.
+  \item[\texttt{\textbf{GameStatus}}: ] Enum representing all possible game states
+  \item[\texttt{\textbf{Player}}: ] Represents a player in the game, storing attributes like their name and colour.
+  \item[\texttt{\textbf{Timer}}: ] Timing mechanism for players during a round.
+  \item[\texttt{\textbf{Cell}}: ] Represents an individual tile in the board grid.
+  Contains methods for setting and getting checkers, and can check if a cell is empty.
+  \item[\texttt{\textbf{Checker}}: ] A single checker instance. Contains the colour and position it is in.
+  \item[\texttt{\textbf{CheckerColour}}:] Enum defining the colour of the checker (black or red).
+  \item[\texttt{\textbf{Position}}:] The position of a checker instance in relation to the board, stored in terms of x and y.
 \end{enumerate}
