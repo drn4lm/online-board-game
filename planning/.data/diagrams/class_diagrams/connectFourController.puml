@@ -13,7 +13,7 @@ class ConnectFourController {
 
   + handleMove(column: int): void
   + checkWinner(): void
-  + handleBackButton(ActionEvent): void
+  + handleBackButton(event: ActionEvent): void
   + initialize(): void
   + createBoard(rows: int, columns : int): void
   + updateBoard(row: int, column: int, color: CheckerColor): void
