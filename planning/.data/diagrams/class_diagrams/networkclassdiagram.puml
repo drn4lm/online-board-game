@@ -1,0 +1,64 @@
+@startuml
+
+package diagrams {
+    package class_diagrams {
+        package network {
+
+            class GameClient {
+                - m_uiPort: int
+                - m_sAddress: String
+                - m_Socket: Socket
+                - m_PrintWriter: PrintWriter
+                - m_BufferedReader: BufferedReader
+                - isConnected: boolean
+                + connect(): Result
+                + reconnect(): void
+                + disconnect(): Result
+            }
+
+            class NetworkUtilities {
+                - errorMessage: List<String>
+                - defaultPort: int
+                + sendMessage(Socket socket, String message): type
+                + recieveMessage(Socket socket): message?
+                + handleError(Exception e): type
+            }
+
+            class ClientHandler {
+                - m_socket: Socket
+                - clientId: String
+                + run(): void
+            }
+
+            class GameSession {
+                - isActive: boolean
+                - moves: List<String>
+                + startSession(): type
+                + endSession(): type
+                + broadcastMove(): type
+            }
+
+            class GameServer {
+                - m_uiPort: int
+                - m_sAddress: String
+                - m_ThreadPool: ExecutorService
+                - m_ServerSocket: ServerSocket
+                - isRunning: boolean
+                + initializeThreadPool(): void
+                + initializeServerSocket(): Result
+                + shutdownServerSocket(): void
+                + runServer(): void
+                + yieldTimeSlice():
+            }
+
+
+            GameServer --|> GameSession
+            GameServer --|> ClientHandler
+            GameSession --|> NetworkUtilities
+            GameSession --|> GameClient
+
+        }
+    }
+}
+
+@enduml
