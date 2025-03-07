@@ -1,0 +1,58 @@
+@startuml Profile
+package "com.omg.auth" {
+  class Profile {
+    - name: Optional<String>
+    - username: String
+    - email: String
+    - region: Region
+    - gameStats: Map<String, GameStats>
+    - friends: Set<String>
+    - picture: String
+
+    + getName(): Optional<String>
+    + getUsername(): String
+    + getEmail(): String
+    + getRegion(): Region
+    + getGameStats(game: String): GameStats
+    + getBestGame(): String
+    + getFriendsList(): ArrayList<String>
+    + befriend(otherUsername: String): boolean
+    + unfriend(otherUsername: String): boolean
+    + getPicture(): String
+  }
+
+  class GameStats {
+    - gamesPlayed: int
+    - wins: int
+    - losses: int
+    - draws: int
+    - winRate: double
+    - avgMovesPerGame: double
+    - bestWinStreak: int
+
+    + getGamesPlayed(): int
+    + setGamesPlayed(gamesPlayed: int): void
+    + getWins(): int
+    + setWins(wins: int): void
+    + getLosses(): int
+    + setLosses(losses: int): void
+    + getDraws(): int
+    + setDraws(draws: int): void
+    + getWinRate(): double
+    + setWinRate(winRate: double): void
+    + getAvgMovesPerGame(): double
+    + setAvgMovesPerGame(avgMovesPerGame: double): void
+    + getBestWinStreak(): int
+    + setBestWinStreak(bestWinStreak: int): void
+  }
+
+  enum Region {
+    + NORTH_AMERICA
+    + EUROPE
+    + ASIA
+  }
+
+  Profile "1" o-- "0..*" GameStats : gameStats
+  Profile --> Region : region
+}
+@enduml
