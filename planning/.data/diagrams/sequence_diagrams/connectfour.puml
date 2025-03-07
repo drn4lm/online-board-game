@@ -19,6 +19,8 @@ activate ConnectFourGame
 
 ConnectFourGame -> ConnectFourBoard: createBoard()
 activate ConnectFourBoard
+ConnectFourBoard --> ConnectFourGame: cellMatrix := createBoard(-)
+deactivate ConnectFourBoard
 ConnectFourGame -> Timer: startTimer()
 activate Timer
 Timer -> TimerService: Attempt to start timer
@@ -43,7 +45,7 @@ TimerService --> Timer: flag
 deactivate TimerService
 Timer --> ConnectFourGame: flag := startTimer(-)
 deactivate Timer
-ConnectFourGame --> User: Game started
+ConnectFourGame --> User: Game started or failed to start
 deactivate ConnectFourGame
 
 ' Event processing
