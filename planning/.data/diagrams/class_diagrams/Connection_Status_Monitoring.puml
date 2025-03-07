@@ -1,0 +1,16 @@
+@startuml
+actor "Network Administrator" as Admin
+
+rectangle "Server Monitoring System" {
+    usecase "Monitor Connection Status" as CSM
+    usecase "Retrieve Connection Status" as RCS
+    usecase "Display Connection Status" as DCS
+    usecase "Handle Errors" as HE
+}
+
+Admin --> CSM
+CSM --> RCS
+RCS --> DCS
+RCS --> HE : <<exception>>
+
+@enduml
