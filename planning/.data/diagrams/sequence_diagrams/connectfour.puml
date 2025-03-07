@@ -1,17 +1,73 @@
 @startuml Connect4Sequence
-title Connect 4 Sequence Diagram
+title "Connect Four - Sequence Diagram"
 
 actor User
 
-participant ConnectFourGame
-participant ConnectFourBoard
-participant Player
-participant Cell
-participant Timer
-participant ProfileService
+box "Application"
+    participant ConnectFourGame
+    participant ConnectFourBoard
+    participant Player
+    participant Timer
+    participant Cell
+    participant Checker
+    participant TimerService
+end box
 
-
-User->ConnectFourGame: startGame()
+' 1. User starts the game
+User -> ConnectFourGame: startGame()
 activate ConnectFourGame
+
+ConnectFourGame -> ConnectFourBoard: createBoard()
+activate ConnectFourBoard
+ConnectFourGame -> Timer: startTimer()
+activate Timer
+Timer -> TimerService: Attempt to start timer
+activate TimerService
+TimerService -> EventBus: Request timer
+activate EventBus
+EventBus -> EventBus: Authenticate
+activate EventBus
+alt flag := Authentication successful
+    box "Server"
+        participant EventBus
+        create TimerThread
+    end box
+    EventBus -> TimerThread: Create thread
+    activate TimerThread
+end
+EventBus --> EventBus: flag
+deactivate EventBus
+EventBus --> TimerService: flag
+deactivate EventBus
+TimerService --> Timer: flag
+deactivate TimerService
+Timer --> ConnectFourGame: flag := startTimer(-)
+deactivate Timer
+ConnectFourGame --> User: Game started
+deactivate ConnectFourGame
+
+' Event processing
+TimerThread -> EventBus: Notify timer is finished
+deactivate TimerThread
+EventBus --> EventBus: Listen to events
+activate EventBus
+EventBus --> EventBus: Process Events
+alt Timer up
+    EventBus -> TimerService: End timer
+    activate TimerService
+    TimerService -> Timer: timeUp()
+    activate Timer
+    Timer -> ConnectFourGame: setGameStatus(gameStatus)
+    activate ConnectFourGame
+    ConnectFourGame --> Timer: Red or black victory
+    ConnectFourGame -> ConnectFourGame: endGame()
+
+    deactivate ConnectFourGame
+    Timer --> TimerService: Game ended
+    deactivate Timer
+    TimerService --> EventBus: flag := success
+end
+EventBus --> EventBus: Done processing events
+deactivate EventBus
 
 @enduml
