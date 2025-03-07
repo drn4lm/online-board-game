@@ -1,0 +1,33 @@
+@startuml
+
+actor "Player"
+actor ["Game Server"]
+
+package "Connect Four"{
+["Game Server"] ->(StartGame)
+Player -> (StartGame)
+(StartGame) ..> "Includes" (StartTimer)
+(StartTimer) ..> "Includes" (DropChecker)
+(StartTimer) .> "Extends" (ForfeitGame)
+(StartTimer) ..> "Extends" (TimerExpired)
+(TimerExpired) ..> "Extends" (ForfeitGame)
+(ForfeitGame) ..> "Includes" (EndGame)
+(DropChecker) ..> "Extends" (CheckValidColumn)
+(CheckValidColumn) ..> "Extends" (PlaceChecker)
+(CheckValidColumn) "Extends" ..> (DropChecker)
+(PlaceChecker) ..> "Includes" (StopTimer)
+(StopTimer) ..> "Includes" (CheckWin)
+(CheckWin) "Extends" ..>  (EndGame)
+(CheckWin) ..> "Extends" (CheckDraw)
+(CheckDraw) ..> "Extends" (SwitchPlayer)
+(CheckDraw) ..> "Extends" (EndGame)
+(SwitchPlayer) "Includes" ..> (StartTimer)
+note as Note
+    Player who was waiting for their turn now plays.
+    Player who just had a turn waits until turn switch.
+end note
+
+(SwitchPlayer) .. Note
+Note ..> (StartTimer)
+
+@enduml
