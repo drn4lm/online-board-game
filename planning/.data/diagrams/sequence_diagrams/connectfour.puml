@@ -1,0 +1,17 @@
+@startuml Connect4Sequence
+title Connect 4 Sequence Diagram
+
+actor User
+
+participant ConnectFourGame
+participant ConnectFourBoard
+participant Player
+participant Cell
+participant Timer
+participant ProfileService
+
+
+User->ConnectFourGame: startGame()
+activate ConnectFourGame
+
+@enduml
