@@ -25,22 +25,23 @@ ConnectFourGame -> Timer: startTimer()
 activate Timer
 Timer -> TimerService: Attempt to start timer
 activate TimerService
-TimerService -> EventBus: Request timer
-activate EventBus
-EventBus -> EventBus: Authenticate
-activate EventBus
+TimerService ->> Authentication: Request timer
+activate Authentication
+Authentication -> Authentication: Authenticate
+activate Authentication
 alt flag := Authentication successful
     box "Server"
-        participant EventBus
+        participant Authentication
         create TimerThread
+        participant EventBus
     end box
-    EventBus -> TimerThread: Create thread
+    Authentication -> TimerThread: Create thread
     activate TimerThread
 end
-EventBus --> EventBus: flag
-deactivate EventBus
-EventBus --> TimerService: flag
-deactivate EventBus
+Authentication --> Authentication: flag
+deactivate Authentication
+Authentication -->> TimerService: flag
+deactivate Authentication
 TimerService --> Timer: flag
 deactivate TimerService
 Timer --> ConnectFourGame: flag := startTimer(-)
@@ -49,25 +50,34 @@ ConnectFourGame --> User: Game started or failed to start
 deactivate ConnectFourGame
 
 ' Event processing
-TimerThread -> EventBus: Notify timer is finished
+TimerThread ->> EventBus: Notify timer is finished
 deactivate TimerThread
+destroy TimerThread
 EventBus --> EventBus: Listen to events
 activate EventBus
 EventBus --> EventBus: Process Events
 alt Timer up
-    EventBus -> TimerService: End timer
+    EventBus ->> TimerService: End timer
     activate TimerService
     TimerService -> Timer: timeUp()
     activate Timer
+    alt Red ran out of time
+        Timer --> Timer: gameStatus := GameStatus.BLACK_WON
+    else
+        Timer --> Timer: gameStatus := GameStatus.RED_WON
+    end
     Timer -> ConnectFourGame: setGameStatus(gameStatus)
     activate ConnectFourGame
-    ConnectFourGame --> Timer: Red or black victory
     ConnectFourGame -> ConnectFourGame: endGame()
+    ConnectFourGame -->> User: A player wins
+    ConnectFourGame --> Timer
+    deactivate ConnectFourGame
 
     deactivate ConnectFourGame
-    Timer --> TimerService: Game ended
+    Timer --> TimerService: Timer ended
     deactivate Timer
-    TimerService --> EventBus: flag := success
+    TimerService -->> EventBus
+    deactivate TimerService
 end
 EventBus --> EventBus: Done processing events
 deactivate EventBus
