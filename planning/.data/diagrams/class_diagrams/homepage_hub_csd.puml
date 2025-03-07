@@ -1,7 +1,5 @@
 @startuml
 
-skinparam classAttributeIconSize 0
-
 class HomepageHubController {
     - settingsController: SettingsController
     - profileController: ProfileController
@@ -11,7 +9,6 @@ class HomepageHubController {
     - playerSearchController: PlayerSearchController
     - gameplayController: GameplayController
 
-    - HomepageHubController()  ' Private constructor
     + navigateToSettings(): void
     + navigateToProfile(): void
     + chooseGame(gameId: int): void
@@ -27,7 +24,6 @@ class HomepageHubController {
 class SettingsController {
     - preferences: Map<String, String>
 
-    - SettingsController()  ' Private constructor
     + updatePreferences(preferences: Map<String, String>): boolean
     + changePassword(oldPassword: String, newPassword: String): boolean
     + getPreferences(): Map<String, String>
@@ -58,7 +54,6 @@ class GameController {
 class LeaderboardController {
     - leaderboardEntries: List<LeaderboardEntry>
 
-    - LeaderboardController()  ' Private constructor
     + viewLeaderboard(): List<LeaderboardEntry>
     + getLeaderboardEntries(): List<LeaderboardEntry>
     + setLeaderboardEntries(entries: List<LeaderboardEntry>): void
