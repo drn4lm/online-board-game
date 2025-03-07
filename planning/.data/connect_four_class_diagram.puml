@@ -8,14 +8,14 @@ package "com.omg.connect_four"{
     - currentPlayer: Player
     - players: List<Player>
 
-    + getCurrentPlayer(): void
-    + setCurrentPlayer(player: Player): void
-    + getConnectFourBoard(): ConnectFourBoard
+    ~ getCurrentPlayer(): void
+    - setCurrentPlayer(player: Player): void
+    ~ getConnectFourBoard(): ConnectFourBoard
     + startGame(): void
-    + endGame(): void
-    + switchPlayer(): void
-    + getGameStatus(): GameStatus
-    + setGameStatus(: GameStatus): void
+    + endGame(): GameStatus
+    ~ switchPlayer(): void
+    - getGameStatus(): GameStatus
+    ~ setGameStatus(: GameStatus): void
     }
 
     class "Player"{
@@ -23,44 +23,44 @@ package "com.omg.connect_four"{
     - colour: CheckerColour
     - timer: Timer
 
-    + getName(): String
-    + getColour(): CheckerColour
-    + setColour(: CheckerColour): void
-    + setPlayerTimer(): void
-    + stopPlayerTimer(): void
-    + dropChecker(checker: Checker): void
-    + forfeitGame(): void
+    ~ getName(): String
+    ~ getColour(): CheckerColour
+    ~ setColour(: CheckerColour): void
+    ~ startPlayerTimer(): void
+    ~ stopPlayerTimer(): void
+    ~ dropChecker(checker: Checker): void
+    ~ forfeitGame(): void
     }
 
     class "Timer"{
 
-    + startTimer(): void
-    + stopTimer(): void
-    + timeUp(): void
+    ~ startTimer(): void
+    ~ stopTimer(): void
+    ~ timeUp(): void
     }
 
     class "Vector2" {
     - x: int
     - y: int
 
-    + getX(): int
-    + setX(x: int): void
-    + getY(): int
-    + setY(y: int): void
+    ~ getX(): int
+    ~ setX(x: int): void
+    ~ getY(): int
+    ~ setY(y: int): void
     }
 
 
     class "ConnectFourBoard"{
-    + checkValidColumn(column: int): bool
-    + checkWin(checker: Checker): bool
-    + checkDraw(): bool
-    + createBoard(): Cell[6][7]
+    ~ checkValidColumn(column: int): bool
+    ~ checkWin(checker: Checker): bool
+    ~ checkDraw(): bool
+    ~ createBoard(): Cell[6][7]
     }
 
     class "Cell"{
-    + setChecker(checker: Checker): void
-    + getChecker(): Checker
-    + checkEmptyCell(): bool
+    ~ setChecker(checker: Checker): void
+    ~ getChecker(): Checker
+    ~ checkEmptyCell(): bool
     }
 
     enum "CheckerColour"{
@@ -79,8 +79,8 @@ package "com.omg.connect_four"{
     - colour : CheckerColour
     - position : Vector2
 
-    + getColour(): CheckerColour
-    + setColour(: CheckerColour): void
+    ~ getColour(): CheckerColour
+    ~ setColour(: CheckerColour): void
     }
 
     "ConnectFourGame" *-- "Player"
