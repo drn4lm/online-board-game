@@ -115,6 +115,14 @@ Tic-Tac-Toe is a two player game played on a 3x3 grid. Each player takes turns p
 - The player assigned X moves first, followed by O. The players then take turns making moves.
 
 ### Implementation Measures:
+
+**Data Structures:**
+
+- Board: A 3x3 2D array representing the board.
+- Player: Stores player information (symbol: X/O).
+- GameState: Keeps track of whose turn it is, initialize with player that is assigned with X.
+
+
 **Functions Required:**
 - setBoard(board : Board) : Sets a new game board
 - setPlayers(players : List<Player>) : Sets the players for the game.
@@ -158,6 +166,14 @@ Connect 4 is a two player  game played on a 7x6 grid. Players take turns droppin
 - The Red player always moves first, followed by the Yellow player. The turns then alternate.
 
 ### Implementation Measures:
+
+**Data Structures:**
+
+- Grid: A 7x6 2D array representing the board.
+- Player: Stores player information (Red/Yellow).
+- GameState: Tracks turns and current status.
+
+
 **Functions Required:**
 - getConnectFourBoard(): Gets the game board.
 - setCurrentPlayer(player: Player): Sets the current player.
@@ -174,6 +190,7 @@ Connect 4 is a two player  game played on a 7x6 grid. Players take turns droppin
 **Functions Required:**
 - switchPlayer(): Changes the turn to the other player.
 - dropChecker(checker: Checker): Places a checker in a column.
+- isMoveValid(column: Integer): Ensures the selected column is not full.
 
 ### 4. Win Conditions:
 - **Horizontal Win:** A player wins if four of their checkers are in a row together.
