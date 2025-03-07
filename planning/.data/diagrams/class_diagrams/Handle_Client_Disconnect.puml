@@ -1,0 +1,22 @@
+@startuml
+actor "Player" as P
+
+rectangle "Handle Client Disconnect" {
+    usecase "Handle Client Disconnect" as HCD
+}
+
+P --> HCD
+
+rectangle "System" {
+    usecase "Detect Disconnection" as DD
+    usecase "Update Client List" as UCL
+    usecase "Notify Other Clients" as NOC
+    usecase "Log Error if Undetected" as LEU
+
+    HCD --> DD
+    DD --> UCL
+    DD --> NOC : If notification is needed
+    DD --> LEU : If detection fails
+}
+
+@enduml
