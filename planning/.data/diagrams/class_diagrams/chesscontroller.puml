@@ -1,5 +1,5 @@
 @startuml
-package com.omg.gui {
+package com.omg.chess {
 
     enum PieceType {
        KING
@@ -54,7 +54,7 @@ package com.omg.gui {
     class LobbyController {
        + goToHomePage(): void
        + challengeAPlayer(event: ActionEvent): void
-       + startConnectFour(event: ActionEvent): void
+       + startChess(event: ActionEvent): void
        + displayLeaderboard(event: ActionEvent): void
    }
 
@@ -63,9 +63,6 @@ package com.omg.gui {
     + handleChatSend(): void
    }
 
-    Player <|-- HumanPlayer
-    Cell  *-- Piece
-    Move  *-- Piece
     ChessController *--> ChatController
 
 
