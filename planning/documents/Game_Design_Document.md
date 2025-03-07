@@ -36,7 +36,7 @@ Chess is a two player board game played on a 8x8 board of alternating black and 
 - startTimer(): Initializes both players timers to specified game time.
 
 
-### 2. Game  Flow:
+### 3. Game  Flow:
 - A player selects a piece to move. There is a timer implemented to move a piece. A player must move a piece within that span of time.
 - The system checks whether the move is valid according to chess rules.
 - If it's valid, the move is executed. Otherwise, the piece will not move to the selected square.
@@ -58,7 +58,7 @@ Chess is a two player board game played on a 8x8 board of alternating black and 
 - doMove(): Executes the move if valid.
 - removePiece(piece): If move is valid, removes a piece and adds it to the player’s captured list.
 
-### 3. Special Moves:
+### 4. Special Moves:
 **Castling:** The only move where two pieces, the king and rook, move at the same time.The king moves two squares towards the rook, and the rook moves to the other side of the king, landing in the adjacent square. Castling is only legal if all the following conditions are met:
 - The king and the rook involved have not moved previously in the game.
 - There are no pieces between the king and the rook.
@@ -84,7 +84,7 @@ Chess is a two player board game played on a 8x8 board of alternating black and 
 
 - pawnPromotion(pawn, PieceType): Promotes a pawn upon reaching the last rank, replacing with selected piece type.
 
-### 4. Game End Conditions:
+### 5. Game End Conditions:
 - **Checkmate:** The opposing king is in checkmate and has no legal moves.
 - **Stalemate:** The player to move has no legal moves and the king is not in checkmate.
 - **Draw:** The game ends in a draw due to threefold repetition, 50-move rule, or if a draw is proposed and agreed upon.
@@ -109,7 +109,7 @@ Chess is a two player board game played on a 8x8 board of alternating black and 
 ### 1. Game Overview
 Tic-Tac-Toe is a two player game played on a 3x3 grid. Each player takes turns placing their symbol (**X** or **O**) in an empty cell. The objective is to form a row, column, or diagonal of three matching symbols (either X or O) before the opponent. If all spaces are filled without a winner, the game ends in a draw.
 
-### 1. Game Initialization:
+### 2. Game Initialization:
 - Players are assigned either X or O.
 - The 3x3 grid is displayed with all spaces empty.
 - The player assigned X moves first, followed by O. The players then take turns making moves.
@@ -119,7 +119,7 @@ Tic-Tac-Toe is a two player game played on a 3x3 grid. Each player takes turns p
 - setBoard(board : Board) : Sets a new game board
 - setPlayers(players : List<Player>) : Sets the players for the game.
 
-### 2. Game Flow:
+### 3. Game Flow:
 - A player selects an empty cell on the board to place their symbol.
 - The system checks whether the move is valid, by checking if the cell is empty.
 - If valid, the symbol is placed in the selected cell. Otherwise, the player must choose another cell.
@@ -131,12 +131,12 @@ Tic-Tac-Toe is a two player game played on a 3x3 grid. Each player takes turns p
 - makeMove(board : Board) : Places the current player's symbol (X or O) on the board.
 - switchPlayer() : Switches the turn to the other player.
 
-### 3. Win Conditions:
+### 4. Win Conditions:
 - **Row Win:** A player wins if they place three of their symbols in a single row.
 - **Column Win:** A player wins if they place three of their symbols in a single column.
 - **Diagonal Win:** A player wins if they place three of their symbols diagonally from top left to bottom right or top right to bottom left.
 
-### 4. Game End Conditions:
+### 5. Game End Conditions:
 - **Win:** A player wins if they satisfy one of the three win conditions.
 - **Draw:** If all cells are filled and no player has won, the game ends in a draw.
 - **Player Forfeits:** A player loses if they choose to quit before the game ends.
@@ -152,7 +152,7 @@ Tic-Tac-Toe is a two player game played on a 3x3 grid. Each player takes turns p
 ### 1. Game Overview
 Connect 4 is a two player  game played on a 7x6 grid. Players take turns dropping their colored checkers (red and yellow) into one of the seven columns. The checkers stack on top of each other, filling the lowest available space in the chosen column. The objective is to connect four of one’s players checker in a row, column, or diagonal before the opponent does.
 
-### 1. Game Initialization:
+### 2. Game Initialization:
 - Players are assigned a color of either Red or Yellow.
 - The empty 7x6 grid is displayed.
 - The Red player always moves first, followed by the Yellow player. The turns then alternate.
@@ -163,7 +163,7 @@ Connect 4 is a two player  game played on a 7x6 grid. Players take turns droppin
 - setCurrentPlayer(player: Player): Sets the current player.
 - getCurrentPlayer(): Gets the player whose turn it is.
 
-### 2. Game Flow:
+### 3. Game Flow:
 - A player selects a column to drop their checker.
 - The system checks if the column to drop in is valid, in other words not full.
 - If valid, the checker falls into the lowest available row in that column.
@@ -175,12 +175,12 @@ Connect 4 is a two player  game played on a 7x6 grid. Players take turns droppin
 - switchPlayer(): Changes the turn to the other player.
 - dropChecker(checker: Checker): Places a checker in a column.
 
-### 3. Win Conditions:
+### 4. Win Conditions:
 - **Horizontal Win:** A player wins if four of their checkers are in a row together.
 - **Vertical Win:** A player wins if four of their checkers are in a column together.
 - **Diagonal Win:** A player wins if four of their checkers are in a diagonal. So either from top left to bottom right or top right to bottom left.
 
-### 4. Game End Conditions:
+### 5. Game End Conditions:
 - **Win:** The game ends when a player accomplishes one of the three win conditions.
 - **Draw:** If all columns are filled and no player has won, the game ends in a draw.
 - **Player Forfeits:** A player loses if they choose to quit before the game ends.
