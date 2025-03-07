@@ -12,11 +12,11 @@ rectangle "System" {
     usecase "Update Client List" as UCL
     usecase "Notify Other Clients" as NOC
     usecase "Log Error if Undetected" as LEU
-
-    HCD --> DD
-    DD --> UCL
-    DD --> NOC : If notification is needed
-    DD --> LEU : If detection fails
 }
+
+HCD --> DD
+DD --> UCL
+DD --|> NOC : <<include>>
+DD --|> LEU : <<exception>>
 
 @enduml

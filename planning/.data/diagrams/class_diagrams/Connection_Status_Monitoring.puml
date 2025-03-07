@@ -9,8 +9,8 @@ rectangle "Server Monitoring System" {
 }
 
 Admin --> CSM
-CSM --> RCS
-RCS --> DCS
-RCS --> HE : <<exception>>
+CSM --|> RCS
+RCS --|> DCS
+RCS --|> HE : <<exception>>
 
 @enduml
