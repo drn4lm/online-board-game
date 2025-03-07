@@ -12,7 +12,6 @@ class HomepageHubController {
     - gameplayController: GameplayController
 
     - HomepageHubController()  ' Private constructor
-    + static getInstance(): HomepageHubController
     + navigateToSettings(): void
     + navigateToProfile(): void
     + chooseGame(gameId: int): void
@@ -29,7 +28,6 @@ class SettingsController {
     - preferences: Map<String, String>
 
     - SettingsController()  ' Private constructor
-    + static getInstance(): SettingsController
     + updatePreferences(preferences: Map<String, String>): boolean
     + changePassword(oldPassword: String, newPassword: String): boolean
     + getPreferences(): Map<String, String>
@@ -61,7 +59,6 @@ class LeaderboardController {
     - leaderboardEntries: List<LeaderboardEntry>
 
     - LeaderboardController()  ' Private constructor
-    + static getInstance(): LeaderboardController
     + viewLeaderboard(): List<LeaderboardEntry>
     + getLeaderboardEntries(): List<LeaderboardEntry>
     + setLeaderboardEntries(entries: List<LeaderboardEntry>): void
