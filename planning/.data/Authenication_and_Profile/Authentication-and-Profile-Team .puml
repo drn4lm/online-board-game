@@ -1,0 +1,52 @@
+@startuml UserManagement
+
+package "com.omg.UserManagement"{
+
+class User {
+- username: String
+- passwordHash: String
+- email: String
++ getUsername(): String
++ getPasswordHash(): String
++ getEmail(): String
++ setUsername(username: String): void
++ setPassword(password: String): void
++ setEmail(email: String): void
+}
+
+class AccountService {
++ register(username: String, password: String): void
++ login(username: String, password: String): boolean
++ logout(username: String): void
++ changePassword(username: String, oldPassword: String, newPassword: String): boolean
++ resetPassword(username: String, newPassword: String): boolean
+}
+
+class ProfileService {
++ getProfile(username: String): User
++ updateProfile(username: String, updates: Map<String, Object>): void
++ deleteProfile(username: String): void
+}
+
+class AuthenticationService {
++ hashPassword(password: String): String
++ validateUser(username: String, password: String): boolean
++ generateToken(username: String): String
+}
+
+class UserDatabase {
++ findByUsername(username: String): User
++ save(user: User): void
++ update(user: User): void
+}
+
+UserDatabase --> User
+AccountService --> User
+AccountService --> UserDatabase
+AccountService --> AuthenticationService
+ProfileService --> User
+AuthenticationService --> User
+ProfileService --> UserDatabase
+
+}
+@enduml
