@@ -4,40 +4,56 @@ package "com.omg.connect_four"{
 
     class "ConnectFourGame"{
     - gameStatus: GameStatus
-    + connectFourBoard: ConnectFourBoard
-    + currentPlayer: Player
-    + players: Player[2]
+    - connectFourBoard: ConnectFourBoard
+    - currentPlayer: Player
+    - players: List<Player>
 
-    + setPlayer(player: Player): void
+    + getCurrentPlayer(): void
+    + setCurrentPlayer(player: Player): void
+    + getConnectFourBoard(): ConnectFourBoard
     + startGame(): void
     + endGame(): void
     + switchPlayer(): void
     + getGameStatus(): GameStatus
+    + setGameStatus(: GameStatus): void
     }
 
     class "Player"{
-    + name: String
-    + colour: CheckerColour
-    + timer: Timer
+    - name: String
+    - colour: CheckerColour
+    - timer: Timer
 
+    + getName(): String
+    + getColour(): CheckerColour
+    + setColour(: CheckerColour): void
+    + setPlayerTimer(): void
+    + stopPlayerTimer(): void
     + dropChecker(checker: Checker): void
-    + forfeit(): void
+    + forfeitGame(): void
     }
 
     class "Timer"{
+
     + startTimer(): void
+    + stopTimer(): void
     + timeUp(): void
     }
 
-    class "Position" {
-    + x: int
-    + y: int
+    class "Vector2" {
+    - x: int
+    - y: int
+
+    + getX(): int
+    + setX(x: int): void
+    + getY(): int
+    + setY(y: int): void
     }
+
 
     class "ConnectFourBoard"{
     + checkValidColumn(column: int): bool
-    + checkForConnectFour(checker: Checker): bool
-    + checkFullBoard(): bool
+    + checkWin(checker: Checker): bool
+    + checkDraw(): bool
     + createBoard(): Cell[6][7]
     }
 
@@ -60,8 +76,11 @@ package "com.omg.connect_four"{
     }
 
     class "Checker"{
-    + colour : CheckerColour
-    + position : Position
+    - colour : CheckerColour
+    - position : Vector2
+
+    + getColour(): CheckerColour
+    + setColour(: CheckerColour): void
     }
 
     "ConnectFourGame" *-- "Player"
@@ -71,9 +90,10 @@ package "com.omg.connect_four"{
     "Player" --> "CheckerColour"
     "Player" ..> "Checker"
     "ConnectFourBoard" *-- Cell
+    "ConnectFourBoard" .> Checker
     "Cell" ..> "Checker"
     "Checker" --> "CheckerColour"
-    "Checker" --> "Position"
+    "Checker" --> "Vector2"
 
 }
 
