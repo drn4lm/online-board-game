@@ -59,6 +59,9 @@ The diagrams are numbered in order of the team they are made by.
 
 Holds all documents pertaining to project planning.
 
+project_planning.pdf: Outlines the general plan of our project, and the work of each team.
+project_timeline.pdf: Outlines the rough timeline for our project.
+
 - `planning/documents/miscellaneous_documents`
   - game_design_document.md: A document outlining the functions and implementation plans for the following games: Chess, Tic-tac-toe, and Connect 4
 - `planning/documents/use_cases`
