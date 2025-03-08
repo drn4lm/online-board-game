@@ -1,0 +1,44 @@
+@startuml
+
+actor Player
+actor System
+
+rectangle "TicTacToe System" {
+    usecase "Make a Move" as UC1
+    usecase "Check Winner" as UC2
+    usecase "Reset Board" as UC3
+    usecase "Update Board" as UC4
+    usecase "Initialize Game" as UC5
+    usecase "Join Game Lobby" as UC6
+    usecase "Send Chat Message" as UC7
+    usecase "Challenge a Player" as UC8
+    usecase "Start TicTacToe Game" as UC9
+    usecase "Display Game Result" as UC10
+}
+
+Player --> UC1
+UC1 --> System
+System --> UC2 : <<include>>
+System --> UC3 : <<include>>
+System --> UC4 : <<include>>
+System --> UC5 : <<include>>
+
+Player --> UC6
+UC6 --> System
+
+Player --> UC7
+UC7 --> System
+
+Player --> UC8
+UC8 --> System
+
+Player --> UC9
+UC9 --> System
+
+System --> UC10
+UC10 --> Player
+
+UC9 .> UC6 : <<extends>>
+UC8 .> UC6 : <<extends>>
+
+@enduml
