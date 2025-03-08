@@ -1,0 +1,61 @@
+@startuml
+title Authentication and Profile Sequence Diagram
+
+actor User
+
+participant "AccountService" as AS
+participant "AuthenticationService" as Auth
+participant "UserDatabase" as DB
+participant "ProfileService" as PS
+participant "User" as U
+
+
+User -> AS: register(username, password)
+activate AS
+AS -> Auth: hashPassword(password)
+activate Auth
+Auth -> AS: return hashedPassword
+deactivate Auth
+AS -> DB: save(User)
+activate DB
+DB -> AS: return success
+deactivate DB
+AS -> User: Registration successful
+deactivate AS
+
+User -> AS: login(username, password)
+activate AS
+AS -> DB: findByUsername(username)
+activate DB
+DB -> AS: return User
+deactivate DB
+AS -> Auth: validateUser(username, password)
+activate Auth
+Auth -> AS: return validation result
+deactivate Auth
+AS -> User: Login success/failure
+deactivate AS
+
+User -> PS: getProfile(username)
+activate PS
+PS -> DB: findByUsername(username)
+activate DB
+DB -> PS: return User
+deactivate DB
+PS -> User: return User profile
+deactivate PS
+
+User -> AS: resetPassword(username, newPassword)
+activate AS
+AS -> Auth: hashPassword(newPassword)
+activate Auth
+Auth -> AS: return hashedPassword
+deactivate Auth
+AS -> DB: update(User)
+activate DB
+DB -> AS: return success
+deactivate DB
+AS -> User: Password reset successful
+deactivate AS
+
+@enduml
