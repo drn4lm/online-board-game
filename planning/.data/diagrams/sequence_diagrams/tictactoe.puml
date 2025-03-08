@@ -103,10 +103,10 @@ else
     else
         Game -> Board: isFull()
         activate Board
-        Board --> Game: isFull := isFull(-)
+        Board --> Game: full := isFull(-)
         deactivate Board
         
-        alt isFull
+        alt full
             Game -> Game: setState(GameState.DRAW)
             activate Game
             Game --> Game: setState(-)
@@ -187,10 +187,10 @@ else
         else
             Game -> Board: isFull()
             activate Board
-            Board --> Game: isFull := isFull(-)
+            Board --> Game: full := isFull(-)
             deactivate Board
             
-            alt isFull
+            alt full
                 Game -> Game: setState(GameState.DRAW)
                 activate Game
                 Game --> Game: setState(-)
