@@ -63,23 +63,18 @@ package com {
         + getPlayers(): List<Player>
       }
 
-      ' Relationships between classes
-      ' Composition. Cannot exist without the whole
-      ' PlayerQueue *-- "1..*" Player: contains
-      
-      ' Aggregation. This part can exist independently of the whole
-      ' Match o-- Player: involves
-      ' PrivateRoom o-- Player: contains
+      PlayerQueue *-- Player: contains
 
-      ' Dependency. One class depends on another
-      ' CreateMatch --> Player: uses
-      ' CreateMatch -> Match: creates
-      ' PrivateRoom ..> GameType: uses
+      Match o-- Player: involves
+      PrivateRoom o-- Player: involves
 
-      ' Association. A general relationship between classes
-      ' Player -- Match: has played
-      ' Player -- GameType: rates for
-      ' Match -- GameType: type of
+      CreateMatch --> Player: uses
+      CreateMatch -> Match: creates
+      PrivateRoom ..> GameType: uses
+
+      Player -- Match: has played
+      Player -- GameType: rates for
+      Match -- GameType: type of
     }
   }
 }
