@@ -44,38 +44,9 @@ deactivate Timer
 ConnectFourGame -->> User: Game started
 deactivate ConnectFourGame
 
-' Event processing
 TimerThread ->> EventBus: Notify timer is finished
 deactivate TimerThread
 destroy TimerThread
-EventBus --> EventBus: Listen to events
-activate EventBus
-EventBus -> EventBus: Process Events
-activate EventBus
-opt Timer up
-    EventBus ->> Timer: timeUp()
-    activate Timer
-    alt Red ran out of time
-        Timer --> Timer: gameStatus := GameStatus.BLACK_WON
-    else
-        Timer --> Timer: gameStatus := GameStatus.RED_WON
-    end
-    Timer -> ConnectFourGame: setGameStatus(gameStatus)
-    activate ConnectFourGame
-    ConnectFourGame --> Timer
-    deactivate ConnectFourGame
-    Timer -> ConnectFourGame: endGame()
-    activate ConnectFourGame
-    ConnectFourGame -->> User: Game ended, a player won
-    ConnectFourGame --> Timer: gameStatus := endGame(-)
-    deactivate ConnectFourGame
-
-    deactivate ConnectFourGame
-    Timer --> EventBus: Timer ended
-    deactivate Timer
-end
-EventBus --> EventBus: Done processing events
-deactivate EventBus
 
 User ->> Player: dropChecker(checker)
 activate Player
@@ -186,5 +157,37 @@ ConnectFourGame -->> User: Game ended, a player won
 ConnectFourGame --> Player: gameStatus := endGame(-)
 deactivate ConnectFourGame
 deactivate Player
+
+' Event processing
+EventBus --> EventBus: Listen to events
+activate EventBus
+EventBus -> EventBus: Process Events
+activate EventBus
+opt Timer up
+    EventBus ->> Timer: timeUp()
+    activate Timer
+    alt Red ran out of time
+        Timer --> Timer: gameStatus := GameStatus.BLACK_WON
+    else
+        Timer --> Timer: gameStatus := GameStatus.RED_WON
+    end
+    Timer -> ConnectFourGame: setGameStatus(gameStatus)
+    activate ConnectFourGame
+    ConnectFourGame --> Timer
+    deactivate ConnectFourGame
+    Timer -> ConnectFourGame: endGame()
+    activate ConnectFourGame
+    ConnectFourGame -->> User: Game ended, a player won
+    ConnectFourGame --> Timer: gameStatus := endGame(-)
+    deactivate ConnectFourGame
+
+    deactivate ConnectFourGame
+    Timer --> EventBus: Timer ended
+    deactivate Timer
+end
+EventBus --> EventBus: Done processing events
+deactivate EventBus
+EventBus --> EventBus: Wait
+deactivate EventBus
 
 @enduml
