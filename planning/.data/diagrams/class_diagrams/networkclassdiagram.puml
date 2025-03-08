@@ -1,7 +1,7 @@
 @startuml
 
-package diagrams {
-    package class_diagrams {
+package com {
+    package omg {
         package network {
 
             class GameClient {
@@ -17,25 +17,23 @@ package diagrams {
             }
 
             class NetworkUtilities {
-                - errorMessage: List<String>
-                - defaultPort: int
-                + sendMessage(Socket socket, String message): type
+                + sendMessage(Socket socket, String message): Result
                 + recieveMessage(Socket socket): message?
-                + handleError(Exception e): type
+                + handleError(Exception e): Result
             }
 
             class ClientHandler {
-                - m_socket: Socket
-                - clientId: String
+                - m_Socket: Socket
+                - m_sClientId: String
                 + run(): void
             }
 
             class GameSession {
                 - isActive: boolean
                 - moves: List<String>
-                + startSession(): type
-                + endSession(): type
-                + broadcastMove(): type
+                + startSession(): Result
+                + endSession(): Result
+                + broadcastMove(): Result
             }
 
             class GameServer {
@@ -48,9 +46,8 @@ package diagrams {
                 + initializeServerSocket(): Result
                 + shutdownServerSocket(): void
                 + runServer(): void
-                + yieldTimeSlice():
+                + yieldTimeSlice(): void
             }
-
 
             GameServer --|> GameSession
             GameServer --|> ClientHandler
