@@ -1,0 +1,68 @@
+@startuml
+
+group "sd makeMove"
+
+participant "Move" as M
+participant "Player" as P
+participant "Chess Piece" as CP
+
+-> M: makeMove()
+
+activate M
+M -> P: setPiece(ChessPiece)
+activate P
+P -> P: getPieces()
+activate P
+P --> P: getPieces(-)
+deactivate P
+P--> M: setPiece(-)
+deactivate P
+M -> M: setFromSquare(Vector2)
+activate M
+M -> CP: getPosition()
+activate CP
+CP --> M: getPosition(-)
+deactivate CP
+M --> M: setFromSquare(-)
+deactivate M
+M -> M: setToSquare(Vector2)
+activate M
+M --> M: setToSquare(-)
+deactivate M
+M -> M: isValidMove(Direction, int)
+activate M
+M -> M: getPiece()
+activate M
+M --> M: getPiece(-)
+deactivate M
+M -> CP: validMove(Direction, int)
+activate CP
+CP -> CP: getType()
+activate CP
+CP --> CP: getType(-)
+deactivate CP
+CP --> M: validMove(-)
+deactivate CP
+M --> M: isValidMove(-)
+deactivate M
+M -> M: DoMove(ChessBoard)
+activate M
+M -> M: getPiece()
+activate M
+M --> M: getPiece(-)
+deactivate M
+M -> CP: Move(Direction, int)
+activate CP
+CP -> CP: setPosition(Vector2)
+activate CP
+CP --> CP: setPosition(-)
+deactivate CP
+CP --> M: Move(-)
+deactivate CP
+M --> M: DoMove(-)
+deactivate M
+<-- M: MakeMove(-)
+deactivate M
+deactivate P
+end
+@enduml
