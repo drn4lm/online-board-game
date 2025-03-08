@@ -1,0 +1,93 @@
+@startuml
+package com.omg.tictactoe {
+
+    enum Marker {
+       X
+       O
+       EMPTY
+    }
+
+    enum GameState {
+       IN_PROGRESS
+       X_WINS
+       O_WINS
+       DRAW
+    }
+
+    abstract class Player {
+       - name : String
+       - marker : Marker
+
+       + getName() : String
+       + setName(name : String) : void
+       + getMarker() : Marker
+       + setMarker(marker : Marker) : void
+       + makeMove(board : Board) : Move
+    }
+
+    class HumanPlayer {
+       + makeMove(board : Board) : Move
+    }
+
+    class AIPlayer {
+       + makeMove(board : Board) : Move
+    }
+
+    class Game {
+       - board : Board
+       - players : List<Player>
+       - currentPlayer : Player
+       - state : GameState
+
+       + getBoard() : Board
+       + setBoard(board : Board) : void
+       + getPlayers() : List<Player>
+       + setPlayers(players : List<Player>) : void
+       + getCurrentPlayer() : Player
+       + setCurrentPlayer(player : Player) : void
+       + getState() : GameState
+       + setState(state : GameState) : void
+
+       + start() : void
+       + playTurn() : void
+       + switchPlayer() : void
+       + checkGameOver() : boolean
+    }
+
+    class Board {
+       - cells : Cell[][]
+
+       + getCells() : Cell[][]
+       + setCells(cells : Cell[][]) : void
+       + display() : void
+       + markCell(move : Move) : boolean
+       + checkWin(marker : Marker) : boolean
+       + isFull() : boolean
+    }
+
+    class Cell {
+       - marker : Marker
+
+       + getMarker() : Marker
+       + setMarker(marker : Marker) : void
+       + isEmpty() : boolean
+    }
+
+    class Move {
+       - row : int
+       - col : int
+       - marker : Marker
+
+       + getRow() : int
+       + setRow(row : int) : void
+       + getCol() : int
+       + setCol(col : int) : void
+       + getMarker() : Marker
+       + setMarker(marker : Marker) : void
+    }
+
+    Player <|-- HumanPlayer
+    Player <|-- AIPlayer
+
+}
+@enduml
