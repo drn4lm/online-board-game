@@ -14,3 +14,60 @@
   \item[] Theophilus Eriata | \textbf{UCID}: \texttt{30186476}
 \end{itemize}
 \end{comment}
+
+\section{Introduction}
+Competitive gameplay and a sense of progression are critical to player engagement in our game. Two key components that facilitate these experiences are the \textit{leaderboard} and the \textit{matchmaking} system. In this document, we present a relaxed discussion of our plans that balances considerations for both fairness and user experience without delving into overly technical details.
+
+\section{The Leaderboard System}
+The leaderboard serves as a visible metric of player achievement and progression. Our planning focuses on a few primary areas:
+
+\subsection{Key Objectives}
+\begin{itemize}
+    \item \textbf{Recognize Achievement:} The leaderboard aggregates essential performance data such as wins, losses, win rate, best win streak, and other relevant statistics sourced from each player's game history.
+    \item \textbf{Encourage Competition:} By ranking players based on well-thought-out performance metrics, we aim to create an environment that motivates players to improve their skills.
+    \item \textbf{Multiple Perspectives:} We plan to support several leaderboard views—global, regional, and friends-only—to increase social engagement and promote fair competition.
+\end{itemize}
+
+\subsection{Design Considerations}
+\begin{itemize}
+    \item \textbf{Ranking Algorithms:} We will adopt ranking systems that fairly reflect player skill. Established methods such as ELO or TrueSkill offer a good starting point, but our design remains flexible to integrate custom metrics as the game evolves.
+    \item \textbf{Data Aggregation:} Player statistics will be continuously aggregated from game sessions. The system must ensure that updates are efficient yet accurate, striking a balance between real-time feedback and system load.
+    \item \textbf{Cheat Prevention:} Maintaining the integrity of the leaderboard is essential. This involves both validating game outcomes and implementing measures to deter and detect manipulation.
+\end{itemize}
+
+\section{The Matchmaking System}
+Matchmaking is at the heart of providing an enjoyable and balanced game experience. Our approach centers on pairing players in a way that is both fair and conducive to competitive matches.
+
+\subsection{Core Objectives}
+\begin{itemize}
+    \item \textbf{Balanced and Fair Play:} Players should face opponents of similar skill levels. Our matchmaking system will leverage performance ratings—potentially using the same algorithms behind the leaderboard—to ensure well-matched games.
+    \item \textbf{Optimized Experience:} In addition to skill, factors such as geographical region and network latency will be taken into account. This ensures that matches are not only balanced in terms of player ability but also in terms of connection quality.
+    \item \textbf{Dynamic Matching:} Matchmaking must accommodate real-time player availability. We plan to implement iterative matching algorithms, which gradually broaden the criteria if immediate matches aren’t found, thereby reducing wait times.
+\end{itemize}
+
+\subsection{Design Considerations}
+\begin{itemize}
+    \item \textbf{Composite Match Score:} A scoring system that mixes performance data with latency and regional factors will be used. This composite score helps in determining the best potential match.
+    \item \textbf{Adaptive Criteria:} As more data is gathered from active sessions, the system should adapt. For example, if certain regions regularly experience high latency when paired, the criteria could be adjusted to create smoother matches.
+    \item \textbf{Feedback Loop with Leaderboard:} The matchmaking outcomes directly affect leaderboard standings, and vice versa. A well-balanced matchmaking system ensures that leaderboard rankings reflect true skill, while competitive matches further refine rating accuracy.
+\end{itemize}
+
+\section{Integration and Future Directions}
+\subsection{Synergy Between Systems}
+Both the leaderboard and matchmaking systems are closely intertwined. While fair matchmaking ensures that the results recorded on the leaderboard are genuine reflections of skill, a dynamic leaderboard provides real-time feedback that may inform refinements in the matchmaking algorithms.
+
+\subsection{Next Steps}
+\begin{itemize}
+    \item Future iterations might employ machine learning techniques to dynamically adjust matchmaking parameters based on historical performance, wait times, and user feedback.
+    \item Continuous integration of feedback from players will be essential. This may include allowing users to report perceived imbalances or suggesting improvements in ranking criteria.
+    \item We may consider extending the leaderboard to include social features—such as friendship challenges or regional tournaments—could further enhance the community experience.
+\end{itemize}
+
+\section{Conclusion}
+Our planning for the leaderboard and matchmaking systems prioritizes fairness, competitiveness, and user engagement. Player performance and experience drives us to create ecosystems in which competitive play drives continual improvement. As we refine these systems over time, their integration will ensure that the game remains both challenging and rewarding for players of all skill levels.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{leaderboard_class_structure_diagram}
+  \caption{\textit{Class structure diagram for the leaderboard information used in matchmaking decision.}}\label{fig:tictactoe_class_diagram}
+\end{figure}

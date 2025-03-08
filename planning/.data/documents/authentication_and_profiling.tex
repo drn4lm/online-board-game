@@ -12,3 +12,68 @@
   \item[] Zunaira Bhatti | \textbf{UCID}: \texttt{30214048}
 \end{itemize}
 \end{comment}
+
+\section{Introduction}
+
+We require robust authentication and comprehensive user profile management, which are required for delivering a secure, personalized, and engaging gaming experience. This document outlines our plans in a relaxed, intuitive manner. We describe our ideas for authenticating users and managing profile information without diving into low-level implementation details. The focus is on how these components interact within the overall system and serve the needs of the players.
+
+\section{User Profile Formulation}
+At the core of our profile management is the \textbf{Profile} entity, which encapsulates both personal and gameplay information. The primary attributes planned for a user profile include:
+
+\begin{itemize}
+    \item \textbf{Name:} A human-readable designation.
+    \item \textbf{Username:} A unique identifier chosen by the user.
+    \item \textbf{Password Hash:} A securely stored hash of the user’s password.
+    \item \textbf{Email:} For communication, password recovery, and notifications.
+    \item \textbf{Region:} To tailor game experience based on geographic location.
+    \item \textbf{Game Statistics:} A mapping for each game the user plays, capturing stats such as wins, losses, draws, win rate, average moves per game, and best win streak.
+\end{itemize}
+
+We envision an inner structure (think of it as a nested module) handling game-specific statistics. This substructure, referred to as \emph{GameStats}, is designed to dynamically track performance metrics and can readily be expanded to include other metrics as our game evolves. For example, once we consider social features like friendships, a list of friend identifiers could also be part of the profile.
+
+\section{Authentication Planning}
+The authentication process is designed with both security and ease of use in mind. The essential ideas include:
+
+\subsection*{Registration}
+\begin{itemize}
+    \item During registration, a user supplies a username and a password. However, instead of storing the password in plain text, we compute a cryptographic hash. This hashed representation is what gets stored, ensuring that even if data is compromised, user passwords remain protected.
+    \item Along with account credentials, a new \textbf{Profile} is created. The profile is initialized with the standard attributes (name, email, region, etc.) and an empty set of game statistics.
+\end{itemize}
+
+\subsection*{Login and Session Management}
+\begin{itemize}
+    \item When a user attempts to log in, the password provided is hashed again. This new hash is compared with the stored hash. If they match, the credentials are confirmed.
+    \item Upon successful login, the system generates an authentication token. This token acts as a digital passport, granting the user access to protected resources and maintaining their session.
+\end{itemize}
+
+\subsection*{Service Layers}
+Our design divides responsibilities among several service layers:
+\begin{description}
+    \item[Account Service:] Focuses on handling registration and login. It manages the transition from anonymous to authenticated states.
+    \item[Profile Service:] Responsible for retrieving and updating user profiles. It abstracts the underlying database, allowing other components to interact with profile data seamlessly.
+    \item[Authentication Service:] Provides core functions such as hashing passwords, validating credentials, and generating session tokens.
+    \item[User Database:] Acts as the repository where user credentials and profiles are securely stored and managed.
+\end{description}
+
+\section{Planning for Future Enhancements}
+Even at this stage, flexibility is key. As we continue refining our system, several extensions are envisioned:
+\begin{itemize}
+    \item Future versions could allow users to personalize their profiles further by including avatars, bios, or social links.
+    \item A field associating usernames or identifiers for friends could be added to support in-game social features such as friend requests and messaging.
+    \item Users might be given options to control the visibility of their personal or performance data.
+\end{itemize}
+
+\section{Conclusion}
+The outlined planning for authentication and profile management sets the foundation for a secure, adaptable, and user-centric system. The roles of each of-registration, login, profile formulation, and session management—is meant to give a more directed view on how we can build a platform with more personalized, engaging interactions.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{authentication_and_profile_relaxed_interaction}
+  \caption{\textit{Class structure diagram that illustrates the included services and player profile interaction.}}\label{fig:tictactoe_class_diagram}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\textwidth]{authentication_and_profile_detailed_interaction}
+  \caption{\textit{Class structure diagram that illustrates a more detailed player profile structure.}}\label{fig:tictactoe_class_diagram}
+\end{figure}
