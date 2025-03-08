@@ -1,0 +1,100 @@
+@startuml
+
+package "com.omg.connect_four"{
+
+    class "ConnectFourGame"{
+    - gameStatus: GameStatus
+    - connectFourBoard: ConnectFourBoard
+    - currentPlayer: Player
+    - players: List<Player>
+
+    ~ getCurrentPlayer(): void
+    - setCurrentPlayer(player: Player): void
+    ~ getConnectFourBoard(): ConnectFourBoard
+    + startGame(): void
+    + endGame(): GameStatus
+    ~ switchPlayer(): void
+    - getGameStatus(): GameStatus
+    ~ setGameStatus(: GameStatus): void
+    }
+
+    class "Player"{
+    - name: String
+    - colour: CheckerColour
+    - timer: Timer
+
+    ~ getName(): String
+    ~ getColour(): CheckerColour
+    ~ setColour(: CheckerColour): void
+    ~ startPlayerTimer(): void
+    ~ stopPlayerTimer(): void
+    ~ dropChecker(checker: Checker): void
+    ~ forfeitGame(): void
+    }
+
+    class "Timer"{
+
+    ~ startTimer(): void
+    ~ stopTimer(): void
+    ~ timeUp(): void
+    }
+
+    class "Vector2" {
+    - x: int
+    - y: int
+
+    ~ getX(): int
+    ~ setX(x: int): void
+    ~ getY(): int
+    ~ setY(y: int): void
+    }
+
+
+    class "ConnectFourBoard"{
+    ~ checkValidColumn(column: int): bool
+    ~ checkWin(checker: Checker): bool
+    ~ checkDraw(): bool
+    ~ createBoard(): Cell[6][7]
+    }
+
+    class "Cell"{
+    ~ setChecker(checker: Checker): void
+    ~ getChecker(): Checker
+    ~ checkEmptyCell(): bool
+    }
+
+    enum "CheckerColour"{
+    BLACK
+    RED
+    }
+
+    enum "GameStatus" {
+    IN_PROGRESS
+    RED_WON
+    BLACK_WON
+    DRAW
+    }
+
+    class "Checker"{
+    - colour : CheckerColour
+    - position : Vector2
+
+    ~ getColour(): CheckerColour
+    ~ setColour(: CheckerColour): void
+    }
+
+    "ConnectFourGame" *-- "Player"
+    "ConnectFourGame" *-- "ConnectFourBoard"
+    "ConnectFourGame" --> "GameStatus"
+    "Player" --> "Timer"
+    "Player" --> "CheckerColour"
+    "Player" ..> "Checker"
+    "ConnectFourBoard" *-- Cell
+    "ConnectFourBoard" .> Checker
+    "Cell" ..> "Checker"
+    "Checker" --> "CheckerColour"
+    "Checker" --> "Vector2"
+
+}
+
+@enduml

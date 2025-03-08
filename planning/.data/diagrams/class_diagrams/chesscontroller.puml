@@ -1,0 +1,70 @@
+@startuml
+package com.omg.chess {
+
+    enum PieceType {
+       KING
+       QUEEN
+       ROOK
+       BISHOP
+       KNIGHT
+       PAWN
+    }
+
+    enum PieceColor {
+       WHITE
+       BLACK
+    }
+
+    enum GameStatus {
+       IN_PROGRESS
+       WHITE_WIN
+       BLACK_WIN
+       STALEMATE
+       DRAW
+    }
+
+    class ChessController {
+       - board: GridPane
+       - game: ChessGame
+       - selectedPiece: ChessPiece
+       - selectedPosition: Vector2
+       - piecelmages: Map<PieceColor, Map<PieceType, Image>>
+       
+       + initialize(): void
+       + loadPiecelmages(): void
+       + createBoard(): void
+       + createCell(row: int, col: int): StackPane
+       + updateBoard(): void
+       + placePieceOnBoard(piece: Chess Piece): void
+       + getPieceSymbol(piece: Chess Piece): String
+       + getCell(row int, col: int): StackPane
+       + handleCellClick(row: int, col: int): void
+       + findPieceAt(position: Vector2): ChessPiece
+       + highlightCell(row: int, col int, isSelected: boolean): void
+       + highlightPossibleMoves (piece: Chess Piece): void
+       + clearHighlights(): void
+       + attemptMove(move: Move): boolean
+       + checkGameStatus(): void
+       + handleBackButton(event: ActionEvent): void
+       + gameResult(gameStatus: GameStatus): void
+       + goToGameLobby(): void
+       
+    }
+
+    class LobbyController {
+       + goToHomePage(): void
+       + challengeAPlayer(event: ActionEvent): void
+       + startChess(event: ActionEvent): void
+       + displayLeaderboard(event: ActionEvent): void
+   }
+
+    class ChatController {
+    + sendMessage(message: String): void
+    + handleChatSend(): void
+   }
+
+    ChessController *--> ChatController
+
+
+}
+@enduml
