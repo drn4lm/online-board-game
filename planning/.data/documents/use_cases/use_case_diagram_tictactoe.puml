@@ -39,6 +39,6 @@ System --> UC10
 UC10 --> Player
 
 UC9 .> UC6 : <<extends>>
-UC8 .> UC6 : <<extends>>
+UC8 .> UC6 : <<includes>>
 
 @enduml
