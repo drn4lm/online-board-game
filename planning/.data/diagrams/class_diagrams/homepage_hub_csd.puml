@@ -1,5 +1,7 @@
 @startuml
 
+package "com.omg.homepage.gui" {
+
 class HomepageHubController {
     - settingsController: SettingsController
     - profileController: ProfileController
@@ -88,5 +90,5 @@ HomepageHubController *-- LeaderboardController
 HomepageHubController *-- GameSessionController
 HomepageHubController *-- PlayerSearchController
 HomepageHubController *-- GameplayController
-
+}
 @enduml
