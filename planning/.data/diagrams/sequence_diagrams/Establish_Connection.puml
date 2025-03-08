@@ -1,0 +1,15 @@
+@startuml
+
+' Sequence Diagram for Establishing Connection
+actor Player
+participant "Game Client" as GC
+participant "Game Server" as GS
+
+Player -> GC: Open game client
+GC -> GS: connect()
+GS -> GS: initializeServerSocket()
+GS -> GS: runServer()
+GS -> GC: Connection accepted
+GC -> Player: Display connection success
+
+@enduml
