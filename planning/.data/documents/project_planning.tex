@@ -1,0 +1,111 @@
+\documentclass[11pt]{report}
+\author{Development Team}
+\usepackage{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage[letterpaper, top=0.8in, bottom=0.8in, left=1.4in, right=1.4in,heightrounded]{geometry}
+\usepackage{comment}
+\usepackage{graphics}
+\usepackage{underscore}
+\usepackage{amsmath, amssymb}
+\graphicspath{ {imagesrc/} }
+
+\begin{document}
+
+\title{\textbf{SENG 300 W25 Project General Planning}}
+
+\maketitle
+
+\tableofcontents
+
+\chapter{Introduction}
+
+\section{General}
+
+This document is designed with the intent to outline and compile the general planning and diagrams produced during the first iteration of the project.
+Through the time period between \texttt{2025-02-24} to \texttt{2025-03-07}, our group, through continuous communication and collaboration, produced several
+diagrams and plans in correspondence to the requirements for the first iteration of the project.
+For information about the timeline our group intends to adhere to regarding completion of certain tasks, please refer to the PDF titled "\textit{project_timeline}" instead.
+The work of this project iteration was divided amongst six teams- an authentication / profiling team, a game logic team, a GUI team, an integration team, a leaderboard / matchmaking team and a networking team.
+
+\pagebreak
+\section{Development Practices}
+
+Being a medium-large scale project, strict practices needed to be put into place to ensure processes were done in an orderly manner.
+To this end, a system for branching was implemented.
+All feature developments would be done in branches created off of the \texttt{main} branch, which is locked from any sort
+of modification.
+All branches created from \texttt{main} must follow a specific naming convention:
+
+\vspace{5mm}
+\ Feature / bug-fix branches made by an individual author, the naming convention is as follows - "\texttt{Initials/{FeatureName, BugFixName}}"
+
+\vspace{5mm}
+\ Feature / bug-fix branches being developed by several authors, the naming convention is as follows - "\texttt{{Feature, BugFix}/{Feature, BugFix}-Name}"
+
+\vspace{5mm}
+For example, if someone named John Bob were to implement a feature developing an interface for a Chess game, my branch name would be something like \texttt{JB/chess-interface}.
+If this feature were to be working on by multiple authors, then the branch would be something akin to \texttt{chess/chess-interface}.
+This naming system allows for consistency and helps organize feature development.
+
+Because the \texttt{main} branch cannot be directly modified, instead, merge requests for branches onto \texttt{main} are done instead.
+Once a feature branch
+has completed development, a merge request for that branch is created.
+Then, maintainers / owners review the changes of said branch.
+After a review has been completed, comments are made to offer any suggestions for improvement.
+Once the quality of the branch implementations are sufficient, it is then merged onto \texttt{main}.
+The purpose of this process is to maintain a form of quality control, and to ensure that \texttt{main} is not tampered with in any form - whether it be unintentional or not.
+
+To designate certain tasks to different group members, during our early planning stages, we allowed everyone to assign themselves to one or more teams.
+While some teams have more members than others, the distribution of people between teams was sufficient so that every team had enough members to fulfill their tasks.
+From thereon, teams held meetings and discussions to determine what tasks needed doing, and who was responsible for completing said tasks.
+
+\begin{comment}
+\pagebreak
+\section{Group Members}
+\textbf{Listed below are all members of our project team and their corresponding UCID: \newline}
+\begin{itemize}
+  \item[] Abdullah Anwar | \textbf{UCID}: \texttt{30206820}
+  \item[] Abdullah Nawaz Sheikh | \textbf{UCID}: \texttt{30180348}
+  \item[] Abdullah Yousaf | \textbf{UCID}: \texttt{30204506}
+  \item[] Alaik Rahim Kadiwar | \textbf{UCID}: \texttt{30227659}
+  \item[] Alisha Tasleem | \textbf{UCID}: \texttt{30209093}
+  \item[] Ambrat Oad | \textbf{UCID}: \texttt{30208027}
+  \item[] Connor Bren | \textbf{UCID}: \texttt{30214673}
+  \item[] Darren Lam | \textbf{UCID}: \texttt{30205437}
+  \item[] Daud Tahir | \textbf{UCID}: \texttt{30208183}
+  \item[] Grace Ilori | \textbf{UCID}: \texttt{30202278}
+  \item[] Lan Khan | \textbf{UCID}: \texttt{30207253}
+  \item[] Maher Suleiman | \textbf{UCID}: \texttt{30205147}
+  \item[] Muhammad Annas | \textbf{UCID}: \texttt{30220674}
+  \item[] Muhammad Shafique | \textbf{UCID}: \texttt{30206053}
+  \item[] Muneera Noor | \textbf{UCID}: \texttt{30235899}
+  \item[] Nicolaas Pankras | \textbf{UCID}: \texttt{30213380}
+  \item[] Preye Igoniderigha | \textbf{UCID}: \texttt{30205195}
+  \item[] Saif Anwar | \textbf{UCID}: \texttt{30208283}
+  \item[] Saira Fatima | \textbf{UCID}: \texttt{30232060}
+  \item[] Theophilus Eriata | \textbf{UCID}: \texttt{30186476}
+  \item[] Vraj Dudhat | \textbf{UCID}: \texttt{30210200}
+  \item[] Wallis Siemens | \textbf{UCID}: \texttt{30230102}
+  \item[] Zainab Majid | \textbf{UCID}: \texttt{30192965}
+  \item[] Zohair Omar | \textbf{UCID}: \texttt{30269686}
+  \item[] Zunaira Bhatti | \textbf{UCID}: \texttt{30214048}
+\end{itemize}
+\end{comment}
+
+\chapter{Game Logic Planning}
+\input{game_logic}
+
+\chapter{GUI Planning}
+\input{gui}
+
+\chapter{Network Infrastructure Development}
+\input{networking}
+
+\chapter{Authentication and Profile Planning}
+\input{authentication_and_profiling}
+
+\chapter{Leaderboard and Matchmaking Planning}
+\input{leaderboard_and_matchmaking}
+
+\end{document}
