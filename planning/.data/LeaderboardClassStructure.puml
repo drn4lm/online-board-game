@@ -1,0 +1,79 @@
+@startuml
+title Leaderboard Class Structure
+package "com.omg.leaderboard" {
+interface Leaderboard {
+    +generateLeaderboard(): List<Player>
+    +displayLeaderboard():void
+}
+class "Player" {
+    +playerID: int
+    +wins: int
+    +losses: int
+    +ELO: int
+    +gamesPlayed: int
+
+    +updateStats(result: string)
+    +getWinRatio(): float
+    +resetStats():void
+    +displayInfo(): string
+}
+interface RankingStrategy {
+    +calculateRanking(player: Player):int
+}
+class "ChessRanking" {
+    +calculateRanking(player: Player):int
+}
+class "TicTacToeRanking" {
+    +calculateRanking(player: Player):int
+}
+class "Connect4Ranking" {
+    +calculateRanking(player: Player):int
+}
+
+
+class "Abstract Leaderboard" {
+    +playerStats: HashMap<int, Player>
+    +rankings: list<Player>
+
+    +addPlayer(player: Player) :void
+    +removePlayer(player: Player):void
+    +getRanking(player: Player):int
+    +updateRankings():void
+    +generateLeaderboard():void
+    +displayLeaderboard():void
+    +playerLookup(player):Player
+}
+
+class "chessLeaderboard" {
+    +playerStats: HashMap<int, Player>
+    +generateLeaderboard():void
+    +displayLeaderboard():void
+    +getELO(player):int
+}
+
+class "tacTacToeLeaderboard" {
+    +playerStats: HashMap<int, Player>
+
+    +generateLeaderboard():List<Player>
+    +displayLeaderboard():void
+    +getWins(player) :int
+}
+
+class "connect4Leaderboard" {
+    +playerStats:  HashMap<int, Player>
+
+    +generateLeaderboard():List<Player>
+    +displayLeaderboard():void
+    +getWins(player):int
+}
+
+"Abstract Leaderboard" <|.. "chessLeaderboard" 
+"Abstract Leaderboard" <|.. "tacTacToeLeaderboard" 
+"Abstract Leaderboard" <|.. "connect4Leaderboard" 
+"AbstractLeaderboard" ..> "RankingStrategy" 
+"RankingStrategy" <|.. "ChessRanking" 
+"RankingStrategy" <|.. "TicTacToeRanking" 
+"RankingStrategy" <|.. "Connect4Ranking" 
+"AbstractLeaderboard" --> "Player"
+}
+@enduml
