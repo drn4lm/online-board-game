@@ -1,0 +1,92 @@
+@startuml
+
+class HomepageHubController {
+    - settingsController: SettingsController
+    - profileController: ProfileController
+    - gameController: GameController
+    - leaderboardController: LeaderboardController
+    - gameSessionController: GameSessionController
+    - playerSearchController: PlayerSearchController
+    - gameplayController: GameplayController
+
+    + navigateToSettings(): void
+    + navigateToProfile(): void
+    + chooseGame(gameId: int): void
+    + viewLeaderboard(): void
+    + manageGameSessions(): void
+    + searchForPlayer(playerName: String): List<Player>
+    + startGame(gameId: int): GameSession
+    + joinGame(sessionId: int): GameSession
+    + challengePlayer(playerId: int): boolean
+    + initiateGameplay(sessionId: int): void
+}
+
+class SettingsController {
+    - preferences: Map<String, String>
+
+    + updatePreferences(preferences: Map<String, String>): boolean
+    + changePassword(oldPassword: String, newPassword: String): boolean
+    + getPreferences(): Map<String, String>
+    + setPreferences(preferences: Map<String, String>): void
+}
+
+class ProfileController {
+    - profiles: Map<int, Profile>
+
+    + viewProfile(userId: int): Profile
+    + editProfile(userId: int, newDetails: Profile): boolean
+    + manageFriends(userId: int, action: String, friendId: int): boolean
+    + getProfiles(): Map<int, Profile>
+    + setProfiles(profiles: Map<int, Profile>): void
+}
+
+class GameController {
+    - availableGames: List<Game>
+
+    + chooseGame(gameId: int): Game
+    + startGame(gameId: int): GameSession
+    + joinGame(sessionId: int): GameSession
+    + challengePlayer(playerId: int): boolean
+    + getAvailableGames(): List<Game>
+    + setAvailableGames(games: List<Game>): void
+}
+
+class LeaderboardController {
+    - leaderboardEntries: List<LeaderboardEntry>
+
+    + viewLeaderboard(): List<LeaderboardEntry>
+    + getLeaderboardEntries(): List<LeaderboardEntry>
+    + setLeaderboardEntries(entries: List<LeaderboardEntry>): void
+}
+
+class GameSessionController {
+    - activeSessions: List<GameSession>
+
+    + manageGameSessions(): void
+    + inGameChat(sessionId: int, message: String): boolean
+    + viewGameResult(sessionId: int): GameResult
+    + getActiveSessions(): List<GameSession>
+    + setActiveSessions(sessions: List<GameSession>): void
+}
+
+class PlayerSearchController {
+    - playerDatabase: List<Player>
+
+    + searchForPlayer(playerName: String): List<Player>
+    + getPlayerDatabase(): List<Player>
+    + setPlayerDatabase(players: List<Player>): void
+}
+
+class GameplayController {
+    + initiateGameplay(sessionId: int): void
+}
+
+HomepageHubController *-- SettingsController
+HomepageHubController *-- ProfileController
+HomepageHubController *-- GameController
+HomepageHubController *-- LeaderboardController
+HomepageHubController *-- GameSessionController
+HomepageHubController *-- PlayerSearchController
+HomepageHubController *-- GameplayController
+
+@enduml
