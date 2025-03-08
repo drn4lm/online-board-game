@@ -1,0 +1,88 @@
+@startuml
+package com {
+  package omg {
+    package matchmaking {
+      
+      ' Player class represents a player in the matchmaking system
+      class Player {
+        - playerID: int 'unique identifies for the player
+        - playerRatings: Map<GameType, int> 'store the ratings for different players
+        - matchRecords: List<Match> 'stores the players match history
+        + getPlayerID(): int 'returns the player's ID
+        + getPlayerRating(gameType: GameType): int 'Gets the rating of the player
+        + updateRating(gameType: GameType, rating: int): void 'updates the player rating
+        + addMatch(match: Match): void 'adds a match to the player's history
+        + getMatchHistory(player: Player): List<Match> 'retrieves the players match history 
+      }
+
+      ' purpose for enum is for representing types of games
+      enum GameType {
+        CHESS
+        CONNECT4
+        TICTACTOE
+      }
+
+      ' match class is for a match between two players
+      class Match {
+        - matchID: int
+        - player1: Player
+        - player2: Player
+        - gameType: GameType
+        - result: String
+        + getMatchID(): int
+        + getResult(): String
+        + startMatch(): void
+        + endMatch(): void
+      }
+      ' playerqueue means the players waiting to be matched
+      class PlayerQueue {
+        - queueList: ArrayList<Player> ' list of players in the queue
+        - gameType: GameType 'the type of game the queue is loading for
+        + queue(player: Player): void 'adds a player to the queue
+        + dequeue(): Player ' removes and returns the next player in the queue
+        + getQueue(): ArrayList<Player> 'returns the list of players in the queue
+        + getQueueLength(): int 'returns the numbers of player in the queue
+      }
+      
+      'creates and handles the creation of matches
+      class CreateMatch {
+        - matchID: int
+        - players: List<Player>
+        - gameType: GameType
+        + createMatch(player1: Player, player2: Player, gameType: GameType): Match
+        + getMatchDetails(): String
+      }
+
+      ' privateroom allows players to create and join their friends with a password 
+      class PrivateRoom {
+        - roomID: int
+        - password: String
+        - players: List<Player>
+        - gameType: GameType
+        + setPassword(password: String): void
+        + joinRoom(player: Player, password: String): boolean
+        + leaveRoom(player: Player): void
+        + getPlayers(): List<Player>
+      }
+
+      ' Relationships between classes
+      ' Composition. Cannot exist without the whole
+      ' PlayerQueue *-- "1..*" Player: contains
+      
+      ' Aggregation. This part can exist independently of the whole
+      ' Match o-- Player: involves
+      ' PrivateRoom o-- Player: contains
+
+      ' Dependency. One class depends on another
+      ' CreateMatch --> Player: uses
+      ' CreateMatch -> Match: creates
+      ' PrivateRoom ..> GameType: uses
+
+      ' Association. A general relationship between classes
+      ' Player -- Match: has played
+      ' Player -- GameType: rates for
+      ' Match -- GameType: type of
+    }
+  }
+}
+@enduml
