@@ -16,12 +16,9 @@ feedback you receive.
 
 - **team.md**
   - Contains the name and corresponding UCID of each group member.
-  
+
 - **README.md**
   - Contains information about every file's location and their purpose.
-
-- **git_log.csv**
-  - Documents the contributions of each member to the assignment. It must be noted that this log concerns only the `main` branch.
 
 All planning diagrams, documents, etc can be found within the `planning` folder within the root directory.
 
@@ -33,7 +30,36 @@ Consists of all source files used to make the diagram images, document files, et
 
 `planning/diagrams`
 
-- `planning/diagrams/class_diagrams`
-- `planning/diagrams/`
+Holds all diagrams pertaining to project planning.
+The diagrams are numbered in order of the team they are made by.
 
+(in order from left to right: Game Logic, GUI, Networking, Authentication and Profiling, Leaderboard and Matchmaking)
+
+- `planning/diagrams/class_diagrams`
+  - 01 - 03: Class diagrams related to the Game Logic team.
+  - 04 - 08: Class diagrams that concern the work of the GUI team.
+  - 09 - 10: Class diagrams that relate to the Networking team's tasks.
+  - 11 - 12: Class diagrams pertaining to the Authentication and Profiling team.
+  - 13 - 14: Class diagrams that concern the Leaderboard and Matchmaking team.
+- `planning/diagrams/miscellaneous_diagrams`
+  - ui_mockup 01 - 05: mid-fi / hi-fi design mockup iterations for how the game-page interface is to be designed/
+  - user_flow_diagram: Outlines the general procedure for how a user uses the system and performs basic processes like logging in.
+- `planning/diagrams/sequence_diagrams`
+  - 01 - 03: Sequence diagrams related to the Game Logic team.
+  - 04 - 05: Sequence diagrams that relate to the Networking team's tasks.
+  - 06: Sequence diagrams pertaining to the Authentication and Profiling team.
+  - 07 - 08: Sequence diagrams that concern the Leaderboard and Matchmaking team.
+- `planning/diagrams/use_case_diagrams`
+  - 01 - 02: Class diagrams related to the Game Logic team.
+  - 03 - 11: Class diagrams that relate to the Networking team's tasks.
+  - 12 - 16: Class diagrams pertaining to the Authentication and Profiling team.
+  - 17 - 18: Class diagrams that concern the Leaderboard and Matchmaking team.
+  - 
 `planning/documents`
+
+Holds all documents pertaining to project planning.
+
+- `planning/documents/miscellaneous_documents`
+  - game_design_document.md: A document outlining the functions and implementation plans for the following games: Chess, Tic-tac-toe, and Connect 4
+- `planning/documents/use_cases`
+  - use_case_description_xx.pdf: Documents outlining the general uses cases for their corresponding subject. xx is replaced by their corresponding subject. (e.g.: use_case_description_chess.pdf)
