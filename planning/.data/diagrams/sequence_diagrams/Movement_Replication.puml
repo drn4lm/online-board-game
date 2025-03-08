@@ -1,0 +1,22 @@
+@startuml
+
+actor Player
+participant GameClient
+participant GameServer
+
+== Movement Replication ==
+
+Player -> GameClient: Make Move
+activate GameClient
+GameClient -> GameServer: Send Move
+activate GameServer
+GameServer -> GameServer: Validate Move
+activate GameServer
+GameServer -> GameServer: Update Game State
+GameServer -> GameClient: Broadcast Move to All Players
+GameClient -> Player: Move Registered
+
+deactivate GameServer
+deactivate GameClient
+
+@enduml

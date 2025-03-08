@@ -1,0 +1,22 @@
+@startuml
+
+actor Player
+participant GameClient
+participant GameServer
+
+== Establish Connection ==
+
+Player -> GameClient: Open Game Client
+activate GameClient
+GameClient -> GameServer: Connect Request
+activate GameServer
+GameServer -> GameClient: Accept Connection
+GameServer -> GameClient: Confirmation Message
+GameServer --> GameServer: Process Connection
+GameServer -> GameClient: Send Acknowledgment
+GameClient -> Player: Connection Successful
+
+deactivate GameServer
+deactivate GameClient
+
+@enduml
