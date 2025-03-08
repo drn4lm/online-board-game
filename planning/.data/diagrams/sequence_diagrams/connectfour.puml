@@ -44,10 +44,6 @@ deactivate Timer
 ConnectFourGame -->> User: Game started
 deactivate ConnectFourGame
 
-TimerThread ->> EventBus: Notify timer is finished
-deactivate TimerThread
-destroy TimerThread
-
 User ->> Player: dropChecker(checker)
 activate Player
 
@@ -112,6 +108,9 @@ alt isValid
         else
             Player -> Player: stopPlayerTimer()
             activate Player
+            Player ->> TimerThread: Stop timer
+            TimerThread --> TimerThread
+            deactivate TimerThread
             Player --> Player
             deactivate Player
             
@@ -128,6 +127,8 @@ alt isValid
             
             Player -> Player: nextPlayer.startPlayerTimer()
             activate Player
+            Player ->> TimerThread: Start timer
+            activate TimerThread
             Player --> Player
             deactivate Player
         end
@@ -159,7 +160,10 @@ deactivate ConnectFourGame
 deactivate Player
 
 ' Event processing
-EventBus --> EventBus: Listen to events
+TimerThread ->> EventBus: Notify timer is finished
+deactivate TimerThread
+destroy TimerThread
+EventBus ->> EventBus: Listen to events
 activate EventBus
 EventBus -> EventBus: Process Events
 activate EventBus
