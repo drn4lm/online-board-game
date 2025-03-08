@@ -35,6 +35,7 @@
 ## Establish Connection
 
 * **Use case title**: Establish Connection
+* **Iteration**: 1
 * **Primary Actor**: Player
 * **Goal in context**: To connect to the server and start or join a game.
 * **Preconditions**: Player has a game client installed.
@@ -59,6 +60,7 @@
 ## Movement Replication
 
 * **Use case title**: Movement Replication
+* **Iteration**: 1
 * **Primary Actor**: Player
 * **Goal in context**: To send a move to the server during a game.
 * **Preconditions**: Player is connected and in an active game session.
@@ -83,6 +85,7 @@
 ## Connection Status Monitoring
 
 * **Use case title**: Connection Status Monitoring
+* **Iteration**: 1
 * **Primary Actor**: Network Administrator
 * **Goal in context**: To monitor the status of client connections to the server.
 * **Preconditions**: The server is running and clients are connected.
@@ -104,6 +107,7 @@
 ## Handle Client Disconnect
 
 * **Use case title**: Handle Client Disconnect
+* **Iteration**: 1
 * **Primary Actor**: Player
 * **Goal in context**: To handle disconnections from clients gracefully.
 * **Preconditions**: A player is connected to the server.
@@ -126,6 +130,7 @@
 ## Broadcast Server Messages
 
 * **Use case title**: Broadcast Server Messages
+* **Iteration**: 1
 * **Primary Actor**: Network Administrator
 * **Goal in context**: To broadcast messages to all connected clients.
 * **Preconditions**: The server is running and clients are connected.
@@ -147,6 +152,7 @@
 ## Reconnect Client After Disconnection
 
 * **Use case title**: Reconnect Client After Disconnection
+* **Iteration**: 1
 * **Primary Actor**: Player
 * **Goal in context**: To reconnect to the server after a disconnection.
 * **Preconditions**: The player was previously connected and got disconnected.
@@ -171,6 +177,7 @@
 ## Log Client Activity
 
 * **Use case title**: Log Client Activity
+* **Iteration**: 1
 * **Primary Actor**: Network Administrator
 * **Goal in context**: To log all client activities for auditing and troubleshooting.
 * **Preconditions**: The server is running and clients are connected.
@@ -187,4 +194,3 @@
 * **Secondary actors**: None
 * **Channel to secondary actors**: None
 * **Open issues**: Ensure reliable and comprehensive activity logging.
-
