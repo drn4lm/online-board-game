@@ -1,0 +1,239 @@
+@startuml TicTacToeSequence
+title "Tic Tac Toe - Sequence Diagram"
+
+actor User
+
+participant Game
+participant Board
+participant HumanPlayer
+participant AIPlayer
+participant Cell
+
+' Initialize Game
+User -> Game: start()
+activate Game
+
+Game -> Game: setCurrentPlayer(players.get(0))
+activate Game
+Game --> Game: setCurrentPlayer(-)
+deactivate Game
+Game -> Game: setState(GameState.IN_PROGRESS)
+activate Game
+Game --> Game: setState(-)
+deactivate Game
+
+Game -> Board: display()
+activate Board
+Board -->> User: Display board
+Board --> Game
+deactivate Board
+
+Game --> User: Game started
+deactivate Game
+
+' User makes a move
+User -> Game: playTurn()
+activate Game
+
+Game -> Game: getCurrentPlayer()
+activate Game
+Game --> Game: currentPlayer := getCurrentPlayer(-)
+deactivate Game
+
+Game -> HumanPlayer: makeMove(board)
+activate HumanPlayer
+
+create Move
+HumanPlayer -> Move: <<create>>(row, col, marker)
+activate Move
+Move --> HumanPlayer: move := <<create>>(-)
+deactivate Move
+
+HumanPlayer --> Game: move := makeMove(-)
+deactivate HumanPlayer
+
+Game -> Board: markCell(move)
+activate Board
+
+Board -> Cell: isEmpty()
+activate Cell
+Cell --> Board: empty := isEmpty(-)
+deactivate Cell
+
+alt empty
+    Board -> Cell: setMarker(move.getMarker())
+    activate Cell
+    Cell --> Board
+    deactivate Cell
+end
+Board --> Game: success := empty
+destroy Move
+deactivate Board
+
+alt !success
+    Game --> User: Failed to make move
+else
+    Game -> Board: display()
+    activate Board
+    Board -->> User: Display updated board
+    Board --> Game: display(-)
+    deactivate Board
+
+    Game -> Game: checkGameOver()
+    activate Game
+
+    Game -> Board: checkWin(currentPlayer.getMarker())
+    activate Board
+    Board --> Game: hasWon := checkWin(-)
+    deactivate Board
+
+    alt hasWon
+        alt currentPlayer.getMarker() == Marker.X
+            Game -> Game: setState(GameState.X_WINS)
+            activate Game
+            Game --> Game: setState(-)
+            deactivate Game
+        else
+            Game -> Game: setState(GameState.O_WINS)
+            activate Game
+            Game --> Game: setState(-)
+            deactivate Game
+        end
+        Game --> User: Game over, player won
+    else
+        Game -> Board: isFull()
+        activate Board
+        Board --> Game: full := isFull(-)
+        deactivate Board
+        
+        alt full
+            Game -> Game: setState(GameState.DRAW)
+            activate Game
+            Game --> Game: setState(-)
+            deactivate Game
+            Game --> User: Game over, draw
+        else
+            Game -> Game: switchPlayer()
+            activate Game
+            Game --> Game: switchPlayer(-)
+            deactivate Game
+        end
+    end
+    deactivate Game
+
+    opt !gameOver
+        Game -> AIPlayer: makeMove(board)
+        activate AIPlayer
+        
+        AIPlayer -> AIPlayer: Calculate best move
+        activate AIPlayer
+        AIPlayer --> AIPlayer: Best move found
+        deactivate AIPlayer
+        
+        create Move
+        AIPlayer -> Move: <<create>>(row, col, marker)
+        activate Move
+        Move --> AIPlayer: move := <<create>>(-)
+        deactivate Move
+        
+        AIPlayer --> Game: move := makeMove(-)
+        deactivate AIPlayer
+        
+        Game -> Board: markCell(move)
+        activate Board
+        
+        Board -> Cell: isEmpty()
+        activate Cell
+        Cell --> Board: empty := isEmpty(-)
+        deactivate Cell
+        
+        opt empty
+            Board -> Cell: setMarker(move.getMarker())
+            activate Cell
+            Cell --> Board
+            deactivate Cell
+        end
+        Board --> Game: success := empty
+        destroy Move
+        deactivate Board
+        
+        Game -> Board: display()
+        activate Board
+        Board -->> User: Display updated board
+        Board --> Game: display(-)
+        deactivate Board
+        
+        Game -> Game: checkGameOver()
+        activate Game
+        
+        Game -> Board: checkWin(currentPlayer.getMarker())
+        activate Board
+        Board --> Game: hasWon := checkWin(-)
+        deactivate Board
+        
+        alt hasWon
+            alt currentPlayer.getMarker() == Marker.X
+                Game -> Game: setState(GameState.X_WINS)
+                activate Game
+                Game --> Game: setState(-)
+                deactivate Game
+            else
+                Game -> Game: setState(GameState.O_WINS)
+                activate Game
+                Game --> Game: setState(-)
+                deactivate Game
+            end
+            Game --> User: Game over, player won
+        else
+            Game -> Board: isFull()
+            activate Board
+            Board --> Game: full := isFull(-)
+            deactivate Board
+            
+            alt full
+                Game -> Game: setState(GameState.DRAW)
+                activate Game
+                Game --> Game: setState(-)
+                deactivate Game
+                Game --> User: Game over, draw
+            else
+                Game -> Game: switchPlayer()
+                activate Game
+                Game --> Game: switchPlayer(-)
+                deactivate Game
+            end
+        end
+        deactivate Game
+    end
+    Game --> User: Turn completed
+end
+deactivate Game
+
+' Resetting the game
+User -> Game: reset()
+activate Game
+
+Game -> Board: <<create>>()
+activate Board
+Board --> Game: board := <<create>>()
+deactivate Board
+
+Game -> Game: setState(GameState.IN_PROGRESS)
+activate Game
+Game --> Game: setState(-)
+deactivate Game
+Game -> Game: setCurrentPlayer(players.get(0))
+activate Game
+Game --> Game: setCurrentPlayer(-)
+deactivate Game
+
+Game -> Board: display()
+activate Board
+Board -->> User: Display empty board
+Board --> Game: display(-)
+deactivate Board
+
+Game --> User: Game reset
+deactivate Game
+
+@enduml
