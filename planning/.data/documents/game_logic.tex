@@ -1,16 +1,16 @@
 \begin{comment}
-\section{Game Logic Team Members}
-\begin{itemize}
-  \item[] Abdullah Anwar | \textbf{UCID}: \texttt{30206820}
-  \item[] Abdullah Nawaz Sheikh | \textbf{UCID}: \texttt{30180348}
-  \item[] Connor Bren | \textbf{UCID}: \texttt{30214673}
-  \item[] Lan Khan | \textbf{UCID}: \texttt{30207253}
-  \item[] Nicolaas Pankras | \textbf{UCID}: \texttt{30213380}
-  \item[] Saif Anwar | \textbf{UCID}: \texttt{30208283}
-  \item[] Theophilus Eriata | \textbf{UCID}: \texttt{30186476}
-  \item[] Zohair Omar | \textbf{UCID}: \texttt{30269686}
-  \item[] Zunaira Bhatti | \textbf{UCID}: \texttt{30214048}
-\end{itemize}
+  \section{Game Logic Team Members}
+  \begin{itemize}
+    \item[] Abdullah Anwar | \textbf{UCID}: \texttt{30206820}
+    \item[] Abdullah Nawaz Sheikh | \textbf{UCID}: \texttt{30180348}
+    \item[] Connor Bren | \textbf{UCID}: \texttt{30214673}
+    \item[] Lan Khan | \textbf{UCID}: \texttt{30207253}
+    \item[] Nicolaas Pankras | \textbf{UCID}: \texttt{30213380}
+    \item[] Saif Anwar | \textbf{UCID}: \texttt{30208283}
+    \item[] Theophilus Eriata | \textbf{UCID}: \texttt{30186476}
+    \item[] Zohair Omar | \textbf{UCID}: \texttt{30269686}
+    \item[] Zunaira Bhatti | \textbf{UCID}: \texttt{30214048}
+  \end{itemize}
 \end{comment}
 
 \section{Games}
@@ -26,6 +26,391 @@
 
 From this list, the team has chosen Chess, Tic-tac-toe and Connect Four.
 
+\subsection{Game Design}
+
+This section outlines the core functionalities of each game.
+This is compiled from the \texttt{game_design_document.md} file.
+\vspace{5mm}
+
+\textbf{Common functions across the games:}
+
+- \texttt{initializeGame()} → Sets up players, board, and game loop.
+
+- \texttt{switchTurn()} → Alternates between players.
+
+- \texttt{isMoveValid()} → Checks if a move is allowed.
+
+- \texttt{checkWin()} → Checks if a winning condition is met.
+
+- \texttt{checkDraw()} → Determines if the game is tied.
+
+- \texttt{forfeitGame()} → Handles quitting scenarios.
+
+- \texttt{setPlayer(Player)} → Chooses color of players randomly or allows players to choose color/(X/O for tictactoe).
+
+\vspace{5mm}
+\subsubsection{Chess}
+
+Chess is a two player board game played on a 8x8 board of alternating black and white squares.
+Each player has 16 pieces: one king, one queen, two rooks, two knights, two bishops, and eight pawns, each which have different ways to move.
+The objective of the game is to checkmate the opponent's king.
+
+\vspace{5mm}
+\textbf{Game Initialization:}
+
+- Players are assigned either white or black.
+
+- The board is set up with pieces in their starting positions.
+
+- The player with the white moves first.
+
+\vspace{5mm}
+The players then take turns making moves.
+
+\vspace{5mm}
+\textbf{Implementation Measures}
+
+\vspace{5mm}
+\textbf{Data Structures}
+
+- Board: A 2D array (8x8) storing piece positions.
+
+- Piece: A base class for all chess pieces with movement rules.
+
+- Player: Stores player info (name, color, timer, captured pieces).
+
+- Timer: Tracks time for each player.
+\textit{Start when it's a player's turn and stops when they complete their turn.}
+
+\vspace{5mm}
+\textbf{Functions Required}
+
+- \texttt{setBoard()}: Sets up an empty grid.
+
+- \texttt{setPlayers()}: Randomly or predefines who plays X and O.
+
+- \texttt{startGame()}: Begins the match.
+
+- \texttt{startTimer()}: Initializes both players timers to specified game time.
+
+\vspace{5mm}
+\textbf{Game Flow}
+
+- A player selects a piece to move.
+There is a timer implemented to move a piece.
+A player must move a piece within that span of time.
+
+- The system checks whether the move is valid according to chess rules.
+
+- If it's valid, the move is executed.
+Otherwise, the piece will not move to the selected square.
+
+- If the move results in checkmate or a stalemate, the system notifies the players.
+
+- The turn switches to the opponent after.
+
+\vspace{5mm}
+\textbf{Implementation Measures}
+
+\vspace{5mm}
+\textbf{Turn Management}
+
+\texttt{switchPlayer} toggles after every valid move.
+
+\vspace{5mm}
+\textbf{Move Validation}
+
+- \texttt{isMoveValid(piece, startPos, endPos)}: Checks if a piece can move legally.
+
+- \texttt{isCheckmate(player)}: Detects if checkmate occurs.
+
+- \texttt{isStalemate(player)}: Detects stalemate conditions.
+
+\vspace{5mm}
+\textbf{Game Execution}
+
+- \texttt{doMove()}: Executes the move if valid.
+
+- \texttt{removePiece(piece)}: If move is valid, removes a piece and adds it to the player’s captured list.
+
+\vspace{5mm}
+\textbf{Special Moves}
+
+\vspace{5mm}
+\textbf{Castling}:
+
+The only move where two pieces, the king and rook, move at the same time.
+The king moves two squares towards the rook, and the rook moves to the other side of the king, landing in the adjacent square.
+\textit{Castling is only legal if all the following conditions are met:}
+
+\vspace{5mm}
+- The king and the rook involved have not moved previously in the game.
+
+- There are no pieces between the king and the rook.
+
+- The king is not in check.
+
+- The king does not pass over a square that is threatened by an enemy piece (the rook may pass over a threatened square).
+
+- The king does not land on a square that is threatened by an enemy piece.
+
+\vspace{5mm}
+\textbf{En Passant}
+
+This special capture applies only to pawns.
+If a pawn moves two squares forward from its starting position and lands adjacent to an enemy pawn in the same row, the enemy pawn may capture it as if it had moved only one square forward.
+This capture is only legal on the opponent’s very next move; if not taken immediately, the opportunity is lost.
+
+\vspace{5mm}
+\textbf{Pawn Promotion}
+
+When a pawn reaches the last rank (the eighth rank for White, the first rank for Black), it will be promoted to another piece of the player’s choice, except a king.
+
+\vspace{5mm}
+\textbf{Implementation Measures}
+
+\vspace{5mm}
+\textbf{Castling Implementation}
+
+- \texttt{castling(King, Rook)}: Checks all castling conditions and allows for move.
+
+\vspace{5mm}
+\textbf{En Passant Implementation}
+
+- \texttt{enPassant(pawn, Position)}: Checks if en-passant is possible and allows for execution.
+
+\vspace{5mm}
+\textbf{Pawn Promotion Implementation}
+
+- \texttt{pawnPromotion(pawn, PieceType)}: Promotes a pawn upon reaching the last rank, replacing with selected piece type.
+
+\vspace{5mm}
+\textbf{Game End Conditions}
+
+- \textit{Checkmate}: The opposing king is in checkmate and has no legal moves.
+
+- \textit{Stalemate}: The player to move has no legal moves and the king is not in checkmate.
+
+- \textit{Draw}: The game ends in a draw due to threefold repetition, 50-move rule, or if a draw is proposed and agreed upon.
+
+- \textit{Threefold repetition}: If the same position occurs three times with the same possible moves for both players, a draw can occur.
+
+- \textit{50-move rule}: If 50 consecutive moves occur without a pawn move or a capture, the player may call for a draw.
+
+- \textit{Draw Proposed}: If a player offers a draw, the other player can accept it.
+This results in the match ending voluntarily.
+
+- \textit{Player forfeits}: A player loses if they resign from the match.
+
+\vspace{5mm}
+\textbf{Implementation Measures}
+
+\vspace{5mm}
+\textbf{Game Status Checks}
+
+- \texttt{isCheckmate(player)}: Determines checkmate.
+
+- \texttt{isStalemate(player)}: Detects if no legal moves exist.
+
+- \texttt{isDraw()}: Checks for threefold repetition or 50-move rule.
+
+\vspace{5mm}
+\textbf{Forfeit Handling}
+
+- \texttt{forfeitGame(player)}: Ends the game if a player gives up.
+
+\pagebreak
+\subsubsection{Tic-Tac-Toe}
+
+\textbf{Game Overview}
+
+Tic-Tac-Toe is a two player game played on a 3x3 grid.
+Each player takes turns placing their symbol (**X** or **O**) in an empty cell.
+The objective is to form a row, column, or diagonal of three matching symbols (either X or O) before the opponent.
+If all spaces are filled without a winner, the game ends in a draw.
+
+\vspace{5mm}
+\textbf{Game Initialization}
+
+- Players are assigned either X or O.
+
+- The 3x3 grid is displayed with all spaces empty.
+
+- The player assigned X moves first, followed by O. The players then take turns making moves.
+
+\vspace{5mm}
+\textbf{Implementation Measures}
+
+\vspace{5mm}
+\textbf{Data Structures}
+
+- Board: A 3x3 2D array representing the board.
+
+- Player: Stores player information (symbol: X/O).
+
+- GameState: Keeps track of whose turn it is, initialize with player that is assigned with X.
+
+\vspace{5mm}
+\textbf{Functions Required}
+
+- \texttt{setBoard(board : Board)}: Sets a new game board
+
+- \texttt{setPlayers(players : List<Player>)}: Sets the players for the game.
+
+\vspace{}
+\textbf{Game Flow}
+
+- A player selects an empty cell on the board to place their symbol.
+
+- The system checks whether the move is valid, by checking if the cell is empty.
+
+- If valid, the symbol is placed in the selected cell.
+Otherwise, the player must choose another cell.
+
+- The system checks for a win or a draw after each move.
+
+- The turn switches to the other player after a valid move.
+
+\vspace{5mm}
+\textbf{Implementation Measures}
+
+\vspace{5mm}
+\textbf{Functions Required}
+
+- \texttt{makeMove(board : Board)}: Places the current player's symbol (X or O) on the board.
+
+- \texttt{switchPlayer()}: Switches the turn to the other player.
+
+\vspace{5mm}
+\textbf{Win Conditions}
+
+- Row Win: A player wins if they place three of their symbols in a single row.
+
+- Column Win: A player wins if they place three of their symbols in a single column.
+
+- Diagonal Win: A player wins if they place three of their symbols diagonally from top left to bottom right or top right to bottom left.
+
+\vspace{5mm}
+\textbf{Game End Conditions}
+
+- Win: A player wins if they satisfy one of the three win conditions.
+
+- Draw: If all cells are filled and no player has won, the game ends in a draw.
+
+- Player Forfeits: A player loses if they choose to quit before the game ends.
+
+\vspace{5mm}
+\textbf{Implementation Measures}
+
+\vspace{5mm}
+\textbf{Functions Required}
+
+- \texttt{getState()}: Retrieves the current state of the game (in progress, X wins, O wins, or draw).
+
+- \texttt{isFull()}: Checks if all cells on the board are full for a possible draw.
+
+- \texttt{checkWin(marker : Marker)}: Determines if a player has won by forming a row, column, or diagonal with their symbol.
+
+\pagebreak
+\subsubsection{Connect 4}
+
+\vspace{5mm}
+\textbf{Game Overview}
+
+Connect 4 is a two player  game played on a 7x6 grid.
+Players take turns dropping their colored checkers (red and yellow) into one of the seven columns.
+The checkers stack on top of each other, filling the lowest available space in the chosen column.
+The objective is to connect four of one’s players checker in a row, column, or diagonal before the opponent does.
+
+\vspace{5mm}
+\textbf{Game Initialization}
+
+- Players are assigned a color of either Red or Yellow.
+
+- The empty 7x6 grid is displayed.
+
+- The Red player always moves first, followed by the Yellow player.
+The turns then alternate.
+
+\vspace{5mm}
+\textbf{Implementation Measures}
+
+\vspace{5mm}
+\textbf{Data Structures}
+
+- Grid: A 7x6 2D array representing the board.
+
+- Player: Stores player information (Red/Yellow).
+
+- GameState: Tracks turns and current status.
+
+
+\vspace{5mm}
+\textbf{Functions Required}
+
+- \texttt{getConnectFourBoard()}: Gets the game board.
+
+- \texttt{setCurrentPlayer(player: Player)}: Sets the current player.
+
+- \texttt{getCurrentPlayer()}: Gets the player whose turn it is.
+
+\vspace{5mm}
+\textbf{Game Flow}
+
+- A player selects a column to drop their checker.
+
+- The system checks if the column to drop in is valid, in other words not full.
+
+- If valid, the checker falls into the lowest available row in that column.
+
+- The system checks for a win or a draw after each move.
+
+- The turn switches to the other player after a valid move.
+
+\vspace{5mm}
+\textbf{Implementation Measures}
+
+\vspace{5mm}
+\textbf{Functions Required}
+
+- switchPlayer(): Changes the turn to the other player.
+
+- dropChecker(checker: Checker): Places a checker in a column.
+
+- isMoveValid(column: Integer): Ensures the selected column is not full.
+
+\vspace{5mm}
+\textbf{Win Conditions}
+
+- Horizontal Win: A player wins if four of their checkers are in a row together.
+
+- Vertical Win: A player wins if four of their checkers are in a column together.
+
+- Diagonal Win: A player wins if four of their checkers are in a diagonal.
+This can be from top left to bottom right or top right to bottom left.
+
+\vspace{5mm}
+\textbf{Game End Conditions}
+
+- Win: The game ends when a player accomplishes one of the three win conditions.
+
+- Draw: If all columns are filled and no player has won, the game ends in a draw.
+
+- Player Forfeits: A player loses if they choose to quit before the game ends.
+
+\vspace{5mm}
+\textbf{Implementation Measures}
+
+\vspace{5mm}
+\textbf{Functions Required}
+
+- checkWin(checker: Checker): Checks if the last move resulted in a win.
+
+- checkDraw(): Checks if the board is full, resulting in no winner.
+
+- forfeitGame(): Ends the game if a player gives up.
+
+\pagebreak
 \section{Diagrams}
 
 \textbf{NOTE}: \textit{If any of the following diagrams are not readable, unfortunately that is because of the size limit this document entails.
@@ -45,7 +430,6 @@ The class diagrams source images can be found, from the root directory, in} \tex
 
 \subsection{Class Structure Diagrams}
 
-\pagebreak
 \subsubsection{Chess}
 \noindent\rule{8cm}{0.4pt}
 
