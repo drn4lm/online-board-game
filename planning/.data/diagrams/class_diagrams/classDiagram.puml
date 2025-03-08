@@ -1,0 +1,67 @@
+@startuml
+package com {
+  package omg {
+    package matchmaking {
+      
+      class Player {
+        - playerID: int
+        - playerRatings: Map<GameType, int>
+        - matchRecords: List<Match>
+        + getPlayerID(): int
+        + getPlayerRating(gameType: GameType): int
+        + updateRating(gameType: GameType, rating: int): void
+        + addMatch(match: Match): void
+        + getMatchHistory(player: Player): List<Match>
+      }
+
+      enum GameType {
+        CHESS
+        CONNECT4
+        TICTACTOE
+      }
+
+      class Match {
+        - matchID: int
+        - player1: Player
+        - player2: Player
+        - gameType: GameType
+        - result: String
+        + getMatchID(): int
+        + getResult(): String
+        + startMatch(): void
+        + endMatch(): void
+      }
+
+      class PlayerQueue {
+        - queueList: ArrayList<Player>
+        - gameType: GameType
+        + queue(player: Player): void
+        + dequeue(): Player
+        + getQueue(): ArrayList<Player>
+        + getQueueLength(): int
+      }
+
+      class CreateMatch {
+        - matchID: int
+        - players: List<Player>
+        - gameType: GameType
+        + createMatch(player1: Player, player2: Player, gameType: GameType): Match
+        + getMatchDetails(): String
+      }
+
+
+      class PrivateRoom {
+        - roomID: int
+        - password: String
+        - players: List<Player>
+        - gameType: GameType
+        + setPassword(password: String): void
+        + joinRoom(player: Player, password: String): boolean
+        + leaveRoom(player: Player): void
+        + getPlayers(): List<Player>
+      }
+      
+    }
+  }
+}
+@enduml
