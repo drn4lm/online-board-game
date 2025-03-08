@@ -10,11 +10,10 @@ box "Application"
     participant Timer
     participant Cell
     participant Checker
-    participant TimerService
 end box
 
-' 1. User starts the game
-User -> ConnectFourGame: startGame()
+' User starts the game
+User ->> ConnectFourGame: startGame()
 activate ConnectFourGame
 
 ConnectFourGame -> ConnectFourBoard: createBoard()
@@ -23,30 +22,26 @@ ConnectFourBoard --> ConnectFourGame: cellMatrix := createBoard(-)
 deactivate ConnectFourBoard
 ConnectFourGame -> Timer: startTimer()
 activate Timer
-Timer -> TimerService: Attempt to start timer
-activate TimerService
-TimerService ->> Authentication: Request timer
+Timer ->> Authentication: Request timer
 activate Authentication
 Authentication -> Authentication: Authenticate
 activate Authentication
-alt flag := Authentication successful
+opt flag := Authentication successful
     box "Server"
         participant Authentication
-        create TimerThread
+        create "Timer Thread" as TimerThread
         participant EventBus
     end box
-    Authentication -> TimerThread: Create thread
+    Authentication -> TimerThread: <<create>>
     activate TimerThread
 end
 Authentication --> Authentication: flag
 deactivate Authentication
-Authentication -->> TimerService: flag
+Authentication -->> Timer: flag
 deactivate Authentication
-TimerService --> Timer: flag
-deactivate TimerService
-Timer --> ConnectFourGame: flag := startTimer(-)
+Timer --> ConnectFourGame
 deactivate Timer
-ConnectFourGame --> User: Game started or failed to start
+ConnectFourGame -->> User: Game started
 deactivate ConnectFourGame
 
 ' Event processing
@@ -55,11 +50,10 @@ deactivate TimerThread
 destroy TimerThread
 EventBus --> EventBus: Listen to events
 activate EventBus
-EventBus --> EventBus: Process Events
-alt Timer up
-    EventBus ->> TimerService: End timer
-    activate TimerService
-    TimerService -> Timer: timeUp()
+EventBus -> EventBus: Process Events
+activate EventBus
+opt Timer up
+    EventBus ->> Timer: timeUp()
     activate Timer
     alt Red ran out of time
         Timer --> Timer: gameStatus := GameStatus.BLACK_WON
@@ -68,18 +62,129 @@ alt Timer up
     end
     Timer -> ConnectFourGame: setGameStatus(gameStatus)
     activate ConnectFourGame
-    ConnectFourGame -> ConnectFourGame: endGame()
-    ConnectFourGame -->> User: A player wins
     ConnectFourGame --> Timer
+    deactivate ConnectFourGame
+    Timer -> ConnectFourGame: endGame()
+    activate ConnectFourGame
+    ConnectFourGame -->> User: Game ended, a player won
+    ConnectFourGame --> Timer: gameStatus := endGame(-)
     deactivate ConnectFourGame
 
     deactivate ConnectFourGame
-    Timer --> TimerService: Timer ended
+    Timer --> EventBus: Timer ended
     deactivate Timer
-    TimerService -->> EventBus
-    deactivate TimerService
 end
 EventBus --> EventBus: Done processing events
 deactivate EventBus
+
+User ->> Player: dropChecker(checker)
+activate Player
+
+Player -> ConnectFourBoard: checkValidColumn(column)
+activate ConnectFourBoard
+ConnectFourBoard --> Player: isValid := checkValidColumn(column)
+deactivate ConnectFourBoard
+
+alt isValid
+    Player -> ConnectFourBoard: cellMatrix
+    activate ConnectFourBoard
+    
+    ' Find the appropriate cell
+    ConnectFourBoard -> Cell: checkEmptyCell()
+    activate Cell
+    Cell --> ConnectFourBoard: isEmpty := checkEmptyCell(-)
+    deactivate Cell
+    
+    opt isEmpty
+        ConnectFourBoard -> Cell: setChecker(checker)
+        activate Cell
+        Cell --> ConnectFourBoard
+        deactivate Cell
+    end
+    
+    ConnectFourBoard --> Player
+    deactivate ConnectFourBoard
+    
+    Player -> ConnectFourBoard: checkWin(checker)
+    activate ConnectFourBoard
+    ConnectFourBoard --> Player: hasWon := checkWin(checker)
+    deactivate ConnectFourBoard
+    
+    alt hasWon
+        Player -> ConnectFourGame: setGameStatus(GameStatus.RED_WON/BLACK_WON)
+        activate ConnectFourGame
+        ConnectFourGame --> Player
+        deactivate ConnectFourGame
+        
+        Player -> ConnectFourGame: endGame()
+        activate ConnectFourGame
+        ConnectFourGame -->> User: Game ended, player won
+        ConnectFourGame --> Player: gameStatus := endGame(-)
+        deactivate ConnectFourGame
+    else
+        Player -> ConnectFourBoard: checkDraw()
+        activate ConnectFourBoard
+        ConnectFourBoard --> Player: isDraw := checkDraw(-)
+        deactivate ConnectFourBoard
+        
+        alt isDraw
+            Player -> ConnectFourGame: setGameStatus(GameStatus.DRAW)
+            activate ConnectFourGame
+            ConnectFourGame --> Player
+            deactivate ConnectFourGame
+            
+            Player -> ConnectFourGame: endGame()
+            activate ConnectFourGame
+            ConnectFourGame -->> User: Game ended in draw
+            ConnectFourGame --> Player: gameStatus := endGame(-)
+            deactivate ConnectFourGame
+        else
+            Player -> Player: stopPlayerTimer()
+            activate Player
+            Player --> Player
+            deactivate Player
+            
+            Player -> ConnectFourGame: switchPlayer()
+            activate ConnectFourGame
+            ConnectFourGame -> ConnectFourGame: setCurrentPlayer(nextPlayer)
+            ConnectFourGame --> Player
+            deactivate ConnectFourGame
+            
+            Player -> ConnectFourGame: getCurrentPlayer()
+            activate ConnectFourGame
+            ConnectFourGame --> Player: nextPlayer := getCurrentPlayer(-)
+            deactivate ConnectFourGame
+            
+            Player -> Player: nextPlayer.startPlayerTimer()
+            activate Player
+            Player --> Player
+            deactivate Player
+        end
+    end
+else
+    Player -->> User: Invalid move
+end
+
+Player -->> User: checker dropped
+deactivate Player
+
+' Add remaining public methods
+User ->> Player: forfeit()
+activate Player
+alt this.colour == CheckerColour.RED
+    Player --> Player: gameStatus := GameStatus.BLACK_WON
+else
+    Player --> Player: gameStatus := GameStatus.RED_WON
+end
+Player -> ConnectFourGame: setGameStatus(gameStatus)
+activate ConnectFourGame
+ConnectFourGame --> Player
+deactivate ConnectFourGame
+Player -> ConnectFourGame: endGame()
+activate ConnectFourGame
+ConnectFourGame -->> User: Game ended, a player won
+ConnectFourGame --> Player: gameStatus := endGame(-)
+deactivate ConnectFourGame
+deactivate Player
 
 @enduml
