@@ -163,7 +163,7 @@ deactivate Player
 TimerThread ->> EventBus: Notify timer is finished
 deactivate TimerThread
 destroy TimerThread
-EventBus ->> EventBus: Listen to events
+EventBus -> EventBus: Listen to events
 activate EventBus
 EventBus -> EventBus: Process Events
 activate EventBus
