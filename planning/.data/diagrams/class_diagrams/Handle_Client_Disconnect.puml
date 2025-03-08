@@ -5,7 +5,7 @@ rectangle "Handle Client Disconnect" {
     usecase "Handle Client Disconnect" as HCD
 }
 
-P --> HCD
+P -- HCD
 
 rectangle "System" {
     usecase "Detect Disconnection" as DD
@@ -14,9 +14,9 @@ rectangle "System" {
     usecase "Log Error if Undetected" as LEU
 }
 
-HCD --> DD
-DD --> UCL
+HCD --|> DD : <<include>>
+DD --|> UCL : <<include>>
 DD --|> NOC : <<include>>
-DD --|> LEU : <<exception>>
+DD --|> LEU : <<extend>>
 
 @enduml

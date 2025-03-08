@@ -8,9 +8,9 @@ rectangle "Server Monitoring System" {
     usecase "Handle Errors" as HE
 }
 
-Admin --> CSM
-CSM --|> RCS
-RCS --|> DCS
-RCS --|> HE : <<exception>>
+Admin -- CSM
+CSM --|> RCS : <<include>>
+RCS --|> DCS : <<include>>
+RCS --|> HE : <<extend>>
 
 @enduml
