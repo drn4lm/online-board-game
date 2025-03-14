@@ -40,9 +40,9 @@ dependencies {
 
 application {
   mainModule.set('com.omg')
-  mainClass.set('com.omg.MainApplication')
+  mainClass.set('com.omg.entrypoint.MainApplication')
 
-  mainClass = 'com.omg.MainApplication'
+  mainClass = 'com.omg.entrypoint.MainApplication'
 }
 
 processResources {
@@ -90,7 +90,7 @@ task packageJAR(type: Jar) {
     configurations.compileClasspath.collect { it.isDirectory() ? it : zipTree(it) }
   }
   manifest {
-    attributes 'Main-Class': 'com.omg.MainApplication'
+    attributes 'Main-Class': 'com.omg.entrypoint.MainApplication'
   }
   exclude 'META-INF/*.RSA', 'META-INF/*.SF','META-INF/*.DSA'
 }
@@ -105,5 +105,5 @@ task runGUI(type: JavaExec) {
   }
 
   classpath = sourceSets.main.runtimeClasspath
-  mainClass = 'com.omg.MainApplication'
+  mainClass = 'com.omg.entrypoint.MainApplication'
 }
