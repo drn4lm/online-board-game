@@ -1,7 +1,7 @@
 package com.omg.games.connect_four;
 
 
-public class Cell
+class Cell
 {
     Checker checker; // The checker that is stored in the cell
 
