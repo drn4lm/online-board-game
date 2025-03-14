@@ -2,7 +2,7 @@ package com.omg.games.connect_four;
 
 import com.omg.games.Vector2;
 
-public class Checker {
+class Checker {
 
     Colour  colour; // The colour of the checker piece (RED or BLACK)
     Vector2 position; // The x and y coordinates of the checker on the checkerboard
