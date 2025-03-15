@@ -4,9 +4,9 @@ import java.util.Timer;
 
 class Player {
 
-  Integer playerID; // Integer ID number of the player
-  String  playerName; // Username of the player
-  Colour  colour; // Colour of the player
+  private Integer playerID; // Integer ID number of the player
+  private String  playerName; // Username of the player
+  private Colour  colour; // Colour of the player
   Timer   timer;
 
   /**
@@ -27,7 +27,7 @@ class Player {
    *
    * @return playerID - the Integer ID number of the player
    */
-  public Integer getPlayerID()
+  protected Integer getPlayerID()
   {
     return playerID;
   }
@@ -37,7 +37,7 @@ class Player {
    *
    * @return playerName - the username of the player
    */
-  public String getPlayerName()
+  protected String getPlayerName()
   {
     return playerName;
   }
@@ -47,7 +47,7 @@ class Player {
    *
    * @return colour - the colour assigned to the player
    */
-  public Colour getColour()
+  protected Colour getColour()
   {
     return colour;
   }
@@ -57,8 +57,20 @@ class Player {
    *
    * @param colour - the colour that will be assigned to the player
    */
-  public void setColour(Colour colour)
+  protected void setColour(Colour colour)
   {
     this.colour = colour;
+  }
+
+  /**
+   * End the game and give the forfeiting player a loss
+   */
+  protected GameStatus forfeitGame(){
+    if(getColour() == Colour.BLACK) {
+      return GameStatus.RED_WON;
+    }
+    else{
+      return GameStatus.BLACK_WON;
+    }
   }
 }

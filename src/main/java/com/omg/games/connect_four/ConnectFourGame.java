@@ -77,4 +77,13 @@ public class ConnectFourGame {
   {
     this.currentPlayer = currentPlayer;
   }
+
+  protected void playerForfeit(Player player){
+    setGameStatus(player.forfeitGame());
+    endGame();
+  }
+
+  protected GameStatus endGame(){
+    return getGameStatus();
+  }
 }
