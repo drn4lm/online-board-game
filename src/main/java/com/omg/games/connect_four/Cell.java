@@ -7,13 +7,8 @@ class Cell
 
     /**
     * Constructor for the Cell class
-    * Initializes the checker variable
-    *
-    * @param checker - checker that will be placed into the cell
     */
-    protected Cell(Checker checker){
-        this.checker = checker;
-    }
+    protected Cell(){}
 
     /**
     * Getter for the checker variable
