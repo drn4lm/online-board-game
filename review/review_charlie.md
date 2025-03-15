@@ -1,0 +1,4 @@
+- I can see that some arrows are unlabeled. You should be labeling interactions like "Creates Session" or "Sends State Update" to clarify data flow.
+- You’ve used multiple shapes like boxes and ovals. Stick to a consistent convention for example: Rectangles can be your components, ovals can be your Data storage
+- You should show how errors like disconnection or invalid game states are handled
+- Font Size: Some of your texts are smaller than others.
