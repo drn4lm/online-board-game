@@ -16,7 +16,7 @@ public class GameServerTest
   @BeforeEach
   public void setUp()
   {
-    gameServer = new GameServer("localhost", 8080);
+    gameServer = new GameServer(8080);
   }
 
   @AfterEach
@@ -40,7 +40,7 @@ public class GameServerTest
   {
     gameServer.shutdownServerSocket();
 
-    gameServer = new GameServer("localhost", -1); // Invalid port to simulate failure.
+    gameServer = new GameServer(-1); // Invalid port to simulate failure.
 
     Result result = gameServer.initializeServerSocket();
 
