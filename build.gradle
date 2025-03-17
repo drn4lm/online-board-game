@@ -107,3 +107,17 @@ task runGUI(type: JavaExec) {
   classpath = sourceSets.main.runtimeClasspath
   mainClass = 'com.omg.entrypoint.MainApplication'
 }
+
+task runServer(type: JavaExec) {
+  run {
+    doFirst {
+      jvmArgs = [
+        '--add-modules', 'javafx.base,javafx.controls,javafx.graphics,javafx.fxml'
+      ]
+    }
+  }
+
+  classpath = sourceSets.main.runtimeClasspath
+  mainClass = 'com.omg.entrypoint.MainApplication'
+  args      = ['server', 'localhost', '6000']
+}

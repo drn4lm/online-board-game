@@ -101,9 +101,6 @@ public class GameServer
    */
   public void runServer() throws ResultException
   {
-    Result result = initializeServerSocket();
-    result.assertSuccess("Server failed to start. Please check the configuration and try again.");
-
     try
     {
       while (true)
