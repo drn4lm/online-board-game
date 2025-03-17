@@ -6,6 +6,6 @@
 - I like that they have both player and game system actors on there. It shows how the system will be involved in the Leaderboard interactions and not just the player.
 
 ## Things to improve
-- Include cases using the games chosen
-- Needs more cases that extend the methods like filter and search
-- Vague titles like "interact with Leaderboard"
+- There needs to be inclusion on the actual games chosen, as they have different things to display based on each game. If they're using chess it needs to display ELO, and other games use W/L ratio instead.
+- Whilst the structure of the diagram is fine, the actual methods are too vague. A way that it can be more descriptive is by expanding upon the methods like filter and search, showing methods that are used to help these functions or ones that extend them.
+- Some of the titles of the methods are too vague. For example, it should be explained how the game system "interacts with Leaderboard" either by using a more specific title or using includers that show how it interacts with the leaderboard.
