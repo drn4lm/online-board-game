@@ -1,5 +1,7 @@
 package com.omg.entrypoint;
 
+import com.omg.log.Log;
+
 /**
  * This is the main program entry point. This class launches the application as
  * either a server or client.
@@ -35,19 +37,32 @@ public class MainApplication
 
     if (args.length > 0)
     {
-      // \todo(TE): Accept server arguments.
-      if (args[0].equals("server") && args.length == 3)
+      // Validate and accept server arguments.
+      if (args[0].equals("server") && args.length == 2)
       {
-        MainApplication.s_bIsServer = true;
+        try
+        {
+          int uiPort = Integer.parseInt(args[1]);
 
-      } else if (args.length == 1)
-      {
-        if (args[0].equals("server"))
+          // Check if the port is in the valid range.
+          if (uiPort >= 1 && uiPort <= 65535)
+          {
+            MainApplication.s_bIsServer = true;
+          } else
+          {
+            Log.error("Invalid port number. Port must be between 1 and 65535.");
+
+            bIsAccepted = false;
+          }
+        } catch (NumberFormatException e)
         {
-          MainApplication.s_bIsServer = true;
-        } else
-        {
+          Log.error("Invalid port format. Port must be an integer.");
+
+          bIsAccepted = false;
         }
+      } else
+      {
+        bIsAccepted = false;
       }
     }
 
