@@ -1,7 +1,8 @@
 package com.omg.games.connect_four;
 
 class ConnectFourBoard {
-  Cell[][] connectFourBoard = new Cell[6][7]; //Board that connect four is played on
+
+  Cell[][] connectFourBoard = new Cell[6][7]; // Board that connect four is played on
 
   /**
    * Connector for ConnectFourBoard class
@@ -9,21 +10,43 @@ class ConnectFourBoard {
   ConnectFourBoard(){}
 
   /**
-   * Checks if there is a valid space to play in the column selected by the player
+   * Getter for the connectFourBoard array
+   *
+   * @return connectFourBoard - the board that connect four is played on
+   */
+  protected Cell[][] getConnectFourBoard() {
+    return connectFourBoard;
+  }
+
+  /**
+   * Getter for the specified cell in the connectFourBoard array
+   *
+   * @return connectFourBoard - the board that connect four is played on
+   */
+  protected Cell getCell(int row, int column) {
+    return getConnectFourBoard()[row][column];
+  }
+  
+  /**
+   * Checks if there is an empty space to play in the column selected by the player
    *
    * @param column - The column which the user intends to play their checker in
    * @return true if there is space in the column selected by the player, false otherwise
    */
-  protected boolean CheckValidColumn(int column){
+  protected boolean checkValidColumn(int column){
     // Check to see if top row of selected column is empty
-    if(connectFourBoard[column][0].checkEmptyCell()){
-      return true;
-    }
-    return false;
+      return connectFourBoard[column][0].checkEmptyCell();
   }
 
-  protected int FindValidCellInColumn(int column){
-    for(int i = 6; i > 0; i--){
+  /**
+   * Finds the lowest empty cell in the column to place a checker into
+   *
+   * @param column - an integer representing the selected column on the board
+   *
+   * @return - the lowest empty cell in the column
+   */
+  protected int findEmptyCellInColumn(int column){
+    for(int i = 5; i > 0; i--){
       if(connectFourBoard[i][column].checkEmptyCell()){
         return i;
       }
@@ -31,6 +54,85 @@ class ConnectFourBoard {
     return 0;
   }
 
+  /**
+   * Checks if there is a draw (all columns are full and there wasn't a win)
+   *
+   * @return - true if all columns are full, false otherwise
+   */
+  protected boolean CheckDraw(){
+    // Check if all columns are full
+    for(int i = 0; i < 7; i++){
+      // Check if column full
+      if(checkValidColumn(i)){
+        return false;
+      }
+    }
+    // All columns are full
+    return true;
+  }
 
+  /**
+   * Checks if there is 4 checkers of the same colour in a row orthogonally or diagonally
+   * 
+   * @param playerColour - the colour of the checkers played by the player
+   * 
+   * @return true if there is 4 checkers of the same colour in a row orthogonally or diagonally, false otherwise
+   */
+  protected boolean CheckWin(Colour playerColour){
+    boolean winningConfiguration = false;
+    // Check all possible vertical positions
+    for(int row = 0; row<getConnectFourBoard().length-3; row++){
+      for(int column = 0; column<getConnectFourBoard()[0].length; column++) {
+        // Check if 4 vertically adjacent tiles are of the current player's colour
+        if(getCell(row, column).getChecker().getColour() == playerColour &&
+           getCell(row+1, column).getChecker().getColour() == playerColour &&
+           getCell(row+2, column).getChecker().getColour() == playerColour &&
+           getCell(row+3, column).getChecker().getColour() == playerColour){
+          return true;
+        }
+      }
+    }
 
+    // Check all possible horizontal positions
+    for(int row = 0; row<getConnectFourBoard().length; row++){
+      for(int column = 0; column<getConnectFourBoard()[0].length-3; column++) {
+        // Check if 4 horizontally adjacent tiles are of the current player's colour
+        if(getCell(row, column).getChecker().getColour() == playerColour &&
+          getCell(row, column+1).getChecker().getColour() == playerColour &&
+          getCell(row, column+2).getChecker().getColour() == playerColour &&
+          getCell(row, column+3).getChecker().getColour() == playerColour){
+            return true;
+        }
+      }
+    }
+
+    // Check all possible \ diagonal positions
+    for(int row = 3; row<getConnectFourBoard().length; row++){
+      for(int column = 0; column<getConnectFourBoard()[0].length-3; column++) {
+        // Check if 4 horizontally adjacent tiles are of the current player's colour
+        if(getCell(row, column).getChecker().getColour() == playerColour &&
+           getCell(row-1, column+1).getChecker().getColour() == playerColour &&
+           getCell(row-2, column+2).getChecker().getColour() == playerColour &&
+           getCell(row-3, column+3).getChecker().getColour() == playerColour){
+          return true;
+        }
+      }
+    }
+
+    // Check all possible / diagonal positions
+    for(int row = 0; row<getConnectFourBoard().length; row++){
+      for(int column = 0; column<getConnectFourBoard()[0].length-3; column++) {
+        // Check if 4 horizontally adjacent tiles are of the current player's colour
+        if(getCell(row, column).getChecker().getColour() == playerColour &&
+           getCell(row, column+1).getChecker().getColour() == playerColour &&
+           getCell(row, column+2).getChecker().getColour() == playerColour &&
+           getCell(row, column+3).getChecker().getColour() == playerColour){
+          return true;
+        }
+      }
+    }
+
+    // No winning configurations
+    return false;
+  }
 }

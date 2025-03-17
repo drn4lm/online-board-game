@@ -3,7 +3,7 @@ package com.omg.games.connect_four;
 
 class Cell
 {
-    Checker checker; // The checker that is stored in the cell
+    private Checker checker; // The checker that is stored in the cell
 
     /**
     * Constructor for the Cell class

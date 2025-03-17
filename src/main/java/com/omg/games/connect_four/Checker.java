@@ -4,8 +4,9 @@ import com.omg.games.Vector2;
 
 class Checker {
 
-    Colour  colour; // The colour of the checker piece (RED or BLACK)
-    Vector2 position; // The x and y coordinates of the checker on the checkerboard
+    private Colour  colour; // The colour of the checker piece (RED or BLACK)
+
+  private Vector2 position; // The x and y coordinates of the checker on the checkerboard
 
     /**
     * Constructor for the Checker class
@@ -19,6 +20,15 @@ class Checker {
     }
 
     /**
+    * Getter for the position of the checker
+    *
+    * @return position - the Vector2 position of the checker
+    */
+    protected Vector2 getPosition() {
+        return position;
+    }
+
+  /**
     * Getter for the colour of the checker
     *
     * @return colour - the colour of the checker

@@ -7,7 +7,7 @@ class Player {
   private Integer playerID; // Integer ID number of the player
   private String  playerName; // Username of the player
   private Colour  colour; // Colour of the player
-  Timer   timer;
+  Timer timer;
 
   /**
    * Constructor for the player class
@@ -64,6 +64,8 @@ class Player {
 
   /**
    * End the game and give the forfeiting player a loss
+   *
+   * @return GameStatus.RED_WON if black forfeited, GameStatus.BLACK_WON otherwise
    */
   protected GameStatus forfeitGame(){
     if(getColour() == Colour.BLACK) {
