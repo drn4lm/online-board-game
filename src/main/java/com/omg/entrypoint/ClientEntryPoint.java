@@ -1,6 +1,7 @@
 package com.omg.entrypoint;
 
 import com.omg.gui.HelloWorldController;
+import com.omg.network.GameClient;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -13,6 +14,9 @@ public class ClientEntryPoint extends Application
   private static final int s_uiInitialWidth  = 960;
   private static final int s_uiInitialHeight = 540;
 
+  private static String s_sAddress = null;
+  private static int s_uiPort      = 0;
+
   @Override
   public void start(Stage primaryStage) throws Exception
   {
@@ -22,10 +26,19 @@ public class ClientEntryPoint extends Application
     primaryStage.setTitle("Hello World");
     primaryStage.setScene(scene);
     primaryStage.show();
+
+    GameClient gameClient = new GameClient(s_sAddress, s_uiPort);
+
+    gameClient.connect();
+    gameClient.reconnect();
+    gameClient.disconnect();
   }
 
   public static void clientMain(String[] args)
   {
+    s_sAddress = args[0];
+    s_uiPort   = Integer.parseInt(args[1]);
+
     launch(args);
   }
 }

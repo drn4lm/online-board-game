@@ -95,7 +95,7 @@ task packageJAR(type: Jar) {
   exclude 'META-INF/*.RSA', 'META-INF/*.SF','META-INF/*.DSA'
 }
 
-task runGUI(type: JavaExec) {
+task runClient(type: JavaExec) {
   run {
     doFirst {
       jvmArgs = [
@@ -106,6 +106,7 @@ task runGUI(type: JavaExec) {
 
   classpath = sourceSets.main.runtimeClasspath
   mainClass = 'com.omg.entrypoint.MainApplication'
+  args      = ['192.168.4.20', '6000']
 }
 
 task runServer(type: JavaExec) {
