@@ -18,20 +18,17 @@ import com.omg.types.ResultEnum;
 public class GameServer
 {
   private int             m_uiPort       = 0;
-  private String          m_sAddress     = "";
   private ExecutorService m_ThreadPool   = null;
   private ServerSocket    m_ServerSocket = null;
 
   /**
    * Constructs a GameServer with the specified address and port.
    *
-   * @param sAddress the address of the server.
-   * @param uiPort   the port number of the server.
+   * @param uiPort the port number of the server.
    */
-  public GameServer(String sAddress, int uiPort)
+  public GameServer(int uiPort)
   {
-    m_sAddress = sAddress;
-    m_uiPort   = uiPort;
+    m_uiPort = uiPort;
 
     initializeThreadPool();
   }
@@ -43,7 +40,7 @@ public class GameServer
   {
     int uiAvailableProcessors = Runtime.getRuntime().availableProcessors();
 
-    Log.info(String.format("Instantiating server at %s:%d with %d processors.", m_sAddress, m_uiPort, uiAvailableProcessors));
+    Log.info(String.format("Instantiating server at port %d with %d processors.", m_uiPort, uiAvailableProcessors));
 
     m_ThreadPool = Executors.newFixedThreadPool(uiAvailableProcessors);
   }
