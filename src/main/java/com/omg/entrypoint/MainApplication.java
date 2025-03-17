@@ -60,7 +60,7 @@ public class MainApplication
         bIsAccepted = true;
       } else
       {
-        if (isValidServerAddress(args[0]))
+        if (isValidServerAddress(args[0]) || args[0].equals("localhost"))
         {
           bIsAccepted = true;
         } else
