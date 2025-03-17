@@ -103,7 +103,6 @@ public class GameServer
       while (true)
       {
         Socket socket = m_ServerSocket.accept();
-        Log.info(String.format("Client Connected: %s.", socket.getInetAddress().getHostAddress()));
 
         m_ThreadPool.submit(new ClientHandler(socket));
 
