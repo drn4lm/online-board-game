@@ -40,6 +40,9 @@ public class GameClient
    */
   public Result connect()
   {
+    if (m_Socket != null && m_Socket.isConnected())
+      return new Result(ResultEnum.SUCCESS);
+
     try
     {
       m_Socket         = new Socket(m_sAddress, m_uiPort);
