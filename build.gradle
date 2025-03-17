@@ -119,5 +119,5 @@ task runServer(type: JavaExec) {
 
   classpath = sourceSets.main.runtimeClasspath
   mainClass = 'com.omg.entrypoint.MainApplication'
-  args      = ['server', 'localhost', '6000']
+  args      = ['server', '6000']
 }

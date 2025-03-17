@@ -8,7 +8,7 @@ public class ServerEntryPoint
 {
   public static void serverMain(String[] args)
   {
-    GameServer gameServer = new GameServer(args[1], Integer.parseInt(args[2]));
+    GameServer gameServer = new GameServer(Integer.parseInt(args[1]));
 
     if (!gameServer.initializeServerSocket().succeeded())
     {
