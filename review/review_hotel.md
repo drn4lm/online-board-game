@@ -1,5 +1,40 @@
-# Class Diagram Review
+# **Matchmaking Class Diagram Review**
 
-The  class diagram primarily consists of association arrows. Using more specific relationships between classes would allow the diagram to be more effective in communicating the class structure. 
+## **General Diagram Feedback**
 
-# Use Case Review 
+1. **Poor use of relationship arrows:**
+  - Most, if not all, of the classes are only linked to each other via the association arrow.
+  - Using other arrows could make the relationships between classes clearer.
+
+2. **Mostly good syntax and semantics:**
+  - The diagram is mostly correct and consistent in its use of syntax and semantics.
+  - Naming conventions and UML conventions are kept consistent.
+
+3. **Some inconsistencies:**
+  - Some arrows are annotated and commented, while others aren't.
+  - All of these should be kept consistent.
+
+4. **Missing arrows:**
+  - Some classes are missing arrows entirely.
+
+## **Matchmaking Classes Feedback**
+
+### **The Good**
+
+1. **Clear distinction between `matchMaker` and `skillBasedMatchMaking`:**
+  - `matchMaker` provides player-accessible matchmaking functions such as queueing for a game.
+  - `skillBasedMatchMaking` focuses on the backend logic.
+
+2. **Effective use of an MMR system:**
+  - Tracks player ranks by calculating them based on player history.
+
+### **The Bad**
+
+1. **Missing the ability to create private games.**
+
+2. **Poor queue management systems:**
+  - While the provided methods and fields allow the players to queue for a game, there is no attribute that stores the queued players.
+
+3. **Redundancy in `skillBasedMatchMaking`:**
+  - Multiple win/loss fields for each game type make the diagram messy.
+  - Consider using maps and a more centralized ranking system to match players efficiently.  
