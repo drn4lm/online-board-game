@@ -3,6 +3,7 @@ package com.omg.entrypoint;
 import com.omg.gui.HelloWorldController;
 import com.omg.log.Log;
 import com.omg.network.GameClient;
+import com.omg.types.Result;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -30,24 +31,35 @@ public class ClientEntryPoint extends Application
 
     GameClient gameClient = new GameClient(s_sAddress, s_uiPort);
 
-    gameClient.connect();
-    gameClient.reconnect();
-    // Send a message and specify a custom callback
-    gameClient.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", sResponse ->
+    Result connectionResult = gameClient.connect();
+    if (connectionResult.failed())
     {
-      Log.info("Server responded: " + sResponse);
-      // Custom logic for this specific message
-    });
+      Log.error("Client connection failed.");
+      return;
+    }
 
-    gameClient.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}", sResponse ->
+    // Send a "move" message and attach a callback.
+    gameClient.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}").thenAccept(response -> Log.info("Response for move: " + response));
+
+    // Send an "attack" message.
+    gameClient.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}").thenAccept(response -> Log.info("Response for attack: " + response));
+
+    try
     {
-      Log.info("Attack response: " + sResponse);
-      // Different custom logic for another message
-    });
-
-    Thread.sleep(3000);
-
-    gameClient.disconnect();
+      // Keep the client alive briefly for responses.
+      Thread.sleep(5000);
+    } catch (InterruptedException e)
+    {
+      Log.error("Sleep interrupted: " + e.getMessage());
+    }
+    Result disconnectionResult = gameClient.disconnect();
+    if (disconnectionResult.succeeded())
+    {
+      Log.info("Client disconnected successfully.");
+    } else
+    {
+      Log.error("Client disconnection failed.");
+    }
   }
 
   public static void clientMain(String[] args)
