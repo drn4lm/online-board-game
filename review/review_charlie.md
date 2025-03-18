@@ -8,6 +8,9 @@ Structure Diagram Feedback
 - Void return type could be added to the methods within PlayerHandler or some type of boolean that signifies successful message delivery
 
 - Some method in GameSessionManager that closes the Session upon various triggers could be added
+- Instead of treating the session as a string using sessionID, you can introduce a session class that manages the information for each game session that contains all session-related data and operations
+
+
 - Triggers such as the loss of connection or a forfeit or the end of a match would be ideal to ensure proper memory usage
 
 
