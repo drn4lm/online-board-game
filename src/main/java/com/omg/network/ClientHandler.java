@@ -45,9 +45,22 @@ public class ClientHandler implements Runnable
       String sRequest;
       while ((sRequest = reader.readLine()) != null)
       {
-        Log.info("Received: " + sRequest);
+        // Parse the JSON-like request.
+        int    iMessageIdStart = sRequest.indexOf("\"messageId\":\"") + 13;
+        int    iMessageIdEnd   = sRequest.indexOf("\"", iMessageIdStart);
+        String sMessageId      = sRequest.substring(iMessageIdStart, iMessageIdEnd);
 
-        writer.println(String.format("Server Response: %s.", sRequest));
+        int    iContentStart = sRequest.indexOf("\"content\":") + 10;
+        String sContent      = sRequest.substring(iContentStart, sRequest.length() - 1);
+
+        Log.info("Received content: " + sContent);
+
+        // Process the content and prepare a response.
+        // TODO(TE or Network Team): Implement special responses for various content
+        // types.
+
+        // Send the JSON-like response back with the same message ID.
+        writer.println(String.format("{\"messageId\":\"%s\", \"content\":%s}", sMessageId, sContent));
       }
     } catch (IOException e)
     {
