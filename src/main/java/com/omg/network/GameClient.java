@@ -5,6 +5,10 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 import com.omg.log.Log;
 import com.omg.types.Result;
@@ -20,6 +24,12 @@ public class GameClient
   private Socket         m_Socket         = null;
   private PrintWriter    m_PrintWriter    = null;
   private BufferedReader m_BufferedReader = null;
+
+  /*
+   * Map to track message ID's and their callbacks.
+   */
+  private final Map<String, Consumer<String>> m_PendingCallbacks    = new HashMap<>();
+  Thread                                      m_ListenMessageThread = null;
 
   /**
    * Constructs a GameClient with the specified port and address.
@@ -50,6 +60,9 @@ public class GameClient
       m_BufferedReader = new BufferedReader(new InputStreamReader(m_Socket.getInputStream()));
 
       Log.info("Connected to server.");
+
+      m_ListenMessageThread = new Thread(this::listenForResponses);
+      m_ListenMessageThread.start();
 
       return new Result(ResultEnum.SUCCESS);
     } catch (IOException e)
@@ -108,6 +121,56 @@ public class GameClient
       Log.error("Disconnection failed: " + e.getMessage());
 
       return new Result(ResultEnum.FAILURE);
+    }
+  }
+
+  private void listenForResponses()
+  {
+    try
+    {
+      String sResponse;
+      while ((sResponse = m_BufferedReader.readLine()) != null)
+      {
+        // Parse the JSON-like response.
+        int    iMessageIdStart = sResponse.indexOf("\"messageId\":\"") + 13;
+        int    iMessageIdEnd   = sResponse.indexOf("\"", iMessageIdStart);
+        String sMessageId      = sResponse.substring(iMessageIdStart, iMessageIdEnd);
+
+        int    iContentStart = sResponse.indexOf("\"content\":") + 10;
+        String sContent      = sResponse.substring(iContentStart, sResponse.length() - 1);
+
+        // Find and execute the corresponding callback.
+        Consumer<String> callback = m_PendingCallbacks.remove(sMessageId);
+        if (callback != null)
+        {
+          callback.accept(sContent);
+        } else
+        {
+          Log.warn("No callback found for message ID: " + sMessageId);
+        }
+      }
+    } catch (IOException e)
+    {
+      Log.error("Error reading server response: " + e.getMessage());
+    }
+  }
+
+  public void sendMessage(String sJSONContent, Consumer<String> onResponse)
+  {
+    // Generate a unique message ID.
+    String sMessageID = UUID.randomUUID().toString();
+
+    // Store the callback in the map.
+    m_PendingCallbacks.put(sMessageID, onResponse);
+
+    // Create a JSON-like structure for the request.
+    String sJSONMessage = String.format("{\"messageId\":\"%s\", \"content\":%s}", sMessageID, sJSONContent);
+
+    Log.info(sJSONContent);
+
+    if (m_PrintWriter != null)
+    {
+      m_PrintWriter.println(sJSONMessage);
     }
   }
 }

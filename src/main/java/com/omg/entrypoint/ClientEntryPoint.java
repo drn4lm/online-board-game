@@ -1,6 +1,7 @@
 package com.omg.entrypoint;
 
 import com.omg.gui.HelloWorldController;
+import com.omg.log.Log;
 import com.omg.network.GameClient;
 
 import javafx.application.Application;
@@ -15,7 +16,7 @@ public class ClientEntryPoint extends Application
   private static final int s_uiInitialHeight = 540;
 
   private static String s_sAddress = null;
-  private static int s_uiPort      = 0;
+  private static int    s_uiPort   = 0;
 
   @Override
   public void start(Stage primaryStage) throws Exception
@@ -31,6 +32,21 @@ public class ClientEntryPoint extends Application
 
     gameClient.connect();
     gameClient.reconnect();
+    // Send a message and specify a custom callback
+    gameClient.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", sResponse ->
+    {
+      Log.info("Server responded: " + sResponse);
+      // Custom logic for this specific message
+    });
+
+    gameClient.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}", sResponse ->
+    {
+      Log.info("Attack response: " + sResponse);
+      // Different custom logic for another message
+    });
+
+    Thread.sleep(3000);
+
     gameClient.disconnect();
   }
 
