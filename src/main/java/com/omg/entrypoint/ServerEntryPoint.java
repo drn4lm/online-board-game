@@ -2,7 +2,7 @@ package com.omg.entrypoint;
 
 import com.omg.log.Log;
 import com.omg.network.GameServer;
-import com.omg.types.Result.ResultException;
+import com.omg.types.Result;
 
 public class ServerEntryPoint
 {
@@ -10,20 +10,12 @@ public class ServerEntryPoint
   {
     GameServer gameServer = new GameServer(Integer.parseInt(args[1]));
 
-    if (!gameServer.initializeServerSocket().succeeded())
+    // Since start() never returns under normal operation, we only see a result if
+    // an error occurs.
+    Result result = gameServer.start();
+    if (result.failed())
     {
-      Log.error(String.format("Failed to initialize server socket at %s:%d.", args[1], args[2]));
-      return;
+      Log.error("Server terminated with failure.");
     }
-
-    try
-    {
-      gameServer.runServer();
-    } catch (ResultException e)
-    {
-      e.printStackTrace();
-    }
-
-    gameServer.shutdownServerSocket();
   }
 }

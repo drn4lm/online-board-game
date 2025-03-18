@@ -1,176 +1,264 @@
 package com.omg.network;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.net.Socket;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-import java.util.function.Consumer;
-
 import com.omg.log.Log;
 import com.omg.types.Result;
 import com.omg.types.ResultEnum;
+import com.omg.utils.JSONParser;
 
-/**
- * A game client that connects to a game server and handles communication.
- */
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.*;
+import java.nio.channels.*;
+import java.nio.charset.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class GameClient
 {
-  private int            m_uiPort         = 0;
-  private String         m_sAddress       = "";
-  private Socket         m_Socket         = null;
-  private PrintWriter    m_PrintWriter    = null;
-  private BufferedReader m_BufferedReader = null;
+  private final String     m_sHost;
+  private final int        m_uiPort;
+  private SocketChannel    m_ClientChannel;
+  private Selector         m_ReadSelector;
+  private Thread           m_ReadThread;
+  private volatile boolean m_bIsRunning = true;
+  private final Charset    m_Charset    = StandardCharsets.UTF_8;
 
-  /*
-   * Map to track message ID's and their callbacks.
-   */
-  private final Map<String, Consumer<String>> m_PendingCallbacks    = new HashMap<>();
-  Thread                                      m_ListenMessageThread = null;
+  // Map tracking pending responses keyed by message ID.
+  private final ConcurrentMap<String, CompletableFuture<Object>> m_PendingResponses = new ConcurrentHashMap<>();
+  // Accumulator for incoming data.
+  private final StringBuilder m_ReadAccumulator = new StringBuilder();
 
   /**
-   * Constructs a GameClient with the specified port and address.
-   *
-   * @param sAddress the address of the server.
-   * @param uiPort   the port number of the server.
+   * Rudimentary JSON serializer.
    */
-  public GameClient(String sAddress, int uiPort)
+  private String toJson(Object obj)
   {
-    m_sAddress = sAddress;
-    m_uiPort   = uiPort;
+    if (obj == null)
+      return "null";
+
+    if (obj instanceof String)
+      return "\"" + obj + "\"";
+
+    if (obj instanceof Number || obj instanceof Boolean)
+      return obj.toString();
+
+    if (obj instanceof Map)
+    {
+      StringBuilder sb    = new StringBuilder("{");
+      boolean       first = true;
+
+      for (Object entryObj : ((Map<?, ?>) obj).entrySet())
+      {
+        Map.Entry<?, ?> entry = (Map.Entry<?, ?>) entryObj;
+        if (!first)
+          sb.append(",");
+        sb.append(toJson(entry.getKey().toString())).append(":").append(toJson(entry.getValue()));
+        first = false;
+      }
+      sb.append("}");
+      return sb.toString();
+    }
+    if (obj instanceof Iterable<?>)
+    {
+      StringBuilder sb    = new StringBuilder("[");
+      boolean       first = true;
+      for (Object item : (Iterable<?>) obj)
+      {
+        if (!first)
+          sb.append(",");
+        sb.append(toJson(item));
+        first = false;
+      }
+      sb.append("]");
+      return sb.toString();
+    }
+    return "\"" + obj.toString() + "\"";
+  }
+
+  public GameClient(String sHost, int uiPort)
+  {
+    m_sHost  = sHost;
+    m_uiPort = uiPort;
   }
 
   /**
-   * Connects to the game server.
-   *
-   * @return a Result indicating whether the connection was successful.
+   * Connects to the server. Returns a Result (SUCCESS or FAILURE).
    */
   public Result connect()
   {
-    if (m_Socket != null && m_Socket.isConnected())
-      return new Result(ResultEnum.SUCCESS);
-
     try
     {
-      m_Socket         = new Socket(m_sAddress, m_uiPort);
-      m_PrintWriter    = new PrintWriter(m_Socket.getOutputStream(), true);
-      m_BufferedReader = new BufferedReader(new InputStreamReader(m_Socket.getInputStream()));
+      m_ClientChannel = SocketChannel.open();
+      m_ClientChannel.configureBlocking(false);
+      m_ClientChannel.connect(new InetSocketAddress(m_sHost, m_uiPort));
 
-      Log.info("Connected to server.");
+      while (!m_ClientChannel.finishConnect())
+      {
+        Thread.yield();
+      }
 
-      m_ListenMessageThread = new Thread(this::listenForResponses);
-      m_ListenMessageThread.start();
+      m_ReadSelector = Selector.open();
+      m_ClientChannel.register(m_ReadSelector, SelectionKey.OP_READ);
 
+      startReadLoop();
+
+      Log.info("Game Client connected to " + m_sHost + ":" + m_uiPort);
       return new Result(ResultEnum.SUCCESS);
     } catch (IOException e)
     {
       Log.error("Connection failed: " + e.getMessage());
-
       return new Result(ResultEnum.FAILURE);
     }
   }
 
-  /**
-   * Attempts to reconnect to the game server in case of a connection failure.
-   */
-  public void reconnect()
+  private void startReadLoop()
   {
-    while (true)
+    m_ReadThread = new Thread(() ->
     {
-      Result result = connect();
-
-      if (result.succeeded())
-      {
-        Log.info("Reconnected to the server.");
-        break;
-      }
-
       try
       {
-        Thread.sleep(2000); // Wait for 2 seconds before trying to reconnect.
-      } catch (InterruptedException e)
+        while (m_bIsRunning)
+        {
+          if (m_ReadSelector.select(100) > 0)
+          {
+            Set<SelectionKey>      selectedKeys = m_ReadSelector.selectedKeys();
+            Iterator<SelectionKey> iter         = selectedKeys.iterator();
+
+            while (iter.hasNext())
+            {
+              SelectionKey key = iter.next();
+              iter.remove();
+
+              if (key.isReadable())
+              {
+                readFromChannel();
+              }
+            }
+          }
+        }
+      } catch (IOException e)
       {
-        Log.error("Reconnection attempt interrupted: " + e.getMessage());
+        Log.error("Read loop encountered an error: " + e.getMessage());
+      }
+    });
+    m_ReadThread.start();
+  }
+
+  private void readFromChannel() throws IOException
+  {
+    ByteBuffer buffer      = ByteBuffer.allocate(1024);
+    int        uiBytesRead = m_ClientChannel.read(buffer);
+    if (uiBytesRead == -1)
+    {
+      disconnect();
+      return;
+    }
+    buffer.flip();
+
+    String sData = m_Charset.decode(buffer).toString();
+    synchronized (m_ReadAccumulator)
+    {
+      m_ReadAccumulator.append(sData);
+
+      int newlineIndex;
+      while ((newlineIndex = m_ReadAccumulator.indexOf("\n")) != -1)
+      {
+        String sLine = m_ReadAccumulator.substring(0, newlineIndex).trim();
+
+        processResponse(sLine);
+        m_ReadAccumulator.delete(0, newlineIndex + 1);
       }
     }
   }
 
   /**
-   * Disconnects from the game server.
-   *
-   * @return a Result indicating whether the disconnection was successful.
+   * Processes a JSON response from the server. Expects a JSON object with keys
+   * "messageId" and "content". If a matching pending Future is found, it is
+   * completed with the response content.
+   */
+  private void processResponse(String jsonResponse)
+  {
+    try
+    {
+      Object parsed = new JSONParser(jsonResponse).parse();
+      if (!(parsed instanceof Map))
+      {
+        Log.warn("Invalid JSON response structure.");
+        return;
+      }
+      Map<String, Object>       responseMap = (Map<String, Object>) parsed;
+      String                    sMessageId  = (String) responseMap.get("messageId");
+      Object                    content     = responseMap.get("content");
+      CompletableFuture<Object> future      = m_PendingResponses.remove(sMessageId);
+      if (future != null)
+      {
+        future.complete(content);
+      } else
+      {
+        Log.warn("No pending future for messageId: " + sMessageId);
+      }
+    } catch (Exception e)
+    {
+      Log.error("Error processing JSON response: " + e.getMessage());
+    }
+  }
+
+  /**
+   * Sends a message to the server using a JSON payload. The provided jsonContent
+   * should be a valid JSON string (e.g.,
+   * {"action":"move","player":"player1","position":5}). Returns a
+   * CompletableFuture that will complete with the server's response.
+   */
+  public CompletableFuture<Object> sendMessage(String jsonContent)
+  {
+    CompletableFuture<Object> future = new CompletableFuture<>();
+    try
+    {
+      String messageId = UUID.randomUUID().toString();
+      // Use our JSON parser for content validation.
+      Object              contentObj = new JSONParser(jsonContent).parse();
+      Map<String, Object> messageMap = new HashMap<>();
+
+      messageMap.put("messageId", messageId);
+      messageMap.put("content", contentObj);
+
+      String     sFullMessage = toJson(messageMap) + "\n";
+      ByteBuffer buffer       = m_Charset.encode(sFullMessage);
+
+      m_ClientChannel.write(buffer);
+      m_PendingResponses.put(messageId, future);
+    } catch (IOException e)
+    {
+      future.completeExceptionally(e);
+      Log.error("Error sending message: " + e.getMessage());
+    }
+    return future;
+  }
+
+  /**
+   * Disconnects from the server and returns a Result (SUCCESS or FAILURE).
    */
   public Result disconnect()
   {
     try
     {
-      if (m_Socket != null)
+      m_bIsRunning = false;
+
+      if (m_ClientChannel != null)
       {
-        m_Socket.close();
-
-        Log.info("Disconnected from the server.");
-
-        return new Result(ResultEnum.SUCCESS);
+        m_ClientChannel.close();
+        Log.info("Game Client disconnected.");
       }
-      return new Result(ResultEnum.FAILURE);
+      if (m_ReadSelector != null)
+      {
+        m_ReadSelector.close();
+      }
+      return new Result(ResultEnum.SUCCESS);
     } catch (IOException e)
     {
       Log.error("Disconnection failed: " + e.getMessage());
-
       return new Result(ResultEnum.FAILURE);
-    }
-  }
-
-  private void listenForResponses()
-  {
-    try
-    {
-      String sResponse;
-      while ((sResponse = m_BufferedReader.readLine()) != null)
-      {
-        // Parse the JSON-like response.
-        int    iMessageIdStart = sResponse.indexOf("\"messageId\":\"") + 13;
-        int    iMessageIdEnd   = sResponse.indexOf("\"", iMessageIdStart);
-        String sMessageId      = sResponse.substring(iMessageIdStart, iMessageIdEnd);
-
-        int    iContentStart = sResponse.indexOf("\"content\":") + 10;
-        String sContent      = sResponse.substring(iContentStart, sResponse.length() - 1);
-
-        // Find and execute the corresponding callback.
-        Consumer<String> callback = m_PendingCallbacks.remove(sMessageId);
-        if (callback != null)
-        {
-          callback.accept(sContent);
-        } else
-        {
-          Log.warn("No callback found for message ID: " + sMessageId);
-        }
-      }
-    } catch (IOException e)
-    {
-      Log.error("Error reading server response: " + e.getMessage());
-    }
-  }
-
-  public void sendMessage(String sJSONContent, Consumer<String> onResponse)
-  {
-    // Generate a unique message ID.
-    String sMessageID = UUID.randomUUID().toString();
-
-    // Store the callback in the map.
-    m_PendingCallbacks.put(sMessageID, onResponse);
-
-    // Create a JSON-like structure for the request.
-    String sJSONMessage = String.format("{\"messageId\":\"%s\", \"content\":%s}", sMessageID, sJSONContent);
-
-    Log.info(sJSONContent);
-
-    if (m_PrintWriter != null)
-    {
-      m_PrintWriter.println(sJSONMessage);
     }
   }
 }
