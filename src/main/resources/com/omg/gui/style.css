@@ -37,4 +37,41 @@
 
 .sidebar {
   -fx-background-color: #25262E;
+  -fx-padding: 16px 0px 0px 0px;
+  -fx-pref-width: 248px;
+  -fx-pref-height: 800px;
 }
+
+.homepage-tabs {
+  -fx-padding: 12px 16px;
+  -fx-spacing: 4px;
+  -fx-alignment: center-left;
+  -fx-background-color: transparent;
+  -fx-pref-width: 240px;
+  -fx-pref-height: 48px;
+  -fx-border-width: 0px 0px 0px 0px;
+}
+
+.homepage-tabs .icon {
+  -fx-min-width: 24px;
+  -fx-min-height: 24px;
+  -fx-color: #D0D0D0;
+}
+
+.homepage-tabs .text-wrapper {
+  -fx-font-family: Segoe UI Semibold;
+  -fx-font-size: 20px;
+  -fx-text-fill: #D0D0D0;
+  -fx-background-color: transparent;
+}
+
+.homepage-tabs.clicked-true {
+  -fx-background-color: #E9EDFA1A;
+  -fx-border-color: #EAEFFB;
+  -fx-border-width: 0px 0px 0px 4px;
+}
+
+.homepage-tabs.clicked-false {
+  -fx-padding: 12px 20px;
+}
+
