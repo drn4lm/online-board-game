@@ -1,0 +1,40 @@
+/* Style Guide */
+.root {
+  /* Grey Shades */
+  -fx-grey-10: #FDFDFD;
+  -fx-grey-20: #ECECEC;
+  -fx-grey-30: #D0D0D0;
+  -fx-grey-40: #B8B8B8;
+  -fx-grey-50: #9E9E9E;
+  -fx-grey-60: #858585;
+  -fx-grey-70: #6B6B6B;
+  -fx-grey-80: #525252;
+  -fx-grey-90: #383838;
+  -fx-grey-100: #1F1F1F;
+
+  /* Blue Shades */
+  -fx-blue-10: #EAEFFB;
+  -fx-blue-20: #ABB8ED;
+  -fx-blue-30: #8094E5;
+  -fx-blue-40: #5671DC;
+  -fx-blue-50: #2C4DD3;
+  -fx-blue-60: #2541B1;
+  -fx-blue-70: #1C3187;
+  -fx-blue-80: #16276A;
+  -fx-blue-90: #0D173F;
+  -fx-blue-100: #090F2A;
+
+  /* Other Colors */
+  -fx-bg-primary: #2E2E38;
+  -fx-bg-secondary: #25262E;
+  -fx-white: #FFFFFF;
+  -fx-black: #000000;
+}
+
+.dashboard {
+  -fx-background-color: #2E2E38;
+}
+
+.sidebar {
+  -fx-background-color: #25262E;
+}
