@@ -26,13 +26,10 @@ Right now, the games don’t seem to validate whether a move request is coming f
   - No details are provided about how the AI makes decisions, this might not be a good idea.
   
 * (CheckersBoard: validateMove() method) – anti cheat
-  - The system does not specify how moves are validated to prevent players from making invalid moves. Or does not prevent a player from cheating. 
-  
-* (TicTacToeBoard: simulateOpponentTicTacToeMove(GridPane)) – Simulated opponent may not be handled securely
-- If this is a networked game, players could exploit simulated moves to manipulate outcomes.
+  - The system does not specify how moves are validated to prevent players from making invalid moves. Or does not prevent a player from cheating.
 
 * (GameSession: processMove()) – No concurrency handling
-- If multiple players send moves at the same time, there is no indication that race conditions are handled.
+- If multiple players send moves at the same time, there is no indication that the conditions are handled.
 
 * (Server: activeSessions List<GameSession>) – Too many servers might be risky.
 - If sessions are not properly cleaned up, the server may run out of memory. Delete the servers that are too old so we can free up some memory.
@@ -83,3 +80,12 @@ Add login, registration, and session/token management methods.
 * (Server: createGameSession()) – Check if a player is logged in before allowing session creation. 
 - Authenticate it by making a player click something.
 - Only authenticated users should be able to start new games.
+
+* (GameSession: addPlayer()) – Ensure only invited players can join a game
+
+* (MatchTimer: startTimer()) – Server-side enforcement of timer rules
+- Ensure players cannot modify timers client-side. Only the developers can modify the timer. Before starting the timer, both players should agree to it.
+
+* (ChatManager class) – Implement chat moderation tools
+- Add filters to prevent inappropriate messages.
+
