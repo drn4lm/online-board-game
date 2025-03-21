@@ -38,3 +38,7 @@
 3. **Redundancy in `skillBasedMatchMaking`:**
   - Multiple win/loss fields for each game type make the diagram messy.
   - Consider using maps and a more centralized ranking system to match players efficiently.  
+
+## **Feature Proposal**
+- Implement a private room feature that allows users to create private rooms with passwords so they can host casual games with friends and others.
+- Matchmaking rating multipliers. If a user happens to win many games in a row, it's an indicator that perhaps they should be gaining more MMR per win, so adding a system that provides ramping MMR gains is good for fair play.
