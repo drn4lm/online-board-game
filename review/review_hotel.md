@@ -48,4 +48,38 @@ The system doesn’t check if the user is authenticated before allowing them to 
 * (Authentication box missing session/token management) – No session management implementation
 - The system lacks details on how user sessions are stored and managed. They should have a way where player could see his stores sessions.
 
-(
+* (GameSession: addPlayer()) – No authorization control
+- There should be like a method checking if this player is suppose to match with him/ if he is the right person to play with another person.
+
+* (MatchTimer: startTimer()) – No protection against starting the timer.
+- Players may be able to start the timers at any given time. There should be like a way in which both players need to agree before starting the timer.
+
+* ChatManager class has no security – No chat filtering 
+The chat could be used for spam/ abuse or could be a way to harass other people.
+
+
+***** Game Logic Improvements *****
+
+* (CheckersGame & TicTacToeGame) – Require authentication for move requests
+- Ensure only authenticated users can send game moves. So for example, we don't want user 1 to make moves for user 2. It needs to authenticate in a way that the correct person is making the right move.
+
+* (CheckersBoard & TicTacToeBoard) – Implement game state storage
+* Use a database or file system to save game progress and resume if the person disconnects.
+
+* (TicTacToeGame: AIMove array) – Improve AI logic
+- Use  Monte Carlo methods to make AI more challenging.
+- The Monte Carlo definition below is from *GOOGLE*.
+- A Monte Carlo simulation is a way to model the probability of different outcomes in a process that cannot easily be predicted due to the intervention of random
+
+* (CheckersBoard: validateMove()) – Server-side move validation
+- Ensure all moves are validated in the  server-side before applying them.
+
+* (Server: activeSessions List<GameSession>) – Ensure proper session cleanup
+- Automatically remove inactive sessions from memory or remove the last couple of sessions after playing x sessions.
+
+****** Authentication  Improvements *****
+
+Add login, registration, and session/token management methods.
+* (Server: createGameSession()) – Check if a player is logged in before allowing session creation. 
+- Authenticate it by making a player click something.
+- Only authenticated users should be able to start new games.
