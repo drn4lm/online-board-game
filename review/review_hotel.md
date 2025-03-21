@@ -23,4 +23,29 @@ Right now, the games don’t seem to validate whether a move request is coming f
   - The diagram does not have any methods ensuring that the piece the player is playing is valid or not. For example, a player could play king in a straight line but that is not valid.
 
 * (TicTacToeGame: AIMove array) – AI logic is unclear
+  - No details are provided about how the AI makes decisions, this might not be a good idea.
+  
+* (CheckersBoard: validateMove() method) – anti cheat
+  - The system does not specify how moves are validated to prevent players from making invalid moves. Or does not prevent a player from cheating. 
+  
+* (TicTacToeBoard: simulateOpponentTicTacToeMove(GridPane)) – Simulated opponent may not be handled securely
+- If this is a networked game, players could exploit simulated moves to manipulate outcomes.
 
+* (GameSession: processMove()) – No concurrency handling
+- If multiple players send moves at the same time, there is no indication that race conditions are handled.
+
+* (Server: activeSessions List<GameSession>) – Too many servers might be risky.
+- If sessions are not properly cleaned up, the server may run out of memory. Delete the servers that are too old so we can free up some memory.
+
+*****  Authentication Feedback *****
+Authentication class is empty meaning that there is no way to authenticate anything? There should be a method to authenticate moves or the player logging in.
+
+No authentication methods are defined, meaning user validation is missing.
+(Server: createGameSession()) – No user validation before creating a game session. It could validate the person by either sending a otp ( one time password) or do it with the backup codes. In addition to that, they could use security queestions as well.
+
+The system doesn’t check if the user is authenticated before allowing them to start a game.They could fix this with the things i mentioned above.
+
+* (Authentication box missing session/token management) – No session management implementation
+- The system lacks details on how user sessions are stored and managed. They should have a way where player could see his stores sessions.
+
+(
