@@ -15,7 +15,7 @@
   - All of these should be kept consistent.
 
 4. **Missing arrows:**
-  - Some classes are missing arrows entirely.
+  - Some classes are missing arrows entirely. This makes it unclear what the class is trying to achieve or how it ties in to the rest of the system.
 
 ## **Matchmaking Classes Feedback**
 
@@ -26,7 +26,7 @@
   - `skillBasedMatchMaking` focuses on the backend logic.
 
 2. **Effective use of an MMR system:**
-  - Tracks player ranks by calculating them based on player history.
+  - Tracks player ranks by calculating them based on player history. This makes player skill easily comparable.
 
 ### **The Bad**
 
@@ -37,7 +37,11 @@
 
 3. **Redundancy in `skillBasedMatchMaking`:**
   - Multiple win/loss fields for each game type make the diagram messy.
-  - Consider using maps and a more centralized ranking system to match players efficiently.  
+  - Consider using maps and a more centralized ranking system to match players efficiently.
+
+4. **Redundant class structure with `MatchmakingSystem`:**
+  - This class seems to have the same use as the matchMaker class discussed earlier.
+  - I believe this is a mistake so it is not too important but it should be addressed. 
 
 ## **Feature Proposal**
 - Implement a private room feature that allows users to create private rooms with passwords so they can host casual games with friends and others.
