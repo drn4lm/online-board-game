@@ -62,14 +62,14 @@ There are all the following suggestions:
   - TicTacToeLogic should have checkThreeInARow() and updateBoardState() etc.
   - ConnectFourLogic should implement dropPiece(), checkForVerticalWin(), and checkForDiagonalWin() etc.
 
-## Improving Turn handling
+## Improving Turn Handling
 - Introduce a turn timer to prevent long waiting times for a player to make a move.
 
-## Game State Handling and Synchronization
+## Game State Handling
 - Implement saveGameState() and loadGameState() methods to allow game resumption after disconnections.
 - Introduce a rollback feature to undo the last move in case of errors.
 
-## Expanding Game Customization
+## Some optional suggestions
 - Introduce game settings that allow players to modify rules before starting a match.
 - You may implement methods to configure custom board sizes, move timers, and alternative victory conditions, but that an optional thing.
 
