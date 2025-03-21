@@ -9,10 +9,8 @@
 
 ## Matchmaking and Networking
 - Show what happens if no match is found in matchmaking, like reattempting or notifying the player.
-- Add a step for handling disconnections or reconnections during a game session.
 - If a player disconnects mid-game, does the system handle reconnections, store the game state, or declare a forfeit?
 - Indicate whether a user can cancel matchmaking once it has started.
-
 
 ## Leaderboard and Player Profiles
 - Show what happens if a player profile update fails, like retrying or showing an error message.
@@ -31,8 +29,7 @@
 - Clarify how hints are generated  (random or pre-written).
 - Indicate if hints are tailored to current board state or just general advice.
 - State whether there's a limit to how many hints a player can request.
-- Mention if hints are available in ranked or only in casual mode.
-
+- 
 ## Rematch Request
 - Specify what happens if both players request a rematch simultaneously.
 - Add a timeout for rematch requests. For example how long should a player wait for a reply?
