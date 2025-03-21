@@ -33,10 +33,13 @@
 * (CheckersBoard & TicTacToeBoard) – Implement game state storage
 * Use a database or file system to save game progress and resume if the person disconnects.
 
-* (TicTacToeGame: AIMove array) – Improve AI logic
+* (TicTacToeGame: AIMove array) 
 - Use  Monte Carlo methods to make AI more challenging.
 - The Monte Carlo definition below is from *GOOGLE*.
 - A Monte Carlo simulation is a way to model the probability of different outcomes in a process that cannot easily be predicted due to the intervention of random
 
 * (CheckersBoard: validateMove()) – Server-side move validation
 - Ensure all moves are validated in the  server-side before applying them.
+
+- also the game logic class is empty, there should be atleast some methods placed in there. There could be methods like move, up , down
+- or other methods like queen, king, and the basic game logic would have. Checking for valid moves and etc 
