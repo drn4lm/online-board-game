@@ -17,8 +17,7 @@
 - Indicate Communication Protocols: If the components are communicating by REST APIs, WebSockets, or another protocol, then adding a small notation to show this would help clarify the system’s design.
 - Improve Label Consistency: Some labels describe actions like "Processes login/logout requests", while others describe components. You should keep the labeling style consistent across the whole diagram so it is easier to understand.
 
-##Feature Suggestions
-
+## Feature Suggestions
 - It would be really helpful if the players could reconnect to their game session after a disconnect instead of losing progress. There should be a system to store game states either in a database or using an in-memory solution like Redis would make the experience much smoother.
 
 - Since you already have a Match History table, why not go one step further and store individual moves? This way, players could replay past games, review their strategies, and even learn from their mistakes.
