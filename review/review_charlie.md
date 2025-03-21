@@ -44,4 +44,32 @@
 - Clarify how game handles each match outcome.
 - Describe what happens if a win condition check fails due to an error.
 
+# Game Logic Improvements for Class Structure
+
+The game logic does not really talk about how each game works, so here are some suggestions to improve the class structure diagram.
+There are all the following suggestions:
+
+## Expanding GameLogic with More Methods
+- The GameLogic class should implement specific methods for different types of games rather than relying on a generic structure.
+- Instead of a single move() or validateMove() method, consider separate methods like checkWinCondition() and determineValidMoves() for each game type.
+- Implement abstract classes or interfaces for different game categories such as if its turned based or maybe add abstract classes specific to each game.
+
+## Game Specific Implementations
+- Create specialized classes for each game that extend GameLogic, such as CheckersLogic, TicTacToeLogic, and ConnectFourLogic.
+- Each subclass should  have methods specific to its rules, including winning conditions, move validation, and switching turns logic.
+- Example:
+  - CheckersLogic should include methods like capturePiece(), promoteToKing(), like specific methods to each game.
+  - TicTacToeLogic should have checkThreeInARow() and updateBoardState() etc.
+  - ConnectFourLogic should implement dropPiece(), checkForVerticalWin(), and checkForDiagonalWin() etc.
+
+## Improving Turn handling
+- Introduce a turn timer to prevent long waiting times for a player to make a move.
+
+## Game State Handling and Synchronization
+- Implement saveGameState() and loadGameState() methods to allow game resumption after disconnections.
+- Introduce a rollback feature to undo the last move in case of errors.
+
+## Expanding Game Customization
+- Introduce game settings that allow players to modify rules before starting a match.
+- You may implement methods to configure custom board sizes, move timers, and alternative victory conditions, but that an optional thing.
 
