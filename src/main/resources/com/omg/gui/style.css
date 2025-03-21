@@ -31,12 +31,34 @@
   -fx-black: #000000;
 }
 
+/* Font */
+.regular-body-medium {
+  -fx-font-family: "Segoe UI";
+  -fx-font-size: 16px;
+  -fx-font-style: normal;
+  -fx-font-weight: 400;
+}
+
+.semibold-body-medium {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 16px;
+  -fx-font-style: normal;
+  -fx-font-weight: 400;
+}
+
+.semibold-body-xlarge {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 20px;
+  -fx-font-style: normal;
+  -fx-font-weight: 400;
+}
+
 .dashboard {
-  -fx-background-color: #2E2E38;
+  -fx-background-color: -fx-bg-primary;
 }
 
 .sidebar {
-  -fx-background-color: #25262E;
+  -fx-background-color: -fx-bg-secondary;
   -fx-padding: 16px 0px 0px 0px;
   -fx-pref-width: 248px;
   -fx-pref-height: 800px;
@@ -55,23 +77,46 @@
 .homepage-tabs .icon {
   -fx-min-width: 24px;
   -fx-min-height: 24px;
-  -fx-color: #D0D0D0;
+  -fx-color: -fx-grey-30;
 }
 
 .homepage-tabs .text-wrapper {
   -fx-font-family: Segoe UI Semibold;
   -fx-font-size: 20px;
-  -fx-text-fill: #D0D0D0;
+  -fx-text-fill: -fx-grey-30;
   -fx-background-color: transparent;
 }
 
 .homepage-tabs.clicked-true {
   -fx-background-color: #E9EDFA1A;
-  -fx-border-color: #EAEFFB;
+  -fx-border-color: -fx-blue-10;
   -fx-border-width: 0px 0px 0px 4px;
 }
 
 .homepage-tabs.clicked-false {
   -fx-padding: 12px 20px;
 }
+
+/* Primary Button */
+.primary_button {
+  -fx-background-color: transparent;
+}
+
+.shadow {
+  -fx-fill: -fx-blue-70;
+  -fx-arc-width: 8px;
+  -fx-arc-height: 8px;
+}
+
+.primary_button-content {
+  -fx-background-color: -fx-blue-60;
+  -fx-border-radius: 4px;
+  -fx-padding: 8px 16px;
+  -fx-alignment: center;
+}
+
+.primary_button:pressed {
+  -fx-translate-y: 6px;
+}
+
 
