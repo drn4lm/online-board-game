@@ -6,3 +6,29 @@
 2. clarify timeout handling (eg. dynamic timeouts based on server load)
 3. add security verification for game join requests (eg. authentication)
 
+# Multiplayer Game State Update (Client-Server Model)
+
+1. add logic to handle simultaneous actions and conflict resolution.
+2. address state synchronization delay (e.g., manage delayed updates from clients).
+3. implement action validation before committing updates.
+4. specify process for handling failed state updates due to network error.
+
+# Hint System
+
+1. clarify how hints are generated (random or pre-written).
+2. specify if hints are tailored to current game state or general advice.
+3. indicate if there’s a limit to the number of hints a player can request.
+4. state whether hints are available in ranked mode or only casual mode.
+
+# Rematch Request Handling
+
+1. define behavior when both players request a rematch simultaneously.
+2. add a timeout for rematch requests (e.g., how long should a player wait).
+3. consider adding an option to block rematch offers.
+4. clarify if player colors/pieces are kept or randomized in rematch.
+
+# Determine Match Outcome
+
+1. specify win/draw detection logic for each game (e.g., Checkers, Tic-Tac-Toe).
+2. clarify handling of match outcomes (win, loss, draw, disconnect).
+3. describe actions if win condition check fails due to error.
