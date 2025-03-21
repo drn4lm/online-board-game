@@ -32,3 +32,35 @@
 
 - Introduce a session timeout/reconnect policy so that players can resume their game if they disconnect unexpectedly.
 - Consider distributing game sessions across multiple servers to prevent overload and improve scalability if the game grows in popularity.
+
+# <u> GUI STRUCTURE REVIEW </u>
+## Strengths
+- The diagram has a well organized structured and does a great job of clearly defining different GUI components and how they interact with GUIManager.
+
+- The way you use inheritance is impressive, not only that but the way CheckersView, TicTacToeView, and ConnectFourView inherit from AbstractGameView is a great design choice. This keeps the code clean and reusable all while making sure consistency across different game views.
+
+- The structure diagram has clear functionality, each view has well-labeled attributes and methods, making it easier to understand what each screen is responsible for and how it works.
+
+## Areas to improve in:
+- Clarify the GUIManager’s Role, since we know that the GUIManager is responsible for switching screens, it would help to specify how exactly it manages scene transitions. Does it store a history of previous screens for easy navigation?
+
+- There is barely any interaction flow, even though it’s clear how the classes are structured, the diagram doesn’t really show how user actions trigger transitions between views. For example, does MainMenuView directly call switchScene(), or does it pass the request through another method?
+
+- The dashed lines could be more defined, for example some connections use dashed lines, but it’s not entirely clear whether they represent dependencies, data flow, or event triggers. A small explanation would make the diagram easier to follow.
+
+## Suggested Improvements
+- Clarify the role of a manager, since it’s the central controller for UI navigation, adding a short note on its role in managing transitions and switching screens would make the diagram even clearer.
+
+- Does GameMenuView directly change the scene, or does it send a request to GUIManager? Adding a simple flow indicator would make interactions between views easier to follow.
+
+- Some methods are descriptive actions, like handleSubmitLoginInfoButton(), while others describe display functions like displayGameMatchList(). I would advise to keep a consistent naming style so that it would improve readability.
+
+## Risks:
+Planning & Risk Assessment
+- If multiple views need to interact with GUIManager, there’s a risk that the scene-switching logic could become difficult to manage. To prevent issues like this, keep a structured navigation flow.
+
+- There is no error handling for invalid user actions, for example what happens if a player tries to join a match that no longer exists?, this could lead to crashes. Adding some error handling and a simple message to let the user know would make the experience much smoother.
+
+## Suggested Fixes:
+- Add a state management system inside GUIManager to track active views and previous states.
+- There should be error pop-ups for views like JoinMatchView and GameOutcomeView to handle situations where data might be missing or outdated.
