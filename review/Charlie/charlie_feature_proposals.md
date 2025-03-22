@@ -1,6 +1,6 @@
 Charlie Feature Proposals
 
-Achievement & Badge system
+Achievement & Badge system 
 
 Overview
 
