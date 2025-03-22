@@ -119,4 +119,54 @@
   -fx-translate-y: 6px;
 }
 
+/* Game card for homepage */
+.game-card {
+  -fx-alignment: top-left;
+  -fx-background-color: -fx-bg-primary;
+  -fx-border-radius: 8px;
+  -fx-background-radius: 8px;
+  -fx-display: flex;
+  -fx-flex-direction: column;
+  -fx-overflow: hidden;
+  -fx-position: relative;
+  -fx-pref-width: 280px;
+}
+
+.game-card.bg {
+  -fx-alignment: stretch;
+  -fx-border-radius: 4px 4px 4px 4px;
+  -fx-pref-height: 242px;
+  -fx-background-size: cover;
+  -fx-position: relative;
+  -fx-pref-width: 100%;
+  -fx-arc-width: 8px;
+  -fx-arc-height: 8px;
+}
+
+.game-card .description {
+  -fx-alignment: top-left;
+  -fx-pref-width: 100%;
+  -fx-display: flex;
+  -fx-flex-grow: 0;
+  -fx-flex-shrink: 0;
+  -fx-flex-direction: column;
+  -fx-gap: 10px;
+  -fx-padding: 16px;
+  -fx-position: relative;
+}
+
+.game-card .text-wrapper {
+  -fx-text-fill: white;
+  -fx-font-family: "Century Gothic";
+  -fx-font-size: 24px;
+  -fx-font-weight: bold;
+  -fx-letter-spacing: 0;
+  -fx-line-height: 31.2px;
+  -fx-margin-top: -1px;
+  -fx-position: relative;
+  -fx-text-alignment: left;
+  -fx-wrap-text: false;
+}
+
+
 
