@@ -109,6 +109,21 @@ There are all the following suggestions:
 - Introduce game settings that allow players to modify rules before starting a match.
 - You may implement methods to configure custom board sizes, move timers, and alternative victory conditions, but that an optional thing.
 
+## Network Structure & Overview Diagram Review
+
+# Network Structure Diagram Feedback:
+
+1. DatabaseConnector should implement validation checks to prevent duplicate entries and ensure data integrity.
+2. MessageParser lacks a standardized message schema—consider using Protocol Buffers or a structured JSON format.
+3. GameSessionManager uses a generic Object for session storage—introducing a structured session class could improve efficiency and scalability.
+
+# Network Overview Diagram Feedback:
+
+1. NetworkManager handles all traffic, which could create a bottleneck—consider load balancing or multithreading.
+2. AuthHandler lacks explicit session management—using session tokens (JWTs) could improve security.
+3. Game Logic does not appear to have an abstraction layer—a base Game class could simplify adding new games.
+4. Error handling and monitoring are missing—centralized logging and automated monitoring could improve debugging and performance tracking.
+
 # _Networking Use Case Potential Improvements_
 
 ## Join a multiplayer game (client-server model):
@@ -202,3 +217,4 @@ _Planning & Risk Assessment_
 - Upon error, an option to report the error to the developers so that it may be properly handled and fixed
 
 - Should your opponent accidentally disconnect, a timed waiting state for the remaining player could be implemented while waiting for the opponent to reconnect but counting it as a forfeit/draw
+>>>>>>> review/review_charlie.md
