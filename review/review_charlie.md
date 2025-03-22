@@ -217,4 +217,60 @@ _Planning & Risk Assessment_
 - Upon error, an option to report the error to the developers so that it may be properly handled and fixed
 
 - Should your opponent accidentally disconnect, a timed waiting state for the remaining player could be implemented while waiting for the opponent to reconnect but counting it as a forfeit/draw
->>>>>>> review/review_charlie.md
+
+# Feedback on GUI Class Structure Review
+
+## General Critique of the Design
+
+**Strengths:**
+
+_Modularity_: The separation of views (e.g., ProfileSettingsView, GameMenuView, MainMenuView) and controllers (e.g., CheckersController, TicTacToeController) demonstrates good modularity and adherence to the separation of concerns principle.
+
+_Reusability_: The use of abstract classes like AbstractGameView promotes code reuse across different game views (CheckersView, TicTacToeView, ConnectFourView).
+
+_Functionality Coverage_: The design covers a wide range of functionalities, including user authentication, game management, and profile settings, which shows a comprehensive understanding of the system requirements.
+
+**Weaknesses:**
+
+_Inconsistent Naming Conventions_: There are inconsistencies in naming conventions (e.g., returnToGameMenuButton vs. viewProfileButton). This reduces code readability and maintainability.
+Tight Coupling: most of the views are tightly coupled with their respective buttons and actions, which could make testing and future modifications difficult.
+Lack of Error Handling: The design does not adequately address error handling, such as invalid user input or failed network requests (e.g., in CreateAccountView or JoinMatchView).
+
+## Diagram Corrections / Changes
+
+_**Areas for improvement**_:
+
+_Missing Relationships_: The relationship between GUIManager and the various views (e.g., MainMenuView, GameMenuView) is not clearly defined. We recommend adding aggregation or composition relationships to clarify this.
+
+Incorrect Method Placement: The method updateBoard(int[][]) is duplicated across CheckersView, TicTacToeView, and ConnectFourView. This method should be moved to the AbstractGameView class to avoid redundancy.
+
+Ambiguous Methods: Some methods, such as handleWinner() and handleChatInput(), are not clearly defined in terms of their responsibilities. We recommend adding comments or breaking them into smaller, more specific methods.
+
+## Feature Requests
+
+_Input Validation_: Add input validation for user interactions (e.g., login fields, profile settings) to ensure data integrity and improve user experience.
+
+_Error Handling_: Implement robust error handling mechanisms, such as displaying error messages for invalid inputs or failed actions (e.g., failed login attempts).
+
+## Constructive Feedback
+
+_Improve Readability_: Adopt consistent naming conventions (e.g., camelCase for variables and methods) and add comments to explain complex logic.
+
+_Reduce Coupling_: Use interfaces or dependency injection to decouple views from their actions (e.g., GameMenuView from viewLeaderboardOnAction()). This will make the code more testable and maintainable.
+
+_Enhance Error Handling_: Incorporate error handling mechanisms, such as try-catch blocks or custom exceptions, to manage unexpected scenarios gracefully.
+
+_Follow Design Patterns_: Consider using the Model-View-Controller (MVC) or Model-View-View Model (MVVM) pattern to further separate concerns and improve scalability.
+
+## Additional Observations
+
+_ProfileSettingsView_: The bioField and profilePicture fields are well-defined, but the saveChangesButton action could benefit from input validation to ensure valid data is saved.
+
+_GameOutcomeView_: The requestRematchButton and returnToGameMenuButton actions are clear, but the displayWinStatus method could be expanded to include more detailed game outcome information.
+
+_MainSettingsView_: The brightnessSlider and soundSlider are good additions, but the saveChangesButton action should include validation to ensure settings are within acceptable ranges.
+
+_GUIManager_: The switchScene(newScene: JPanel) method is a good design choice for managing view transitions, but it could be enhanced to handle errors during scene switching.
+ 
+
+
