@@ -13,8 +13,8 @@ import javafx.stage.Stage;
 
 public class ClientEntryPoint extends Application
 {
-  private static final int s_uiInitialWidth  = 960;
-  private static final int s_uiInitialHeight = 540;
+  private static final int s_uiInitialWidth  = 1240;
+  private static final int s_uiInitialHeight = 800;
 
   private static String s_sAddress = null;
   private static int    s_uiPort   = 0;
