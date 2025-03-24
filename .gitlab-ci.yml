@@ -35,7 +35,7 @@ build_and_test:
 merge_and_test:
   stage: merge
   script:
-    - apt-get update && apt-get install -y wget unzip
+    - apt-get update && apt-get install -y wget unzip git
     - TOOL_DIR=$CI_PROJECT_DIR/tools
     - mkdir -p $TOOL_DIR
     # Install Java
