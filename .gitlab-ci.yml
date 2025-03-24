@@ -6,6 +6,7 @@ stages:
 build_and_test:
   stage: build
   script:
+    - chmod +x ./gradlew
     - ./gradlew clean build test
   tags:
     - linux
@@ -27,6 +28,7 @@ merge_and_test:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git merge $CI_COMMIT_REF_NAME
+    - chmod +x ./gradlew
     - ./gradlew clean build test
   tags:
     - linux
