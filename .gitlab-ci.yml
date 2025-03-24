@@ -6,14 +6,18 @@ stages:
 build_and_test:
   stage: build
   script:
+    # Update and install dependencies
     - apt-get update && apt-get install -y wget unzip
+    # Define tool directories within the build path
+    - export TOOL_DIR=/builds/theophilus.eriata/seng300-w25-project/tools
+    - mkdir -p $TOOL_DIR
     # Install Java
-    - wget -qO- https://download.oracle.com/java/23/latest/jdk-23_linux-x64_bin.tar.gz | tar -xz -C /usr/lib/jvm
-    - export JAVA_HOME=/usr/lib/jvm/jdk-23.0.2
+    - wget -qO- https://download.oracle.com/java/23/latest/jdk-23_linux-x64_bin.tar.gz | tar -xz -C $TOOL_DIR
+    - export JAVA_HOME=$TOOL_DIR/jdk-23.0.2
     - export PATH=$JAVA_HOME/bin:$PATH
     # Install Gradle
-    - wget -qO- https://services.gradle.org/distributions/gradle-8.12-bin.zip -P /tmp && unzip /tmp/gradle-8.12-bin.zip -d /opt/gradle
-    - export GRADLE_HOME=/opt/gradle/gradle-8.12
+    - wget -qO- https://services.gradle.org/distributions/gradle-8.12-bin.zip -P /tmp && unzip /tmp/gradle-8.12-bin.zip -d $TOOL_DIR
+    - export GRADLE_HOME=$TOOL_DIR/gradle-8.12
     - export PATH=$GRADLE_HOME/bin:$PATH
     # Grant execute permissions and run Gradle
     - chmod +x ./gradlew
@@ -33,18 +37,22 @@ build_and_test:
 merge_and_test:
   stage: merge
   script:
+    # Configure Git
     - git config user.name "CI Automation"
     - git config user.email "ci.automation@csgit.ucalgary.ca"
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git merge $CI_COMMIT_REF_NAME
+    # Define tool directories within the build path
+    - export TOOL_DIR=/builds/theophilus.eriata/seng300-w25-project/tools
+    - mkdir -p $TOOL_DIR
     # Install Java
-    - wget -qO- https://download.oracle.com/java/23/latest/jdk-23_linux-x64_bin.tar.gz | tar -xz -C /usr/lib/jvm
-    - export JAVA_HOME=/usr/lib/jvm/jdk-23.0.2
+    - wget -qO- https://download.oracle.com/java/23/latest/jdk-23_linux-x64_bin.tar.gz | tar -xz -C $TOOL_DIR
+    - export JAVA_HOME=$TOOL_DIR/jdk-23.0.2
     - export PATH=$JAVA_HOME/bin:$PATH
     # Install Gradle
-    - wget -qO- https://services.gradle.org/distributions/gradle-8.12-bin.zip -P /tmp && unzip /tmp/gradle-8.12-bin.zip -d /opt/gradle
-    - export GRADLE_HOME=/opt/gradle/gradle-8.12
+    - wget -qO- https://services.gradle.org/distributions/gradle-8.12-bin.zip -P /tmp && unzip /tmp/gradle-8.12-bin.zip -d $TOOL_DIR
+    - export GRADLE_HOME=$TOOL_DIR/gradle-8.12
     - export PATH=$GRADLE_HOME/bin:$PATH
     # Grant execute permissions and run Gradle
     - chmod +x ./gradlew
