@@ -6,6 +6,11 @@ stages:
 build_and_test:
   stage: build
   script:
+    - export JAVA_HOME=/usr/lib/jvm/jdk-23.0.2
+    - export PATH=$JAVA_HOME/bin:$PATH
+    - export GRADLE_HOME=/opt/gradle/gradle-8.12
+    - export PATH=\$GRADLE_HOME/bin:\$PATH
+    - ./gradlew clean build test
     - chmod +x ./gradlew
     - ./gradlew clean build test
   tags:
@@ -28,6 +33,10 @@ merge_and_test:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git merge $CI_COMMIT_REF_NAME
+    - export JAVA_HOME=/usr/lib/jvm/jdk-23.0.2
+    - export PATH=$JAVA_HOME/bin:$PATH
+    - export GRADLE_HOME=/opt/gradle/gradle-8.12
+    - export PATH=\$GRADLE_HOME/bin:\$PATH
     - chmod +x ./gradlew
     - ./gradlew clean build test
   tags:
