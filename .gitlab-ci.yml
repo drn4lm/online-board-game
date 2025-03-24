@@ -51,6 +51,7 @@ merge_and_test:
     # Merge and test
     - git config user.name "CI Automation"
     - git config user.email "ci.automation@csgit.ucalgary.ca"
+    - git fetch
     - git reset --hard HEAD
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
