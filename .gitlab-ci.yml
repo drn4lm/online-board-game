@@ -53,9 +53,9 @@ merge_and_test:
     - git config user.email "ci.automation@csgit.ucalgary.ca"
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
-    - git merge $CI_COMMIT_REF_NAME
+    - git merge $CI_COMMIT_BRANCH
     - chmod +x ./gradlew
-    - ./gradlew
+    - gradle clean build test
   tags:
     - linux
     - docker
