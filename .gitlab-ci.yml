@@ -56,3 +56,12 @@ merge_and_test:
     - git merge $CI_COMMIT_REF_NAME
     - chmod +x ./gradlew
     - ./gradlew
+  tags:
+    - linux
+    - docker
+  only:
+    - merge_requests
+  artifacts:
+    paths:
+      - build/reports/tests/test/index.html
+    when: always
