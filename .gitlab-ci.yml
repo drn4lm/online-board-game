@@ -7,6 +7,11 @@ build_and_test:
   stage: build
   script:
     - ./gradlew clean build test
+  tags:
+    - linux
+    - raspberrypi
+    - docker
+    - gradle
   only:
     - merge_requests
   artifacts:
@@ -23,6 +28,11 @@ merge_and_test:
     - git checkout $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git merge $CI_COMMIT_REF_NAME
     - ./gradlew clean build test
+  tags:
+    - linux
+    - raspberrypi
+    - docker
+    - gradle
   only:
     - merge_requests
   artifacts:
