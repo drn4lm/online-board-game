@@ -1,0 +1,31 @@
+stages:
+  - build
+  - test
+  - merge
+
+build_and_test:
+  stage: build
+  script:
+    - ./gradlew clean build test
+  only:
+    - merge_requests
+  artifacts:
+    paths:
+      - build/reports/tests/test/index.html
+    when: always
+
+merge_and_test:
+  stage: merge
+  script:
+    - git config user.name "CI Automation"
+    - git config user.email "ci.automation@csgit.ucalgary.ca"
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git checkout $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git merge $CI_COMMIT_REF_NAME
+    - ./gradlew clean build test
+  only:
+    - merge_requests
+  artifacts:
+    paths:
+      - build/reports/tests/test/index.html
+    when: always
