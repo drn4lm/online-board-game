@@ -10,7 +10,7 @@ build_and_test:
     - TOOL_DIR=$CI_PROJECT_DIR/tools
     - mkdir -p $TOOL_DIR
     # Install Java
-    - apt-get install java
+    - apt-get install openjdk-23-jdk
     - wget -q https://download.oracle.com/java/23/latest/jdk-23_linux-x64_bin.tar.gz -O java.tar.gz
     - tar -xzf java.tar.gz -C $TOOL_DIR
     - export JAVA_HOME=$TOOL_DIR/jdk-23.0.2
