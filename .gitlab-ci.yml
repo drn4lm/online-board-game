@@ -10,7 +10,6 @@ build_and_test:
     - export PATH=$JAVA_HOME/bin:$PATH
     - export GRADLE_HOME=/opt/gradle/gradle-8.12
     - export PATH=\$GRADLE_HOME/bin:\$PATH
-    - ./gradlew clean build test
     - chmod +x ./gradlew
     - ./gradlew clean build test
   tags:
