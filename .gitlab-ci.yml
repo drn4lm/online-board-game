@@ -16,7 +16,7 @@ build_and_test:
     - export JAVA_HOME=$TOOL_DIR/jdk-23.0.2
     - export PATH=$JAVA_HOME/bin:$PATH
     # Install Gradle
-    - wget -qO- https://services.gradle.org/distributions/gradle-8.12-bin.zip -P /tmp && unzip /tmp/gradle-8.12-bin.zip -d $TOOL_DIR
+    - wget -qO- https://services.gradle.org/distributions/gradle-8.12-bin.zip -P /tmp && unzip -qq /tmp/gradle-8.12-bin.zip -d $TOOL_DIR
     - export GRADLE_HOME=$TOOL_DIR/gradle-8.12
     - export PATH=$GRADLE_HOME/bin:$PATH
     # Grant execute permissions and run Gradle
@@ -51,7 +51,7 @@ merge_and_test:
     - export JAVA_HOME=$TOOL_DIR/jdk-23.0.2
     - export PATH=$JAVA_HOME/bin:$PATH
     # Install Gradle
-    - wget -qO- https://services.gradle.org/distributions/gradle-8.12-bin.zip -P /tmp && unzip /tmp/gradle-8.12-bin.zip -d $TOOL_DIR
+    - wget -qO- https://services.gradle.org/distributions/gradle-8.12-bin.zip -P /tmp && unzip -qq /tmp/gradle-8.12-bin.zip -d $TOOL_DIR
     - export GRADLE_HOME=$TOOL_DIR/gradle-8.12
     - export PATH=$GRADLE_HOME/bin:$PATH
     # Grant execute permissions and run Gradle
