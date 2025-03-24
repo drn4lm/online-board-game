@@ -21,7 +21,7 @@ build_and_test:
     - export PATH=$GRADLE_HOME/bin:$PATH
     # Build and test
     - chmod +x ./gradlew
-    - ./gradlew clean build test
+    - gradle clean build test
   tags:
     - linux
     - docker
