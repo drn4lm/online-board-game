@@ -6,9 +6,16 @@ stages:
 build_and_test:
   stage: build
   script:
+    - apt-get update && apt-get install -y wget unzip
+    # Install Java
+    - wget -qO- https://download.oracle.com/java/23/latest/jdk-23_linux-x64_bin.tar.gz | tar -xz -C /usr/lib/jvm
     - export JAVA_HOME=/usr/lib/jvm/jdk-23.0.2
+    - export PATH=$JAVA_HOME/bin:$PATH
+    # Install Gradle
+    - wget -qO- https://services.gradle.org/distributions/gradle-8.12-bin.zip -P /tmp && unzip /tmp/gradle-8.12-bin.zip -d /opt/gradle
     - export GRADLE_HOME=/opt/gradle/gradle-8.12
-    - apt-get update && apt-get install -y coreutils
+    - export PATH=$GRADLE_HOME/bin:$PATH
+    # Grant execute permissions and run Gradle
     - chmod +x ./gradlew
     - ./gradlew clean build test
   tags:
@@ -31,12 +38,17 @@ merge_and_test:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git merge $CI_COMMIT_REF_NAME
+    # Install Java
+    - wget -qO- https://download.oracle.com/java/23/latest/jdk-23_linux-x64_bin.tar.gz | tar -xz -C /usr/lib/jvm
     - export JAVA_HOME=/usr/lib/jvm/jdk-23.0.2
     - export PATH=$JAVA_HOME/bin:$PATH
+    # Install Gradle
+    - wget -qO- https://services.gradle.org/distributions/gradle-8.12-bin.zip -P /tmp && unzip /tmp/gradle-8.12-bin.zip -d /opt/gradle
     - export GRADLE_HOME=/opt/gradle/gradle-8.12
-    - export PATH=\$GRADLE_HOME/bin:\$PATH
+    - export PATH=$GRADLE_HOME/bin:$PATH
+    # Grant execute permissions and run Gradle
     - chmod +x ./gradlew
-    - gradle clean build test
+    - ./gradlew clean build test
   tags:
     - linux
     - raspberrypi
