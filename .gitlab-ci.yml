@@ -6,12 +6,11 @@ stages:
 build_and_test:
   stage: build
   script:
-    - echo $PATH
-    - cat /etc/os-release
+    - export JAVA_HOME=/usr/lib/jvm/jdk-23.0.2
+    - export GRADLE_HOME=/opt/gradle/gradle-8.12
     - apt-get update && apt-get install -y coreutils
     - chmod +x ./gradlew
-    - which gradle
-    - gradle clean build test
+    - ./gradlew clean build test
   tags:
     - linux
     - raspberrypi
