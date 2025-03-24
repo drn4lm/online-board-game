@@ -11,6 +11,7 @@ build_and_test:
     - export GRADLE_HOME=/opt/gradle/gradle-8.12
     - export PATH=\$GRADLE_HOME/bin:\$PATH
     - chmod +x ./gradlew
+    - which gradle
     - gradle clean build test
   tags:
     - linux
