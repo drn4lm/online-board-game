@@ -37,8 +37,6 @@ merge_and_test:
   variables:
     GIT_STRATEGY: clone
   before_script:
-    - git checkout -B $CI_COMMIT_REF_NAME
-  script:
     - apt-get update && apt-get install -y wget unzip git
     - TOOL_DIR=$CI_PROJECT_DIR/tools
     - mkdir -p $TOOL_DIR
@@ -52,6 +50,9 @@ merge_and_test:
     - unzip -qq gradle.zip -d $TOOL_DIR
     - export GRADLE_HOME=$TOOL_DIR/gradle-8.12
     - export PATH=$GRADLE_HOME/bin:$PATH
+    # Checkout HEAD branch
+    - git checkout -B $CI_COMMIT_REF_NAME
+  script:
     # Merge and test
     - git config user.name "CI Automation"
     - git config user.email "ci.automation@csgit.ucalgary.ca"
