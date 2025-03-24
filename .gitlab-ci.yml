@@ -36,6 +36,7 @@ merge_and_test:
   stage: merge
   variables:
     GIT_STRATEGY: clone
+    GIT_DEPTH: 0
   before_script:
     - apt-get update && apt-get install -y wget unzip git
     - TOOL_DIR=$CI_PROJECT_DIR/tools
