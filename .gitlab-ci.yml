@@ -10,11 +10,10 @@ build_and_test:
     - TOOL_DIR=$CI_PROJECT_DIR/tools
     - mkdir -p $TOOL_DIR
     # Install Java
-    - apt-get install -y default-jdk
-    #- wget -q https://download.oracle.com/java/23/latest/jdk-23_linux-x64_bin.tar.gz -O java.tar.gz
-    #- tar -xzf java.tar.gz -C $TOOL_DIR
-    #- export JAVA_HOME=$TOOL_DIR/jdk-23.0.2
-    #- export PATH=$JAVA_HOME/bin:$PATH
+    - wget -q https://download.oracle.com/java/23/latest/jdk-23_linux-aarch64_bin.tar.gz -O java.tar.gz
+    - tar -xzf java.tar.gz -C $TOOL_DIR
+    - export JAVA_HOME=$TOOL_DIR/jdk-23.0.2
+    - export PATH=$JAVA_HOME/bin:$PATH
     # Install Gradle
     - wget -q https://services.gradle.org/distributions/gradle-8.12-bin.zip -O gradle.zip
     - unzip -qq gradle.zip -d $TOOL_DIR
