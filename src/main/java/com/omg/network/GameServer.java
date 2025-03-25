@@ -1,141 +1,190 @@
 package com.omg.network;
 
-import java.io.IOException;
-import java.net.ServerSocket;
-import java.net.Socket;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
 import com.omg.log.Log;
 import com.omg.types.Result;
-import com.omg.types.Result.ResultException;
 import com.omg.types.ResultEnum;
+import com.omg.utils.JSONParser;
 
-/**
- * A game server that listens for client connections and handles requests
- * asynchronously.
- */
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.ByteBuffer;
+import java.nio.channels.*;
+import java.nio.charset.*;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Set;
+
 public class GameServer
 {
-  private int             m_uiPort       = 0;
-  private String          m_sAddress     = "";
-  private ExecutorService m_ThreadPool   = null;
-  private ServerSocket    m_ServerSocket = null;
+  private final int     m_uiPort;
+  private final Charset m_Charset = StandardCharsets.UTF_8;
 
-  /**
-   * Constructs a GameServer with the specified address and port.
-   *
-   * @param sAddress the address of the server.
-   * @param uiPort   the port number of the server.
-   */
-  public GameServer(String sAddress, int uiPort)
+  public GameServer(int uiPort)
   {
-    m_sAddress = sAddress;
-    m_uiPort   = uiPort;
+    m_uiPort = uiPort;
+  }
 
-    initializeThreadPool();
+  // Container holding per‑client data.
+  private static class ClientAttachment
+  {
+    ByteBuffer    readBuffer   = ByteBuffer.allocate(1024);
+    StringBuilder messageAccum = new StringBuilder();
   }
 
   /**
-   * Initializes the thread pool for handling client requests.
+   * A rudimentary JSON serializer for simple cases.
    */
-  private void initializeThreadPool()
+  private String toJson(Object obj)
   {
-    int uiAvailableProcessors = Runtime.getRuntime().availableProcessors();
+    if (obj == null)
+      return "null";
 
-    Log.info(String.format("Instantiating server at %s:%d with %d processors.", m_sAddress, m_uiPort, uiAvailableProcessors));
+    if (obj instanceof String)
+      return "\"" + obj + "\"";
 
-    m_ThreadPool = Executors.newFixedThreadPool(uiAvailableProcessors);
-  }
+    if (obj instanceof Number || obj instanceof Boolean)
+      return obj.toString();
 
-  /**
-   * Initializes the server socket.
-   *
-   * @return a Result indicating whether the server socket was successfully
-   *         initialized.
-   */
-  public Result initializeServerSocket()
-  {
-    try
+    if (obj instanceof Map)
     {
-      m_ServerSocket = new ServerSocket(m_uiPort);
+      StringBuilder sb    = new StringBuilder("{");
+      boolean       first = true;
 
-      Log.info(String.format("Server is listening on port %s.", m_uiPort));
-
-      return new Result(ResultEnum.SUCCESS);
-    } catch (IOException | IllegalArgumentException e)
-    {
-      Log.error("Server encountered an error during initialization: " + e.getMessage());
-
-      // e.printStackTrace();
-
-      return new Result(ResultEnum.FAILURE);
-    }
-  }
-
-  /**
-   * Closes the server socket.
-   */
-  public void shutdownServerSocket()
-  {
-    try
-    {
-      if (m_ServerSocket != null && !m_ServerSocket.isClosed())
+      for (Object entryObj : ((Map<?, ?>) obj).entrySet())
       {
-        m_ServerSocket.close();
-
-        Log.info("Server socket has been successfully shut down.");
+        Map.Entry<?, ?> entry = (Map.Entry<?, ?>) entryObj;
+        if (!first)
+          sb.append(",");
+        sb.append(toJson(entry.getKey().toString()));
+        sb.append(":");
+        sb.append(toJson(entry.getValue()));
+        first = false;
       }
-    } catch (IOException e)
-    {
-      Log.error("Failed to close server socket: " + e.getMessage());
-
-      // e.printStackTrace();
+      sb.append("}");
+      return sb.toString();
     }
+    if (obj instanceof Iterable<?>)
+    {
+      StringBuilder sb    = new StringBuilder("[");
+      boolean       first = true;
+
+      for (Object item : (Iterable<?>) obj)
+      {
+        if (!first)
+          sb.append(",");
+        sb.append(toJson(item));
+        first = false;
+      }
+      sb.append("]");
+      return sb.toString();
+    }
+    return "\"" + obj.toString() + "\"";
   }
 
   /**
-   * Starts the server and listens for client connections.
-   *
-   * @throws ResultException
+   * Starts the server. In case of an unrecoverable error, a failure Result is
+   * returned.
    */
-  public void runServer() throws ResultException
+  public Result start()
   {
-    Result result = initializeServerSocket();
-    result.assertSuccess("Server failed to start. Please check the configuration and try again.");
-
-    try
+    try (Selector selector = Selector.open(); ServerSocketChannel serverChannel = ServerSocketChannel.open())
     {
+      serverChannel.bind(new InetSocketAddress(m_uiPort));
+      serverChannel.configureBlocking(false);
+      serverChannel.register(selector, SelectionKey.OP_ACCEPT);
+
+      Log.info("Game Server listening on port " + m_uiPort);
+
       while (true)
       {
-        Socket socket = m_ServerSocket.accept();
-        Log.info(String.format("Client Connected: %s.", socket.getInetAddress().getHostAddress()));
+        // Blocks until an event is available.
+        selector.select();
+        Set<SelectionKey>      selectedKeys = selector.selectedKeys();
+        Iterator<SelectionKey> iter         = selectedKeys.iterator();
 
-        m_ThreadPool.submit(new ClientHandler(socket));
+        while (iter.hasNext())
+        {
+          SelectionKey key = iter.next();
+          iter.remove();
 
-        yieldTimeSlice();
+          if (key.isAcceptable())
+          {
+            // Accept a new connection.
+            ServerSocketChannel ssc           = (ServerSocketChannel) key.channel();
+            SocketChannel       clientChannel = ssc.accept();
+            clientChannel.configureBlocking(false);
+            ClientAttachment attach = new ClientAttachment();
+            clientChannel.register(selector, SelectionKey.OP_READ, attach);
+            Log.info("Accepted connection from " + clientChannel.getRemoteAddress());
+          } else if (key.isReadable())
+          {
+            // Process incoming data.
+            SocketChannel    clientChannel = (SocketChannel) key.channel();
+            ClientAttachment attach        = (ClientAttachment) key.attachment();
+
+            int bytesRead = clientChannel.read(attach.readBuffer);
+            if (bytesRead == -1)
+            {
+              Log.info("Client disconnected.");
+              clientChannel.close();
+              continue;
+            }
+
+            attach.readBuffer.flip();
+            String sReceived = m_Charset.decode(attach.readBuffer).toString();
+            attach.readBuffer.clear();
+            attach.messageAccum.append(sReceived);
+
+            // Process complete JSON messages (each terminated with a newline).
+            String sStringAccumulation = attach.messageAccum.toString();
+            int    uiNewlineIndex;
+            while ((uiNewlineIndex = sStringAccumulation.indexOf("\n")) != -1)
+            {
+              String sLine = sStringAccumulation.substring(0, uiNewlineIndex).trim();
+
+              if (!sLine.isEmpty())
+              {
+                Log.info("Server received JSON: " + sLine);
+
+                // Parse the JSON message.
+                Object parsed = new JSONParser(sLine).parse();
+                if (!(parsed instanceof Map))
+                {
+                  Log.warn("Invalid JSON message structure.");
+                } else
+                {
+                  Map<String, Object> messageMap = (Map<String, Object>) parsed;
+                  String              messageId  = (String) messageMap.get("messageId");
+                  Object              content    = messageMap.get("content");
+
+                  // For our demo, generate a simple acknowledgement.
+                  Map<String, Object> responseContent = new HashMap<>();
+                  responseContent.put("action", "ack");
+                  responseContent.put("originalContent", content);
+
+                  Map<String, Object> responseMap = new HashMap<>();
+                  responseMap.put("messageId", messageId);
+                  responseMap.put("content", responseContent);
+
+                  String responseJson = toJson(responseMap);
+                  // Append a newline as the delimiter.
+                  ByteBuffer writeBuffer = m_Charset.encode(responseJson + "\n");
+                  clientChannel.write(writeBuffer);
+                }
+              }
+              sStringAccumulation = sStringAccumulation.substring(uiNewlineIndex + 1);
+            }
+            attach.messageAccum = new StringBuilder(sStringAccumulation);
+          }
+        }
       }
     } catch (IOException e)
     {
-      Log.error("Server encountered an error while running: " + e.getMessage());
-
-      // e.printStackTrace();
+      Log.error("Server encountered an error: " + e.getMessage());
+      return new Result(ResultEnum.FAILURE);
     }
-  }
-
-  /**
-   * Yields the time slice to avoid CPU overload.
-   */
-  private void yieldTimeSlice()
-  {
-    try
-    {
-      Thread.sleep(16); // Yield time slice.
-    } catch (InterruptedException e)
-    {
-      Log.error("Thread interrupted: " + e.getMessage());
-
-      // e.printStackTrace();
-    }
+    // (Normally unreachable if the server runs indefinitely.)
+    // return new Result(ResultEnum.SUCCESS);
   }
 }
