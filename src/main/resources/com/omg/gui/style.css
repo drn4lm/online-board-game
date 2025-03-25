@@ -123,7 +123,7 @@
 .game-card {
   -fx-alignment: top-left;
   -fx-background-color: -fx-bg-primary;
-  -fx-border-radius: 8px;
+  -fx-border-radius: 2px;
   -fx-background-radius: 8px;
   -fx-display: flex;
   -fx-flex-direction: column;
@@ -134,7 +134,6 @@
 
 .game-card.bg {
   -fx-alignment: stretch;
-  -fx-border-radius: 4px 4px 4px 4px;
   -fx-pref-height: 242px;
   -fx-background-size: cover;
   -fx-position: relative;
@@ -160,13 +159,23 @@
   -fx-font-family: "Century Gothic";
   -fx-font-size: 24px;
   -fx-font-weight: bold;
-  -fx-letter-spacing: 0;
-  -fx-line-height: 31.2px;
   -fx-margin-top: -1px;
   -fx-position: relative;
   -fx-text-alignment: left;
   -fx-wrap-text: false;
 }
 
+.game-card:hover {
+  -fx-scale-x: 1.05;
+  -fx-scale-y: 1.05;
+  -fx-effect: dropshadow(gaussian, #1a1a1a26, 10, 0, 0, 5);
+  -fx-cursor: hand;
+}
 
+.game-card.bg:hover {
+  -fx-brightness: 1.1;
+}
 
+.game-card .text-wrapper:hover {
+  -fx-text-fill: -fx-blue-40;
+}
