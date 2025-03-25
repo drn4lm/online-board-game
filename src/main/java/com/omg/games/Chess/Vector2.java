@@ -1,19 +1,40 @@
 package com.omg.games.Chess;
 
+/**
+ * Represents a 2D coordinate (x, y) on the chessboard.
+ */
 public class Vector2 {
-  private int x;
-  private int y;
+  private int x;  // X-coordinate
+  private int y;  // Y-coordinate
 
+  /**
+   * Gets the x-coordinate.
+   * @return the x value
+   */
   public int getX() {
     return x;
   }
+
+  /**
+   * Sets the x-coordinate.
+   * @param x the x value to set
+   */
   public void setX(int x) {
     this.x = x;
   }
 
+  /**
+   * Gets the y-coordinate.
+   * @return the y value
+   */
   public int getY() {
     return y;
   }
+
+  /**
+   * Sets the y-coordinate.
+   * @param y the y value to set
+   */
   public void setY(int y) {
     this.y = y;
   }
