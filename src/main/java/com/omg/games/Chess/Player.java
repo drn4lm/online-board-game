@@ -6,7 +6,7 @@ import java.util.*;
  * Class representing a player in the chess game. Each player has a name, a color (black or white),
  * and a list of chess pieces they control.
  */
-class Player {
+public class Player {
   private String name;  // Player's name
   private PieceColor color; // Color assigned to the player
   private List<ChessPiece> pieces;  // List of pieces controlled by the player
