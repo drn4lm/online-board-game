@@ -1,7 +1,7 @@
 package com.omg.games.Chess;
 
 /**
- * Represents a chess game with two players and the current game status.
+ * ChessGame is class consisting of the chess game with two players and the current game status.
  */
 public class ChessGame {
   private Player player1;

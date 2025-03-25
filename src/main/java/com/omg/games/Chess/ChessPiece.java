@@ -1,7 +1,7 @@
 package com.omg.games.Chess;
 
 /**
- * Represents a generic chess piece with type, color, and position.
+ * ChessPiece is  a generic class which includes chess piece with type, color, and position.
  * This is an abstract class to be extended by specific piece types .
  */
 public abstract class ChessPiece {

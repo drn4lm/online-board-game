@@ -1,7 +1,7 @@
 package com.omg.games.Chess;
 
 /**
- * Represents a 2D coordinate (x, y) on the chessboard.
+ * Class to represent a 2D coordinate (x, y) on the chessboard.
  */
 public class Vector2 {
   private int x;  // X-coordinate
