@@ -1,9 +1,11 @@
 package com.omg.leaderboard;
 
+import com.omg.gameframework.AbstractGameComponent;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public abstract class AbstractLeaderboard
+public abstract class AbstractLeaderboard extends AbstractGameComponent
 {
   // String to be replaced with PLayer later
   HashMap<Integer, String> playerStats = new HashMap<Integer, String>();
