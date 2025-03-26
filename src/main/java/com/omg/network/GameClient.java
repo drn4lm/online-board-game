@@ -14,6 +14,9 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+/*
+ * @version 1.0.0
+ */
 public class GameClient
 {
   private final String     m_sHost;
@@ -210,24 +213,24 @@ public class GameClient
    * {"action":"move","player":"player1","position":5}). Returns a
    * CompletableFuture that will complete with the server's response.
    */
-  public CompletableFuture<Object> sendMessage(String jsonContent)
+  public CompletableFuture<Object> sendMessage(String sJsonContent)
   {
     CompletableFuture<Object> future = new CompletableFuture<>();
     try
     {
-      String messageId = UUID.randomUUID().toString();
+      String sMessageId = UUID.randomUUID().toString();
       // Use our JSON parser for content validation.
-      Object              contentObj = new JSONParser(jsonContent).parse();
+      Object              contentObj = new JSONParser(sJsonContent).parse();
       Map<String, Object> messageMap = new HashMap<>();
 
-      messageMap.put("messageId", messageId);
+      messageMap.put("messageId", sMessageId);
       messageMap.put("content", contentObj);
 
       String     sFullMessage = toJson(messageMap) + "\n";
       ByteBuffer buffer       = m_Charset.encode(sFullMessage);
 
       m_ClientChannel.write(buffer);
-      m_PendingResponses.put(messageId, future);
+      m_PendingResponses.put(sMessageId, future);
     } catch (IOException e)
     {
       future.completeExceptionally(e);
