@@ -1,6 +1,9 @@
 package com.omg.games;
 
 import com.omg.gameframework.GameFramework;
+import com.omg.games.components.ChatComponent;
+import com.omg.games.components.ConnectFourMoveComponent;
+import com.omg.games.components.LeaderboardComponent;
 import com.omg.network.GameClient;
 
 public class ConnectFourFramework extends GameFramework
@@ -8,13 +11,30 @@ public class ConnectFourFramework extends GameFramework
   public ConnectFourFramework(GameClient gameClient)
   {
     super(gameClient);
-    // TODO Auto-generated constructor stub
   }
 
   @Override
   public void initializeGame()
   {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'initializeGame'");
+    // Add Chat Component.
+    {
+      ChatComponent chatComponent = new ChatComponent();
+
+      addGameComponent(chatComponent);
+    }
+
+    // Add Leaderboard Component.
+    {
+      LeaderboardComponent leaderboardComponent = new LeaderboardComponent();
+
+      addGameComponent(leaderboardComponent);
+    }
+
+    // Add Chess Move Component.
+    {
+      ConnectFourMoveComponent connectFourMoveComponent = new ConnectFourMoveComponent();
+
+      addGameComponent(connectFourMoveComponent);
+    }
   }
 }
