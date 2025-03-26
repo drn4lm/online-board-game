@@ -152,28 +152,28 @@ public class GameServer
 
                 // Parse the JSON message.
                 Object parsed = new JSONParser(sLine).parse();
-                if (!(parsed instanceof Map))
-                {
-                  Log.warn("Invalid JSON message structure.");
-                } else
+                if (parsed instanceof Map)
                 {
                   Map<String, Object> messageMap = (Map<String, Object>) parsed;
                   String              messageId  = (String) messageMap.get("messageId");
                   Object              content    = messageMap.get("content");
 
-                  // For our demo, generate a simple acknowledgement.
-                  Map<String, Object> responseContent = new HashMap<>();
-                  responseContent.put("action", "ack");
-                  responseContent.put("originalContent", content);
+                  if (content instanceof Map && "ackRequired".equals(((Map<?, ?>) content).get("type")))
+                  {
+                    // Simulate acknowledgment for RELIABLE messages
+                    Map<String, Object> responseMap = new HashMap<>();
+                    responseMap.put("messageId", messageId);
+                    responseMap.put("content", Map.of("status", "ack"));
 
-                  Map<String, Object> responseMap = new HashMap<>();
-                  responseMap.put("messageId", messageId);
-                  responseMap.put("content", responseContent);
+                    String     responseJson = toJson(responseMap) + "\n";
+                    ByteBuffer writeBuffer  = m_Charset.encode(responseJson);
+                    clientChannel.write(writeBuffer);
+                  }
 
-                  String responseJson = toJson(responseMap);
-                  // Append a newline as the delimiter.
-                  ByteBuffer writeBuffer = m_Charset.encode(responseJson + "\n");
-                  clientChannel.write(writeBuffer);
+                  // Additional handling for unreliable messages (optional logic).
+                } else
+                {
+                  Log.warn("Invalid JSON message structure.");
                 }
               }
               sStringAccumulation = sStringAccumulation.substring(uiNewlineIndex + 1);
