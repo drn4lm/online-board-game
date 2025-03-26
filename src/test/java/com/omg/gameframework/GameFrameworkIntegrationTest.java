@@ -2,6 +2,7 @@ package com.omg.gameframework;
 
 import com.omg.network.GameClient;
 import com.omg.network.GameServerIntegrationTest;
+import com.omg.network.TransmitMode;
 import com.omg.types.Result;
 import org.junit.jupiter.api.*;
 import java.util.concurrent.CompletableFuture;
@@ -59,7 +60,7 @@ public class GameFrameworkIntegrationTest
     gameTimer.start(() ->
     {
       gameEnded.set(true);
-      CompletableFuture<Object> response       = m_GameFramework.sendMessageToServer("{\"action\":\"endGame\"}");
+      CompletableFuture<Object> response       = m_GameFramework.sendMessageToServer("{\"action\":\"endGame\"}", TransmitMode.RELIABLE);
       Object                    serverResponse = response.join();
       assertNotNull(serverResponse, "Server response should not be null.");
     });
