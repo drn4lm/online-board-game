@@ -8,6 +8,7 @@ import java.util.concurrent.CompletableFuture;
 
 import com.omg.log.Log;
 import com.omg.network.GameClient;
+import com.omg.network.TransmitMode;
 
 /**
  * Abstract base class for game frameworks that handle server communication and
@@ -80,10 +81,11 @@ public abstract class GameFramework
    * @return A {@link CompletableFuture} representing the result of the server
    *         response.
    */
-  public CompletableFuture<Object> sendMessageToServer(String sMessage)
+  public CompletableFuture<Object> sendMessageToServer(String sMessage, TransmitMode mode)
   {
     ensureReconnection();
-    return m_GameClient.sendMessage(sMessage);
+
+    return m_GameClient.sendMessage(sMessage, mode);
   }
 
   /**
