@@ -15,6 +15,9 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.Set;
 
+/*
+ * @version 1.0.0
+ */
 public class GameServer
 {
   private final int     m_uiPort;
