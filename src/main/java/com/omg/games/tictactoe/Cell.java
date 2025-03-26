@@ -1,4 +1,4 @@
-package main.java.com.omg.games.tictactoe;
+package com.omg.games.tictactoe;
 
 public class Cell {
   private Marker marker;
@@ -9,6 +9,10 @@ public class Cell {
 
   public void setMarker(Marker marker) {
     this.marker = marker;
+  }
+
+  public Marker getMarker() {
+    return this.marker;
   }
 
   public boolean isEmpty() {
