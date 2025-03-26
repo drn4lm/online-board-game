@@ -1,0 +1,268 @@
+package com.omg.gameframework;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+
+import com.omg.log.Log;
+import com.omg.network.GameClient;
+
+/**
+ * Abstract base class for game frameworks that handle server communication and
+ * game-specific logic.
+ *
+ * @version 1.0.0
+ */
+public abstract class GameFramework
+{
+  /**
+   * The {@link GameClient} used for server communication.
+   */
+  private final GameClient m_GameClient;
+
+  /**
+   * The list of game components this game framework is composed of.
+   */
+  private final List<AbstractGameComponent> m_GameComponents = new ArrayList<>();
+
+  /**
+   * The cache of game component requests, mapped by their class type. This is
+   * meant to facilitate faster component retrieval.
+   */
+  private final Map<Class<?>, AbstractGameComponent> m_GameComponentsCache = new HashMap<>();
+
+  /**
+   * Constructs a {@code GameFramework} with the specified {@link GameClient}.
+   *
+   * @param gameClient The game client used for server communication.
+   */
+  protected GameFramework(GameClient gameClient)
+  {
+    m_GameClient = gameClient;
+  }
+
+  /**
+   * Ensures the {@link GameClient} is connected to the server.
+   * <p>
+   * If the client is not running, it attempts to reconnect to the server,
+   * retrying every 5 seconds until successful.
+   * <p>
+   * <strong>Note:</strong> This method does not disconnect from the server; it
+   * only ensures that the connection is active.
+   */
+  public void ensureReconnection()
+  {
+    if (!m_GameClient.isRunning())
+    {
+      Log.info("Reconnecting to server...");
+
+      while (!m_GameClient.connect().succeeded())
+      {
+        try
+        {
+          Thread.sleep(5000); // Retry after 5 seconds
+        } catch (InterruptedException e)
+        {
+          Log.error("Reconnection interrupted: " + e.getMessage());
+          Thread.currentThread().interrupt();
+        }
+      }
+    }
+  }
+
+  /**
+   * Ensures a connection to the server and sends a message using the
+   * {@link GameClient}.
+   *
+   * @param sMessage The message to send to the server.
+   * @return A {@link CompletableFuture} representing the result of the server
+   *         response.
+   */
+  public CompletableFuture<Object> sendMessageToServer(String sMessage)
+  {
+    ensureReconnection();
+    return m_GameClient.sendMessage(sMessage);
+  }
+
+  /**
+   * Returns {@code true} if the game framework has a game component for a
+   * specified type.
+   *
+   * <pre>
+   * if (hasPaymentProcessor(Foo.class))
+   * {
+   *   Log.info(&quot;Game framework has component of type Foo!&quot;);
+   * }
+   * </pre>
+   *
+   * @param classReference The class the requested component must extend.
+   * @return {@code true} if the requested game component is part of this payment
+   *         factory.
+   */
+  public boolean hasPaymentProcessor(Class<?> classReference)
+  {
+    if (m_GameComponentsCache.containsKey(classReference))
+    {
+      return true;
+    }
+    for (AbstractGameComponent gameComponent : m_GameComponents)
+    {
+      if (classReference.isInstance(gameComponent))
+      {
+        m_GameComponentsCache.put(classReference, gameComponent);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Retrieves the game component of the specified type. A type can either be an
+   * interface or a class.
+   *
+   * <p>
+   * If more than one game component implements the specified type, the first
+   * component that matches the requirements will be returned.
+   * </p>
+   *
+   * <p>
+   * This method throws an {@code IllegalArgumentException} in case no component
+   * can be found that matches the requested type. This is a deliberate design
+   * decision to avoid repetitive checks against {@code null} references. In
+   * almost all cases, one can assume that the requested game component must be
+   * part of the used game components. If this fails, this is most likely an error
+   * condition that should be indicated as fast as possible (<i>fail-fast</i>). In
+   * cases where it is not certain that a game component contains a certain type
+   * of component, the {@link #hasGameComponent(Class)} method can be used to test
+   * this.
+   * </p>
+   *
+   * <p>
+   * <strong>Example</strong>
+   * </p>
+   *
+   * <pre>
+   * public class FooGameFramework extends GameFramework
+   * {
+   *   private int m_iCounter = 0;
+   *
+   *   &#64;Override
+   *   public void initializeGame()
+   *   {
+   *     // Initialize the game component.
+   *
+   *     // Add example game component.
+   *     {
+   *       ExampleGameComponent gameComponent = new ExampleGameComponent();
+   *
+   *       addGameComponent(gameComponent);
+   *     }
+   *   }
+   *
+   *   &#64;Override
+   *   public void update()
+   *   {
+   *     ++m_iCounter;
+   *
+   *     // Retrieve and update Example Game Component.
+   *     {
+   *       ExampleGameComponent exampleGameComponent = getGameComponent(ExampleGameComponent.class);
+   *
+   *       examplePaymentProcessor.setCurrentCounter(m_iCounter);
+   *
+   *       Log.info("The current counter value is: " + examplePaymentProcessor.getCurrentCounter());
+   *     }
+   *   }
+   * }
+   * </pre>
+   *
+   * @param <T>            This is the type parameter used to avoid casts,
+   *                       irrelevant when calling this method.
+   * @param classReference This is the class or interface the requested component
+   *                       must implement.
+   * @return the game component that implements the specified interface or class.
+   * @throws IllegalArgumentException if no game component with the specified type
+   *                                  could be found.
+   */
+  public <T> T getGameComponent(Class<T> classReference) throws IllegalArgumentException
+  {
+    {
+      AbstractGameComponent cachedGameComponent = m_GameComponentsCache.get(classReference);
+
+      if (cachedGameComponent != null)
+      {
+        return classReference.cast(cachedGameComponent);
+      }
+    }
+    for (AbstractGameComponent gameComponent : m_GameComponents)
+    {
+      if (classReference.isInstance(gameComponent))
+      {
+        m_GameComponentsCache.put(classReference, gameComponent);
+        return classReference.cast(gameComponent);
+      }
+    }
+
+    throw new IllegalArgumentException(String.format("Game component (%s) not found!", classReference.getName()));
+  }
+
+  /**
+   * Retrieves a list of all game components of the specified type.
+   *
+   * <p>
+   * <strong>Note: </strong> A new list object will be created each time this
+   * method is called. Keep this in mind, in performance critical code.
+   * </p>
+   *
+   * @param <T>            This is the type parameter used to avoid casts, this is
+   *                       automatically deduced by the compiler.
+   * @param classReference This is the class or interface the requested components
+   *                       must implement.
+   * @return a list with components of the specified type (may be empty).
+   */
+  public <T> List<T> getAllGameComponents(Class<T> classReference)
+  {
+    ArrayList<T> result = new ArrayList<>(m_GameComponents.size());
+
+    for (AbstractGameComponent gameComponent : m_GameComponents)
+    {
+      if (classReference.isInstance(gameComponent))
+      {
+        m_GameComponentsCache.put(classReference, gameComponent);
+        result.add(classReference.cast(gameComponent));
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * This adds the specified game component to the game framework's components.
+   * The game component cannot be added if there is a matching component type
+   * already added.
+   *
+   * @param gameComponent The game component to be added.
+   * @throws IllegalArgumentException if the game component already exists.
+   */
+  public void addGameComponent(AbstractGameComponent gameComponent) throws IllegalArgumentException
+  {
+    for (AbstractGameComponent component : getAllGameComponents(gameComponent.getClass()))
+    {
+      if (gameComponent == component)
+      {
+        throw new IllegalArgumentException(String.format("The game component (%s) is already added.", gameComponent.toString()));
+      }
+    }
+    m_GameComponents.add(gameComponent);
+  }
+
+  /**
+   * Abstract method to initialize the game-specific logic.
+   * <p>
+   * This method must be implemented by subclasses to define the behavior specific
+   * to the game.
+   */
+  public abstract void initializeGame();
+}
