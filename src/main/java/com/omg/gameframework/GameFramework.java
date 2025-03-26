@@ -91,17 +91,17 @@ public abstract class GameFramework
    * specified type.
    *
    * <pre>
-   * if (hasPaymentProcessor(Foo.class))
+   * if (hasGameComponent(Foo.class))
    * {
    *   Log.info(&quot;Game framework has component of type Foo!&quot;);
    * }
    * </pre>
    *
    * @param classReference The class the requested component must extend.
-   * @return {@code true} if the requested game component is part of this payment
-   *         factory.
+   * @return {@code true} if the requested game component is part of this game
+   *         framework.
    */
-  public boolean hasPaymentProcessor(Class<?> classReference)
+  public boolean hasGameComponent(Class<?> classReference)
   {
     if (m_GameComponentsCache.containsKey(classReference))
     {
@@ -170,9 +170,9 @@ public abstract class GameFramework
    *     {
    *       ExampleGameComponent exampleGameComponent = getGameComponent(ExampleGameComponent.class);
    *
-   *       examplePaymentProcessor.setCurrentCounter(m_iCounter);
+   *       exampleGameComponent.setCurrentCounter(m_iCounter);
    *
-   *       Log.info("The current counter value is: " + examplePaymentProcessor.getCurrentCounter());
+   *       Log.info("The current counter value is: " + exampleGameComponent.getCurrentCounter());
    *     }
    *   }
    * }
@@ -256,6 +256,15 @@ public abstract class GameFramework
       }
     }
     m_GameComponents.add(gameComponent);
+  }
+
+  /*
+   * Clears all game components from this game framework.
+   */
+  public void clearAllGameComponents()
+  {
+    m_GameComponents.clear();
+    m_GameComponentsCache.clear();
   }
 
   /**
