@@ -9,7 +9,7 @@ import java.util.Set;
  * @version 1.0.0
  */
 public class GameManager {
-    private static final GameManager m_Instance = new GameManager();
+    private static final GameManager s_Instance = new GameManager();
     private final Set<String> m_GameNamesSet;
     private final List<String> m_GameNamesList;
 
@@ -21,7 +21,7 @@ public class GameManager {
     }
 
     public static synchronized GameManager getInstance() {
-        return m_Instance;
+        return s_Instance;
     }
 
     public boolean doesGameExist(String sGame) {
