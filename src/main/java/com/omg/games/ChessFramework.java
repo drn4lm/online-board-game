@@ -6,6 +6,9 @@ import com.omg.games.components.ChessMoveComponent;
 import com.omg.games.components.LeaderboardComponent;
 import com.omg.network.GameClient;
 
+/*
+ * @version 1.0.0
+ */
 public class ChessFramework extends GameFramework
 {
   public ChessFramework(GameClient gameClient)
