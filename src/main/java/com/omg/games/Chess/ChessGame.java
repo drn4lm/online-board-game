@@ -1,5 +1,7 @@
 package com.omg.games.Chess;
 
+import java.util.ArrayList;
+
 /**
  * ChessGame is class consisting of the chess game with two players and the current game status.
  */
@@ -16,6 +18,36 @@ public class ChessGame {
   public void setPlayer(Player player) {
     this.currentPlayer = player;
   }
+
+  /**
+   *
+   */
+  public void initializeGame() {
+    player1 = new Player();
+    player1.setColor(PieceColor.WHITE);
+    player1.setName("Player 1");
+
+    player2 = new Player();
+    player2.setColor(PieceColor.BLACK);
+    player2.setName("Player 2");
+
+    player1.setPieces(new ArrayList<>());
+    player2.setPieces(new ArrayList<>());
+
+    // initializing pawns for each player
+    for (int i = 0; i < 8; i++) {
+      ChessPiece whitePawn = new Pawn(PieceType.PAWN, PieceColor.WHITE, new Vector2(i, 1));
+      ChessPiece blackPawn = new Pawn(PieceType.PAWN, PieceColor.BLACK, new Vector2(i, 6));
+      player1.getPieces().add(whitePawn);
+      player2.getPieces().add(blackPawn);
+    }
+
+    // need to add rooks, knights, bishops, queen, king. (zuni or saif)
+
+    currentPlayer = player1;
+    gameStatus = GameStatus.IN_PROGRESS;
+  }
+
 
   /**
    * Gets the current player.

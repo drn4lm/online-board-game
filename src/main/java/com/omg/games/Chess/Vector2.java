@@ -7,6 +7,11 @@ public class Vector2 {
   private int x;  // X-coordinate
   private int y;  // Y-coordinate
 
+
+  public Vector2(int x, int y) {
+    this.x = x;
+    this.y = y;
+  }
   /**
    * Gets the x-coordinate.
    * @return the x value
