@@ -8,7 +8,7 @@ import java.util.*;
  */
 public class Player {
   private String name;  // Player's name
-  private PieceColor color; // Color assigned to the player
+  private PieceColor       color; // Color assigned to the player
   private List<ChessPiece> pieces;  // List of pieces controlled by the player
 
   /**

@@ -42,11 +42,42 @@ public class ChessGame {
       player2.getPieces().add(blackPawn);
     }
 
-    // need to add rooks, knights, bishops, queen, king. (zuni or saif)
+    // Initializing Bishops for each player
+    player1.getPieces().add(new Bishop(PieceColor.WHITE, new Vector2(2, 0)));
+    player1.getPieces().add(new Bishop(PieceColor.WHITE, new Vector2(5, 0)));
+    player2.getPieces().add(new Bishop(PieceColor.BLACK, new Vector2(2, 7)));
+    player2.getPieces().add(new Bishop(PieceColor.BLACK, new Vector2(5, 7)));
+
+    // Initializing Knight for each player
+    player1.getPieces().add(new Knight(PieceColor.WHITE, new Vector2(1, 0)));
+    player1.getPieces().add(new Knight(PieceColor.WHITE, new Vector2(6, 0)));
+    player2.getPieces().add(new Knight(PieceColor.BLACK, new Vector2(1, 7)));
+    player2.getPieces().add(new Knight(PieceColor.BLACK, new Vector2(6, 7)));
+
+    // Initializing Rooks for each player
+    player1.getPieces().add(new Rook(PieceColor.WHITE, new Vector2(0, 0)));
+    player1.getPieces().add(new Rook(PieceColor.WHITE, new Vector2(7, 0)));
+    player2.getPieces().add(new Rook(PieceColor.BLACK, new Vector2(0, 7)));
+    player2.getPieces().add(new Rook(PieceColor.BLACK, new Vector2(7, 7)));
+
+    // Initializing Queen for each player
+    player1.getPieces().add(new Queen(PieceColor.WHITE, new Vector2(3, 0)));
+    player2.getPieces().add(new Queen(PieceColor.BLACK, new Vector2(3, 7)));
+
+    // Initializing King for each player
+    player1.getPieces().add(new King(PieceColor.WHITE, new Vector2(4, 0)));
+    player2.getPieces().add(new King(PieceColor.BLACK, new Vector2(4, 7)));
 
     currentPlayer = player1;
     gameStatus = GameStatus.IN_PROGRESS;
-  }
+
+    while (gameStatus == GameStatus.IN_PROGRESS)
+    {
+      // Add game logic to stimulate game. NEED TO BE DONE
+      // switchPlayer();
+    }
+
+    }
 
 
   /**

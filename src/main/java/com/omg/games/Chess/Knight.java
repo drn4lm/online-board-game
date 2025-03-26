@@ -1,6 +1,7 @@
 package com.omg.games.Chess;
 
-public class Knight extends ChessPiece {
+public class Knight extends ChessPiece
+{
 
   public Knight(PieceColor color, Vector2 position) {
     this.type = PieceType.KNIGHT;

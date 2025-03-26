@@ -1,6 +1,7 @@
 package com.omg.games.Chess;
 
-public class Bishop extends ChessPiece {
+public class Bishop extends ChessPiece
+{
 
   public Bishop(PieceColor color, Vector2 position) {
     this.type = PieceType.BISHOP;
