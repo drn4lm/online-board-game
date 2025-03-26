@@ -3,6 +3,8 @@ package com.omg.log;
 /**
  * A global logging utility class with different log levels. This class follows
  * the Singleton pattern to ensure only one instance of the logger.
+ *
+ * @version 1.0.0
  */
 public class Log
 {

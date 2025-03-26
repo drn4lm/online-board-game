@@ -1,0 +1,181 @@
+/* Style Guide */
+.root {
+  /* Grey Shades */
+  -fx-grey-10: #FDFDFD;
+  -fx-grey-20: #ECECEC;
+  -fx-grey-30: #D0D0D0;
+  -fx-grey-40: #B8B8B8;
+  -fx-grey-50: #9E9E9E;
+  -fx-grey-60: #858585;
+  -fx-grey-70: #6B6B6B;
+  -fx-grey-80: #525252;
+  -fx-grey-90: #383838;
+  -fx-grey-100: #1F1F1F;
+
+  /* Blue Shades */
+  -fx-blue-10: #EAEFFB;
+  -fx-blue-20: #ABB8ED;
+  -fx-blue-30: #8094E5;
+  -fx-blue-40: #5671DC;
+  -fx-blue-50: #2C4DD3;
+  -fx-blue-60: #2541B1;
+  -fx-blue-70: #1C3187;
+  -fx-blue-80: #16276A;
+  -fx-blue-90: #0D173F;
+  -fx-blue-100: #090F2A;
+
+  /* Other Colors */
+  -fx-bg-primary: #2E2E38;
+  -fx-bg-secondary: #25262E;
+  -fx-white: #FFFFFF;
+  -fx-black: #000000;
+}
+
+/* Font */
+.regular-body-medium {
+  -fx-font-family: "Segoe UI";
+  -fx-font-size: 16px;
+  -fx-font-style: normal;
+  -fx-font-weight: 400;
+}
+
+.semibold-body-medium {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 16px;
+  -fx-font-style: normal;
+  -fx-font-weight: 400;
+}
+
+.semibold-body-xlarge {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 20px;
+  -fx-font-style: normal;
+  -fx-font-weight: 400;
+}
+
+.dashboard {
+  -fx-background-color: -fx-bg-primary;
+}
+
+.sidebar {
+  -fx-background-color: -fx-bg-secondary;
+  -fx-padding: 16px 0px 0px 0px;
+  -fx-pref-width: 248px;
+  -fx-pref-height: 800px;
+}
+
+.homepage-tabs {
+  -fx-padding: 12px 16px;
+  -fx-spacing: 4px;
+  -fx-alignment: center-left;
+  -fx-background-color: transparent;
+  -fx-pref-width: 240px;
+  -fx-pref-height: 48px;
+  -fx-border-width: 0px 0px 0px 0px;
+}
+
+.homepage-tabs .icon {
+  -fx-min-width: 24px;
+  -fx-min-height: 24px;
+  -fx-color: -fx-grey-30;
+}
+
+.homepage-tabs .text-wrapper {
+  -fx-font-family: Segoe UI Semibold;
+  -fx-font-size: 20px;
+  -fx-text-fill: -fx-grey-30;
+  -fx-background-color: transparent;
+}
+
+.homepage-tabs.clicked-true {
+  -fx-background-color: #E9EDFA1A;
+  -fx-border-color: -fx-blue-10;
+  -fx-border-width: 0px 0px 0px 4px;
+}
+
+.homepage-tabs.clicked-false {
+  -fx-padding: 12px 20px;
+}
+
+/* Primary Button */
+.primary_button {
+  -fx-background-color: transparent;
+}
+
+.shadow {
+  -fx-fill: -fx-blue-70;
+  -fx-arc-width: 8px;
+  -fx-arc-height: 8px;
+}
+
+.primary_button-content {
+  -fx-background-color: -fx-blue-60;
+  -fx-border-radius: 4px;
+  -fx-padding: 8px 16px;
+  -fx-alignment: center;
+}
+
+.primary_button:pressed {
+  -fx-translate-y: 6px;
+}
+
+/* Game card for homepage */
+.game-card {
+  -fx-alignment: top-left;
+  -fx-background-color: -fx-bg-primary;
+  -fx-border-radius: 2px;
+  -fx-background-radius: 8px;
+  -fx-display: flex;
+  -fx-flex-direction: column;
+  -fx-overflow: hidden;
+  -fx-position: relative;
+  -fx-pref-width: 280px;
+}
+
+.game-card.bg {
+  -fx-alignment: stretch;
+  -fx-pref-height: 242px;
+  -fx-background-size: cover;
+  -fx-position: relative;
+  -fx-pref-width: 100%;
+  -fx-arc-width: 8px;
+  -fx-arc-height: 8px;
+}
+
+.game-card .description {
+  -fx-alignment: top-left;
+  -fx-pref-width: 100%;
+  -fx-display: flex;
+  -fx-flex-grow: 0;
+  -fx-flex-shrink: 0;
+  -fx-flex-direction: column;
+  -fx-gap: 10px;
+  -fx-padding: 16px;
+  -fx-position: relative;
+}
+
+.game-card .text-wrapper {
+  -fx-text-fill: white;
+  -fx-font-family: "Century Gothic";
+  -fx-font-size: 24px;
+  -fx-font-weight: bold;
+  -fx-margin-top: -1px;
+  -fx-position: relative;
+  -fx-text-alignment: left;
+  -fx-wrap-text: false;
+}
+
+.game-card:hover {
+  -fx-scale-x: 1.05;
+  -fx-scale-y: 1.05;
+  -fx-effect: dropshadow(gaussian, #1a1a1a26, 10, 0, 0, 5);
+  -fx-cursor: hand;
+}
+
+.game-card.bg:hover {
+  -fx-brightness: 1.1;
+}
+
+.game-card .text-wrapper:hover {
+  -fx-text-fill: -fx-blue-40;
+}
