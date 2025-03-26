@@ -11,8 +11,14 @@ public class GameStats {
     private final int bestWinStreak;
 
     // constructor
-    public GameStats() {
+    public GameStats(int sGamesPlayed, int sWins, int sLosses, int sDraws, double sWinRate, double sAvgMovesPerGame, int sBestWinStreak) throws GameStatsNotRecordedException{
         // initialize the game stats
-
+        this.gamesPlayed = sGamesPlayed;
+        this.wins = sWins;
+        this.losses = sLosses;
+        this.draws = sDraws;
+        this.winRate = sWinRate;
+        this.avgMovesPerGame = sAvgMovesPerGame;
+        this.bestWinStreak = sBestWinStreak;
     }
 }
