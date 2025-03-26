@@ -133,7 +133,9 @@ public class GameServerIntegrationTest
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
-  // Helper method to find a free port on the system.
+  /*
+   * Helper method to find a free port on the system.
+   */
   private int findFreePort()
   {
     try (ServerSocket socket = new ServerSocket(0))
@@ -143,5 +145,10 @@ public class GameServerIntegrationTest
     {
       throw new RuntimeException("Unable to find a free port", e);
     }
+  }
+
+  public int getLocalPort()
+  {
+    return m_uiPort;
   }
 }
