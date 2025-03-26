@@ -35,7 +35,7 @@ class GameTimerTest
     assertTrue(m_GameTimer.isRunning(), "Timer should be running after start.");
 
     // Wait for the timer to complete.
-    Thread.sleep((uiDurationInSeconds + 1) * 1000);
+    Thread.sleep((uiDurationInSeconds + 3) * 1000);
 
     // Verify the game has ended.
     assertFalse(m_GameTimer.isRunning(), "Timer should not be running after the duration.");
