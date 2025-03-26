@@ -2,6 +2,8 @@ package com.omg.types;
 
 /**
  * Final class representing a Result with a ResultEnum value.
+ *
+ * @version 1.0.0
  */
 public final class Result
 {

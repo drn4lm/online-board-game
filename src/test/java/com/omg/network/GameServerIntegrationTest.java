@@ -67,7 +67,7 @@ public class GameServerIntegrationTest
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
     // Send a JSON message and wait for the server's response.
-    CompletableFuture<Object> future   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}");
+    CompletableFuture<Object> future   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", TransmitMode.RELIABLE);
     Object                    response = future.join();
     assertNotNull(response, "Response should not be null");
 
@@ -97,8 +97,8 @@ public class GameServerIntegrationTest
     Result     connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
-    CompletableFuture<Object> futureMove   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}");
-    CompletableFuture<Object> futureAttack = client.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}");
+    CompletableFuture<Object> futureMove   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", TransmitMode.RELIABLE);
+    CompletableFuture<Object> futureAttack = client.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}", TransmitMode.RELIABLE);
 
     Object responseMove   = futureMove.join();
     Object responseAttack = futureAttack.join();

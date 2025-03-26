@@ -3,6 +3,7 @@ package com.omg.entrypoint;
 import com.omg.gui.HelloWorldController;
 import com.omg.log.Log;
 import com.omg.network.GameClient;
+import com.omg.network.TransmitMode;
 import com.omg.types.Result;
 
 import javafx.application.Application;
@@ -13,8 +14,8 @@ import javafx.stage.Stage;
 
 public class ClientEntryPoint extends Application
 {
-  private static final int s_uiInitialWidth  = 960;
-  private static final int s_uiInitialHeight = 540;
+  private static final int s_uiInitialWidth  = 1240;
+  private static final int s_uiInitialHeight = 800;
 
   private static String s_sAddress = null;
   private static int    s_uiPort   = 0;
@@ -39,10 +40,12 @@ public class ClientEntryPoint extends Application
     }
 
     // Send a "move" message and attach a callback.
-    gameClient.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}").thenAccept(response -> Log.info("Response for move: " + response));
+    gameClient.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", TransmitMode.RELIABLE).thenAccept(response -> Log.info("Response for move: " + response));
 
     // Send an "attack" message.
-    gameClient.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}").thenAccept(response -> Log.info("Response for attack: " + response));
+    gameClient.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}", TransmitMode.RELIABLE).thenAccept(response -> Log.info("Response for attack: " + response));
+
+    gameClient.sendMessage("{\"action\":\"unreliable\",\"player\":\"player55\",\"target\":\"player22\"}", TransmitMode.UNREALIABLE);
 
     try
     {

@@ -14,11 +14,16 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
+/*
+ * @version 1.0.0
+ */
 public class GameServer
 {
-  private final int     m_uiPort;
-  private final Charset m_Charset = StandardCharsets.UTF_8;
+  private final int         m_uiPort;
+  private final Charset     m_Charset             = StandardCharsets.UTF_8;
+  private final Set<String> m_ProcessedMessageIds = ConcurrentHashMap.newKeySet();
 
   public GameServer(int uiPort)
   {
@@ -136,46 +141,38 @@ public class GameServer
             attach.readBuffer.clear();
             attach.messageAccum.append(sReceived);
 
-            // Process complete JSON messages (each terminated with a newline).
-            String sStringAccumulation = attach.messageAccum.toString();
-            int    uiNewlineIndex;
-            while ((uiNewlineIndex = sStringAccumulation.indexOf("\n")) != -1)
+            try
             {
-              String sLine = sStringAccumulation.substring(0, uiNewlineIndex).trim();
-
-              if (!sLine.isEmpty())
+              // Process complete JSON messages (each terminated with a newline).
+              String sStringAccumulation = attach.messageAccum.toString();
+              int    uiNewlineIndex;
+              while ((uiNewlineIndex = sStringAccumulation.indexOf("\n")) != -1)
               {
-                Log.info("Server received JSON: " + sLine);
+                String sLine = sStringAccumulation.substring(0, uiNewlineIndex).trim();
 
-                // Parse the JSON message.
-                Object parsed = new JSONParser(sLine).parse();
-                if (!(parsed instanceof Map))
+                if (!sLine.isEmpty())
                 {
-                  Log.warn("Invalid JSON message structure.");
-                } else
-                {
-                  Map<String, Object> messageMap = (Map<String, Object>) parsed;
-                  String              messageId  = (String) messageMap.get("messageId");
-                  Object              content    = messageMap.get("content");
+                  Log.info("Server received JSON: " + sLine);
 
-                  // For our demo, generate a simple acknowledgement.
-                  Map<String, Object> responseContent = new HashMap<>();
-                  responseContent.put("action", "ack");
-                  responseContent.put("originalContent", content);
+                  // Parse the JSON message.
+                  Object parsed = new JSONParser(sLine).parse();
+                  if (parsed instanceof Map)
+                  {
+                    Map<String, Object> messageMap = (Map<String, Object>) parsed;
 
-                  Map<String, Object> responseMap = new HashMap<>();
-                  responseMap.put("messageId", messageId);
-                  responseMap.put("content", responseContent);
-
-                  String responseJson = toJson(responseMap);
-                  // Append a newline as the delimiter.
-                  ByteBuffer writeBuffer = m_Charset.encode(responseJson + "\n");
-                  clientChannel.write(writeBuffer);
+                    processMessage(clientChannel, messageMap);
+                  } else
+                  {
+                    Log.warn("Invalid JSON message structure.");
+                  }
                 }
+                sStringAccumulation = sStringAccumulation.substring(uiNewlineIndex + 1);
               }
-              sStringAccumulation = sStringAccumulation.substring(uiNewlineIndex + 1);
+              attach.messageAccum = new StringBuilder(sStringAccumulation);
+            } catch (Exception e)
+            {
+              Log.error(e.getMessage());
             }
-            attach.messageAccum = new StringBuilder(sStringAccumulation);
           }
         }
       }
@@ -186,5 +183,52 @@ public class GameServer
     }
     // (Normally unreachable if the server runs indefinitely.)
     // return new Result(ResultEnum.SUCCESS);
+  }
+
+  private void processMessage(SocketChannel clientChannel, Map<String, Object> messageMap) throws IOException
+  {
+    String sMessageId = (String) messageMap.get("messageId");
+
+    // Check if this message has already been processed.
+    if (m_ProcessedMessageIds.contains(sMessageId))
+    {
+      Log.warn("Duplicate message received. Ignoring: " + sMessageId);
+      return;
+    }
+
+    // Mark this message as processed.
+    m_ProcessedMessageIds.add(sMessageId);
+
+    // Remove older message IDs to prevent memory growth.
+    if (m_ProcessedMessageIds.size() > 1024)
+    {
+      // Arbitrary cache size.
+      Iterator<String> iterator = m_ProcessedMessageIds.iterator();
+      for (int i = 0; i < 128; i++)
+      {
+        if (iterator.hasNext())
+        {
+          iterator.next();
+          iterator.remove();
+        } else
+        {
+          break;
+        }
+      }
+    }
+
+    // Process the content of the message.
+    Object              content         = messageMap.get("content");
+    Map<String, Object> responseContent = new HashMap<>();
+    responseContent.put("action", "ack");
+    responseContent.put("originalContent", content);
+
+    Map<String, Object> responseMap = new HashMap<>();
+    responseMap.put("messageId", sMessageId);
+    responseMap.put("content", responseContent);
+
+    String     sResponseJson = toJson(responseMap) + "\n";
+    ByteBuffer writeBuffer   = m_Charset.encode(sResponseJson);
+    clientChannel.write(writeBuffer);
   }
 }
