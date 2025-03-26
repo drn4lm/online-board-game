@@ -44,7 +44,7 @@ public class User {
    * @param password the plaintext password to set
    */
   public void setPassword(String password) {
-    this.passwordHash =  password; // Temp, may need to change
+    this.passwordHash = password; // Temp, may need to change
   }
 
   /**
