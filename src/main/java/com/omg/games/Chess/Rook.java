@@ -1,6 +1,7 @@
 package com.omg.games.Chess;
 
-public class Rook extends ChessPiece {
+public class Rook extends ChessPiece
+{
 
   public Rook(PieceColor color, Vector2 position) {
     this.type = PieceType.ROOK;

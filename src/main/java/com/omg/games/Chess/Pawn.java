@@ -1,5 +1,6 @@
 package com.omg.games.Chess;
-public class Pawn extends ChessPiece {
+public class Pawn extends ChessPiece
+{
 
   public Pawn(PieceType type, PieceColor color, Vector2 position) {
     this.type = type;
@@ -7,7 +8,6 @@ public class Pawn extends ChessPiece {
     this.position = position;
   }
 
-  @Override
   public boolean validMove(Direction direction, int steps) {
     // Basic forward move logic (no diagonal, no en passant, etc.)
     if (this.color == PieceColor.WHITE) {
