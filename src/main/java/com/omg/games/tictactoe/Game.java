@@ -1,4 +1,4 @@
-package main.java.com.omg.games.tictactoe;
+package com.omg.games.tictactoe;
 
 import java.util.List;
 
@@ -8,58 +8,41 @@ public class Game {
   private Player currentPlayer;
   private GameState state;
 
-  public Game(Board board, List<Player> players, Player currentPlayer, GameState state) {
+  public Game(Board board, List<Player> players) {
     this.board = board;
     this.players = players;
-    this.currentPlayer = currentPlayer;
-    this.state = state;
-  }
-
-  public Board getBoard() {
-    return this.board;
-  }
-
-  public void setBoard(Board board) {
-    this.board = board;
-  }
-
-  public List<Player> getPlayers() {
-    return this.players;
-  }
-
-  public void setPlayers(List<Player> players) {
-    this.players = players;
-  }
-
-  public Player getCurrentPlayer() {
-    return this.currentPlayer;
-  }
-
-  public void setCurrentPlayer(Player currentPlayer) {
-    this.currentPlayer = currentPlayer;
-  }
-
-  public GameState getState() {
-    return state;
-  }
-
-  public void setState(GameState state) {
-    this.state = state;
+    this.currentPlayer = players.get(0);
+    this.state = GameState.IN_PROGRESS;
   }
 
   public void start() {
+    while (state == GameState.IN_PROGRESS) {
+      board.display();
+      System.out.println(currentPlayer.getName() + "'s turn (" + currentPlayer.getMarker() + ")");
+      boolean moveMade = false;
+      while (!moveMade) {
+        Move move = currentPlayer.makeMove();
+        moveMade = board.markCell(move);
+        if (!moveMade) {
+          System.out.println("Cell already taken. Try again.");
+        }
+      }
 
+      if (board.checkWin(currentPlayer.getMarker())) {
+        board.display();
+        state = currentPlayer.getMarker() == Marker.X ? GameState.X_WINS : GameState.O_WINS;
+        System.out.println("Player " + currentPlayer.getName() + " wins!");
+      } else if (board.isFull()) {
+        board.display();
+        state = GameState.DRAW;
+        System.out.println("Game is a draw!");
+      } else {
+        switchPlayer();
+      }
+    }
   }
 
-  public void playTurn() {
-
-  }
-
-  public void switchPlayer() {
-
-  }
-
-  public boolean checkGameOver() {
-    return false;
+  private void switchPlayer() {
+    currentPlayer = (currentPlayer == players.get(0)) ? players.get(1) : players.get(0);
   }
 }
