@@ -3,6 +3,7 @@ package com.omg.games.components;
 import com.omg.gameframework.AbstractGameComponent;
 
 import java.util.List;
+import java.io.IOException;
 import java.util.ArrayList;
 
 /**
@@ -58,6 +59,13 @@ public class ChatComponent extends AbstractGameComponent
 
   public void sendMessage(String sUsername, String sMessage) {
     // Send the message to the server for broadcasting.
+    try{
+      ChatMessage message = new ChatMessage(sUsername, sMessage); // Create a new ChatMessage object.
+      String jsonMessage = message.toString(); // Convert the ChatMessage object to a JSON string. 
+      // TODO: Send the JSON message to the server.
+    }catch (IOException e){
+      e.printStackTrace();
+    }
   }
 
   /**
