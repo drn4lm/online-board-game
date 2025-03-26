@@ -6,6 +6,9 @@ import com.omg.games.components.ConnectFourMoveComponent;
 import com.omg.games.components.LeaderboardComponent;
 import com.omg.network.GameClient;
 
+/*
+ * @version 1.0.0
+ */
 public class ConnectFourFramework extends GameFramework
 {
   public ConnectFourFramework(GameClient gameClient)

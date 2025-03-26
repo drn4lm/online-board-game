@@ -6,6 +6,9 @@ import com.omg.games.components.LeaderboardComponent;
 import com.omg.games.components.TicTacToeMovementComponent;
 import com.omg.network.GameClient;
 
+/*
+ * @version 1.0.0
+ */
 public class TicTacToeFramework extends GameFramework
 {
   public TicTacToeFramework(GameClient gameClient)

@@ -14,6 +14,9 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+/*
+ * @version 1.0.0
+ */
 public class GameClient
 {
   private final String     m_sHost;
