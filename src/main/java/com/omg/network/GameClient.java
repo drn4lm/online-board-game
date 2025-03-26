@@ -261,4 +261,13 @@ public class GameClient
       return new Result(ResultEnum.FAILURE);
     }
   }
+
+  /*
+   * Returns true if the game client is connected to the server and processing
+   * requests, false otherwise.
+   */
+  public boolean isRunning()
+  {
+    return m_bIsRunning;
+  }
 }
