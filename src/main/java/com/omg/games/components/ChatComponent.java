@@ -48,6 +48,26 @@ public class ChatComponent extends AbstractGameComponent
   {
     return new ArrayList<>(m_MessageLog); // Return a (shallow?) copy for data integrity.
   }
+
+  /**
+   * Sends a chat message to the server for broadcasting to all connected clients.
+   * 
+   * @param sUsername The username of the sender.
+   * @param sMessage  The content of the chat message.
+   */
+
+  public void sendMessage(String sUsername, String sMessage) {
+    // Send the message to the server for broadcasting.
+  }
+
+  /**
+   * Processes incoming messages from the server and logs them in the message log.
+   * 
+   * @param jsonMessage The incoming message from the server in JSON format.
+   */
+  public void receiveMessage(String jsonMessage) {
+    // Parse the JSON message and log it.
+  }
 }
 
 /**
