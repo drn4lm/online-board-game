@@ -21,21 +21,21 @@ public class ConnectFourFramework extends GameFramework
   {
     // Add Chat Component.
     {
-      ChatComponent chatComponent = new ChatComponent();
+      ChatComponent chatComponent = new ChatComponent(this);
 
       addGameComponent(chatComponent);
     }
 
     // Add Leaderboard Component.
     {
-      LeaderboardComponent leaderboardComponent = new LeaderboardComponent();
+      LeaderboardComponent leaderboardComponent = new LeaderboardComponent(this);
 
       addGameComponent(leaderboardComponent);
     }
 
     // Add Connect Four Component.
     {
-      ConnectFourMoveComponent connectFourMoveComponent = new ConnectFourMoveComponent();
+      ConnectFourMoveComponent connectFourMoveComponent = new ConnectFourMoveComponent(this);
 
       addGameComponent(connectFourMoveComponent);
     }

@@ -21,21 +21,21 @@ public class TicTacToeFramework extends GameFramework
   {
     // Add Chat Component.
     {
-      ChatComponent chatComponent = new ChatComponent();
+      ChatComponent chatComponent = new ChatComponent(this);
 
       addGameComponent(chatComponent);
     }
 
     // Add Leaderboard Component.
     {
-      LeaderboardComponent leaderboardComponent = new LeaderboardComponent();
+      LeaderboardComponent leaderboardComponent = new LeaderboardComponent(this);
 
       addGameComponent(leaderboardComponent);
     }
 
     // Add Tic Tac Toe Component.
     {
-      TicTacToeMovementComponent ticTacToeMovementComponent = new TicTacToeMovementComponent();
+      TicTacToeMovementComponent ticTacToeMovementComponent = new TicTacToeMovementComponent(this);
 
       addGameComponent(ticTacToeMovementComponent);
     }
