@@ -4,6 +4,7 @@ import com.omg.log.Log;
 import com.omg.types.Result;
 import com.omg.types.ResultEnum;
 import com.omg.utils.JSONParser;
+import com.omg.utils.NetworkUtilities;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -35,56 +36,6 @@ public class GameServer
   {
     ByteBuffer    readBuffer   = ByteBuffer.allocate(1024);
     StringBuilder messageAccum = new StringBuilder();
-  }
-
-  /**
-   * A rudimentary JSON serializer for simple cases.
-   */
-  private String toJson(Object obj)
-  {
-    if (obj == null)
-      return "null";
-
-    if (obj instanceof String)
-      return "\"" + obj + "\"";
-
-    if (obj instanceof Number || obj instanceof Boolean)
-      return obj.toString();
-
-    if (obj instanceof Map)
-    {
-      StringBuilder sb    = new StringBuilder("{");
-      boolean       first = true;
-
-      for (Object entryObj : ((Map<?, ?>) obj).entrySet())
-      {
-        Map.Entry<?, ?> entry = (Map.Entry<?, ?>) entryObj;
-        if (!first)
-          sb.append(",");
-        sb.append(toJson(entry.getKey().toString()));
-        sb.append(":");
-        sb.append(toJson(entry.getValue()));
-        first = false;
-      }
-      sb.append("}");
-      return sb.toString();
-    }
-    if (obj instanceof Iterable<?>)
-    {
-      StringBuilder sb    = new StringBuilder("[");
-      boolean       first = true;
-
-      for (Object item : (Iterable<?>) obj)
-      {
-        if (!first)
-          sb.append(",");
-        sb.append(toJson(item));
-        first = false;
-      }
-      sb.append("]");
-      return sb.toString();
-    }
-    return "\"" + obj.toString() + "\"";
   }
 
   /**
@@ -152,7 +103,7 @@ public class GameServer
 
                 if (!sLine.isEmpty())
                 {
-                  Log.info("Server received JSON: " + sLine);
+                  Log.info("Server received JSON: " + NetworkUtilities.prettyPrintJson(sLine));
 
                   // Parse the JSON message.
                   Object parsed = new JSONParser(sLine).parse();
@@ -227,7 +178,7 @@ public class GameServer
     responseMap.put("messageId", sMessageId);
     responseMap.put("content", responseContent);
 
-    String     sResponseJson = toJson(responseMap) + "\n";
+    String     sResponseJson = NetworkUtilities.toJson(responseMap) + "\n";
     ByteBuffer writeBuffer   = m_Charset.encode(sResponseJson);
     clientChannel.write(writeBuffer);
   }

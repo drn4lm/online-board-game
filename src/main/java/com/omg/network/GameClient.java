@@ -4,6 +4,7 @@ import com.omg.log.Log;
 import com.omg.types.Result;
 import com.omg.types.ResultEnum;
 import com.omg.utils.JSONParser;
+import com.omg.utils.NetworkUtilities;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -30,53 +31,6 @@ public class GameClient
   private final ConcurrentMap<String, CompletableFuture<Object>> m_PendingResponses = new ConcurrentHashMap<>();
   // Accumulator for incoming data.
   private final StringBuilder m_ReadAccumulator = new StringBuilder();
-
-  /**
-   * Rudimentary JSON serializer.
-   */
-  private String toJson(Object obj)
-  {
-    if (obj == null)
-      return "null";
-
-    if (obj instanceof String)
-      return "\"" + obj + "\"";
-
-    if (obj instanceof Number || obj instanceof Boolean)
-      return obj.toString();
-
-    if (obj instanceof Map)
-    {
-      StringBuilder sb    = new StringBuilder("{");
-      boolean       first = true;
-
-      for (Object entryObj : ((Map<?, ?>) obj).entrySet())
-      {
-        Map.Entry<?, ?> entry = (Map.Entry<?, ?>) entryObj;
-        if (!first)
-          sb.append(",");
-        sb.append(toJson(entry.getKey().toString())).append(":").append(toJson(entry.getValue()));
-        first = false;
-      }
-      sb.append("}");
-      return sb.toString();
-    }
-    if (obj instanceof Iterable<?>)
-    {
-      StringBuilder sb    = new StringBuilder("[");
-      boolean       first = true;
-      for (Object item : (Iterable<?>) obj)
-      {
-        if (!first)
-          sb.append(",");
-        sb.append(toJson(item));
-        first = false;
-      }
-      sb.append("]");
-      return sb.toString();
-    }
-    return "\"" + obj.toString() + "\"";
-  }
 
   public GameClient(String sHost, int uiPort)
   {
@@ -224,7 +178,7 @@ public class GameClient
       messageMap.put("messageId", sMessageId);
       messageMap.put("content", contentObj);
 
-      String     sFullMessage = toJson(messageMap) + "\n";
+      String     sFullMessage = NetworkUtilities.toJson(messageMap) + "\n";
       ByteBuffer buffer       = m_Charset.encode(sFullMessage);
 
       if (mode == TransmitMode.RELIABLE)

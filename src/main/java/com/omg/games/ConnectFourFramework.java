@@ -33,7 +33,7 @@ public class ConnectFourFramework extends GameFramework
       addGameComponent(leaderboardComponent);
     }
 
-    // Add Chess Move Component.
+    // Add Connect Four Component.
     {
       ConnectFourMoveComponent connectFourMoveComponent = new ConnectFourMoveComponent();
 
