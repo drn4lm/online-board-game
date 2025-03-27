@@ -73,7 +73,7 @@ public class GameServerIntegrationTest
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
     // Send a JSON message and wait for the server's response.
-    CompletableFuture<Object> future   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", Optional.empty(), TransmitMode.RELIABLE);
+    CompletableFuture<Object> future   = client.sendMessage(Map.of("action", "move", "player", "player1", "position", 5), Optional.empty(), TransmitMode.RELIABLE);
     Object                    response = future.join();
     assertNotNull(response, "Response should not be null");
 
@@ -103,8 +103,8 @@ public class GameServerIntegrationTest
     Result     connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
-    CompletableFuture<Object> futureMove   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", Optional.empty(), TransmitMode.RELIABLE);
-    CompletableFuture<Object> futureAttack = client.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}", Optional.empty(), TransmitMode.RELIABLE);
+    CompletableFuture<Object> futureMove   = client.sendMessage(Map.of("action", "move", "player", "player1", "position", 5), Optional.empty(), TransmitMode.RELIABLE);
+    CompletableFuture<Object> futureAttack = client.sendMessage(Map.of("action", "attack", "player", "player2", "target", "player1"), Optional.empty(), TransmitMode.RELIABLE);
 
     Object responseMove   = futureMove.join();
     Object responseAttack = futureAttack.join();
@@ -159,7 +159,7 @@ public class GameServerIntegrationTest
     m_GameServer.registerHandler("toUpperCase", (Function<Object, Object>) content ->
     {
       assertNotNull(content, "Content should not be null");
-      assertTrue(content instanceof String, "Content should be a String");
+      assertTrue(content instanceof Map, "Content should be a Map");
       return ((String) content).toUpperCase();
     });
 
@@ -178,7 +178,7 @@ public class GameServerIntegrationTest
     m_GameServer.registerHandler("doubleProcess", (Function<Object, Object>) content ->
     {
       assertNotNull(content, "Content should not be null");
-      assertTrue(content instanceof String, "Content should be a String");
+      assertTrue(content instanceof Map, "Content should be a Map");
       return ((String) content).concat(" - processed");
     });
 
@@ -201,17 +201,20 @@ public class GameServerIntegrationTest
     client.registerHandler("transform", (Function<Object, Object>) content ->
     {
       assertNotNull(content, "Content should not be null");
-      assertTrue(content instanceof String, "Content should be a String");
+      assertTrue(content instanceof Map, "Content should be a Map");
       return ((String) content).toUpperCase();
     });
 
     // Simulate a JSON response for the Runnable handler
-    String sJSONGreet = "{\"messageId\":\"123\", \"type\":\"greet\"}";
-    client.sendMessage(sJSONGreet, Optional.of("greet"), TransmitMode.RELIABLE); // Should execute the Runnable.
+    Map<String, Object> greetMessage = Map.of("messageId", "123", "type", "greet");
+    client.sendMessage(greetMessage, Optional.of("greet"), TransmitMode.RELIABLE); // Should execute the Runnable.
 
     // Simulate a JSON response for the Function handler
-    String sJsonTransform = "{\"messageId\":\"124\", \"type\":\"transform\", \"content\":\"hello\"}";
-    client.sendMessage(sJsonTransform, Optional.of("transform"), TransmitMode.RELIABLE); // Should execute the Function.
+    Map<String, Object> transformMessage = Map.of("messageId", "124", "type", "transform", "content", "hello");
+    client.sendMessage(transformMessage, Optional.of("transform"), TransmitMode.RELIABLE); // Should execute the Function.
+
+    Result disconnectResult = client.disconnect();
+    assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
   @Test
@@ -223,7 +226,7 @@ public class GameServerIntegrationTest
     client.registerHandler("contentProcessor", (Function<Object, Object>) content ->
     {
       assertNotNull(content, "Content should not be null");
-      if (content instanceof String)
+      if (content instanceof Map)
       {
         return ((String) content).replace("test", "success");
       }
@@ -231,11 +234,14 @@ public class GameServerIntegrationTest
     });
 
     // Simulate a JSON response for the Function handler
-    String sJsonResponse = "{\"messageId\":\"125\", \"type\":\"contentProcessor\", \"content\":\"This is a test message.\"}";
-    client.sendMessage(sJsonResponse, Optional.of("contentProcessor"), TransmitMode.RELIABLE);
+    Map<String, Object> jsonResponse = Map.of("messageId", "125", "type", "contentProcessor", "content", "This is a test message.");
+    client.sendMessage(jsonResponse, Optional.of("contentProcessor"), TransmitMode.RELIABLE);
 
     // Expected behavior: content is transformed
     Log.info("Handler invoked and content processed.");
+
+    Result disconnectResult = client.disconnect();
+    assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
   private void simulateServerMessage(Map<String, Object> message, String sMessageType)
@@ -245,7 +251,7 @@ public class GameServerIntegrationTest
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
     // Simulate processing of a message on the server.
-    client.sendMessage(NetworkUtilities.toJson(message), Optional.of(sMessageType), TransmitMode.RELIABLE);
+    client.sendMessage(message, Optional.of(sMessageType), TransmitMode.RELIABLE);
 
     Result disconnectResult = client.disconnect();
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
