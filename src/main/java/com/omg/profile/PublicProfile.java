@@ -58,7 +58,7 @@ public class PublicProfile
    * @param sUsername String object containing the username
    * @return The profile associated with the inputed username from the server.
    */
-  public static PublicProfileTest retrieve(String sUsername)
+  public static PublicProfile retrieve(String sUsername)
   {
     throw new UnsupportedOperationException("Not implemented");
   }
