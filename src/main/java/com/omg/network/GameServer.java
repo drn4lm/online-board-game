@@ -155,7 +155,7 @@ public class GameServer
     {
       // Arbitrary cache size.
       Iterator<String> iterator = m_ProcessedMessageIds.iterator();
-      for (int i = 0; i < 128; i++)
+      for (int i = 0; i < 128; ++i)
       {
         if (iterator.hasNext())
         {

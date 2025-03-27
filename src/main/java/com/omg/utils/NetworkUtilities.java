@@ -90,7 +90,7 @@ public class NetworkUtilities
     int           uiIndentLevel = 0;
     boolean       bIsInQuotes   = false;
 
-    for (int i = 0; i < sCompactJson.length(); i++)
+    for (int i = 0; i < sCompactJson.length(); ++i)
     {
       char c = sCompactJson.charAt(i);
 
