@@ -30,7 +30,7 @@ public abstract class AbstractLeaderboard extends AbstractGameComponent
 
   }
 
-  public void getRanking() {
+  public int getRanking() {
 
   }
 
