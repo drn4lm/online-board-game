@@ -159,7 +159,7 @@ public class GameServerIntegrationTest
     m_GameServer.registerHandler("toUpperCase", (Function<Object, Object>) content ->
     {
       assertNotNull(content, "Content should not be null");
-      assertTrue(content instanceof String, "Content should be a String");
+      assertTrue(content instanceof Map, "Content should be a Map");
       return ((String) content).toUpperCase();
     });
 
@@ -178,7 +178,7 @@ public class GameServerIntegrationTest
     m_GameServer.registerHandler("doubleProcess", (Function<Object, Object>) content ->
     {
       assertNotNull(content, "Content should not be null");
-      assertTrue(content instanceof String, "Content should be a String");
+      assertTrue(content instanceof Map, "Content should be a Map");
       return ((String) content).concat(" - processed");
     });
 
@@ -201,7 +201,7 @@ public class GameServerIntegrationTest
     client.registerHandler("transform", (Function<Object, Object>) content ->
     {
       assertNotNull(content, "Content should not be null");
-      assertTrue(content instanceof String, "Content should be a String");
+      assertTrue(content instanceof Map, "Content should be a Map");
       return ((String) content).toUpperCase();
     });
 
@@ -226,7 +226,7 @@ public class GameServerIntegrationTest
     client.registerHandler("contentProcessor", (Function<Object, Object>) content ->
     {
       assertNotNull(content, "Content should not be null");
-      if (content instanceof String)
+      if (content instanceof Map)
       {
         return ((String) content).replace("test", "success");
       }
