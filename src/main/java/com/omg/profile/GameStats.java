@@ -40,6 +40,10 @@ public class GameStats {
         this.bestWinStreak = bestWinStreak;
     }
 
+    public void setGamesPlayed(int gamesPlayed){
+        this.gamesPlayed = gamesPlayed;
+    }
+
     // Getters
     public double getWinRate() {
         return winRate;
