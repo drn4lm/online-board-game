@@ -33,7 +33,7 @@ public class TicTacToeFramework extends GameFramework
       addGameComponent(leaderboardComponent);
     }
 
-    // Add Chess Move Component.
+    // Add Tic Tac Toe Component.
     {
       TicTacToeMovementComponent ticTacToeMovementComponent = new TicTacToeMovementComponent();
 
