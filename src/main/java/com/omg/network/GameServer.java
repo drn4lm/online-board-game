@@ -12,10 +12,14 @@ import java.nio.ByteBuffer;
 import java.nio.channels.*;
 import java.nio.charset.*;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.function.Function;
 
 /*
  * @version 1.0.0
@@ -25,6 +29,9 @@ public class GameServer
   private final int         m_uiPort;
   private final Charset     m_Charset             = StandardCharsets.UTF_8;
   private final Set<String> m_ProcessedMessageIds = ConcurrentHashMap.newKeySet();
+
+  // Map tracking message handlers keyed by message type.
+  private final ConcurrentMap<String, List<Object>> m_MessageHandlers = new ConcurrentHashMap<>();
 
   public GameServer(int uiPort)
   {
@@ -168,8 +175,29 @@ public class GameServer
       }
     }
 
-    // Process the content of the message.
-    Object              content         = messageMap.get("content");
+    // Handle the "type" field to resolve and invoke handlers.
+    String sType   = (String) messageMap.get("type");
+    Object content = messageMap.get("content");
+    if (sType != null)
+    {
+      List<Object> handlers = m_MessageHandlers.getOrDefault(sType, new ArrayList<>());
+      for (Object handler : handlers)
+      {
+        if (handler instanceof Runnable)
+        {
+          ((Runnable) handler).run(); // Execute Runnable.
+        } else if (handler instanceof Function)
+        {
+          Object result = ((Function<Object, Object>) handler).apply(content);
+          Log.info("Function handler result: " + result);
+        } else
+        {
+          Log.warn("Unsupported handler type: " + handler.getClass().getName());
+        }
+      }
+    }
+
+    // Prepare a generic acknowledgment response.
     Map<String, Object> responseContent = new HashMap<>();
     responseContent.put("action", "ack");
     responseContent.put("originalContent", content);
@@ -181,5 +209,27 @@ public class GameServer
     String     sResponseJson = NetworkUtilities.toJson(responseMap) + "\n";
     ByteBuffer writeBuffer   = m_Charset.encode(sResponseJson);
     clientChannel.write(writeBuffer);
+  }
+
+  /**
+   * Registers a Runnable handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The Runnable callback to execute.
+   */
+  public void registerHandler(String sType, Runnable handler)
+  {
+    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+  }
+
+  /**
+   * Registers a Function handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The Function callback to execute.
+   */
+  public <T, R> void registerHandler(String sType, Function<T, R> handler)
+  {
+    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
   }
 }
