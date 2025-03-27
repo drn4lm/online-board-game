@@ -1,7 +1,13 @@
 package com.omg.UserManagement;
 
-public class UserDatabase
-{
+import java.util.HashSet;
+
+public class UserDatabase {
+  HashSet<String> username = new HashSet<>();
+
+  public void addUsername(String user) {
+    username.add(user);
+  }
   public User findbyUsername(String username) {
     return User;
   }
