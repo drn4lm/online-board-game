@@ -2,10 +2,13 @@ package com.omg.network;
 
 import com.omg.log.Log;
 import com.omg.types.Result;
+import com.omg.utils.NetworkUtilities;
+
 import org.junit.jupiter.api.*;
 
 import java.io.IOException;
 import java.net.ServerSocket;
+import java.nio.channels.NetworkChannel;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -137,7 +140,57 @@ public class GameServerIntegrationTest
   }
 
   @Test
-  public void testHandlerRegistrationAndInvocation()
+  public void testServerRunnableHandlerInvocation()
+  {
+    // Register a Runnable handler on the server
+    m_GameServer.registerHandler("sayHello", () -> Log.info("Runnable handler executed: Hello from server!"));
+
+    // Simulate an incoming JSON message with type "sayHello"
+    Map<String, Object> message = Map.of("messageId", "1", "type", "sayHello");
+    simulateServerMessage(message, "sayHello");
+
+    // Expectation: The Runnable handler should log "Hello from server!"
+  }
+
+  @Test
+  public void testServerFunctionHandlerInvocation()
+  {
+    // Register a Function handler on the server
+    m_GameServer.registerHandler("toUpperCase", (Function<Object, Object>) content ->
+    {
+      assertNotNull(content, "Content should not be null");
+      assertTrue(content instanceof String, "Content should be a String");
+      return ((String) content).toUpperCase();
+    });
+
+    // Simulate an incoming JSON message with type "toUpperCase"
+    Map<String, Object> message = Map.of("messageId", "2", "type", "toUpperCase", "content", "hello");
+    simulateServerMessage(message, "toUpperCase");
+
+    // Expectation: The Function handler transforms "hello" into "HELLO"
+  }
+
+  @Test
+  public void testServerHandlerChainExecution()
+  {
+    // Register two handlers for the same type
+    m_GameServer.registerHandler("doubleProcess", () -> Log.info("Runnable handler executed: Step 1 complete"));
+    m_GameServer.registerHandler("doubleProcess", (Function<Object, Object>) content ->
+    {
+      assertNotNull(content, "Content should not be null");
+      assertTrue(content instanceof String, "Content should be a String");
+      return ((String) content).concat(" - processed");
+    });
+
+    // Simulate an incoming JSON message with type "doubleProcess"
+    Map<String, Object> message = Map.of("messageId", "3", "type", "doubleProcess", "content", "test");
+    simulateServerMessage(message, "doubleProcess");
+
+    // Expectation: Both handlers should execute sequentially
+  }
+
+  @Test
+  public void testClientHandlerRegistrationAndInvocation()
   {
     GameClient client = new GameClient("localhost", m_uiPort);
 
@@ -162,7 +215,7 @@ public class GameServerIntegrationTest
   }
 
   @Test
-  public void testHandlerWithContentResponse()
+  public void testClientHandlerWithContentResponse()
   {
     GameClient client = new GameClient("localhost", m_uiPort);
 
@@ -183,6 +236,19 @@ public class GameServerIntegrationTest
 
     // Expected behavior: content is transformed
     Log.info("Handler invoked and content processed.");
+  }
+
+  private void simulateServerMessage(Map<String, Object> message, String sMessageType)
+  {
+    GameClient client           = new GameClient("localhost", m_uiPort);
+    Result     connectionResult = client.connect();
+    assertTrue(connectionResult.succeeded(), "Client connection should succeed");
+
+    // Simulate processing of a message on the server.
+    client.sendMessage(NetworkUtilities.toJson(message), Optional.of(sMessageType), TransmitMode.RELIABLE);
+
+    Result disconnectResult = client.disconnect();
+    assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
   /*
