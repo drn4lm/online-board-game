@@ -36,3 +36,31 @@ public class RoomManager {
     }
   }
 }
+
+/**
+
+ Deletes a room and notifies all participants
+ @param roomName Name of the room to delete
+ @param requester User requesting the deletion (must be admin)
+ @return true if deletion was successful*/
+public boolean deleteRoom(String roomName, User requester) {
+  roomOperationLock.lock();
+  try {
+    Room room = rooms.get(roomName);
+    if (room == null) {
+      Log.warn("Room not found for deletion: " + roomName);
+      return false;}
+
+    if (!room.isAdmin(requester)) {
+      Log.warn("Unauthorized deletion attempt by " + requester.getUsername());
+      return false;
+    }
+
+    room.broadcastMessage("Room is being deleted by admin");
+    rooms.remove(roomName);
+    Log.info("Room deleted: " + roomName);
+    return true;
+  } finally {
+    roomOperationLock.unlock();
+  }
+}
