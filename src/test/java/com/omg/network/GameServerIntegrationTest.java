@@ -212,6 +212,9 @@ public class GameServerIntegrationTest
     // Simulate a JSON response for the Function handler
     Map<String, Object> transformMessage = Map.of("messageId", "124", "type", "transform", "content", "hello");
     client.sendMessage(transformMessage, Optional.of("transform"), TransmitMode.RELIABLE); // Should execute the Function.
+
+    Result disconnectResult = client.disconnect();
+    assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
   @Test
@@ -236,6 +239,9 @@ public class GameServerIntegrationTest
 
     // Expected behavior: content is transformed
     Log.info("Handler invoked and content processed.");
+
+    Result disconnectResult = client.disconnect();
+    assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
   private void simulateServerMessage(Map<String, Object> message, String sMessageType)
