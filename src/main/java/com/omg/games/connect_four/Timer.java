@@ -14,7 +14,7 @@ class Timer {
     this.timeLimity = timeLimit;
   }
 
-  protected void startTimer() { // Starts timer for given player color
+  protected void startTimer(Colour colour) // starts time for given player color
     int totalMillis = timeLimit * 60 * 1000;
 
     timerThread = new Thread(() -> {
@@ -29,9 +29,14 @@ class Timer {
     timerThread.start(); // Start the countdown thread
   }
 
-  protected void stopTimer() { // Stops timer for given player color
+  protected void stopTimer(Colour colour) //starts timer for given player color
     if (timerThread != null && timerThread.isAlive()) {
       timerThread.interrupt(); // Stop the countdown
     }
+
+    private void timeUp(Colour colour) // Called when time is stopped
+      System.out.println("Time is up for " + colour);
+    }
+
   }
 }
