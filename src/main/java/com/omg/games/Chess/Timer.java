@@ -18,7 +18,6 @@ class Timer {
 
   protected void startTimer(PieceColor color) { // Starts timer for given player color
     int totalMillis = timeLimit * 60 * 1000;
-
     // Create a background thread that waits, then calls timeUp
     timerThread = new Thread(() -> {
       try {
