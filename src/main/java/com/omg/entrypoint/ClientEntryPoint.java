@@ -1,5 +1,7 @@
 package com.omg.entrypoint;
 
+import java.util.Optional;
+
 import com.omg.gui.HelloWorldController;
 import com.omg.log.Log;
 import com.omg.network.GameClient;
@@ -39,17 +41,18 @@ public class ClientEntryPoint extends Application
       return;
     }
 
-
     // Send an "attack" message.
-    gameClient.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}", TransmitMode.RELIABLE).thenAccept(response -> {
-      Log.info("Client Received: " + response);
-    });
-    // Send a "move" message and attach a callback.
-    gameClient.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", TransmitMode.RELIABLE).thenAccept(response ->
+    gameClient.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}", Optional.empty(), TransmitMode.RELIABLE).thenAccept(response ->
     {
       Log.info("Client Received: " + response);
     });
-    gameClient.sendMessage("{\"action\":\"unreliable\",\"player\":\"player55\",\"target\":\"player22\"}", TransmitMode.UNREALIABLE).thenAccept(response -> {
+    // Send a "move" message and attach a callback.
+    gameClient.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", Optional.empty(), TransmitMode.RELIABLE).thenAccept(response ->
+    {
+      Log.info("Client Received: " + response);
+    });
+    gameClient.sendMessage("{\"action\":\"unreliable\",\"player\":\"player55\",\"target\":\"player22\"}", Optional.empty(), TransmitMode.UNREALIABLE).thenAccept(response ->
+    {
       Log.info("Unreliable accepts immediately: " + response);
     });
 

@@ -13,6 +13,7 @@ import java.nio.channels.*;
 import java.nio.charset.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Function;
 
 /*
  * @version 1.0.0
@@ -31,6 +32,9 @@ public class GameClient
   private final ConcurrentMap<String, CompletableFuture<Object>> m_PendingResponses = new ConcurrentHashMap<>();
   // Accumulator for incoming data.
   private final StringBuilder m_ReadAccumulator = new StringBuilder();
+
+  // Map tracking message handlers keyed by message type.
+  private final ConcurrentMap<String, List<Object>> m_MessageHandlers = new ConcurrentHashMap<>();
 
   public GameClient(String sHost, int uiPort)
   {
@@ -143,6 +147,8 @@ public class GameClient
         Log.warn("Invalid JSON response structure.");
         return;
       }
+
+      // Handle messageId for pending messages.
       Map<String, Object>       responseMap = (Map<String, Object>) parsed;
       String                    sMessageId  = (String) responseMap.get("messageId");
       Object                    content     = responseMap.get("content");
@@ -153,6 +159,29 @@ public class GameClient
       } else
       {
         Log.warn("No pending future for messageId: " + sMessageId);
+      }
+
+      // Handle "type" for dynamic callbacks.
+      String sType = (String) responseMap.get("type");
+      if (sType != null)
+      {
+        List<Object> handlers = m_MessageHandlers.getOrDefault(sType, new ArrayList<>());
+
+        for (Object handler : handlers)
+        {
+          if (handler instanceof Runnable)
+          {
+            ((Runnable) handler).run(); // Execute Runnable.
+          } else if (handler instanceof Function)
+          {
+            // Execute Function using 'content' as input and log the result.
+            Object result = ((Function<Object, Object>) handler).apply(content);
+            Log.info("Function handler result: " + result);
+          } else
+          {
+            Log.warn("Unsupported handler type: " + handler.getClass().getName());
+          }
+        }
       }
     } catch (Exception e)
     {
@@ -166,7 +195,7 @@ public class GameClient
    * {"action":"move","player":"player1","position":5}). Returns a
    * CompletableFuture that will complete with the server's response.
    */
-  public CompletableFuture<Object> sendMessage(String sJsonContent, TransmitMode mode)
+  public CompletableFuture<Object> sendMessage(String sJsonContent, Optional<String> sType, TransmitMode mode)
   {
     CompletableFuture<Object> future = new CompletableFuture<>();
     try
@@ -177,6 +206,10 @@ public class GameClient
 
       messageMap.put("messageId", sMessageId);
       messageMap.put("content", contentObj);
+      if (sType.isPresent())
+      {
+        messageMap.put("type", sType.get());
+      }
 
       String     sFullMessage = NetworkUtilities.toJson(messageMap) + "\n";
       ByteBuffer buffer       = m_Charset.encode(sFullMessage);
@@ -246,5 +279,27 @@ public class GameClient
   public boolean isRunning()
   {
     return m_bIsRunning;
+  }
+
+  /**
+   * Registers a Runnable handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The callback to execute.
+   */
+  public void registerHandler(String sType, Runnable handler)
+  {
+    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+  }
+
+  /**
+   * Registers a Function handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The Function callback to execute.
+   */
+  public <T, R> void registerHandler(String sType, Function<T, R> handler)
+  {
+    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
   }
 }
