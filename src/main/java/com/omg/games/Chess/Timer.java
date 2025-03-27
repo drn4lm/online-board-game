@@ -2,6 +2,7 @@ package com.omg.games.Chess;
 
 class Timer {
 
+  private final int time;
   private Integer timeLimit; // The time limit of the timer in minutes
 
   private Thread timerThread; // Pure Java implementation using Thread
