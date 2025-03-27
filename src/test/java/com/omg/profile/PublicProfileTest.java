@@ -10,13 +10,15 @@ import java.util.HashMap;
 import java.util.HashSet;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 
 import com.omg.games.GameDoesNotExistException;
 
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class PublicProfileTest
 {
   @Test
-  void testGameStatsMapConstraints()
+  public void testGameStatsMapConstraints()
   {
     var emptyGameStats           = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);
     var gameStatsMapWithFakeGame = new HashMap<String, PublicGameStats>();
@@ -32,11 +34,11 @@ public class PublicProfileTest
     assertThrows(GameDoesNotExistException.class, () ->
     {
       new PublicProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMapWithFakeGame, friendUsernames, "none", joinTime);
-    });
+    }, "backgammon should not be a valid game");
 
     assertThrows(GameStatsNotRecordedException.class, () ->
     {
       new PublicProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMapWithMissingGame, friendUsernames, "none", joinTime);
-    });
+    }, "Should be missing connectfour game");
   }
 }
