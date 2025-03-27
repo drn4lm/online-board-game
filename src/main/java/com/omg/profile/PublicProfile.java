@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import com.omg.games.GameDoesNotExistException;
 import com.omg.games.GameManager;
 
 /**

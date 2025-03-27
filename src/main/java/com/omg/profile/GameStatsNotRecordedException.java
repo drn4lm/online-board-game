@@ -5,8 +5,8 @@ package com.omg.profile;
  */
 public class GameStatsNotRecordedException extends Exception
 {
-  public GameStatsNotRecordedException(String sMessage)
+  public GameStatsNotRecordedException(String sGame)
   {
-    super("Game \"" + sMessage + "\" does not have stats recorded");
+    super("Game \"" + sGame + "\" does not have stats recorded");
   }
 }
