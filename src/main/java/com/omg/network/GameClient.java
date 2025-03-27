@@ -190,22 +190,43 @@ public class GameClient
   }
 
   /**
-   * Sends a message to the server using a JSON payload. The provided jsonContent
-   * should be a valid JSON string (e.g.,
-   * {"action":"move","player":"player1","position":5}). Returns a
-   * CompletableFuture that will complete with the server's response.
+   * Sends a message to the server using a JSON payload.
+   * <p>
+   * This method constructs a message with a unique message ID, JSON content, and
+   * optional type. It uses the specified transmission mode to send the message
+   * either reliably with retry logic or unreliably without retries. If the
+   * transmission mode is RELIABLE, the message is tracked in
+   * {@code m_PendingResponses} to handle retry logic. In case of UNRELIABLE
+   * transmission mode, the message is sent only once.
+   * </p>
+   * <p>
+   * The {@code jsonContent} parameter should be a valid JSON string representing
+   * the content of the message (e.g.,
+   * {"action":"move","player":"player1","position":5}). The {@code sType}
+   * parameter provides an optional type for the message.
+   * </p>
+   *
+   * @param jsonContent A {@code Map<String, Object>} containing the JSON payload
+   *                    of the message.
+   * @param sType       An {@code Optional<String>} representing the type of the
+   *                    message, if available.
+   * @param mode        A {@code TransmitMode} indicating the transmission mode
+   *                    (RELIABLE or UNRELIABLE).
+   * @return A {@code CompletableFuture<Object>} that will be completed with the
+   *         server's response or completed exceptionally in case of errors during
+   *         transmission.
+   * @throws IOException If an error occurs while sending the message.
    */
-  public CompletableFuture<Object> sendMessage(String sJsonContent, Optional<String> sType, TransmitMode mode)
+  public CompletableFuture<Object> sendMessage(Map<String, Object> jsonContent, Optional<String> sType, TransmitMode mode)
   {
     CompletableFuture<Object> future = new CompletableFuture<>();
     try
     {
       String              sMessageId = UUID.randomUUID().toString();
-      Object              contentObj = new JSONParser(sJsonContent).parse();
       Map<String, Object> messageMap = new HashMap<>();
 
       messageMap.put("messageId", sMessageId);
-      messageMap.put("content", contentObj);
+      messageMap.put("content", jsonContent);
       if (sType.isPresent())
       {
         messageMap.put("type", sType.get());
