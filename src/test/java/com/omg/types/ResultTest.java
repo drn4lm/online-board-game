@@ -17,6 +17,11 @@ public class ResultTest
 
     assertTrue(result.succeeded(), "Result should indicate success.");
     assertFalse(result.failed(), "Result should not indicate failure.");
+
+    Result resultBool = new Result(true);
+
+    assertTrue(resultBool.succeeded(), "Result should indicate success.");
+    assertFalse(resultBool.failed(), "Result should not indicate failure.");
   }
 
   @Test
@@ -26,6 +31,11 @@ public class ResultTest
 
     assertFalse(result.succeeded(), "Result should not indicate success.");
     assertTrue(result.failed(), "Result should indicate failure.");
+
+    Result resultBool = new Result(false);
+
+    assertFalse(resultBool.succeeded(), "Result should not indicate success.");
+    assertTrue(resultBool.failed(), "Result should indicate failure.");
   }
 
   @Test
