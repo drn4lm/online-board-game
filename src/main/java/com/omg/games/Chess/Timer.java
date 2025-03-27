@@ -38,9 +38,9 @@ class Timer {
     }
   }
 
-    private void timeUp(PieceColor color) {
-
-    }
+  private void timeUp(PieceColor color) { // Called when the time is up
+    System.out.println("Time is up for " + color);
+  }
 }
 
 
