@@ -104,3 +104,22 @@ public boolean leaveRoom(String roomName, User user) {
 
   return success;
 }
+
+/**
+ * Gets a list of all active rooms
+ * @return List of room names
+ */
+public List<String> getRoomList() {
+  return new ArrayList<>(rooms.keySet());
+}
+
+/**
+ * Gets information about a specific room
+ * @param roomName Name of the room
+ * @return Room information or null if not found
+ */
+public RoomInfo getRoomInfo(String roomName) {
+  Room room = rooms.get(roomName);
+  return room != null ? room.getRoomInfo(): null;
+  }
+}
