@@ -1,6 +1,8 @@
 package com.omg.profile;
 
 /**
+ * Publicly available game stats associated with a profile.
+ * 
  * @version 1.0.0
  */
 public class PublicGameStats

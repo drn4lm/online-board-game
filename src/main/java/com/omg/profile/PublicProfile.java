@@ -16,13 +16,13 @@ import com.omg.games.GameManager;
  */
 public class PublicProfile
 {
-  private final Optional<String>       m_Name;
-  private final String                 m_sUsername;
-  private final RegionEnum             m_Region;
+  private final Optional<String>             m_Name;
+  private final String                       m_sUsername;
+  private final RegionEnum                   m_Region;
   private final Map<String, PublicGameStats> m_GameStatsMap;
-  private final Set<String>            m_FriendUsernames;
-  private final String                 m_sProfileIcon;
-  private final Instant                m_JoinTime;
+  private final Set<String>                  m_FriendUsernames;
+  private final String                       m_sProfileIcon;
+  private final Instant                      m_JoinTime;
 
   protected PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException
   {
