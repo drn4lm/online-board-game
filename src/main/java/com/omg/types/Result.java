@@ -20,6 +20,16 @@ public final class Result
   }
 
   /**
+   * Constructs a Result from a boolean variable.
+   *
+   * @param bResult The boolean value for this Result.
+   */
+  public Result(boolean bResult)
+  {
+    m_Result = bResult ? ResultEnum.SUCCESS : ResultEnum.FAILURE;
+  }
+
+  /**
    * Checks if the result is a success.
    *
    * @return true if the result is SUCCESS, false otherwise.

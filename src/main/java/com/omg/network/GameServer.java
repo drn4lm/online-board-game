@@ -232,4 +232,23 @@ public class GameServer
   {
     m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
   }
+
+  /**
+   * Removes a specific handler for a message type.
+   *
+   * @param sType    The message type (string).
+   * @param handler The handler to remove (Runnable or Function).
+   * @return true if the handler was successfully removed, false otherwise.
+   */
+  public Result removeHandler(String sType, Object handler)
+  {
+    List<Object> handlers = m_MessageHandlers.get(sType);
+
+    if (handlers != null)
+    {
+      return new Result(handlers.remove(handler));
+    }
+
+    return new Result(ResultEnum.FAILURE); // Handler or type does not exist.
+  }
 }
