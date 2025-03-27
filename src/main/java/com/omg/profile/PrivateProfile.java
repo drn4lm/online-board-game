@@ -25,7 +25,7 @@ public class PrivateProfile
     m_sEmail        = sEmail;
   }
 
-  protected PrivateProfile(Optional<String> name, String sUsername, String sEmail, RegionEnum region, Map<String, GameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException
+  protected PrivateProfile(Optional<String> name, String sUsername, String sEmail, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException
   {
     m_PublicProfile = new PublicProfile(name, sUsername, region, gameStatsMap, friendUsernames, sProfileIcon, joinTime);
     m_sEmail        = sEmail;
