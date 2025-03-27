@@ -52,10 +52,10 @@ public class GameStats {
     public int getBestWinStreak() {
         return bestWinStreak;
     }
-/*
+
     public int getGamesPlayed() {
         return gamesPlayed;
-    }*/
+    }
 
     public int getWins(){
         return wins;
@@ -64,8 +64,8 @@ public class GameStats {
     public int getLosses(){
         return losses;
     }
-    /*
+
     public int draws(){
         return draws;
-    }*/
+    }
 }
