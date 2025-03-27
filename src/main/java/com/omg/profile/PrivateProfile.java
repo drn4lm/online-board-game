@@ -14,10 +14,10 @@ import java.util.Set;
  */
 public class PrivateProfile
 {
-  private final PublicProfile m_PublicProfile;
-  private final String        m_sEmail;
+  private final PublicProfileTest m_PublicProfile;
+  private final String            m_sEmail;
 
-  protected PrivateProfile(PublicProfile publicProfile, String sEmail)
+  protected PrivateProfile(PublicProfileTest publicProfile, String sEmail)
   {
     m_PublicProfile = publicProfile;
     m_sEmail        = sEmail;
@@ -25,7 +25,7 @@ public class PrivateProfile
 
   protected PrivateProfile(Optional<String> name, String sUsername, String sEmail, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException
   {
-    m_PublicProfile = new PublicProfile(name, sUsername, region, gameStatsMap, friendUsernames, sProfileIcon, joinTime);
+    m_PublicProfile = new PublicProfileTest(name, sUsername, region, gameStatsMap, friendUsernames, sProfileIcon, joinTime);
     m_sEmail        = sEmail;
   }
 
@@ -34,7 +34,7 @@ public class PrivateProfile
     return m_sEmail;
   }
 
-  public PublicProfile getPublicProfile()
+  public PublicProfileTest getPublicProfile()
   {
     return m_PublicProfile;
   }
@@ -44,7 +44,7 @@ public class PrivateProfile
     throw new UnsupportedOperationException("Not implemented");
   }
 
-  public static PrivateProfile retrieve(PublicProfile publicProfile)
+  public static PrivateProfile retrieve(PublicProfileTest publicProfile)
   {
     throw new UnsupportedOperationException("Not implemented");
   }

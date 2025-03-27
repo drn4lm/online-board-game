@@ -25,7 +25,7 @@ public class PublicProfile
   private final String                       m_sProfileIcon;
   private final Instant                      m_JoinTime;
 
-  protected PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException
+  protected PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException, GameDoesNotExistException
   {
     m_Name            = name;
     m_sUsername       = sUsername;
@@ -42,6 +42,14 @@ public class PublicProfile
         throw new GameStatsNotRecordedException(gameName);
       }
     }
+
+    for (String gameName : m_GameStatsMap.keySet())
+    {
+      if (!GameManager.getInstance().doesGameExist(gameName))
+      {
+        throw new GameDoesNotExistException(gameName);
+      }
+    }
   }
 
   /**
@@ -50,7 +58,7 @@ public class PublicProfile
    * @param sUsername String object containing the username
    * @return The profile associated with the inputed username from the server.
    */
-  public static PublicProfile retrieve(String sUsername)
+  public static PublicProfileTest retrieve(String sUsername)
   {
     throw new UnsupportedOperationException("Not implemented");
   }
