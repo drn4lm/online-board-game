@@ -48,6 +48,10 @@ public class GameStats {
         this.wins = wins;
     }
 
+    public void setLosses(int losses){
+        this.losses = losses;
+    }
+
     // Getters
     public double getWinRate() {
         return winRate;
