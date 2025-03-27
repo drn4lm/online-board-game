@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import com.omg.log.Log;
@@ -85,7 +86,23 @@ public abstract class GameFramework
   {
     ensureReconnection();
 
-    return m_GameClient.sendMessage(sMessage, mode);
+    return m_GameClient.sendMessage(sMessage, Optional.empty(), mode);
+  }
+
+  /**
+   * Ensures a connection to the server and sends a message using the
+   * {@link GameClient}.
+   *
+   * @param sMessage The message to send to the server.
+   * @param sType    The message type.
+   * @return A {@link CompletableFuture} representing the result of the server
+   *         response.
+   */
+  public CompletableFuture<Object> sendMessageWithTypeToServer(String sMessage, String sType, TransmitMode mode)
+  {
+    ensureReconnection();
+
+    return m_GameClient.sendMessage(sMessage, Optional.of(sType), mode);
   }
 
   /**
