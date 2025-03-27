@@ -19,12 +19,12 @@ public class PublicProfile
   private final Optional<String>       m_Name;
   private final String                 m_sUsername;
   private final RegionEnum             m_Region;
-  private final Map<String, GameStats> m_GameStatsMap;
+  private final Map<String, PublicGameStats> m_GameStatsMap;
   private final Set<String>            m_FriendUsernames;
   private final String                 m_sProfileIcon;
   private final Instant                m_JoinTime;
 
-  protected PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, GameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException
+  protected PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException
   {
     m_Name            = name;
     m_sUsername       = sUsername;
@@ -90,7 +90,7 @@ public class PublicProfile
    * 
    * @param sGame "chess" "tictactoe" or "connectfour"
    */
-  public GameStats findGameStats(String sGame) throws GameDoesNotExistException, GameStatsNotRecordedException
+  public PublicGameStats findGameStats(String sGame) throws GameDoesNotExistException, GameStatsNotRecordedException
   {
     try
     {

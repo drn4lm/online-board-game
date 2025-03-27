@@ -3,7 +3,7 @@ package com.omg.profile;
 /**
  * @version 1.0.0
  */
-public class GameStats
+public class PublicGameStats
 {
   private final int    m_iGamesPlayed;
   private final int    m_iWins;
@@ -13,7 +13,7 @@ public class GameStats
   private final double m_dAverageMovesPerGame;
   private final int    m_iBestWinStreak;
 
-  public GameStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double dWinRate, double dAverageMovesPerGame, int iBestWinStreak)
+  public PublicGameStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double dWinRate, double dAverageMovesPerGame, int iBestWinStreak)
   {
     this.m_iGamesPlayed         = iGamesPlayed;
     this.m_iWins                = iWins;
@@ -29,7 +29,7 @@ public class GameStats
     return m_dWinRate;
   }
 
-  public double getAvgMovesPerGame()
+  public double getAverageMovesPerGame()
   {
     return m_dAverageMovesPerGame;
   }
