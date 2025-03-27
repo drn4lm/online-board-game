@@ -64,3 +64,43 @@ public boolean deleteRoom(String roomName, User requester) {
     roomOperationLock.unlock();
   }
 }
+
+/**
+ * Adds a user to a room
+ * @param roomName Name of the room to join
+ * @param user User joining the room
+ * @return true if join was successful
+ */
+public boolean joinRoom(String roomName, User user) {
+  Room room = rooms.get(roomName);
+  if (room == null) {
+    Log.warn("Room not found: " + roomName);
+    return false;
+  }
+
+  return room.addUser(user);
+}
+
+/**
+ * Removes a user from a room
+ * @param roomName Name of the room to leave
+ * @param user User leaving the room
+ * @return true if leave was successful
+ */
+public boolean leaveRoom(String roomName, User user) {
+  Room room = rooms.get(roomName);
+  if (room == null) {
+    Log.warn("Room not found: " + roomName);
+    return false;
+  }
+
+  boolean success = room.removeUser(user);
+
+  // Clean up empty rooms
+  if (success && room.isEmpty()) {
+    rooms.remove(roomName);
+    Log.info("Removed empty room: " + roomName);
+  }
+
+  return success;
+}
