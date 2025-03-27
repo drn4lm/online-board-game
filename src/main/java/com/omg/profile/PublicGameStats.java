@@ -15,7 +15,7 @@ public class PublicGameStats
   private final double m_dAverageMovesPerGame;
   private final int    m_iBestWinStreak;
 
-  public PublicGameStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double dWinRate, double dAverageMovesPerGame, int iBestWinStreak)
+  protected PublicGameStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double dWinRate, double dAverageMovesPerGame, int iBestWinStreak)
   {
     this.m_iGamesPlayed         = iGamesPlayed;
     this.m_iWins                = iWins;

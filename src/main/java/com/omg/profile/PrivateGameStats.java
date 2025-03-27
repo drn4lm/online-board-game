@@ -12,13 +12,13 @@ public class PrivateGameStats
   private final PublicGameStats m_PublicGameStats;
   private final int             m_iCurrentWinStreak;
 
-  private PrivateGameStats(PublicGameStats publicGameStats, int iCurrentWinStreak)
+  protected PrivateGameStats(PublicGameStats publicGameStats, int iCurrentWinStreak)
   {
     m_PublicGameStats   = publicGameStats;
     m_iCurrentWinStreak = iCurrentWinStreak;
   }
 
-  private PrivateGameStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double dWinRate, double dAverageMovesPerGame, int iBestWinStreak, int iCurrentWinStreak)
+  protected PrivateGameStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double dWinRate, double dAverageMovesPerGame, int iBestWinStreak, int iCurrentWinStreak)
   {
     m_PublicGameStats   = new PublicGameStats(iGamesPlayed, iWins, iLosses, iDraws, dWinRate, dAverageMovesPerGame, iBestWinStreak);
     m_iCurrentWinStreak = iCurrentWinStreak;
