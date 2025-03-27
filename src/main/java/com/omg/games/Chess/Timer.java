@@ -31,9 +31,12 @@ class Timer {
     timerThread.start(); // Start the thread
   }
 
-    protected void stopTimer(PieceColor color) {
-
+  protected void stopTimer(PieceColor color) { // Stops timer for given player color
+    if (timerThread != null && timerThread.isAlive()) {
+      timerThread.interrupt(); // Stops the thread
+      System.out.println("Timer stopped for " + color);
     }
+  }
 
     private void timeUp(PieceColor color) {
 
