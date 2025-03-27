@@ -286,6 +286,11 @@ public abstract class GameFramework
     m_GameComponentsCache.clear();
   }
 
+  public GameClient getGameClient()
+  {
+    return m_GameClient;
+  }
+
   /**
    * Abstract method to initialize the game-specific logic.
    * <p>

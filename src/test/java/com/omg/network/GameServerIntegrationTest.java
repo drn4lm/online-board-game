@@ -155,7 +155,7 @@ public class GameServerIntegrationTest
   @Test
   public void testServerFunctionHandlerInvocation()
   {
-    // Register a Function handler on the server
+    // Register a Function handler on the server.
     m_GameServer.registerHandler("toUpperCase", (Function<Object, Object>) content ->
     {
       assertNotNull(content, "Content should not be null");

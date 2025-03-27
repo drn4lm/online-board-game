@@ -306,7 +306,7 @@ public class GameClient
   /**
    * Removes a specific handler for a message type.
    *
-   * @param sType    The message type (string).
+   * @param sType   The message type (string).
    * @param handler The handler to remove (Runnable or Function).
    * @return true if the handler was successfully removed, false otherwise.
    */
