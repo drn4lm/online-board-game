@@ -29,7 +29,9 @@ class Timer {
     timerThread.start(); // Start the countdown thread
   }
 
-  protected void stopTimer(){
-
+  protected void stopTimer() { // Stops timer for given player color
+    if (timerThread != null && timerThread.isAlive()) {
+      timerThread.interrupt(); // Stop the countdown
+    }
   }
 }
