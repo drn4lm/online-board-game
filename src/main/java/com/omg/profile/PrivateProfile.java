@@ -10,8 +10,6 @@ import java.util.Set;
  * profile too (nothing related to the passwords though). Instance should only
  * be retrieved by a verified user signed into this profile.
  * 
- * @see PublicProfile.getLocalProfile
- * 
  * @version 1.0.0
  */
 public class PrivateProfile
