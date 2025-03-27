@@ -22,7 +22,7 @@ public class MainApplication
       return;
     }
 
-    System.out.println("Online Multiplayer Board Game (Copyright (c) Contributors. All Rights Reserved.)");
+    Log.info("Online Multiplayer Board Game (Copyright (c) Contributors. All Rights Reserved.)");
 
     if (MainApplication.s_bIsServer)
     {

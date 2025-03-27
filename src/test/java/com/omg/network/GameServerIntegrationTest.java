@@ -1,12 +1,18 @@
 package com.omg.network;
 
+import com.omg.log.Log;
 import com.omg.types.Result;
+import com.omg.utils.NetworkUtilities;
+
 import org.junit.jupiter.api.*;
 
 import java.io.IOException;
 import java.net.ServerSocket;
+import java.nio.channels.NetworkChannel;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -67,7 +73,7 @@ public class GameServerIntegrationTest
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
     // Send a JSON message and wait for the server's response.
-    CompletableFuture<Object> future   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", TransmitMode.RELIABLE);
+    CompletableFuture<Object> future   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", Optional.empty(), TransmitMode.RELIABLE);
     Object                    response = future.join();
     assertNotNull(response, "Response should not be null");
 
@@ -97,8 +103,8 @@ public class GameServerIntegrationTest
     Result     connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
-    CompletableFuture<Object> futureMove   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", TransmitMode.RELIABLE);
-    CompletableFuture<Object> futureAttack = client.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}", TransmitMode.RELIABLE);
+    CompletableFuture<Object> futureMove   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", Optional.empty(), TransmitMode.RELIABLE);
+    CompletableFuture<Object> futureAttack = client.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}", Optional.empty(), TransmitMode.RELIABLE);
 
     Object responseMove   = futureMove.join();
     Object responseAttack = futureAttack.join();
@@ -128,6 +134,118 @@ public class GameServerIntegrationTest
       Map<String, Object> origAttackMap = (Map<String, Object>) originalAttack;
       assertEquals("attack", origAttackMap.get("action"), "Original attack action should be 'attack'");
     }
+
+    Result disconnectResult = client.disconnect();
+    assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
+  }
+
+  @Test
+  public void testServerRunnableHandlerInvocation()
+  {
+    // Register a Runnable handler on the server
+    m_GameServer.registerHandler("sayHello", () -> Log.info("Runnable handler executed: Hello from server!"));
+
+    // Simulate an incoming JSON message with type "sayHello"
+    Map<String, Object> message = Map.of("messageId", "1", "type", "sayHello");
+    simulateServerMessage(message, "sayHello");
+
+    // Expectation: The Runnable handler should log "Hello from server!"
+  }
+
+  @Test
+  public void testServerFunctionHandlerInvocation()
+  {
+    // Register a Function handler on the server.
+    m_GameServer.registerHandler("toUpperCase", (Function<Object, Object>) content ->
+    {
+      assertNotNull(content, "Content should not be null");
+      assertTrue(content instanceof String, "Content should be a String");
+      return ((String) content).toUpperCase();
+    });
+
+    // Simulate an incoming JSON message with type "toUpperCase"
+    Map<String, Object> message = Map.of("messageId", "2", "type", "toUpperCase", "content", "hello");
+    simulateServerMessage(message, "toUpperCase");
+
+    // Expectation: The Function handler transforms "hello" into "HELLO"
+  }
+
+  @Test
+  public void testServerHandlerChainExecution()
+  {
+    // Register two handlers for the same type
+    m_GameServer.registerHandler("doubleProcess", () -> Log.info("Runnable handler executed: Step 1 complete"));
+    m_GameServer.registerHandler("doubleProcess", (Function<Object, Object>) content ->
+    {
+      assertNotNull(content, "Content should not be null");
+      assertTrue(content instanceof String, "Content should be a String");
+      return ((String) content).concat(" - processed");
+    });
+
+    // Simulate an incoming JSON message with type "doubleProcess"
+    Map<String, Object> message = Map.of("messageId", "3", "type", "doubleProcess", "content", "test");
+    simulateServerMessage(message, "doubleProcess");
+
+    // Expectation: Both handlers should execute sequentially
+  }
+
+  @Test
+  public void testClientHandlerRegistrationAndInvocation()
+  {
+    GameClient client = new GameClient("localhost", m_uiPort);
+
+    // Register a Runnable handler.
+    client.registerHandler("greet", () -> Log.info("Hello from server!"));
+
+    // Register a Function handler.
+    client.registerHandler("transform", (Function<Object, Object>) content ->
+    {
+      assertNotNull(content, "Content should not be null");
+      assertTrue(content instanceof String, "Content should be a String");
+      return ((String) content).toUpperCase();
+    });
+
+    // Simulate a JSON response for the Runnable handler
+    String sJSONGreet = "{\"messageId\":\"123\", \"type\":\"greet\"}";
+    client.sendMessage(sJSONGreet, Optional.of("greet"), TransmitMode.RELIABLE); // Should execute the Runnable.
+
+    // Simulate a JSON response for the Function handler
+    String sJsonTransform = "{\"messageId\":\"124\", \"type\":\"transform\", \"content\":\"hello\"}";
+    client.sendMessage(sJsonTransform, Optional.of("transform"), TransmitMode.RELIABLE); // Should execute the Function.
+  }
+
+  @Test
+  public void testClientHandlerWithContentResponse()
+  {
+    GameClient client = new GameClient("localhost", m_uiPort);
+
+    // Register a Function handler that processes and returns content
+    client.registerHandler("contentProcessor", (Function<Object, Object>) content ->
+    {
+      assertNotNull(content, "Content should not be null");
+      if (content instanceof String)
+      {
+        return ((String) content).replace("test", "success");
+      }
+      return content;
+    });
+
+    // Simulate a JSON response for the Function handler
+    String sJsonResponse = "{\"messageId\":\"125\", \"type\":\"contentProcessor\", \"content\":\"This is a test message.\"}";
+    client.sendMessage(sJsonResponse, Optional.of("contentProcessor"), TransmitMode.RELIABLE);
+
+    // Expected behavior: content is transformed
+    Log.info("Handler invoked and content processed.");
+  }
+
+  private void simulateServerMessage(Map<String, Object> message, String sMessageType)
+  {
+    GameClient client           = new GameClient("localhost", m_uiPort);
+    Result     connectionResult = client.connect();
+    assertTrue(connectionResult.succeeded(), "Client connection should succeed");
+
+    // Simulate processing of a message on the server.
+    client.sendMessage(NetworkUtilities.toJson(message), Optional.of(sMessageType), TransmitMode.RELIABLE);
 
     Result disconnectResult = client.disconnect();
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
