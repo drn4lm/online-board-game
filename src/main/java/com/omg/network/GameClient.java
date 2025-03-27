@@ -203,6 +203,7 @@ public class GameClient
       {
         // For UNRELIABLE, send only once without tracking or retries.
         m_ClientChannel.write(buffer);
+        future.complete(null); // Mark it as complete immediately.
       }
     } catch (IOException e)
     {
