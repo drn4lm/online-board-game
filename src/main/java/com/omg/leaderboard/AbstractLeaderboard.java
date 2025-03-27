@@ -31,6 +31,11 @@ public abstract class AbstractLeaderboard extends AbstractGameComponent
   }
 
   public int getRanking() {
+    if (rankings.contains(player)) {
+            return rankings.indexOf(player) + 1;  //This returns the index for 1 based index ( since ranks start form 1 )
+        }
+        return -1;  // Returns -1 if player is not found in the rankings list
+    }
 
   }
 
