@@ -44,6 +44,10 @@ public class GameStats {
         this.gamesPlayed = gamesPlayed;
     }
 
+    public void setWins(int wins){
+        this.wins = wins;
+    }
+
     // Getters
     public double getWinRate() {
         return winRate;
