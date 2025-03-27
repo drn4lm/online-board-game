@@ -13,14 +13,20 @@ public abstract class AbstractLeaderboard extends AbstractGameComponent
 
   public void addPlayer() {
     playerStats.put(player.getId(), player);
-    if (!rankings.contains(player)) {
-        rankings.add(player);
+
+    if (!rankings.contains(player)) {   //if player isnt in the ranking list , player is added 
+        rankings.add(player);           
     }
-    updateRankings();
+    updateRankings();                  //updates ranking after adding player
 
   }
 
   public void removePlayer() {
+    playerStats.remove(player.getId());
+
+    rankings.remove(player);   // Removes player from the ranking list
+
+    updateRankings();         //updates ranking after removal
 
   }
 
