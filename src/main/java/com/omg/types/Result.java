@@ -1,20 +1,60 @@
 package com.omg.types;
 
+import java.util.Optional;
+
 /**
- * Final class representing a Result with a ResultEnum value.
+ * Final class representing a Result with a ResultEnum value and an optional
+ * payload.
+ *
+ * @version 1.0.0
+ * @param <T> The type of the payload value contained in the Result.
  */
-public final class Result
+public final class Result<T>
 {
-  private ResultEnum m_Result;
+  private final ResultEnum  m_Result;
+  private final Optional<T> m_Value;
 
   /**
-   * Constructs a Result with the specified ResultEnum value.
+   * Constructs a Result with the specified ResultEnum value and optional payload.
    *
-   * @param result The ResultEnum value for this Result.
+   * @param result The ResultEnum value indicating success or failure.
+   * @param value  The payload associated with the result, may be null.
+   */
+  public Result(ResultEnum result, T value)
+  {
+    m_Result = result;
+    m_Value  = Optional.ofNullable(value);
+  }
+
+  /**
+   * Constructs a Result with only a ResultEnum value (no payload).
+   *
+   * @param result The ResultEnum value indicating success or failure.
    */
   public Result(ResultEnum result)
   {
-    m_Result = result;
+    this(result, null);
+  }
+
+  /**
+   * Constructs a Result from a boolean variable and optional payload.
+   *
+   * @param bResult The boolean value indicating success or failure.
+   * @param value   The payload associated with the result, may be null.
+   */
+  public Result(boolean bResult, T value)
+  {
+    this(bResult ? ResultEnum.SUCCESS : ResultEnum.FAILURE, value);
+  }
+
+  /*
+   * Constructs a Result with only a boolean value (no payload).
+   *
+   * @param bResult The boolan value indicating success or failure.
+   */
+  public Result(boolean bResult)
+  {
+    this(bResult ? ResultEnum.SUCCESS : ResultEnum.FAILURE, null);
   }
 
   /**
@@ -38,6 +78,17 @@ public final class Result
   }
 
   /**
+   * Retrieves the optional payload associated with the result.
+   *
+   * @return An {@link Optional} containing the payload value, or empty if no
+   *         value exists.
+   */
+  public Optional<T> getValue()
+  {
+    return m_Value;
+  }
+
+  /**
    * Asserts that the function succeeded. In case of failure, throws a
    * ResultException.
    *
@@ -53,7 +104,7 @@ public final class Result
   }
 
   /**
-   * Ignores the result.
+   * Ignores the result and does nothing.
    */
   public void ignoreResult()
   {
@@ -69,14 +120,15 @@ public final class Result
   public boolean equals(Object rhs)
   {
     if (this == rhs)
+    {
       return true;
-
+    }
     if (rhs == null || getClass() != rhs.getClass())
+    {
       return false;
-
-    Result result = (Result) rhs;
-
-    return m_Result == result.m_Result;
+    }
+    Result<?> result = (Result<?>) rhs;
+    return m_Result == result.m_Result && m_Value.equals(result.m_Value);
   }
 
   /**
@@ -87,7 +139,9 @@ public final class Result
   @Override
   public int hashCode()
   {
-    return m_Result != null ? m_Result.hashCode() : 0;
+    int uiResult = m_Result != null ? m_Result.hashCode() : 0;
+    uiResult = 31 * uiResult + (m_Value != null ? m_Value.hashCode() : 0); // Uses 31 * uiResult to ensure good hash distribution.
+    return uiResult;
   }
 
   /**
