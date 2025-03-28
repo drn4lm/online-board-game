@@ -24,7 +24,6 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.TimeZone;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicReference;
@@ -238,6 +237,10 @@ public class GameServer
     Map<String, Object> responseMap = new HashMap<>();
     responseMap.put("messageId", sMessageId);
     responseMap.put("content", responseContent);
+    if (sType != null)
+    {
+      responseMap.put("type", sType);
+    }
 
     String     sResponseJson = NetworkUtilities.toJson(responseMap) + "\n";
     ByteBuffer writeBuffer   = m_Charset.encode(sResponseJson);
@@ -319,7 +322,7 @@ public class GameServer
             String         messageType = annotation.value();
 
             boolean bIsStatic = Modifier.isStatic(method.getModifiers());
-            // Object  instance  = null;
+            // Object instance = null;
             final AtomicReference<Object> instance = new AtomicReference<>(null);
 
             // For non-static methods, instantiate once per class.
