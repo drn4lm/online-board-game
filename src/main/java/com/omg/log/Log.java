@@ -40,29 +40,43 @@ public class Log
   }
 
   /**
-   * Logs a message with the specified log level.
+   * Logs a message with the specified log level and adds colors to enhance
+   * visibility.
    *
    * @param level    the log level.
    * @param sMessage the message to log.
    */
   private void log(LogLevel level, String sMessage)
   {
+    // ANSI escape codes for colors
+    final String RESET       = "\u001B[0m";
+    final String INFO_COLOR  = "\u001B[32m"; // Green
+    final String WARN_COLOR  = "\u001B[33m"; // Yellow
+    final String ERROR_COLOR = "\u001B[31m"; // Red
+
     String sLogMessage = String.format("[%s] %s", level, sMessage);
 
     switch (level)
     {
       case INFO:
+      {
+        System.out.println(INFO_COLOR + sLogMessage + RESET);
+      }
+      break;
       case WARN:
       {
-        System.out.println(sLogMessage);
+        System.out.println(WARN_COLOR + sLogMessage + RESET);
       }
       break;
       case ERROR:
       {
-        System.err.println(sLogMessage);
+        System.err.println(ERROR_COLOR + sLogMessage + RESET);
       }
       break;
       default:
+      {
+        System.out.println(sLogMessage); // No color for undefined levels.
+      }
       break;
     }
   }

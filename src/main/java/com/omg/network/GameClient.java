@@ -4,6 +4,7 @@ import com.omg.log.Log;
 import com.omg.types.Result;
 import com.omg.types.ResultEnum;
 import com.omg.utils.JSONParser;
+import com.omg.utils.NetworkUtilities;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -12,6 +13,7 @@ import java.nio.channels.*;
 import java.nio.charset.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Function;
 
 /*
  * @version 1.0.0
@@ -31,52 +33,8 @@ public class GameClient
   // Accumulator for incoming data.
   private final StringBuilder m_ReadAccumulator = new StringBuilder();
 
-  /**
-   * Rudimentary JSON serializer.
-   */
-  private String toJson(Object obj)
-  {
-    if (obj == null)
-      return "null";
-
-    if (obj instanceof String)
-      return "\"" + obj + "\"";
-
-    if (obj instanceof Number || obj instanceof Boolean)
-      return obj.toString();
-
-    if (obj instanceof Map)
-    {
-      StringBuilder sb    = new StringBuilder("{");
-      boolean       first = true;
-
-      for (Object entryObj : ((Map<?, ?>) obj).entrySet())
-      {
-        Map.Entry<?, ?> entry = (Map.Entry<?, ?>) entryObj;
-        if (!first)
-          sb.append(",");
-        sb.append(toJson(entry.getKey().toString())).append(":").append(toJson(entry.getValue()));
-        first = false;
-      }
-      sb.append("}");
-      return sb.toString();
-    }
-    if (obj instanceof Iterable<?>)
-    {
-      StringBuilder sb    = new StringBuilder("[");
-      boolean       first = true;
-      for (Object item : (Iterable<?>) obj)
-      {
-        if (!first)
-          sb.append(",");
-        sb.append(toJson(item));
-        first = false;
-      }
-      sb.append("]");
-      return sb.toString();
-    }
-    return "\"" + obj.toString() + "\"";
-  }
+  // Map tracking message handlers keyed by message type.
+  private final ConcurrentMap<String, List<Object>> m_MessageHandlers = new ConcurrentHashMap<>();
 
   public GameClient(String sHost, int uiPort)
   {
@@ -189,6 +147,8 @@ public class GameClient
         Log.warn("Invalid JSON response structure.");
         return;
       }
+
+      // Handle messageId for pending messages.
       Map<String, Object>       responseMap = (Map<String, Object>) parsed;
       String                    sMessageId  = (String) responseMap.get("messageId");
       Object                    content     = responseMap.get("content");
@@ -200,6 +160,29 @@ public class GameClient
       {
         Log.warn("No pending future for messageId: " + sMessageId);
       }
+
+      // Handle "type" for dynamic callbacks.
+      String sType = (String) responseMap.get("type");
+      if (sType != null)
+      {
+        List<Object> handlers = m_MessageHandlers.getOrDefault(sType, new ArrayList<>());
+
+        for (Object handler : handlers)
+        {
+          if (handler instanceof Runnable)
+          {
+            ((Runnable) handler).run(); // Execute Runnable.
+          } else if (handler instanceof Function)
+          {
+            // Execute Function using 'content' as input and log the result.
+            Object result = ((Function<Object, Object>) handler).apply(content);
+            Log.info("Function handler result: " + result);
+          } else
+          {
+            Log.warn("Unsupported handler type: " + handler.getClass().getName());
+          }
+        }
+      }
     } catch (Exception e)
     {
       Log.error("Error processing JSON response: " + e.getMessage());
@@ -207,24 +190,49 @@ public class GameClient
   }
 
   /**
-   * Sends a message to the server using a JSON payload. The provided jsonContent
-   * should be a valid JSON string (e.g.,
-   * {"action":"move","player":"player1","position":5}). Returns a
-   * CompletableFuture that will complete with the server's response.
+   * Sends a message to the server using a JSON payload.
+   * <p>
+   * This method constructs a message with a unique message ID, JSON content, and
+   * optional type. It uses the specified transmission mode to send the message
+   * either reliably with retry logic or unreliably without retries. If the
+   * transmission mode is RELIABLE, the message is tracked in
+   * {@code m_PendingResponses} to handle retry logic. In case of UNRELIABLE
+   * transmission mode, the message is sent only once.
+   * </p>
+   * <p>
+   * The {@code jsonContent} parameter should be a valid JSON string representing
+   * the content of the message (e.g.,
+   * {"action":"move","player":"player1","position":5}). The {@code sType}
+   * parameter provides an optional type for the message.
+   * </p>
+   *
+   * @param jsonContent A {@code Map<String, Object>} containing the JSON payload
+   *                    of the message.
+   * @param sType       An {@code Optional<String>} representing the type of the
+   *                    message, if available.
+   * @param mode        A {@code TransmitMode} indicating the transmission mode
+   *                    (RELIABLE or UNRELIABLE).
+   * @return A {@code CompletableFuture<Object>} that will be completed with the
+   *         server's response or completed exceptionally in case of errors during
+   *         transmission.
+   * @throws IOException If an error occurs while sending the message.
    */
-  public CompletableFuture<Object> sendMessage(String sJsonContent, TransmitMode mode)
+  public CompletableFuture<Object> sendMessage(Map<String, Object> jsonContent, Optional<String> sType, TransmitMode mode)
   {
     CompletableFuture<Object> future = new CompletableFuture<>();
     try
     {
       String              sMessageId = UUID.randomUUID().toString();
-      Object              contentObj = new JSONParser(sJsonContent).parse();
       Map<String, Object> messageMap = new HashMap<>();
 
       messageMap.put("messageId", sMessageId);
-      messageMap.put("content", contentObj);
+      messageMap.put("content", jsonContent);
+      if (sType.isPresent())
+      {
+        messageMap.put("type", sType.get());
+      }
 
-      String     sFullMessage = toJson(messageMap) + "\n";
+      String     sFullMessage = NetworkUtilities.toJson(messageMap) + "\n";
       ByteBuffer buffer       = m_Charset.encode(sFullMessage);
 
       if (mode == TransmitMode.RELIABLE)
@@ -249,6 +257,7 @@ public class GameClient
       {
         // For UNRELIABLE, send only once without tracking or retries.
         m_ClientChannel.write(buffer);
+        future.complete(null); // Mark it as complete immediately.
       }
     } catch (IOException e)
     {
@@ -291,5 +300,46 @@ public class GameClient
   public boolean isRunning()
   {
     return m_bIsRunning;
+  }
+
+  /**
+   * Registers a Runnable handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The callback to execute.
+   */
+  public void registerHandler(String sType, Runnable handler)
+  {
+    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+  }
+
+  /**
+   * Registers a Function handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The Function callback to execute.
+   */
+  public <T, R> void registerHandler(String sType, Function<T, R> handler)
+  {
+    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+  }
+
+  /**
+   * Removes a specific handler for a message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The handler to remove (Runnable or Function).
+   * @return true if the handler was successfully removed, false otherwise.
+   */
+  public Result removeHandler(String sType, Object handler)
+  {
+    List<Object> handlers = m_MessageHandlers.get(sType);
+
+    if (handlers != null)
+    {
+      return new Result(handlers.remove(handler));
+    }
+
+    return new Result(ResultEnum.FAILURE); // Handler or type does not exist.
   }
 }

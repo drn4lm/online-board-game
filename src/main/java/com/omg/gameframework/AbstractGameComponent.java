@@ -5,7 +5,15 @@ package com.omg.gameframework;
  */
 public abstract class AbstractGameComponent
 {
-  protected AbstractGameComponent()
+  private GameFramework m_GameFramework;
+
+  protected AbstractGameComponent(GameFramework gameFramework)
   {
+    m_GameFramework = gameFramework;
+  }
+
+  public GameFramework getGameFramework()
+  {
+    return m_GameFramework;
   }
 }
