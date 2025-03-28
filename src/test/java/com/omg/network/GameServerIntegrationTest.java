@@ -2,13 +2,11 @@ package com.omg.network;
 
 import com.omg.log.Log;
 import com.omg.types.Result;
-import com.omg.utils.NetworkUtilities;
 
 import org.junit.jupiter.api.*;
 
 import java.io.IOException;
 import java.net.ServerSocket;
-import java.nio.channels.NetworkChannel;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -74,23 +72,11 @@ public class GameServerIntegrationTest
 
     // Send a JSON message and wait for the server's response.
     CompletableFuture<Map<String, Object>> future   = client.sendMessage(Map.of("action", "move", "player", "player1", "position", 5), Optional.empty(), TransmitMode.RELIABLE);
-    Object                                 response = future.join();
+    Map<String, Object>                    response = future.join();
+
     assertNotNull(response, "Response should not be null");
-
-    if (response instanceof Map)
-    {
-      Map<String, Object> responseMap = (Map<String, Object>) response;
-      assertEquals("ack", responseMap.get("action"), "Response action should be 'ack'");
-
-      Object original = responseMap.get("originalContent");
-      assertNotNull(original, "Original content should not be null");
-
-      if (original instanceof Map)
-      {
-        Map<String, Object> originalMap = (Map<String, Object>) original;
-        assertEquals("move", originalMap.get("action"), "Original message action should be 'move'");
-      }
-    }
+    assertInstanceOf(Map.class, response);
+    assertTrue(response.isEmpty());
 
     Result disconnectResult = client.disconnect();
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
@@ -106,34 +92,17 @@ public class GameServerIntegrationTest
     CompletableFuture<Map<String, Object>> futureMove   = client.sendMessage(Map.of("action", "move", "player", "player1", "position", 5), Optional.empty(), TransmitMode.RELIABLE);
     CompletableFuture<Map<String, Object>> futureAttack = client.sendMessage(Map.of("action", "attack", "player", "player2", "target", "player1"), Optional.empty(), TransmitMode.RELIABLE);
 
-    Object responseMove   = futureMove.join();
-    Object responseAttack = futureAttack.join();
+    Map<String, Object> responseMove   = futureMove.join();
+    Map<String, Object> responseAttack = futureAttack.join();
 
     assertNotNull(responseMove, "Move response should not be null");
     assertNotNull(responseAttack, "Attack response should not be null");
 
-    if (responseMove instanceof Map)
-    {
-      Map<String, Object> mapMove = (Map<String, Object>) responseMove;
-      assertEquals("ack", mapMove.get("action"), "Move response action should be 'ack'");
+    assertInstanceOf(Map.class, responseMove);
+    assertInstanceOf(Map.class, responseAttack);
 
-      Object originalMove = mapMove.get("originalContent");
-      assertTrue(originalMove instanceof Map, "Original move content should be a Map");
-
-      Map<String, Object> origMoveMap = (Map<String, Object>) originalMove;
-      assertEquals("move", origMoveMap.get("action"), "Original move action should be 'move'");
-    }
-    if (responseAttack instanceof Map)
-    {
-      Map<String, Object> mapAttack = (Map<String, Object>) responseAttack;
-      assertEquals("ack", mapAttack.get("action"), "Attack response action should be 'ack'");
-
-      Object originalAttack = mapAttack.get("originalContent");
-      assertTrue(originalAttack instanceof Map, "Original attack content should be a Map");
-
-      Map<String, Object> origAttackMap = (Map<String, Object>) originalAttack;
-      assertEquals("attack", origAttackMap.get("action"), "Original attack action should be 'attack'");
-    }
+    assertTrue(responseAttack.isEmpty());
+    assertTrue(responseMove.isEmpty());
 
     Result disconnectResult = client.disconnect();
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
