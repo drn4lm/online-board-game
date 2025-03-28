@@ -271,7 +271,7 @@ public class GameClient
   /**
    * Disconnects from the server and returns a Result (SUCCESS or FAILURE).
    */
-  public Result disconnect()
+  public Result<Void> disconnect()
   {
     try
     {
@@ -286,11 +286,11 @@ public class GameClient
       {
         m_ReadSelector.close();
       }
-      return new Result(ResultEnum.SUCCESS);
+      return new Result<>(ResultEnum.SUCCESS);
     } catch (IOException e)
     {
       Log.error("Disconnection failed: " + e.getMessage());
-      return new Result(ResultEnum.FAILURE);
+      return new Result<>(ResultEnum.FAILURE);
     }
   }
 
@@ -332,15 +332,15 @@ public class GameClient
    * @param handler The handler to remove (Runnable or Function).
    * @return true if the handler was successfully removed, false otherwise.
    */
-  public Result removeHandler(String sType, Object handler)
+  public Result<Void> removeHandler(String sType, Object handler)
   {
     List<Object> handlers = m_MessageHandlers.get(sType);
 
     if (handlers != null)
     {
-      return new Result(handlers.remove(handler));
+      return new Result<>(handlers.remove(handler));
     }
 
-    return new Result(ResultEnum.FAILURE); // Handler or type does not exist.
+    return new Result<>(ResultEnum.FAILURE); // Handler or type does not exist.
   }
 }
