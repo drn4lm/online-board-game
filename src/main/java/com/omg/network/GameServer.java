@@ -116,6 +116,7 @@ public class GameServer
                   Object parsed = new JSONParser(sLine).parse();
                   if (parsed instanceof Map)
                   {
+                    @SuppressWarnings("unchecked")
                     Map<String, Object> messageMap = (Map<String, Object>) parsed;
 
                     processMessage(clientChannel, messageMap);
@@ -162,6 +163,7 @@ public class GameServer
    * @throws IOException If an error occurs while writing the response to the
    *                     client.
    */
+  @SuppressWarnings("unchecked")
   private void processMessage(SocketChannel clientChannel, Map<String, Object> messageMap) throws IOException
   {
     String sMessageId = (String) messageMap.get("messageId");

@@ -29,7 +29,7 @@ public class GameClient
   private final Charset    m_Charset    = StandardCharsets.UTF_8;
 
   // Map tracking pending responses keyed by message ID.
-  private final ConcurrentMap<String, CompletableFuture<Object>> m_PendingResponses = new ConcurrentHashMap<>();
+  private final ConcurrentMap<String, CompletableFuture<Map<String, Object>>> m_PendingResponses = new ConcurrentHashMap<>();
   // Accumulator for incoming data.
   private final StringBuilder m_ReadAccumulator = new StringBuilder();
 
@@ -137,11 +137,12 @@ public class GameClient
    * "messageId" and "content". If a matching pending Future is found, it is
    * completed with the response content.
    */
-  private void processResponse(String jsonResponse)
+  @SuppressWarnings("unchecked")
+  private void processResponse(String sJsonResponse)
   {
     try
     {
-      Object parsed = new JSONParser(jsonResponse).parse();
+      Object parsed = new JSONParser(sJsonResponse).parse();
       if (!(parsed instanceof Map))
       {
         Log.warn("Invalid JSON response structure.");
@@ -149,10 +150,10 @@ public class GameClient
       }
 
       // Handle messageId for pending messages.
-      Map<String, Object>       responseMap = (Map<String, Object>) parsed;
-      String                    sMessageId  = (String) responseMap.get("messageId");
-      Object                    content     = responseMap.get("content");
-      CompletableFuture<Object> future      = m_PendingResponses.remove(sMessageId);
+      Map<String, Object>                    responseMap = (Map<String, Object>) parsed;
+      String                                 sMessageId  = (String) responseMap.get("messageId");
+      Map<String, Object>                    content     = (Map<String, Object>) responseMap.get("content");
+      CompletableFuture<Map<String, Object>> future      = m_PendingResponses.remove(sMessageId);
       if (future != null)
       {
         future.complete(content);
@@ -212,14 +213,14 @@ public class GameClient
    *                    message, if available.
    * @param mode        A {@code TransmitMode} indicating the transmission mode
    *                    (RELIABLE or UNRELIABLE).
-   * @return A {@code CompletableFuture<Object>} that will be completed with the
+   * @return A {@code CompletableFuture<Map<String, Object>>} that will be completed with the
    *         server's response or completed exceptionally in case of errors during
    *         transmission.
    * @throws IOException If an error occurs while sending the message.
    */
-  public CompletableFuture<Object> sendMessage(Map<String, Object> jsonContent, Optional<String> sType, TransmitMode mode)
+  public CompletableFuture<Map<String, Object>> sendMessage(Map<String, Object> jsonContent, Optional<String> sType, TransmitMode mode)
   {
-    CompletableFuture<Object> future = new CompletableFuture<>();
+    CompletableFuture<Map<String, Object>> future = new CompletableFuture<>();
     try
     {
       String              sMessageId = UUID.randomUUID().toString();

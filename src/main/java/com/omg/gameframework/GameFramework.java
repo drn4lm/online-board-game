@@ -104,13 +104,13 @@ public abstract class GameFramework
    *                   represents a part of the JSON payload.
    * @param mode       A {@link TransmitMode} indicating the transmission mode
    *                   (RELIABLE or UNRELIABLE).
-   * @return A {@link CompletableFuture<Object>} representing the result of the
-   *         server's response. The future will be completed with the server's
-   *         response or exceptionally if an error occurs.
+   * @return A {@link CompletableFuture<Map<String, Object>>} representing the
+   *         result of the server's response. The future will be completed with
+   *         the server's response or exceptionally if an error occurs.
    * @throws IOException If an error occurs while ensuring connection or sending
    *                     the message.
    */
-  public CompletableFuture<Object> sendMessageToServer(Map<String, Object> messageMap, TransmitMode mode)
+  public CompletableFuture<Map<String, Object>> sendMessageToServer(Map<String, Object> messageMap, TransmitMode mode)
   {
     // Ensure the connection to the server is active.
     ensureReconnection();
@@ -138,13 +138,13 @@ public abstract class GameFramework
    * @param sType      A {@code String} specifying the type of the message.
    * @param mode       A {@link TransmitMode} indicating the transmission mode
    *                   (RELIABLE or UNRELIABLE).
-   * @return A {@link CompletableFuture<Object>} representing the result of the
-   *         server's response. The future will be completed with the server's
-   *         response or exceptionally if an error occurs.
+   * @return A {@link CompletableFuture<Map<String, Object>>} representing the
+   *         result of the server's response. The future will be completed with
+   *         the server's response or exceptionally if an error occurs.
    * @throws IOException If an error occurs while ensuring connection or sending
    *                     the message.
    */
-  public CompletableFuture<Object> sendMessageWithTypeToServer(Map<String, Object> messageMap, String sType, TransmitMode mode)
+  public CompletableFuture<Map<String, Object>> sendMessageWithTypeToServer(Map<String, Object> messageMap, String sType, TransmitMode mode)
   {
     // Ensure the connection to the server is active.
     ensureReconnection();
