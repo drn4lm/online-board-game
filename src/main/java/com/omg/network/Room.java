@@ -17,3 +17,37 @@ public class Room {
     this.admin = admin;
     this.participants.add(admin);
   }
+
+  public boolean addUser(User user) {
+    if (participants.contains(user)) {
+      Log.warn("User already in room: " + user.getUsername());
+      return false;
+    }
+
+    participants.add(user);
+    broadcastMessage(user.getUsername() + " joined the room");
+    Log.info("User " + user.getUsername() + " joined room " + roomName);
+    return true;
+  }
+
+  public boolean addUser(User user) {
+    if (participants.contains(user)) {
+      Log.warn("User already in room: " + user.getUsername());
+      return false;
+    }
+
+    participants.add(user);
+    broadcastMessage(user.getUsername() + " joined the room");
+    Log.info("User " + user.getUsername() + " joined room " + roomName);
+    return true;
+  }
+
+  public boolean removeUser(User user) {
+    if (!participants.contains(user)) {
+      Log.warn("User not in room: " + user.getUsername());
+      return false;
+    }
+
+    participants.remove(user);
+    broadcastMessage(user.getUsername() + " left the room");
+    Log.info("User " + user.getUsername() + " left room " + roomName);
