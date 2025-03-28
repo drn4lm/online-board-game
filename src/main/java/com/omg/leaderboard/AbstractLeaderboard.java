@@ -4,12 +4,13 @@ import com.omg.gameframework.AbstractGameComponent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 public abstract class AbstractLeaderboard extends AbstractGameComponent
 {
   // String to be replaced with PLayer later
-  HashMap<Integer, String> playerStats = new HashMap<Integer, String>();
-  ArrayList<String> rankings = new ArrayList<String>();
+  protected HashMap<Integer, Player> playerStats = new HashMap();
+  protected ArrayList<Player> rankings = new ArrayList();
 
   public void addPlayer() {
     playerStats.put(player.getId(), player);
