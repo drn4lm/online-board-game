@@ -2,8 +2,11 @@ package com.omg.profile;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -46,20 +49,45 @@ public class PublicProfileTest
   @Test
   public void testValidProfileCreation() throws GameDoesNotExistException, GameStatsNotRecordedException {
     var emptyGameStats = new PublicGameStats(100, 60, 30, 10, 0.6, 25.5, 15);
+    // creates a new PublicGameStats object
 
-    // Ensure all required games have valid stats
+    // Simulate player stats and ensure all required games have valid stats
     var gameStatsMap = new HashMap<String, PublicGameStats>();
     gameStatsMap.put("chess", emptyGameStats);
     gameStatsMap.put("tictactoe", emptyGameStats);
     gameStatsMap.put("connectfour", emptyGameStats);  // Add connectfour to the map
 
-    var friendUsernames = new HashSet<String>();
+    var friendUsernames = new HashSet<String>(); // empty hashset: profile doesnt have any friends
     var joinTime = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
 
     // Test: Creating a valid profile with game stats for all games
+    // checks if the profile was created successfully and profile object is not null
     PublicProfile profile = new PublicProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "none", joinTime);
     assertNotNull(profile, "Profile should be created successfully");
   }
 
+  // profile should throw error because the profile doesnt have stats for chess
+  @Test
+  public void testMissingGameStats() {
+    // create a PublicGameStats object with fake data
+    var emptyGameStats = new PublicGameStats(100, 60, 30, 10, 0.6, 25.5, 15);
+
+    var gameStatsMap = new HashMap<String, PublicGameStats>(); // stores game stats
+    // dont store stats for chess
+    gameStatsMap.put("connectfour", emptyGameStats);
+    gameStatsMap.put("tictactoe", emptyGameStats);
+
+    var friendUsernames = new HashSet<String>(); // no friends
+    var joinTime = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
+
+    try {
+      // Test: Creating a profile with missing game stats for "chess"
+      PublicProfile profile = new PublicProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "none", joinTime);
+      fail("GameStatsNotRecordedException should be thrown"); // if no exception is thrown, the test fails
+    } catch (GameStatsNotRecordedException | GameDoesNotExistException e) {
+      // Expected exception
+      assertInstanceOf(GameStatsNotRecordedException.class, e);
+    }
+  }
 
 }
