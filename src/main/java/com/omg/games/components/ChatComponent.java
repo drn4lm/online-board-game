@@ -8,8 +8,12 @@ import com.omg.network.TransmitMode;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 
 /**
  * The ChatComponent class is responsible for managing the chat system in the
@@ -103,8 +107,23 @@ public class ChatComponent extends AbstractGameComponent
    * @return a boolean value: true if the message is allowed, false if the message is blocked
    */
   public boolean filterMessage(String messageContent) {
-    
+    Set<String> bannedWords = new HashSet<>();
+    readFile("../../network/bad-words.txt", bannedWords);
     return true;
+  }
+
+  public void readFile(String filePath, Set<String> bannedWords) {
+    try {
+      BufferedReader reader = new BufferedReader(new FileReader(filePath));
+      String line = reader.readLine();
+      while (line != null) {
+        bannedWords.add(line);
+        line = reader.readLine();
+      }
+      reader.close();
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
   }
 }
 
