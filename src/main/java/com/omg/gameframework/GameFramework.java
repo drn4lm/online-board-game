@@ -55,6 +55,8 @@ public abstract class GameFramework
   {
     m_GameClient = gameClient;
 
+    initializeGame();
+
     // Start a new component updater thread.
     new Thread(new ComponentUpdater()).start();
   }
@@ -384,15 +386,15 @@ public abstract class GameFramework
           }
         }
 
-        // Yield time slice.
-        try
-        {
-          Thread.sleep(10); // Prevent busy-waiting.
-        } catch (InterruptedException e)
-        {
-          Thread.currentThread().interrupt();
-          Log.error("ComponentUpdater interrupted: " + e.getMessage());
-        }
+        // Yield time slice. This causes severe delay in time scheduling.
+        // try
+        // {
+        //   Thread.sleep(10); // Prevent busy-waiting.
+        // } catch (InterruptedException e)
+        // {
+        //   Thread.currentThread().interrupt();
+        //   Log.error("ComponentUpdater interrupted: " + e.getMessage());
+        // }
       }
     }
   }
