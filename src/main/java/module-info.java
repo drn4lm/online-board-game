@@ -6,6 +6,5 @@ module com.omg
   requires javafx.base;
 
   opens com.omg.gui to javafx.fxml;
-
-  exports com.omg;
+  opens com.omg.entrypoint to javafx.graphics;
 }
