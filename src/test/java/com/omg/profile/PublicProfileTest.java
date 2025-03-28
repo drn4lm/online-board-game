@@ -90,4 +90,31 @@ public class PublicProfileTest
     }
   }
 
+  //This test is for the findGameStats in the PublicProfile.java file
+  //It ensures that when a valid gameStats is made for a profile that it can accurately find the right game statistics
+  @Test
+  public void testFindGameStatsForValidChessGame() throws GameDoesNotExistException, GameStatsNotRecordedException {
+    var gameStats = new PublicGameStats(20, 10, 5, 5, 0.5, 15.2, 3);  //Creating random gameStats
+    var emptyGameStats = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);  //Creating empty game stats for tic tac toe and connect 4
+    var gameStatsMap = new HashMap<String, PublicGameStats>();
+    gameStatsMap.put("chess", gameStats);
+    gameStatsMap.put("tictactoe", emptyGameStats); //Putting the emptyGameStats for the tectactoe and connectfour because gameManager needs all 3 games
+    gameStatsMap.put("connectfour", emptyGameStats);
+
+    var friendUsernames = new HashSet<String>();
+    var joinTime = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
+    PublicProfile profile = new PublicProfile(Optional.of("Test Player"), "randomPlayer", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "profile icon", joinTime);
+
+    PublicGameStats stats = profile.findGameStats("chess");
+    assertNotNull(stats, "Game stats should not be null for a valid game");
+    assertTrue(stats.getGamesPlayed() == 20, "Games played should match input");
+    assertTrue(stats.getWins() == 10, "Wins should match input");
+    assertTrue(stats.getLosses() == 5, "Losses should match input");
+    assertTrue(stats.getDraws() == 5, "Draws should match input");
+    assertTrue(stats.getWinRate() == 0.5, "Win rate should match input");
+    assertTrue(stats.getAverageMovesPerGame() == 15.2, "Average moves per game should match input");
+    assertTrue(stats.getBestWinStreak() == 3, "Best win streak should match input");
+
+  }
+
 }
