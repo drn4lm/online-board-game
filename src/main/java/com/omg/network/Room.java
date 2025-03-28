@@ -51,3 +51,22 @@ public class Room {
     participants.remove(user);
     broadcastMessage(user.getUsername() + " left the room");
     Log.info("User " + user.getUsername() + " left room " + roomName);
+
+    // If admin leaves, assign new admin
+    if (isAdmin(user) && !participants.isEmpty()) {
+      User newAdmin = participants.iterator().next();
+      admin = newAdmin;
+      broadcastMessage(newAdmin.getUsername() + " is now the room admin");
+      Log.info("New admin assigned: " + newAdmin.getUsername());
+    }
+
+    return true;
+  }
+
+  public void broadcastMessage(String message) {
+    participants.forEach(user -> user.sendMessage(roomName + ": " + message));
+  }
+
+  public boolean isAdmin(User user) {
+    return admin.equals(user);
+  }
