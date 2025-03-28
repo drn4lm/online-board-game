@@ -13,6 +13,28 @@ public final class Result<T>
 {
   private final ResultEnum  m_Result;
   private final Optional<T> m_Value;
+  private final String      m_sErrorMessage;
+
+  /**
+   * Constructs a Result with the specified ResultEnum value and optional payload.
+   *
+   * @param result        The ResultEnum value indicating success or failure.
+   * @param value         The payload associated with the result, may be null.
+   * @param sErrorMessage The error message associated with the result.
+   */
+  public Result(ResultEnum result, T value, String errorMessage)
+  {
+    m_Result = result;
+    m_Value  = Optional.ofNullable(value);
+
+    if (m_Result == ResultEnum.FAILURE)
+    {
+      m_sErrorMessage = errorMessage;
+    } else
+    {
+      m_sErrorMessage = "";
+    }
+  }
 
   /**
    * Constructs a Result with the specified ResultEnum value and optional payload.
@@ -22,8 +44,7 @@ public final class Result<T>
    */
   public Result(ResultEnum result, T value)
   {
-    m_Result = result;
-    m_Value  = Optional.ofNullable(value);
+    this(result, value, "");
   }
 
   /**
@@ -34,6 +55,18 @@ public final class Result<T>
   public Result(ResultEnum result)
   {
     this(result, null);
+  }
+
+  /**
+   * Constructs a Result from a boolean variable and optional payload.
+   *
+   * @param bResult       The boolean value indicating success or failure.
+   * @param value         The payload associated with the result, may be null.
+   * @param sErrorMessage The error message associated with the result.
+   */
+  public Result(boolean bResult, T value, String sErrorMessage)
+  {
+    this(bResult ? ResultEnum.SUCCESS : ResultEnum.FAILURE, value, sErrorMessage);
   }
 
   /**
@@ -85,7 +118,26 @@ public final class Result<T>
    */
   public Optional<T> getValue()
   {
+    if (failed())
+    {
+      throw new IllegalStateException("Cannot get value from a failed Result.");
+    }
     return m_Value;
+  }
+
+  /**
+   * Retrieves the error message associated with the result.
+   *
+   * @return A {@link String} containing the error message, or empty if no message
+   *         was given.
+   */
+  public String getErrorMessage()
+  {
+    if (succeeded())
+    {
+      throw new IllegalStateException("Cannot get error message from a successful Result.");
+    }
+    return m_sErrorMessage;
   }
 
   /**
@@ -142,6 +194,16 @@ public final class Result<T>
     int uiResult = m_Result != null ? m_Result.hashCode() : 0;
     uiResult = 31 * uiResult + (m_Value != null ? m_Value.hashCode() : 0); // Uses 31 * uiResult to ensure good hash distribution.
     return uiResult;
+  }
+
+  public static <T> Result<T> success(T value)
+  {
+    return new Result<>(ResultEnum.SUCCESS, value);
+  }
+
+  public static <T> Result<T> failure(String sErrorMessage)
+  {
+    return new Result<>(ResultEnum.FAILURE, null, sErrorMessage);
   }
 
   /**
