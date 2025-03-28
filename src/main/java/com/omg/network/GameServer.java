@@ -215,7 +215,7 @@ public class GameServer
           ((Runnable) handler).run(); // Execute Runnable.
         } else if (handler instanceof Function)
         {
-          if (((Function<List<Map<String, Object>>, Result>) handler).apply(functionArguments).failed())
+          if (((Function<List<Map<String, Object>>, Result<Void>>) handler).apply(functionArguments).failed())
           {
             Log.error("Function handler failed to resolve response.");
           }

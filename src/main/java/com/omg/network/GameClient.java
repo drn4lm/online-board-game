@@ -175,9 +175,10 @@ public class GameClient
             ((Runnable) handler).run(); // Execute Runnable.
           } else if (handler instanceof Function)
           {
-            // Execute Function using 'content' as input and log the result.
-            Object result = ((Function<Object, Object>) handler).apply(content);
-            Log.info("Function handler result: " + result);
+            if (((Function<Map<String, Object>, Result<Void>>) handler).apply(content).failed())
+            {
+              Log.error("Function handler failed to resolve response.");
+            }
           } else
           {
             Log.warn("Unsupported handler type: " + handler.getClass().getName());
@@ -213,9 +214,9 @@ public class GameClient
    *                    message, if available.
    * @param mode        A {@code TransmitMode} indicating the transmission mode
    *                    (RELIABLE or UNRELIABLE).
-   * @return A {@code CompletableFuture<Map<String, Object>>} that will be completed with the
-   *         server's response or completed exceptionally in case of errors during
-   *         transmission.
+   * @return A {@code CompletableFuture<Map<String, Object>>} that will be
+   *         completed with the server's response or completed exceptionally in
+   *         case of errors during transmission.
    * @throws IOException If an error occurs while sending the message.
    */
   public CompletableFuture<Map<String, Object>> sendMessage(Map<String, Object> jsonContent, Optional<String> sType, TransmitMode mode)
