@@ -2,11 +2,13 @@ package com.omg.network;
 
 import com.omg.log.Log;
 import com.omg.types.Result;
+import com.omg.types.ResultEnum;
 
 import org.junit.jupiter.api.*;
 
 import java.io.IOException;
 import java.net.ServerSocket;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -55,8 +57,8 @@ public class GameServerIntegrationTest
   @Test
   public void testClientConnectionAndDisconnection()
   {
-    GameClient client           = new GameClient("localhost", m_uiPort);
-    Result<Void>     connectionResult = client.connect();
+    GameClient   client           = new GameClient("localhost", m_uiPort);
+    Result<Void> connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client should connect successfully");
 
     Result<Void> disconnectResult = client.disconnect();
@@ -66,8 +68,8 @@ public class GameServerIntegrationTest
   @Test
   public void testMessageExchange()
   {
-    GameClient client           = new GameClient("localhost", m_uiPort);
-    Result<Void>     connectionResult = client.connect();
+    GameClient   client           = new GameClient("localhost", m_uiPort);
+    Result<Void> connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
     // Send a JSON message and wait for the server's response.
@@ -85,8 +87,8 @@ public class GameServerIntegrationTest
   @Test
   public void testMultipleMessageExchange()
   {
-    GameClient client           = new GameClient("localhost", m_uiPort);
-    Result<Void>     connectionResult = client.connect();
+    GameClient   client           = new GameClient("localhost", m_uiPort);
+    Result<Void> connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
     CompletableFuture<Map<String, Object>> futureMove   = client.sendMessage(Map.of("action", "move", "player", "player1", "position", 5), Optional.empty(), TransmitMode.RELIABLE);
@@ -125,11 +127,14 @@ public class GameServerIntegrationTest
   public void testServerFunctionHandlerInvocation()
   {
     // Register a Function handler on the server.
-    m_GameServer.registerHandler("toUpperCase", (Function<Object, Object>) content ->
+    m_GameServer.registerHandler("toUpperCase", (Function<List<Map<String, Object>>, Result<Void>>) arguments ->
     {
-      assertNotNull(content, "Content should not be null");
-      assertTrue(content instanceof Map, "Content should be a Map");
-      return ((String) content).toUpperCase();
+      assertNotNull(arguments, "Arguments should not be null");
+      assertTrue(arguments instanceof List, "Arguments should be a Map");
+      assertEquals(arguments.size(), 2);
+      assertTrue(arguments.get(0) instanceof Map, "Arguments[0] should be a Map");
+      assertTrue(arguments.get(1) instanceof Map, "Arguments[1] should be a Map");
+      return new Result<>(ResultEnum.SUCCESS);
     });
 
     // Simulate an incoming JSON message with type "toUpperCase"
@@ -144,11 +149,14 @@ public class GameServerIntegrationTest
   {
     // Register two handlers for the same type
     m_GameServer.registerHandler("doubleProcess", () -> Log.info("Runnable handler executed: Step 1 complete"));
-    m_GameServer.registerHandler("doubleProcess", (Function<Object, Object>) content ->
+    m_GameServer.registerHandler("doubleProcess", (Function<List<Map<String, Object>>, Result<Void>>) arguments ->
     {
-      assertNotNull(content, "Content should not be null");
-      assertTrue(content instanceof Map, "Content should be a Map");
-      return ((String) content).concat(" - processed");
+      assertNotNull(arguments, "Arguments should not be null");
+      assertTrue(arguments instanceof List, "Arguments should be a Map");
+      assertEquals(arguments.size(), 2);
+      assertTrue(arguments.get(0) instanceof Map, "Arguments[0] should be a Map");
+      assertTrue(arguments.get(1) instanceof Map, "Arguments[1] should be a Map");
+      return new Result<>(ResultEnum.SUCCESS);
     });
 
     // Simulate an incoming JSON message with type "doubleProcess"
@@ -167,11 +175,11 @@ public class GameServerIntegrationTest
     client.registerHandler("greet", () -> Log.info("Hello from server!"));
 
     // Register a Function handler.
-    client.registerHandler("transform", (Function<Object, Object>) content ->
+    client.registerHandler("transform", (Function<Map<String, Object>, Result<Void>>) content ->
     {
       assertNotNull(content, "Content should not be null");
       assertTrue(content instanceof Map, "Content should be a Map");
-      return ((String) content).toUpperCase();
+      return new Result<>(ResultEnum.SUCCESS);
     });
 
     // Simulate a JSON response for the Runnable handler
@@ -192,14 +200,11 @@ public class GameServerIntegrationTest
     GameClient client = new GameClient("localhost", m_uiPort);
 
     // Register a Function handler that processes and returns content
-    client.registerHandler("contentProcessor", (Function<Object, Object>) content ->
+    client.registerHandler("contentProcessor", (Function<Map<String, Object>, Result<Void>>) content ->
     {
       assertNotNull(content, "Content should not be null");
-      if (content instanceof Map)
-      {
-        return ((String) content).replace("test", "success");
-      }
-      return content;
+      assertTrue(content instanceof Map, "Content should be a Map");
+      return new Result<>(ResultEnum.SUCCESS);
     });
 
     // Simulate a JSON response for the Function handler
@@ -215,8 +220,8 @@ public class GameServerIntegrationTest
 
   private void simulateServerMessage(Map<String, Object> message, String sMessageType)
   {
-    GameClient client           = new GameClient("localhost", m_uiPort);
-    Result<Void>     connectionResult = client.connect();
+    GameClient   client           = new GameClient("localhost", m_uiPort);
+    Result<Void> connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
     // Simulate processing of a message on the server.
