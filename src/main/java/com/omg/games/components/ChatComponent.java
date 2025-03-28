@@ -103,7 +103,7 @@ public class ChatComponent extends AbstractGameComponent {
    */
   public String filterMessage(String messageContent) {
     Set<String> bannedWords = new HashSet<>();
-    readFile("../../network/bad-words.txt", bannedWords);
+    readFile("src/main/resources/bad-words.txt", bannedWords);
     for (String word : bannedWords) {
       if (messageContent.toLowerCase().contains(word)) { //if the message has a bad word, filter it out
         return replaceWord(messageContent, bannedWords);
@@ -125,19 +125,22 @@ public class ChatComponent extends AbstractGameComponent {
       e.printStackTrace();
     }
   }
+  
   /**
    * 
    * @param message
    * @param bannedWords
-   * @return a string that replaces the bad word with ****
+   * @return a string that replaces the bad word with * based on the length of the word
    */
-  private String replaceWord(String message, Set<String> bannedWords) {
-      for (String word : bannedWords) {
-          // Create a regex to match the word and replace it with "****"
-          message = message.replaceAll("(?i)\\b" + Pattern.quote(word) + "\\b", "****");
-      }
-      return message;
-  }
+  public static String replaceWord(String message, Set<String> bannedWords) {
+        for (String word : bannedWords) {
+            // Generate a string of asterisks matching the length of the word
+            String replacement = "*".repeat(word.length());
+            // Replace the banned word with the generated asterisks
+            message = message.replaceAll("(?i)\\b" + Pattern.quote(word) + "\\b", replacement);
+        }
+        return message;
+    }
 
 }
 
