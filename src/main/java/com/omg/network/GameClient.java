@@ -45,7 +45,7 @@ public class GameClient
   /**
    * Connects to the server. Returns a Result (SUCCESS or FAILURE).
    */
-  public Result connect()
+  public Result<Void> connect()
   {
     try
     {
@@ -64,11 +64,11 @@ public class GameClient
       startReadLoop();
 
       Log.info("Game Client connected to " + m_sHost + ":" + m_uiPort);
-      return new Result(ResultEnum.SUCCESS);
+      return new Result<>(ResultEnum.SUCCESS);
     } catch (IOException e)
     {
       Log.error("Connection failed: " + e.getMessage());
-      return new Result(ResultEnum.FAILURE);
+      return new Result<>(ResultEnum.FAILURE);
     }
   }
 

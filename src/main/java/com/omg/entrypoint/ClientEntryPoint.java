@@ -35,7 +35,7 @@ public class ClientEntryPoint extends Application
 
     GameClient gameClient = new GameClient(s_sAddress, s_uiPort);
 
-    Result connectionResult = gameClient.connect();
+    Result<Void> connectionResult = gameClient.connect();
     if (connectionResult.failed())
     {
       Log.error("Client connection failed.");
@@ -68,7 +68,7 @@ public class ClientEntryPoint extends Application
     {
       Log.error("Sleep interrupted: " + e.getMessage());
     }
-    Result disconnectionResult = gameClient.disconnect();
+    Result<Void> disconnectionResult = gameClient.disconnect();
     if (disconnectionResult.succeeded())
     {
       Log.info("Client disconnected successfully.");

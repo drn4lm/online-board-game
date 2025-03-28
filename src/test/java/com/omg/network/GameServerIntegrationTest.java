@@ -56,10 +56,10 @@ public class GameServerIntegrationTest
   public void testClientConnectionAndDisconnection()
   {
     GameClient client           = new GameClient("localhost", m_uiPort);
-    Result     connectionResult = client.connect();
+    Result<Void>     connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client should connect successfully");
 
-    Result disconnectResult = client.disconnect();
+    Result<Void> disconnectResult = client.disconnect();
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
@@ -67,7 +67,7 @@ public class GameServerIntegrationTest
   public void testMessageExchange()
   {
     GameClient client           = new GameClient("localhost", m_uiPort);
-    Result     connectionResult = client.connect();
+    Result<Void>     connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
     // Send a JSON message and wait for the server's response.
@@ -78,7 +78,7 @@ public class GameServerIntegrationTest
     assertInstanceOf(Map.class, response);
     assertTrue(response.isEmpty());
 
-    Result disconnectResult = client.disconnect();
+    Result<Void> disconnectResult = client.disconnect();
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
@@ -86,7 +86,7 @@ public class GameServerIntegrationTest
   public void testMultipleMessageExchange()
   {
     GameClient client           = new GameClient("localhost", m_uiPort);
-    Result     connectionResult = client.connect();
+    Result<Void>     connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
     CompletableFuture<Map<String, Object>> futureMove   = client.sendMessage(Map.of("action", "move", "player", "player1", "position", 5), Optional.empty(), TransmitMode.RELIABLE);
@@ -104,7 +104,7 @@ public class GameServerIntegrationTest
     assertTrue(responseAttack.isEmpty());
     assertTrue(responseMove.isEmpty());
 
-    Result disconnectResult = client.disconnect();
+    Result<Void> disconnectResult = client.disconnect();
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
@@ -182,7 +182,7 @@ public class GameServerIntegrationTest
     Map<String, Object> transformMessage = Map.of("messageId", "124", "type", "transform", "content", "hello");
     client.sendMessage(transformMessage, Optional.of("transform"), TransmitMode.RELIABLE); // Should execute the Function.
 
-    Result disconnectResult = client.disconnect();
+    Result<Void> disconnectResult = client.disconnect();
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
@@ -209,20 +209,20 @@ public class GameServerIntegrationTest
     // Expected behavior: content is transformed
     Log.info("Handler invoked and content processed.");
 
-    Result disconnectResult = client.disconnect();
+    Result<Void> disconnectResult = client.disconnect();
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 
   private void simulateServerMessage(Map<String, Object> message, String sMessageType)
   {
     GameClient client           = new GameClient("localhost", m_uiPort);
-    Result     connectionResult = client.connect();
+    Result<Void>     connectionResult = client.connect();
     assertTrue(connectionResult.succeeded(), "Client connection should succeed");
 
     // Simulate processing of a message on the server.
     client.sendMessage(message, Optional.of(sMessageType), TransmitMode.RELIABLE);
 
-    Result disconnectResult = client.disconnect();
+    Result<Void> disconnectResult = client.disconnect();
     assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
   }
 

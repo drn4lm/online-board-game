@@ -22,7 +22,7 @@ public class GameComponentsIntegrationTest
     m_GameServerIntegrationTest.setupServer();
 
     m_GameClient = new GameClient("localhost", m_GameServerIntegrationTest.getLocalPort());
-    Result connectionResult = m_GameClient.connect();
+    Result<Void> connectionResult = m_GameClient.connect();
     assertTrue(connectionResult.succeeded(), "Client should connect successfully.");
 
     m_GameFramework = new GameFramework(m_GameClient)
@@ -40,7 +40,7 @@ public class GameComponentsIntegrationTest
   {
     if (m_GameClient != null)
     {
-      Result disconnectResult = m_GameClient.disconnect();
+      Result<Void> disconnectResult = m_GameClient.disconnect();
       assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully.");
     }
     m_GameServerIntegrationTest.tearDownServer();
