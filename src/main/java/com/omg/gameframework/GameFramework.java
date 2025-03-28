@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.omg.log.Log;
 import com.omg.network.GameClient;
@@ -37,6 +38,15 @@ public abstract class GameFramework
   private final Map<Class<?>, AbstractGameComponent> m_GameComponentsCache = new HashMap<>();
 
   /**
+   * Indicates whether the framework is currently running.
+   * <p>
+   * This field is declared as a {@code volatile} {@link AtomicBoolean} to ensure
+   * thread-safe updates and visibility across multiple threads.
+   * </p>
+   */
+  private volatile AtomicBoolean m_bIsRunning = new AtomicBoolean(true);
+
+  /**
    * Constructs a {@code GameFramework} with the specified {@link GameClient}.
    *
    * @param gameClient The game client used for server communication.
@@ -44,6 +54,9 @@ public abstract class GameFramework
   protected GameFramework(GameClient gameClient)
   {
     m_GameClient = gameClient;
+
+    // Start a new component updater thread.
+    new Thread(new ComponentUpdater()).start();
   }
 
   /**
@@ -321,6 +334,18 @@ public abstract class GameFramework
     m_GameComponentsCache.clear();
   }
 
+  /**
+ * Stops the framework by updating the {@link AtomicBoolean} {@code m_bIsRunning} to {@code false}.
+ * <p>
+ * This method ensures a thread-safe and atomic update to signal all components and threads
+ * that the framework should cease operation.
+ * </p>
+ */
+  public void stopFramework()
+  {
+    m_bIsRunning.set(false); // Atomically update the running state.
+  }
+
   public GameClient getGameClient()
   {
     return m_GameClient;
@@ -333,4 +358,41 @@ public abstract class GameFramework
    * to the game.
    */
   public abstract void initializeGame();
+
+  private class ComponentUpdater implements Runnable
+  {
+    @Override
+    public void run()
+    {
+      while (m_bIsRunning.get())
+      {
+        // Using AtomicBoolean for thread-safe state checking.
+        long uiCurrentTime = System.currentTimeMillis();
+
+        for (AbstractGameComponent component : m_GameComponents)
+        {
+          if (uiCurrentTime % component.getUpdateRateMilliseconds() == 0)
+          {
+            try
+            {
+              component.update();
+            } catch (Exception e)
+            {
+              Log.error("Error updating component: " + e.getMessage());
+            }
+          }
+        }
+
+        // Yield time slice.
+        try
+        {
+          Thread.sleep(10); // Prevent busy-waiting.
+        } catch (InterruptedException e)
+        {
+          Thread.currentThread().interrupt();
+          Log.error("ComponentUpdater interrupted: " + e.getMessage());
+        }
+      }
+    }
+  }
 }
