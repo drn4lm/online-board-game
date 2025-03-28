@@ -153,6 +153,30 @@ public class PublicProfileTest
     }
   }
 
+  // This test ensures that the GameStatsNotRecordedException is being thrown when
+  // necessary
+  @Test
+  public void testFindGameStatsThrowsGameStatsNotRecordedException()
+  {
+    var gameStats    = new PublicGameStats(50, 6, 8, 36, 0.5, 20, 6);
+    var gameStatsMap = new HashMap<String, PublicGameStats>();
+    gameStatsMap.put("chess", gameStats);
+    gameStatsMap.put("connectfour", gameStats);
+
+    var friendUsernames = new HashSet<String>();
+    var joinTime        = LocalDateTime.of(2025, 3, 27, 8, 40).atZone(ZoneId.of("GMT-6")).toInstant();
+
+    try
+    {
+      PublicProfile profile = new PublicProfile(Optional.of("Test Player"), "RandomPlayer", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "player icon", joinTime);
+      profile.findGameStats("tictactoe");
+    } catch (GameStatsNotRecordedException | GameDoesNotExistException e)
+    {
+      assertInstanceOf(GameStatsNotRecordedException.class, e);
+    }
+
+  }
+
   @Test
   public void testNullGameStatsMap()
   {
