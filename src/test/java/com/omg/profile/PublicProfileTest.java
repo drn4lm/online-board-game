@@ -88,7 +88,7 @@ public class PublicProfileTest
     try
     {
       // Test: Creating a profile with missing game stats for "chess"
-      PublicProfile profile = new PublicProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "none", joinTime);
+      new PublicProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "none", joinTime);
       fail("GameStatsNotRecordedException should be thrown"); // if no exception is thrown, the test fails
     } catch (GameStatsNotRecordedException | GameDoesNotExistException e)
     {
