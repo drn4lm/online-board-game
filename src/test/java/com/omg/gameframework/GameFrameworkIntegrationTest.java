@@ -62,7 +62,7 @@ public class GameFrameworkIntegrationTest
     gameTimer.start(() ->
     {
       gameEnded.set(true);
-      CompletableFuture<Object> response       = m_GameFramework.sendMessageToServer(Map.of("action", "endGame"), TransmitMode.RELIABLE);
+      CompletableFuture<Map<String, Object>> response       = m_GameFramework.sendMessageToServer(Map.of("action", "endGame"), TransmitMode.RELIABLE);
       Object                    serverResponse = response.join();
       assertNotNull(serverResponse, "Server response should not be null.");
     });
