@@ -24,5 +24,5 @@ public enum TransmitMode
    * If the message gets lost, it is not resent. Additionally, if no receiver is
    * available, the message is dropped without being sent.
    */
-  UNREALIABLE;
+  UNRELIABLE;
 }
