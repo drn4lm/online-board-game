@@ -11,5 +11,12 @@ public class TicTacToeMovementComponent extends AbstractGameComponent
   public TicTacToeMovementComponent(GameFramework gameFramework)
   {
     super(gameFramework);
+
+    setUpdateRateMilliseconds(512);
+  }
+
+  @Override
+  public void update()
+  {
   }
 }
