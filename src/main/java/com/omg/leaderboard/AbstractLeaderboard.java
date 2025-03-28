@@ -44,6 +44,8 @@ public abstract class AbstractLeaderboard extends AbstractGameComponent
   }
 
   public void generateLeaderboard() {
+    updateRankings();
+    return rankings;  // Returns list of players based on rankings
 
   }
 
