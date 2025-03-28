@@ -49,7 +49,7 @@ public class GameServer
    * Starts the server. In case of an unrecoverable error, a failure Result is
    * returned.
    */
-  public Result start()
+  public Result<Void> start()
   {
     try (Selector selector = Selector.open(); ServerSocketChannel serverChannel = ServerSocketChannel.open())
     {
@@ -116,6 +116,7 @@ public class GameServer
                   Object parsed = new JSONParser(sLine).parse();
                   if (parsed instanceof Map)
                   {
+                    @SuppressWarnings("unchecked")
                     Map<String, Object> messageMap = (Map<String, Object>) parsed;
 
                     processMessage(clientChannel, messageMap);
@@ -137,12 +138,32 @@ public class GameServer
     } catch (IOException e)
     {
       Log.error("Server encountered an error: " + e.getMessage());
-      return new Result(ResultEnum.FAILURE);
+      return new Result<>(ResultEnum.FAILURE);
     }
     // (Normally unreachable if the server runs indefinitely.)
     // return new Result(ResultEnum.SUCCESS);
   }
 
+  /**
+   * Processes a message received from a client and handles it appropriately.
+   * <p>
+   * This method ensures that duplicate messages are ignored and marks each unique
+   * message as processed. It employs a cache mechanism to prevent memory growth
+   * by removing older message IDs. Based on the "type" field in the message, it
+   * resolves and invokes the appropriate handlers (Runnable or Function). After
+   * processing, the method generates a response and sends it back to the client
+   * through the provided {@link SocketChannel}.
+   * </p>
+   *
+   * @param clientChannel A {@link SocketChannel} representing the connection to
+   *                      the client.
+   * @param messageMap    A {@code Map<String, Object>} containing the message
+   *                      details, including fields such as "messageId", "type",
+   *                      and "content".
+   * @throws IOException If an error occurs while writing the response to the
+   *                     client.
+   */
+  @SuppressWarnings("unchecked")
   private void processMessage(SocketChannel clientChannel, Map<String, Object> messageMap) throws IOException
   {
     String sMessageId = (String) messageMap.get("messageId");
@@ -176,8 +197,14 @@ public class GameServer
     }
 
     // Handle the "type" field to resolve and invoke handlers.
-    String sType   = (String) messageMap.get("type");
-    Object content = messageMap.get("content");
+    String              sType           = (String) messageMap.get("type");
+    Map<String, Object> content         = (Map<String, Object>) messageMap.get("content");
+    Map<String, Object> responseContent = new HashMap<>();
+
+    List<Map<String, Object>> functionArguments = new ArrayList<>();
+    functionArguments.add(content);
+    functionArguments.add(responseContent);
+
     if (sType != null)
     {
       List<Object> handlers = m_MessageHandlers.getOrDefault(sType, new ArrayList<>());
@@ -188,19 +215,16 @@ public class GameServer
           ((Runnable) handler).run(); // Execute Runnable.
         } else if (handler instanceof Function)
         {
-          Object result = ((Function<Object, Object>) handler).apply(content);
-          Log.info("Function handler result: " + result);
+          if (((Function<List<Map<String, Object>>, Result<Void>>) handler).apply(functionArguments).failed())
+          {
+            Log.error("Function handler failed to resolve response.");
+          }
         } else
         {
           Log.warn("Unsupported handler type: " + handler.getClass().getName());
         }
       }
     }
-
-    // Prepare a generic acknowledgment response.
-    Map<String, Object> responseContent = new HashMap<>();
-    responseContent.put("action", "ack");
-    responseContent.put("originalContent", content);
 
     Map<String, Object> responseMap = new HashMap<>();
     responseMap.put("messageId", sMessageId);
@@ -236,19 +260,19 @@ public class GameServer
   /**
    * Removes a specific handler for a message type.
    *
-   * @param sType    The message type (string).
+   * @param sType   The message type (string).
    * @param handler The handler to remove (Runnable or Function).
    * @return true if the handler was successfully removed, false otherwise.
    */
-  public Result removeHandler(String sType, Object handler)
+  public Result<Void> removeHandler(String sType, Object handler)
   {
     List<Object> handlers = m_MessageHandlers.get(sType);
 
     if (handlers != null)
     {
-      return new Result(handlers.remove(handler));
+      return new Result<>(handlers.remove(handler));
     }
 
-    return new Result(ResultEnum.FAILURE); // Handler or type does not exist.
+    return new Result<>(ResultEnum.FAILURE); // Handler or type does not exist.
   }
 }

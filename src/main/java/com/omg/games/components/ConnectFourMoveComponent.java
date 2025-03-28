@@ -11,5 +11,12 @@ public class ConnectFourMoveComponent extends AbstractGameComponent
   public ConnectFourMoveComponent(GameFramework gameFramework)
   {
     super(gameFramework);
+
+    setUpdateRateMilliseconds(512);
+  }
+
+  @Override
+  public void update()
+  {
   }
 }
