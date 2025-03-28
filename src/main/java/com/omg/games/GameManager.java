@@ -29,6 +29,9 @@ public class GameManager
     return s_Instance;
   }
 
+  /**
+   * Checks if the string input is "chess", "tictactoe", or "connectfour"
+   */
   public boolean doesGameExist(String sGame)
   {
     return m_GameNamesSet.contains(sGame);
