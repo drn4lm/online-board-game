@@ -2,8 +2,12 @@ package com.omg.games.components;
 
 import com.omg.gameframework.AbstractGameComponent;
 import com.omg.gameframework.GameFramework;
+import com.omg.log.Log;
+import com.omg.network.TransmitMode;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.io.IOException;
 import java.util.ArrayList;
 
@@ -21,7 +25,7 @@ public class ChatComponent extends AbstractGameComponent
    * entry in the log contains the sender's username and their message.
    */
   private List<ChatMessage> m_MessageLog;
-
+  GameFramework gameFramework;
   /**
    * Initializes the ChatComponent with an empty message log.
    */
@@ -63,21 +67,27 @@ public class ChatComponent extends AbstractGameComponent
   /**
    * Sends a chat message to the server for broadcasting to all connected clients.
    * 
-   * @param sUsername The username of the sender.
    * @param sMessage  The content of the chat message.
    */
 
-  public void sendMessage(String sUsername, String sMessage) {
-    // Send the message to the server for broadcasting.
-    try{
-      ChatMessage message = new ChatMessage(sUsername, sMessage); // Create a new ChatMessage object.
-      String jsonMessage = message.toString(); // Convert the ChatMessage object to a JSON string. 
-      // TODO: Send the JSON message to the server.
-    }catch (IOException e){
-      e.printStackTrace();
-    }
-  }
-
+  public void sendMessage(String messageContent)
+{
+    getGameFramework().sendMessageWithTypeToServer(
+        Map.of(
+            "action", "chat",
+            "username", "player1",
+            "message", messageContent
+        ),
+        "[Chat-Message]",
+        TransmitMode.RELIABLE
+    ).thenAccept(response -> {
+        if (response.containsKey("success") && response.get("status").equals("success")) {
+            Log.info("Message sent successfully: " + response.get("message"));
+        } else {
+            Log.error("Failed to send message: " + response.get("error"));
+        }
+    });
+}
   /**
    * Processes incoming messages from the server and logs them in the message log.
    * 
