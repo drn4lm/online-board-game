@@ -179,3 +179,27 @@
 .game-card .text-wrapper:hover {
   -fx-text-fill: -fx-blue-40;
 }
+
+.context-menu {
+  -fx-background-color: -fx-bg-primary;
+  -fx-border-radius: 4px;
+  -fx-background-radius: 4px;
+  -fx-display: flex;
+  -fx-flex-direction: column;
+  -fx-end-margin: 12px;
+  -fx-padding: 12px;
+  -fx-pref-width: 144px;
+  -fx-spacing: 8px;
+}
+
+.context-menu .label {
+  -fx-text-fill: white;
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 16px;
+}
+
+.context-menu .menu-item:hover,
+.context-menu .menu-item:focused {
+  -fx-background-color: #E9EDFA1A;
+}
+
