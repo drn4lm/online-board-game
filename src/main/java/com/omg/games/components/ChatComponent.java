@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -22,19 +23,18 @@ import java.util.HashSet;
  *
  * @version 1.0.0
  */
-public class ChatComponent extends AbstractGameComponent
-{
+public class ChatComponent extends AbstractGameComponent {
   /**
    * Stores a log of chat messages along with the usernames of their senders. Each
    * entry in the log contains the sender's username and their message.
    */
   private List<ChatMessage> m_MessageLog;
   GameFramework gameFramework;
+
   /**
    * Initializes the ChatComponent with an empty message log.
    */
-  public ChatComponent(GameFramework gameFramework)
-  {
+  public ChatComponent(GameFramework gameFramework) {
     super(gameFramework);
 
     m_MessageLog = new ArrayList<>();
@@ -48,8 +48,7 @@ public class ChatComponent extends AbstractGameComponent
    * @param sUsername The username of the sender.
    * @param sMessage  The content of the chat message.
    */
-  public void logMessage(String sUsername, String sMessage)
-  {
+  public void logMessage(String sUsername, String sMessage) {
     m_MessageLog.add(new ChatMessage(sUsername, sMessage));
   }
 
@@ -58,14 +57,12 @@ public class ChatComponent extends AbstractGameComponent
    *
    * @return List of all logged chat messages.
    */
-  public List<ChatMessage> getMessageLog()
-  {
+  public List<ChatMessage> getMessageLog() {
     return new ArrayList<>(m_MessageLog); // Return a (shallow?) copy for data integrity.
   }
 
   @Override
-  public void update()
-  {
+  public void update() {
   }
 
   /**
@@ -74,24 +71,22 @@ public class ChatComponent extends AbstractGameComponent
    * @param sMessage  The content of the chat message.
    */
 
-  public void sendMessage(String messageContent)
-{
+  public void sendMessage(String messageContent) {
     getGameFramework().sendMessageWithTypeToServer(
         Map.of(
             "action", "chat",
             "username", "player1",
-            "message", messageContent
-        ),
+            "message", messageContent),
         "[Chat-Message]",
-        TransmitMode.RELIABLE
-    ).thenAccept(response -> {
-        if (response.containsKey("success") && response.get("status").equals("success")) {
+        TransmitMode.RELIABLE).thenAccept(response -> {
+          if (response.containsKey("success") && response.get("status").equals("success")) {
             Log.info("Message sent successfully: " + response.get("message"));
-        } else {
+          } else {
             Log.error("Failed to send message: " + response.get("error"));
-        }
-    });
-}
+          }
+        });
+  }
+
   /**
    * Processes incoming messages from the server and logs them in the message log.
    * 
@@ -104,12 +99,17 @@ public class ChatComponent extends AbstractGameComponent
   /**
    * Filters chat messages to prevent inappropriate content from being sent as chat messages
    * @param messageContent
-   * @return a boolean value: true if the message is allowed, false if the message is blocked
+   * @return a String that is the filtered message, or the regular message if it didnt have any bad words
    */
-  public boolean filterMessage(String messageContent) {
+  public String filterMessage(String messageContent) {
     Set<String> bannedWords = new HashSet<>();
     readFile("../../network/bad-words.txt", bannedWords);
-    return true;
+    for (String word : bannedWords) {
+      if (messageContent.toLowerCase().contains(word)) { //if the message has a bad word, filter it out
+        return replaceWord(messageContent, bannedWords);
+      }
+    }
+    return messageContent; //otherwise return the message
   }
 
   public void readFile(String filePath, Set<String> bannedWords) {
@@ -125,7 +125,22 @@ public class ChatComponent extends AbstractGameComponent
       e.printStackTrace();
     }
   }
+  /**
+   * 
+   * @param message
+   * @param bannedWords
+   * @return a string that replaces the bad word with ****
+   */
+  private String replaceWord(String message, Set<String> bannedWords) {
+      for (String word : bannedWords) {
+          // Create a regex to match the word and replace it with "****"
+          message = message.replaceAll("(?i)\\b" + Pattern.quote(word) + "\\b", "****");
+      }
+      return message;
+  }
+
 }
+
 
 /**
  * Represents a chat message with the sender's username and message content.
