@@ -20,8 +20,8 @@ public class UserDatabase {
    * @param user
    */
   public void saveUsername(User user) {
-    if (!userMap.containsKey(user.getusername())){
-      userMap.put(user.getusername(), user);
+    if (!usermap.containsKey(user.getusername())){
+      usermap.put(user.getusername(), user);
       System.out.println("User added: " + user.getusername());
     } else {
       System.out.println("Username already exists!");
@@ -33,7 +33,7 @@ public class UserDatabase {
   /**
    * Updates a user's username/password/email if wanted
    * Reflects new changes in the database
-   * @param user
+   * @param updatedUser
    */
   public void update(User updatedUser) {
     if (updatedUser == null || updatedUser.getUsername() == null)
