@@ -50,6 +50,7 @@ public abstract class AbstractLeaderboard extends AbstractGameComponent
   }
 
   public void displayLeaderboard() {
+    List<Player> leaderboard = generateLeaderboard();  // Gets the sorted leaderboard
 
   }
 
