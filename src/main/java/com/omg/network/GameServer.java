@@ -49,7 +49,7 @@ public class GameServer
    * Starts the server. In case of an unrecoverable error, a failure Result is
    * returned.
    */
-  public Result start()
+  public Result<Void> start()
   {
     try (Selector selector = Selector.open(); ServerSocketChannel serverChannel = ServerSocketChannel.open())
     {
@@ -138,7 +138,7 @@ public class GameServer
     } catch (IOException e)
     {
       Log.error("Server encountered an error: " + e.getMessage());
-      return new Result(ResultEnum.FAILURE);
+      return new Result<>(ResultEnum.FAILURE);
     }
     // (Normally unreachable if the server runs indefinitely.)
     // return new Result(ResultEnum.SUCCESS);
@@ -264,15 +264,15 @@ public class GameServer
    * @param handler The handler to remove (Runnable or Function).
    * @return true if the handler was successfully removed, false otherwise.
    */
-  public Result removeHandler(String sType, Object handler)
+  public Result<Void> removeHandler(String sType, Object handler)
   {
     List<Object> handlers = m_MessageHandlers.get(sType);
 
     if (handlers != null)
     {
-      return new Result(handlers.remove(handler));
+      return new Result<>(handlers.remove(handler));
     }
 
-    return new Result(ResultEnum.FAILURE); // Handler or type does not exist.
+    return new Result<>(ResultEnum.FAILURE); // Handler or type does not exist.
   }
 }
