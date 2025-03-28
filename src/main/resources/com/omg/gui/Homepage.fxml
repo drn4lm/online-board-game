@@ -101,7 +101,7 @@
 
   <!-- Main area -->
   <center>
-      <VBox BorderPane.alignment="CENTER">
+      <VBox fx:id="mainContentArea" BorderPane.alignment="CENTER">
          <children>
             <StackPane alignment="TOP_LEFT" VBox.vgrow="ALWAYS">
                <children>
