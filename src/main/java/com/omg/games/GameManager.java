@@ -17,12 +17,10 @@ public class GameManager
   private GameManager()
   {
     m_GameNamesList = List.of("chess", "tictactoe", "connectfour");
-    var gameNamesSet = new HashSet<String>();
-    gameNamesSet.addAll(m_GameNamesList);
-    m_GameNamesSet = Collections.unmodifiableSet(gameNamesSet);
+    m_GameNamesSet = Set.copyOf(m_GameNamesList);
   }
 
-  public static synchronized GameManager getInstance()
+  public static GameManager getInstance()
   {
     return s_Instance;
   }
