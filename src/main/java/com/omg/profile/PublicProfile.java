@@ -8,6 +8,9 @@ import java.util.Set;
 
 import com.omg.games.GameDoesNotExistException;
 import com.omg.games.GameManager;
+import com.omg.types.Result;
+import com.omg.types.ResultEnum;
+import com.omg.types.Result.ResultException;
 
 /**
  * Contains generic information of a profile. Does not contain sensitive
@@ -25,7 +28,7 @@ public class PublicProfile
   private final String                       m_sProfileIcon;
   private final Instant                      m_JoinTime;
 
-  protected PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException, GameDoesNotExistException
+  protected PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws ResultException
   {
     m_Name            = name;
     m_sUsername       = sUsername;
@@ -39,7 +42,7 @@ public class PublicProfile
     {
       if (!m_GameStatsMap.containsKey(gameName))
       {
-        throw new GameStatsNotRecordedException(gameName);
+        Result.failure().assertSuccess("GameStatsNotRecorded");
       }
     }
 
@@ -47,7 +50,7 @@ public class PublicProfile
     {
       if (!GameManager.getInstance().doesGameExist(gameName))
       {
-        throw new GameDoesNotExistException(gameName);
+        Result.failure().assertSuccess("GameDoesNotExist");
       }
     }
   }
@@ -99,18 +102,18 @@ public class PublicProfile
    * 
    * @param sGame "chess" "tictactoe" or "connectfour"
    */
-  public PublicGameStats findGameStats(String sGame) throws GameDoesNotExistException, GameStatsNotRecordedException
+  public Result<PublicGameStats> findGameStats(String sGame)
   {
     try
     {
-      return m_GameStatsMap.get(sGame);
+      return Result.success(m_GameStatsMap.get(sGame));
     } catch (NullPointerException e)
     {
       if (GameManager.getInstance().doesGameExist(sGame))
       {
-        throw new GameStatsNotRecordedException(sGame);
+        return Result.failure("GameStatsNotRecorded");
       }
-      throw new GameDoesNotExistException(sGame);
+      return Result.failure("GameDoesNotExist");
     }
   }
 }

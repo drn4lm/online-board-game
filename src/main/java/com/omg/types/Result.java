@@ -11,8 +11,9 @@ import java.util.Optional;
  */
 public final class Result<T>
 {
-  private final ResultEnum  m_Result;
-  private final Optional<T> m_Value;
+  private final ResultEnum       m_Result;
+  private final Optional<T>      m_Value;
+  private final Optional<String> m_sReasonForFailure;
 
   /**
    * Constructs a Result with the specified ResultEnum value and optional payload.
@@ -22,8 +23,24 @@ public final class Result<T>
    */
   public Result(ResultEnum result, T value)
   {
-    m_Result = result;
-    m_Value  = Optional.ofNullable(value);
+    m_Result            = result;
+    m_Value             = Optional.ofNullable(value);
+    m_sReasonForFailure = Optional.empty();
+  }
+
+  /**
+   * Constructs a Result with the specified ResultEnum value, optional payload,
+   * and optional reason for failure.
+   *
+   * @param result            The ResultEnum value indicating success or failure.
+   * @param value             The payload associated with the result, may be null.
+   * @param sReasonForFailure String error code describing reason for failure
+   */
+  public Result(ResultEnum result, T value, String sReasonForFailure)
+  {
+    m_Result            = result;
+    m_Value             = Optional.ofNullable(value);
+    m_sReasonForFailure = Optional.of(sReasonForFailure);
   }
 
   /**
@@ -47,7 +64,19 @@ public final class Result<T>
     this(bResult ? ResultEnum.SUCCESS : ResultEnum.FAILURE, value);
   }
 
-  /*
+  /**
+   * Constructs a Result from a boolean variable optional payload, and optional
+   * reason for failure.
+   *
+   * @param bResult The boolean value indicating success or failure.
+   * @param value   The payload associated with the result, may be null.
+   */
+  public Result(boolean bResult, T value, String sReasonForFailure)
+  {
+    this(bResult ? ResultEnum.SUCCESS : ResultEnum.FAILURE, value, sReasonForFailure);
+  }
+
+  /**
    * Constructs a Result with only a boolean value (no payload).
    *
    * @param bResult The boolan value indicating success or failure.
@@ -55,6 +84,40 @@ public final class Result<T>
   public Result(boolean bResult)
   {
     this(bResult ? ResultEnum.SUCCESS : ResultEnum.FAILURE, null);
+  }
+
+  /**
+   * Constructs and returns a successful Result with no payload.
+   */
+  public static <T> Result<T> success()
+  {
+    return new Result<>(true);
+  }
+
+  /**
+   * Constructs and returns a successful Result with a payload.
+   * 
+   * @param value The payload
+   */
+  public static <T> Result<T> success(T value)
+  {
+    return new Result<>(true, value);
+  }
+
+  /**
+   * Constructs and returns a failing Result with no reason for failure.
+   */
+  public static <T> Result<T> failure()
+  {
+    return new Result<>(false);
+  }
+
+  /**
+   * Constructs and returns a failing Result with a reason for failure.
+   */
+  public static <T> Result<T> failure(String sReasonForFailure)
+  {
+    return new Result<>(false, null, sReasonForFailure);
   }
 
   /**
@@ -86,6 +149,16 @@ public final class Result<T>
   public Optional<T> getValue()
   {
     return m_Value;
+  }
+
+  /**
+   * Retrieves the optional reason for failure associated with the result.
+   *
+   * @return An {@link Optional} containing the string reason, or empty.
+   */
+  public Optional<String> getReasonForFailure()
+  {
+    return m_sReasonForFailure;
   }
 
   /**
