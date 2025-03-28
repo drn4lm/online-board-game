@@ -120,7 +120,6 @@ public class PublicProfileTest
   //This test ensures that no other game can be recorded except for tic tac toe, chess and connect 4
   @Test
   public void testFindGameStatsThrowsGameDoesNotExistException() {
-    // Create a gameStatsMap with only "chess"
     var gameStats = new PublicGameStats(23, 30, 4, 3, 0.5, 13.2, 5); //Creating random gameStats
     var emptyGameStats = new PublicGameStats(0, 0, 0, 0, 0, 0, 0); //Creating empty game stats for tic tac toe and connect 4
     var gameStatsMap = new HashMap<String, PublicGameStats>();
@@ -128,16 +127,35 @@ public class PublicProfileTest
     gameStatsMap.put("tictactoe", emptyGameStats); //Putting the emptyGameStats for the tictactoe and connectfour because gameManager needs all 3 games
     gameStatsMap.put("connectfour", emptyGameStats);
 
-    // Create other required inputs
     var friendUsernames = new HashSet<String>();
     var joinTime = LocalDateTime.of(2025, 3, 27, 9, 30).atZone(ZoneId.of("GMT-6")).toInstant();
 
     try{
-      PublicProfile profile = new PublicProfile(Optional.of("Test Player"), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "icon1", joinTime);
+      PublicProfile profile = new PublicProfile(Optional.of("Test Player"), "RandomPlayer", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "player icon", joinTime);
       profile.findGameStats("checkers");  //Trying to find a gameStats of checkers
     } catch(GameStatsNotRecordedException | GameDoesNotExistException e){
       assertInstanceOf(GameDoesNotExistException.class, e);
     }
+  }
+
+  //This test ensures that the GameStatsNotRecordedException is being thrown when necessary
+  @Test
+  public void testFindGameStatsThrowsGameStatsNotRecordedException() {
+    var gameStats = new PublicGameStats(50, 6, 8, 36, 0.5, 20, 6);
+    var gameStatsMap = new HashMap<String, PublicGameStats>();
+    gameStatsMap.put("chess", gameStats);
+    gameStatsMap.put("connectfour", gameStats);
+
+    var friendUsernames = new HashSet<String>();
+    var joinTime = LocalDateTime.of(2025, 3, 27, 8, 40).atZone(ZoneId.of("GMT-6")).toInstant();
+
+    try{
+      PublicProfile profile = new PublicProfile(Optional.of("Test Player"), "RandomPlayer", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "player icon", joinTime);
+      profile.findGameStats("tictactoe");
+    } catch(GameStatsNotRecordedException | GameDoesNotExistException e){
+      assertInstanceOf(GameStatsNotRecordedException.class, e);
+    }
+
   }
 
 
