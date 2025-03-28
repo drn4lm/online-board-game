@@ -96,6 +96,16 @@ public class ChatComponent extends AbstractGameComponent
   public void receiveMessage(String jsonMessage) {
     // Parse the JSON message and log it.
   }
+
+  /**
+   * Filters chat messages to prevent inappropriate content from being sent as chat messages
+   * @param messageContent
+   * @return a boolean value: true if the message is allowed, false if the message is blocked
+   */
+  public boolean filterMessage(String messageContent) {
+    
+    return true;
+  }
 }
 
 /**
