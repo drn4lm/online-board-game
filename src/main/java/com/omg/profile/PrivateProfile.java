@@ -41,11 +41,23 @@ public class PrivateProfile
     return m_PublicProfile;
   }
 
+  /**
+   * Queries the server for a PrivateProfile.
+   * 
+   * @param sUsername Username of the profile to retrieve
+   * @return A PrivateProfile from the server
+   */
   public static PrivateProfile retrieve(String sUsername)
   {
     throw new UnsupportedOperationException("Not implemented");
   }
 
+  /**
+   * Queries the server for a PrivateProfile.
+   * 
+   * @param publicProfile
+   * @return A PrivateProfile from the server
+   */
   public static PrivateProfile retrieve(PublicProfile publicProfile)
   {
     throw new UnsupportedOperationException("Not implemented");

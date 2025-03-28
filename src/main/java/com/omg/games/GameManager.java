@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * Generic utility functions and state based functions for game-related code.
+ * It's a singleton used by calling `getInstance` to retrieve an instance of the
+ * class.
+ * 
  * @version 1.0.0
  */
 public class GameManager
@@ -17,7 +21,7 @@ public class GameManager
   private GameManager()
   {
     m_GameNamesList = List.of("chess", "tictactoe", "connectfour");
-    m_GameNamesSet = Set.copyOf(m_GameNamesList);
+    m_GameNamesSet  = Set.copyOf(m_GameNamesList);
   }
 
   public static GameManager getInstance()
