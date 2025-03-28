@@ -70,3 +70,32 @@ public class Room {
   public boolean isAdmin(User user) {
     return admin.equals(user);
   }
+  public boolean isEmpty() {
+    return participants.isEmpty();
+  }
+
+  public RoomInfo getRoomInfo() {
+    return new RoomInfo(
+      roomName,
+      admin.getUsername(),
+      participants.size(),
+      new ArrayList<>(participants.stream().map(User::getUsername).toList())
+    );
+  }
+
+  // Additional room management methods
+  public void setProperty(String key, Object value) {
+    roomProperties.put(key, value);
+  }
+
+  public Object getProperty(String key) {
+    return roomProperties.get(key);
+  }
+}
+
+public record RoomInfo(
+  String roomName,
+  String admin,
+  int participantCount,
+  List<String> participants
+){}
