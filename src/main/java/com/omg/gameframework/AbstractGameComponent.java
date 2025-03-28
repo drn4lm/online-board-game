@@ -63,11 +63,11 @@ public abstract class AbstractGameComponent
   /**
    * Sets the update rate in milliseconds for this game component.
    *
-   * @param updateRateMilliseconds The update rate in milliseconds to set.
+   * @param uiUpdateRateMilliseconds The update rate in milliseconds to set.
    */
-  public void setUpdateRateMilliseconds(int updateRateMilliseconds)
+  public void setUpdateRateMilliseconds(int uiUpdateRateMilliseconds)
   {
-    this.m_uiUpdateRateMilliseconds = updateRateMilliseconds;
+    this.m_uiUpdateRateMilliseconds = uiUpdateRateMilliseconds;
   }
 
   /**
