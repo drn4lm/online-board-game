@@ -1,9 +1,11 @@
 package com.omg.gameframework;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import com.omg.log.Log;
@@ -76,16 +78,66 @@ public abstract class GameFramework
   /**
    * Ensures a connection to the server and sends a message using the
    * {@link GameClient}.
+   * <p>
+   * This method ensures that the client is connected to the server before sending
+   * the specified message. It utilizes the
+   * {@link GameClient#sendMessage(Map, Optional, TransmitMode)} method to handle
+   * the actual transmission. The transmission mode determines whether the message
+   * is sent reliably with retries or unreliably without retries.
+   * </p>
    *
-   * @param sMessage The message to send to the server.
-   * @return A {@link CompletableFuture} representing the result of the server
-   *         response.
+   * @param messageMap A {@code Map<String, Object>} containing the message
+   *                   content to be sent to the server. Each entry in the map
+   *                   represents a part of the JSON payload.
+   * @param mode       A {@link TransmitMode} indicating the transmission mode
+   *                   (RELIABLE or UNRELIABLE).
+   * @return A {@link CompletableFuture<Object>} representing the result of the
+   *         server's response. The future will be completed with the server's
+   *         response or exceptionally if an error occurs.
+   * @throws IOException If an error occurs while ensuring connection or sending
+   *                     the message.
    */
-  public CompletableFuture<Object> sendMessageToServer(String sMessage, TransmitMode mode)
+  public CompletableFuture<Object> sendMessageToServer(Map<String, Object> messageMap, TransmitMode mode)
   {
+    // Ensure the connection to the server is active.
     ensureReconnection();
 
-    return m_GameClient.sendMessage(sMessage, mode);
+    // Send the message using the GameClient instance.
+    return m_GameClient.sendMessage(messageMap, Optional.empty(), mode);
+  }
+
+  /**
+   * Ensures a connection to the server and sends a message using the
+   * {@link GameClient}.
+   * <p>
+   * This method ensures that the client is connected to the server before sending
+   * the specified message. It utilizes the
+   * {@link GameClient#sendMessage(Map, Optional, TransmitMode)} method to handle
+   * the actual transmission. The message content is provided as a structured map,
+   * and the message type is supplied as an optional string. The transmission mode
+   * determines whether the message is sent reliably with retries or unreliably
+   * without retries.
+   * </p>
+   *
+   * @param messageMap A {@code Map<String, Object>} containing the message
+   *                   content to be sent to the server. Each entry in the map
+   *                   represents a part of the JSON payload.
+   * @param sType      A {@code String} specifying the type of the message.
+   * @param mode       A {@link TransmitMode} indicating the transmission mode
+   *                   (RELIABLE or UNRELIABLE).
+   * @return A {@link CompletableFuture<Object>} representing the result of the
+   *         server's response. The future will be completed with the server's
+   *         response or exceptionally if an error occurs.
+   * @throws IOException If an error occurs while ensuring connection or sending
+   *                     the message.
+   */
+  public CompletableFuture<Object> sendMessageWithTypeToServer(Map<String, Object> messageMap, String sType, TransmitMode mode)
+  {
+    // Ensure the connection to the server is active.
+    ensureReconnection();
+
+    // Send the message using the GameClient instance with the specified type.
+    return m_GameClient.sendMessage(messageMap, Optional.of(sType), mode);
   }
 
   /**
@@ -267,6 +319,11 @@ public abstract class GameFramework
   {
     m_GameComponents.clear();
     m_GameComponentsCache.clear();
+  }
+
+  public GameClient getGameClient()
+  {
+    return m_GameClient;
   }
 
   /**
