@@ -335,12 +335,13 @@ public abstract class GameFramework
   }
 
   /**
- * Stops the framework by updating the {@link AtomicBoolean} {@code m_bIsRunning} to {@code false}.
- * <p>
- * This method ensures a thread-safe and atomic update to signal all components and threads
- * that the framework should cease operation.
- * </p>
- */
+   * Stops the framework by updating the {@link AtomicBoolean}
+   * {@code m_bIsRunning} to {@code false}.
+   * <p>
+   * This method ensures a thread-safe and atomic update to signal all components
+   * and threads that the framework should cease operation.
+   * </p>
+   */
   public void stopFramework()
   {
     m_bIsRunning.set(false); // Atomically update the running state.
