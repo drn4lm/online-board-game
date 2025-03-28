@@ -27,6 +27,9 @@ public class PublicProfileTest
     var emptyGameStats = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);
     var gameStatsMapWithFakeGame = new HashMap<String, PublicGameStats>();
     gameStatsMapWithFakeGame.put("backgammon", emptyGameStats);
+    gameStatsMapWithFakeGame.put("chess", emptyGameStats);
+    gameStatsMapWithFakeGame.put("tictactoe", emptyGameStats);
+    gameStatsMapWithFakeGame.put("connectfour", emptyGameStats);
 
     var gameStatsMapWithMissingGame = new HashMap<String, PublicGameStats>();
     gameStatsMapWithMissingGame.put("chess", emptyGameStats);
