@@ -2,12 +2,16 @@ package com.omg.network;
 
 import com.omg.log.Log;
 import com.omg.types.Result;
-import com.omg.types.ResultEnum;
 import com.omg.utils.JSONParser;
 import com.omg.utils.NetworkUtilities;
 
+import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.net.InetSocketAddress;
+import java.net.URL;
+import java.net.URLDecoder;
 import java.nio.ByteBuffer;
 import java.nio.channels.*;
 import java.nio.charset.*;
@@ -15,10 +19,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
 /*
@@ -137,11 +144,10 @@ public class GameServer
       }
     } catch (IOException e)
     {
-      Log.error("Server encountered an error: " + e.getMessage());
-      return new Result<>(ResultEnum.FAILURE);
+      return Result.failure("Server encountered an error: " + e.getMessage());
     }
     // (Normally unreachable if the server runs indefinitely.)
-    // return new Result(ResultEnum.SUCCESS);
+    // return Result.success();
   }
 
   /**
@@ -229,6 +235,10 @@ public class GameServer
     Map<String, Object> responseMap = new HashMap<>();
     responseMap.put("messageId", sMessageId);
     responseMap.put("content", responseContent);
+    if (sType != null)
+    {
+      responseMap.put("type", sType);
+    }
 
     String     sResponseJson = NetworkUtilities.toJson(responseMap) + "\n";
     ByteBuffer writeBuffer   = m_Charset.encode(sResponseJson);
@@ -243,7 +253,7 @@ public class GameServer
    */
   public void registerHandler(String sType, Runnable handler)
   {
-    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+    m_MessageHandlers.computeIfAbsent(sType, _ -> new ArrayList<>()).add(handler);
   }
 
   /**
@@ -254,7 +264,7 @@ public class GameServer
    */
   public <T, R> void registerHandler(String sType, Function<T, R> handler)
   {
-    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+    m_MessageHandlers.computeIfAbsent(sType, _ -> new ArrayList<>()).add(handler);
   }
 
   /**
@@ -270,9 +280,168 @@ public class GameServer
 
     if (handlers != null)
     {
-      return new Result<>(handlers.remove(handler));
+      return Result.toResult(handlers.remove(handler));
     }
 
-    return new Result<>(ResultEnum.FAILURE); // Handler or type does not exist.
+    return Result.failure("Handler or type does not exist.");
+  }
+
+  /**
+   * Scans the given package (file-based only) for classes, looks for methods
+   * annotated with @MessageHandler, and then registers them. For non‑static
+   * methods, it instantiates the declaring class exactly once.
+   *
+   * @param sPackageName the package in which to search for handler classes.
+   */
+  public void registerAnnotatedHandlersRaw(String sPackageName)
+  {
+    try
+    {
+      // Get all classes within the package.
+      Set<Class<?>> classes = getClasses(sPackageName);
+      // Cache instance per handler class.
+      Map<Class<?>, Object> instanceCache = new HashMap<>();
+
+      for (Class<?> clazz : classes)
+      {
+        // If you want to restrict to classes annotated with @HandlerComponent,
+        // uncomment the following lines:
+        //
+        // if (!clazz.isAnnotationPresent(HandlerComponent.class)) {
+        // continue;
+        // }
+
+        // Now iterate over every method to find our MessageHandler methods.
+        for (Method method : clazz.getDeclaredMethods())
+        {
+          if (method.isAnnotationPresent(MessageHandler.class))
+          {
+            MessageHandler annotation  = method.getAnnotation(MessageHandler.class);
+            String         messageType = annotation.value();
+
+            boolean bIsStatic = Modifier.isStatic(method.getModifiers());
+            // Object instance = null;
+            final AtomicReference<Object> instance = new AtomicReference<>(null);
+
+            // For non-static methods, instantiate once per class.
+            if (!bIsStatic)
+            {
+              if (instanceCache.containsKey(clazz))
+              {
+                instance.set(instanceCache.get(clazz));
+                // instance = instanceCache.get(clazz);
+              } else
+              {
+                try
+                {
+                  // instance = clazz.getDeclaredConstructor().newInstance();
+                  instance.set(clazz.getDeclaredConstructor().newInstance());
+                  instanceCache.put(clazz, instance.get());
+                } catch (Exception e)
+                {
+                  Log.error(String.format("Failed to instantiate handler class: %s, %s", clazz.getName(), e));
+                  continue;
+                }
+              }
+            }
+
+            // Make the method accessible if it isn't public.
+            if (!method.canAccess(instance))
+            {
+              method.setAccessible(true);
+            }
+
+            // Wrap the method invocation into a lambda compatible with our handler
+            // interface:
+            @SuppressWarnings("unchecked")
+            Function<List<Map<String, Object>>, Result<Void>> handler = params ->
+            {
+              try
+              {
+                Object result = method.invoke(instance, params.get(0), params.get(1));
+                if (result instanceof Result)
+                {
+                  return (Result<Void>) result;
+                }
+              } catch (Exception e)
+              {
+                Log.error(String.format("Error invoking handler method: %s, %s", method.getName(), e));
+              }
+              // Default to SUCCESS if nothing else is returned.
+              return Result.success();
+            };
+
+            // Register this handler.
+            registerHandler(messageType, handler);
+            Log.info("Registered raw annotated handler for message type: " + messageType + " using method: " + method.getName() + " from class " + clazz.getName());
+          }
+        }
+      }
+    } catch (Exception e)
+    {
+      Log.error("Error scanning package for annotated handlers: " + e);
+    }
+  }
+
+  /**
+   * Recursively finds all classes in a given directory and subdirectories.
+   *
+   * @param directory    the base directory.
+   * @param sPackageName the package name for classes found inside the base
+   *                     directory.
+   * @return a Set of Classes.
+   */
+  private static Set<Class<?>> findClasses(File directory, String sPackageName) throws ClassNotFoundException
+  {
+    Set<Class<?>> classes = new HashSet<>();
+    if (!directory.exists())
+      return classes;
+
+    File[] files = directory.listFiles();
+    if (files == null)
+      return classes;
+
+    for (File file : files)
+    {
+      if (file.isDirectory())
+      {
+        classes.addAll(findClasses(file, sPackageName + "." + file.getName()));
+      } else if (file.getName().endsWith(".class"))
+      {
+        // Remove the .class extension to get the class name.
+        String sClassName = sPackageName + '.' + file.getName().substring(0, file.getName().length() - 6);
+        classes.add(Class.forName(sClassName));
+      }
+    }
+    return classes;
+  }
+
+  /**
+   * Retrieves all classes within the given package.
+   *
+   * @param sPackageName the package name to search in.
+   * @return a Set of Classes in the package (file-based only).
+   */
+  private static Set<Class<?>> getClasses(String sPackageName) throws IOException, ClassNotFoundException
+  {
+    ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+    assert classLoader != null;
+
+    String           path      = sPackageName.replace('.', '/');
+    Enumeration<URL> resources = classLoader.getResources(path);
+    Set<File>        dirs      = new HashSet<>();
+    while (resources.hasMoreElements())
+    {
+      URL resource = resources.nextElement();
+      // Decode URL (e.g., %20 for spaces) and add to directory set.
+      dirs.add(new File(URLDecoder.decode(resource.getFile(), "UTF-8")));
+    }
+
+    Set<Class<?>> classes = new HashSet<>();
+    for (File directory : dirs)
+    {
+      classes.addAll(findClasses(directory, sPackageName));
+    }
+    return classes;
   }
 }
