@@ -1,7 +1,6 @@
 package com.omg.entrypoint;
 
 import java.util.Optional;
-import java.util.Properties;
 
 import com.omg.gui.HelloWorldController;
 import com.omg.log.Log;
