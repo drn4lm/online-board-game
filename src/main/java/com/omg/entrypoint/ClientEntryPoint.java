@@ -3,6 +3,7 @@ package com.omg.entrypoint;
 import java.util.Optional;
 
 import com.omg.gui.HelloWorldController;
+import com.omg.gui.LoginPageController;
 import com.omg.log.Log;
 import com.omg.network.GameClient;
 import com.omg.types.Result;
@@ -26,10 +27,10 @@ public class ClientEntryPoint extends Application
   {
     try
     {
-      Parent root  = FXMLLoader.load(HelloWorldController.class.getResource("HelloWorld.fxml"));
+      Parent root  = FXMLLoader.load(LoginPageController.class.getResource("LoginPage.fxml"));
       Scene  scene = new Scene(root, s_uiInitialWidth, s_uiInitialHeight);
 
-      primaryStage.setTitle("Hello World");
+      primaryStage.setTitle("Online Multiplayer Board Game");
       primaryStage.setScene(scene);
       primaryStage.show();
 
