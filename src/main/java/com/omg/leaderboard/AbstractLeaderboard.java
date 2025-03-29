@@ -59,5 +59,15 @@ public abstract class AbstractLeaderboard extends AbstractGameComponent
   public void playerLookUp() {
 
   }
+
+  public void updateRankings() { //sorts mechanism for rankings
+    rankings.sort((p1, p2) -> Integer.compare(p2.getScore(), p1.getScore()));
+  }
+
+  public Player playerLookUp(int playerId) { // method to allow user searching for a new player
+    return playerStats.getOrDefault(playerId, null);
+  }
+
+
 }
 
