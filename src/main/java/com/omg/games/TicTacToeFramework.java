@@ -28,6 +28,8 @@ public class TicTacToeFramework extends GameFramework
 
   private GameState state;
 
+  private TicTacToeMovementComponent movementComponent;
+
   public TicTacToeFramework(GameClient gameClient)
   {
     super(gameClient);
@@ -60,7 +62,7 @@ public class TicTacToeFramework extends GameFramework
 
     // Add TicTacToe Move Component.
     {
-      TicTacToeMovementComponent ticTacToeMovementComponent = new TicTacToeMovementComponent();
+      TicTacToeMovementComponent ticTacToeMovementComponent = new TicTacToeMovementComponent(board);
 
       addGameComponent(ticTacToeMovementComponent);
     }
