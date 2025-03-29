@@ -59,9 +59,20 @@ public class Player {
     this.pieces = pieces;
   }
 
-  //public Move makeMove() {
-  // Make and doMove? similar functions?
-  //}
+  /**
+   * Attempts to move a piece from the given source to destination using the game logic.
+   * This method is intended to be called via the GUI.
+   *
+   * @param from the source position
+   * @param to the destination position
+   * @param game the current chess game instance
+   * @param board the chess board instance
+   * @return true if the move was successful; false otherwise
+   */
+  public boolean makeMove(Vector2 from, Vector2 to, ChessGame game, ChessBoard board) {
+    return game.movePiece(from, to, board);
+  }
+
 
   /**
    * Removes a captured piece from the player's list.

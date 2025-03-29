@@ -95,21 +95,83 @@ public class ChessGame {
 
     currentPlayer = player1;
     gameStatus = GameStatus.IN_PROGRESS;
+  }
 
-    while (gameStatus == GameStatus.IN_PROGRESS) {
-
-      // add a move method here perhaps? Abdullah S is working on it.
-      if (isCheckmate(board)) {
-        gameStatus = GameStatus.CHECKMATE;
-        break;
-      } else if (isStalemate(board)) {
-        gameStatus = GameStatus.STALEMATE;
+  public boolean movePiece(Vector2 from, Vector2 to, ChessBoard board) {
+    // Find the piece belonging to the current player at the source position.
+    ChessPiece movingPiece = null;
+    for (ChessPiece piece : currentPlayer.getPieces()) {
+      if (piece.getPosition().getX() == from.getX() &&
+          piece.getPosition().getY() == from.getY()) {
+        movingPiece = piece;
         break;
       }
-      switchPlayer();
-      break;
     }
+    if (movingPiece == null) {
+      // No piece at source position belongs to current player.
+      return false;
+    }
+
+    // Save the original position for rollback.
+    Vector2 originalPosition = new Vector2(movingPiece.getPosition().getX(), movingPiece.getPosition().getY());
+    boolean validFound = false;
+
+    // Try all possible directions and steps (1 to 7) to see if any valid move lands at 'to'.
+    for (Direction direction : Direction.values()) {
+      for (int step = 1; step <= 7; step++) {
+        if (movingPiece.validMove(direction, step)) {
+          // Simulate the move.
+          movingPiece.move(direction, step);
+          if (movingPiece.getPosition().getX() == to.getX() &&
+              movingPiece.getPosition().getY() == to.getY()) {
+            // Ensure the move does not leave the king in check.
+            if (!isKingInCheck(currentPlayer, board)) {
+              validFound = true;
+              break;
+            }
+          }
+          // Revert if move is invalid.
+          movingPiece.setPosition(originalPosition);
+        }
+      }
+      if (validFound) {
+        break;
+      }
+    }
+
+    if (!validFound) {
+      return false;
+    }
+
+    // Check if the destination is occupied.
+    ChessPiece target = board.getPieceAt(to);
+    if (target != null) {
+      // Prevent capturing your own piece.
+      if (target.getColor() == movingPiece.getColor()) {
+        movingPiece.setPosition(originalPosition);
+        return false;
+      }
+      // Capture the opponent's piece.
+      getOpponent().removePiece(target);
+    }
+
+    // Update the board.
+    board.setPieceAt(originalPosition, null);
+    board.setPieceAt(to, movingPiece);
+
+    // After a successful move, check for game end conditions.
+    if (isCheckmate(board)) {
+      gameStatus = GameStatus.CHECKMATE;
+    } else if (isStalemate(board)) {
+      gameStatus = GameStatus.STALEMATE;
+    } else {
+      // If the game is still in progress, switch to the next player's turn.
+      switchPlayer();
+    }
+
+    return true;
   }
+
 
   public boolean isCheckmate(ChessBoard board) {
     if (!isKingInCheck(currentPlayer, board)) {
