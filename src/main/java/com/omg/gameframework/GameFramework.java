@@ -372,8 +372,10 @@ public abstract class GameFramework
         // Using AtomicBoolean for thread-safe state checking.
         long uiCurrentTime = System.currentTimeMillis();
 
-        for (AbstractGameComponent component : m_GameComponents)
+        for (int i = 0; i < m_GameComponents.size(); ++i)
         {
+          AbstractGameComponent component = m_GameComponents.get(i);
+
           if (uiCurrentTime % component.getUpdateRateMilliseconds() == 0)
           {
             try
