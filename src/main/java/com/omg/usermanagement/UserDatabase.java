@@ -78,6 +78,7 @@ public class UserDatabase {
    * Reflects new changes in the database
    * @param updatedUser
    * TODO: Change return statements to result API
+   * TODO: Add way to make sure password isnt the same already
    */
   public void updatePasswordHash(User updatedUser) {
     if (updatedUser == null || updatedUser.getPasswordHash() == null)
@@ -101,7 +102,7 @@ public class UserDatabase {
    * Reflects new changes in the database
    * @param updatedUser
    * TODO: Change return statements to result API
-   * TODO: Find a way to not allow the same email on multiple Users
+   * TODO: Find a way to not allow the same email on multiple Users or use the same email
    */
   public void updateEmail(User updatedUser) {
     if (updatedUser == null || updatedUser.getEmail() == null)
