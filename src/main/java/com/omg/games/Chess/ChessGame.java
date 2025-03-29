@@ -97,6 +97,8 @@ public class ChessGame {
     gameStatus = GameStatus.IN_PROGRESS;
 
     while (gameStatus == GameStatus.IN_PROGRESS) {
+
+      // add a move method here perhaps? Abdullah S is working on it.
       if (isCheckmate(board)) {
         gameStatus = GameStatus.CHECKMATE;
         break;
@@ -104,8 +106,7 @@ public class ChessGame {
         gameStatus = GameStatus.STALEMATE;
         break;
       }
-
-      // GUI should handle triggering moves
+      switchPlayer();
       break;
     }
   }
@@ -121,14 +122,14 @@ public class ChessGame {
       ChessPiece piece = pieces.get(i);
       Vector2 original = new Vector2(piece.getPosition().getX(), piece.getPosition().getY());
 
-      int d = 0;
-      while (d < Direction.values().length) {
-        Direction dir = Direction.values()[d];
+      int dirIndex = 0;
+      while (dirIndex < Direction.values().length) {
+        Direction direction = Direction.values()[dirIndex];
         int step = 1;
 
         while (step <= 7) {
-          if (piece.validMove(dir, step)) {
-            piece.move(dir, step);
+          if (piece.validMove(direction, step)) {
+            piece.move(direction, step);
             if (!isKingInCheck(currentPlayer, board)) {
               piece.setPosition(original);
               return false;
@@ -137,7 +138,7 @@ public class ChessGame {
           }
           step++;
         }
-        d++;
+        dirIndex++;
       }
       i++;
     }
@@ -155,14 +156,14 @@ public class ChessGame {
       ChessPiece piece = pieces.get(i);
       Vector2 original = new Vector2(piece.getPosition().getX(), piece.getPosition().getY());
 
-      int d = 0;
-      while (d < Direction.values().length) {
-        Direction dir = Direction.values()[d];
+      int dirIndex = 0;
+      while (dirIndex < Direction.values().length) {
+        Direction direction = Direction.values()[dirIndex];
         int step = 1;
 
         while (step <= 7) {
-          if (piece.validMove(dir, step)) {
-            piece.move(dir, step);
+          if (piece.validMove(direction, step)) {
+            piece.move(direction, step);
             if (!isKingInCheck(currentPlayer, board)) {
               piece.setPosition(original);
               return false;
@@ -171,7 +172,7 @@ public class ChessGame {
           }
           step++;
         }
-        d++;
+        dirIndex++;
       }
       i++;
     }
@@ -180,7 +181,7 @@ public class ChessGame {
 
   private boolean isKingInCheck(Player player, ChessBoard board) {
     ChessPiece king = null;
-    ArrayList<ChessPiece> playerPieces = player.getPieces();
+    ArrayList<ChessPiece> playerPieces = (ArrayList<ChessPiece>) player.getPieces();
 
     int i = 0;
     while (i < playerPieces.size()) {
@@ -210,13 +211,13 @@ public class ChessGame {
       ChessPiece enemy = enemyPieces.get(j);
       Vector2 originalPos = new Vector2(enemy.getPosition().getX(), enemy.getPosition().getY());
 
-      int d = 0;
-      while (d < Direction.values().length) {
-        Direction dir = Direction.values()[d];
+      int dirIndex = 0;
+      while (dirIndex < Direction.values().length) {
+        Direction direction = Direction.values()[dirIndex];
         int step = 1;
         while (step <= 7) {
-          if (enemy.validMove(dir, step)) {
-            enemy.move(dir, step);
+          if (enemy.validMove(direction, step)) {
+            enemy.move(direction, step);
             Vector2 newPos = enemy.getPosition();
 
             if (newPos.getX() == kingPos.getX() && newPos.getY() == kingPos.getY()) {
@@ -228,7 +229,7 @@ public class ChessGame {
           }
           step++;
         }
-        d++;
+        dirIndex++;
       }
       j++;
     }
