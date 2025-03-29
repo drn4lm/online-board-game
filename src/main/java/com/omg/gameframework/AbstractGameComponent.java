@@ -9,7 +9,6 @@ import java.util.function.Function;
 import com.omg.log.Log;
 import com.omg.network.MessageHandler;
 import com.omg.types.Result;
-import com.omg.types.ResultEnum;
 
 /**
  * Represents an abstract game component within the game framework. This class
@@ -161,9 +160,8 @@ public abstract class AbstractGameComponent
           } catch (Exception e)
           {
             e.printStackTrace();
-            Log.error(String.format("Error invoking handler method: %s, %s", clazz.getName(), e));
           }
-          return new Result<>(ResultEnum.FAILURE);
+          return Result.failure(String.format("Error invoking handler method: %s", clazz.getName()));
         };
 
         // Register the handler with the game server.
