@@ -6,7 +6,7 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="540.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
    <left>
-      <AnchorPane prefHeight="540.0" prefWidth="480.0" BorderPane.alignment="CENTER" />
+      <AnchorPane prefHeight="540.0" prefWidth="480.0" style="-fx-background-color: #24252c;" BorderPane.alignment="CENTER" />
    </left>
    <right>
       <AnchorPane prefHeight="540.0" prefWidth="480.0" BorderPane.alignment="CENTER" />
