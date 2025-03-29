@@ -2,7 +2,6 @@ package com.omg.network;
 
 import com.omg.log.Log;
 import com.omg.types.Result;
-import com.omg.types.ResultEnum;
 import com.omg.utils.JSONParser;
 import com.omg.utils.NetworkUtilities;
 
@@ -64,11 +63,10 @@ public class GameClient
       startReadLoop();
 
       Log.info("Game Client connected to " + m_sHost + ":" + m_uiPort);
-      return new Result<>(ResultEnum.SUCCESS);
+      return Result.success();
     } catch (IOException e)
     {
-      Log.error("Connection failed: " + e.getMessage());
-      return new Result<>(ResultEnum.FAILURE);
+      return Result.failure("Connection failed: " + e.getMessage());
     }
   }
 
@@ -287,11 +285,10 @@ public class GameClient
       {
         m_ReadSelector.close();
       }
-      return new Result<>(ResultEnum.SUCCESS);
+      return Result.success();
     } catch (IOException e)
     {
-      Log.error("Disconnection failed: " + e.getMessage());
-      return new Result<>(ResultEnum.FAILURE);
+      return Result.failure("Disconnection failed: " + e.getMessage());
     }
   }
 
@@ -312,7 +309,7 @@ public class GameClient
    */
   public void registerHandler(String sType, Runnable handler)
   {
-    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+    m_MessageHandlers.computeIfAbsent(sType, _ -> new ArrayList<>()).add(handler);
   }
 
   /**
@@ -323,7 +320,7 @@ public class GameClient
    */
   public <T, R> void registerHandler(String sType, Function<T, R> handler)
   {
-    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+    m_MessageHandlers.computeIfAbsent(sType, _ -> new ArrayList<>()).add(handler);
   }
 
   /**
@@ -339,9 +336,9 @@ public class GameClient
 
     if (handlers != null)
     {
-      return new Result<>(handlers.remove(handler));
+      return Result.toResult(handlers.remove(handler));
     }
 
-    return new Result<>(ResultEnum.FAILURE); // Handler or type does not exist.
+    return Result.failure("Handler or type does not exist.");
   }
 }

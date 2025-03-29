@@ -28,7 +28,7 @@ public final class Result<T>
    * @throws IllegalArgumentException if the parameters are inconsistent with the
    *                                  result status.
    */
-  private Result(ResultEnum result, T value, String sErrorMessage)
+  private Result(ResultEnum result, T value, String sErrorMessage, boolean bPermitVoid)
   {
     m_Result = result;
     m_Value  = Optional.ofNullable(value);
@@ -42,7 +42,7 @@ public final class Result<T>
       m_sErrorMessage = sErrorMessage;
     } else
     {
-      if (value == null && !Void.class.equals(value))
+      if (value == null && !bPermitVoid)
       {
         throw new IllegalArgumentException("The payload cannot be null for a successful result, except for void results.");
       }
@@ -158,12 +158,11 @@ public final class Result<T>
   /**
    * Creates a successful Result instance with no payload.
    *
-   * @param <T> The type parameter for the Result payload.
-   * @return A Result object indicating success.
+   * @return A Result<Void> object indicating success.
    */
-  public static <T> Result<T> success()
+  public static Result<Void> success()
   {
-    return new Result<>(ResultEnum.SUCCESS, null, "");
+    return new Result<>(ResultEnum.SUCCESS, null, "", true);
   }
 
   /**
@@ -175,7 +174,7 @@ public final class Result<T>
    */
   public static <T> Result<T> success(T value)
   {
-    return new Result<>(ResultEnum.SUCCESS, value, "");
+    return new Result<>(ResultEnum.SUCCESS, value, "", false);
   }
 
   /**
@@ -187,7 +186,28 @@ public final class Result<T>
    */
   public static <T> Result<T> failure(String sErrorMessage)
   {
-    return new Result<>(ResultEnum.FAILURE, null, sErrorMessage);
+    return new Result<>(ResultEnum.FAILURE, null, sErrorMessage, true);
+  }
+
+  /**
+   * Converts a boolean value into a Result object.
+   *
+   * @param <T>     The type of the payload contained in the Result.
+   * @param bResult The boolean value indicating success (true) or failure
+   *                (false).
+   * @return A Result object. If bResult is true, it returns a successful Result
+   *         with no payload (void). If bResult is false, it returns a failed
+   *         Result with a default error message.
+   */
+  public static Result<Void> toResult(boolean bResult)
+  {
+    if (bResult)
+    {
+      return Result.success();
+    } else
+    {
+      return Result.failure("Operation failed due to unknown reasons.");
+    }
   }
 
   /**

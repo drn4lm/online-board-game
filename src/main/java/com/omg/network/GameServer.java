@@ -2,7 +2,6 @@ package com.omg.network;
 
 import com.omg.log.Log;
 import com.omg.types.Result;
-import com.omg.types.ResultEnum;
 import com.omg.utils.JSONParser;
 import com.omg.utils.NetworkUtilities;
 
@@ -145,11 +144,10 @@ public class GameServer
       }
     } catch (IOException e)
     {
-      Log.error("Server encountered an error: " + e.getMessage());
-      return new Result<>(ResultEnum.FAILURE);
+      return Result.failure("Server encountered an error: " + e.getMessage());
     }
     // (Normally unreachable if the server runs indefinitely.)
-    // return new Result(ResultEnum.SUCCESS);
+    // return Result.success();
   }
 
   /**
@@ -255,7 +253,7 @@ public class GameServer
    */
   public void registerHandler(String sType, Runnable handler)
   {
-    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+    m_MessageHandlers.computeIfAbsent(sType, _ -> new ArrayList<>()).add(handler);
   }
 
   /**
@@ -266,7 +264,7 @@ public class GameServer
    */
   public <T, R> void registerHandler(String sType, Function<T, R> handler)
   {
-    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+    m_MessageHandlers.computeIfAbsent(sType, _ -> new ArrayList<>()).add(handler);
   }
 
   /**
@@ -282,10 +280,10 @@ public class GameServer
 
     if (handlers != null)
     {
-      return new Result<>(handlers.remove(handler));
+      return Result.toResult(handlers.remove(handler));
     }
 
-    return new Result<>(ResultEnum.FAILURE); // Handler or type does not exist.
+    return Result.failure("Handler or type does not exist.");
   }
 
   /**
@@ -370,7 +368,7 @@ public class GameServer
                 Log.error(String.format("Error invoking handler method: %s, %s", method.getName(), e));
               }
               // Default to SUCCESS if nothing else is returned.
-              return new Result<>(ResultEnum.SUCCESS);
+              return Result.success();
             };
 
             // Register this handler.
