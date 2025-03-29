@@ -26,4 +26,41 @@ public class ProfileService {
    */
   public User getProfile(String username) {
     return userDatabase.findbyUsername(username);
-  }}
+  }
+
+  /**
+     Updates the profile information of a user based on a map of updated values.
+     Fields that can be updated include: email, password, and username.
+     @param username The current username of the user whose profile is being updated.
+     @param updates A map of field names (e.g. "email") to their new values.*/
+  public void updateProfile(String username, Map<String, Object> updates) {
+      User user = userDatabase.findbyUsername(username);
+      if (user == null) {
+          System.out.println("User not found!"); //Exit if user not found in database
+          return;
+        }
+      if (updates.containsKey("email")) {
+          user.setEmail((String) updates.get("email")); //update email if provided
+        }
+      if (updates.containsKey("password")) {
+          user.setPassword((String) updates.get("password")); //Update password if provided
+        }
+      if (updates.containsKey("username")) {
+          user.setUsername((String) updates.get("username")); //Update username if provided
+        }
+        userDatabase.update(user); //Updated user database
+    }
+
+  /**
+   * Deletes the user profile from the system.
+   * Currently a placeholder, since the actual delete functionality
+   * needs to be implemented inside the UserDatabase class.
+   *
+   * @param username The username of the profile to delete.
+   */
+  public void deleteProfile(String username)
+  {
+    // Placeholder: delete method not yet implemented in UserDatabase
+    System.out.println("Delete not implemented yet.");
+  }
+}
