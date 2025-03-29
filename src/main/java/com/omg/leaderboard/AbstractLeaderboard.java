@@ -8,6 +8,7 @@ import java.util.List;
 
 public abstract class AbstractLeaderboard extends AbstractGameComponent
 {
+
   // String to be replaced with PLayer later
   protected HashMap<Integer, Player> playerStats = new HashMap();
   protected ArrayList<Player> rankings = new ArrayList();
