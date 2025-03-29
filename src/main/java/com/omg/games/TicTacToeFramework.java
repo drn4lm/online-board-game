@@ -4,69 +4,41 @@ import com.omg.gameframework.GameFramework;
 import com.omg.games.components.ChatComponent;
 import com.omg.games.components.LeaderboardComponent;
 import com.omg.games.components.TicTacToeMovementComponent;
-import com.omg.games.tictactoe.Board;
-import com.omg.games.tictactoe.GameState;
-import com.omg.games.tictactoe.Marker;
-import com.omg.games.tictactoe.Move;
-import com.omg.games.tictactoe.Player;
+import com.omg.games.tictactoe.*;
 import com.omg.network.GameClient;
-
-import com.omg.games.tictactoe.Game;
 
 import java.util.List;
 
-/*
- * @version 1.0.0
- */
-public class TicTacToeFramework extends GameFramework
-{
+public class TicTacToeFramework extends GameFramework {
   private Board board;
-
   private List<Player> players;
-
   private Player currentPlayer;
-
   private GameState state;
-
   private TicTacToeMovementComponent movementComponent;
 
-  public TicTacToeFramework(GameClient gameClient)
-  {
+  public TicTacToeFramework(GameClient gameClient, List<Player> players, Board board) {
     super(gameClient);
-
     this.board = board;
-
     this.players = players;
-
     this.currentPlayer = players.get(0);
-
     this.state = GameState.IN_PROGRESS;
   }
 
   @Override
-  public void initializeGame()
-  {
+  public void initializeGame() {
     // Add Chat Component.
-    {
-      ChatComponent chatComponent = new ChatComponent();
-
-      addGameComponent(chatComponent);
-    }
+    ChatComponent chatComponent = new ChatComponent();
+    addGameComponent(chatComponent);
 
     // Add Leaderboard Component.
-    {
-      LeaderboardComponent leaderboardComponent = new LeaderboardComponent();
-
-      addGameComponent(leaderboardComponent);
-    }
+    LeaderboardComponent leaderboardComponent = new LeaderboardComponent();
+    addGameComponent(leaderboardComponent);
 
     // Add TicTacToe Move Component.
-    {
-      TicTacToeMovementComponent ticTacToeMovementComponent = new TicTacToeMovementComponent(board);
-
-      addGameComponent(ticTacToeMovementComponent);
-    }
+    TicTacToeMovementComponent ticTacToeMovementComponent = new TicTacToeMovementComponent(board);
+    addGameComponent(ticTacToeMovementComponent);
   }
+
   private void switchPlayer() {
     currentPlayer = (currentPlayer == players.get(0)) ? players.get(1) : players.get(0);
   }
@@ -96,5 +68,17 @@ public class TicTacToeFramework extends GameFramework
         switchPlayer();
       }
     }
+  }
+
+  public Player getCurrentPlayer() {
+    return currentPlayer;
+  }
+
+  public GameState getGameState() {
+    return state;
+  }
+
+  public Board getBoard() {
+    return board;
   }
 }
