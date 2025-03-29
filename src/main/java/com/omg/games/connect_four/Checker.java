@@ -2,7 +2,7 @@ package com.omg.games.connect_four;
 
 class Checker {
 
-    private Colour colour; // The colour of the checker piece (RED or BLACK)
+    final private Colour colour; // The colour of the checker piece (RED or BLACK)
 
     /**
     * Constructor for the Checker class
