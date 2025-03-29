@@ -1,38 +1,46 @@
 package com.omg.network;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.omg.gameframework.GameFramework;
 import com.omg.games.components.ChatComponent;
+
 import java.util.List;
+import java.util.Set;
 
 public class ChatComponentTest {
-    private ChatComponent chatComponent; //create an instance of ChatComponent class
+    private static GameServer gameServer;
+    private static ChatComponent chatComponent;
+    private static GameClient gameClient;
+    private static GameFramework gameFramework;
 
-    public ChatComponentTest(GameFramework mockGameFramework) {
-        super(mockGameFramework);
-
-    }   
     @BeforeEach
+    public void setUp() {
+        gameServer = new GameServer(8080); // Create a server
+        gameServer.start(); // Start the server
+        gameClient = new GameClient("localhost", 8080); // Create a client
+        gameClient.connect(); // Connect the client to the server through port 8080
+        chatComponent = new ChatComponent(gameFramework); // Create a chat component
+    }
+
+    @AfterAll
+    public static void endTests() {
+      gameClient.disconnect(); // Disconnect the client
+    }
     @Test
-    public void testReceiveMessage() {
-        // Assume you have a JSON message that gets parsed
-        String jsonMessage = "{\"username\":\"player1\", \"message\":\"Hello, player!\"}";
+    void testFilterMessageReplacesBannedWords() {
+        // Set up banned words
+        Set<String> bannedWords = Set.of("badword", "inappropriate");
+        ChatComponent.readFile("src/main/resources/bad-words.txt", bannedWords);
 
-        // call recieveMessage to simulate receiving a message
-        chatComponent.receiveMessage(jsonMessage);
-        
-        // Get the message log after calling receiveMessage
-        List<ChatMessage> messageLog = chatComponent.getMessageLog();
+        // Test: Filter a message containing banned words
+        String filteredMessage = chatComponent.filterMessage("This is a badword example");
+        assertEquals("This is a ******* example", filteredMessage);
 
-        // Assert that the log contains one message
-        assertEquals(1, messageLog.size(), "The message log should contain exactly one message.");
-
-        // Assert that the logged message matches the expected message
-        ChatMessage loggedMessage = messageLog.get(0);
-        assertEquals("player1", loggedMessage.getUsername(), "The username should be 'player1'.");
-        assertEquals("Hello, player!", loggedMessage.getMessage(), "The message content should match the received message.");
+        filteredMessage = chatComponent.filterMessage("This message is clean");
+        assertEquals("This message is clean", filteredMessage);  // Should remain unchanged
     }
 }

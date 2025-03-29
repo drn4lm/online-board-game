@@ -59,10 +59,6 @@ public abstract class GameFramework
     new Thread(new ComponentUpdater()).start();
   }
 
-  public GameFramework(GameFramework gameFramework) {
-    //TODO Auto-generated constructor stub
-  }
-
   /**
    * Ensures the {@link GameClient} is connected to the server.
    * <p>
