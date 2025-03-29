@@ -89,9 +89,6 @@ public class UserDatabase {
     if (existingUser == null)
       return;
 
-    String newPasswordHash = updatedUser.getPasswordHash();
-    String currentPasswordHash = existingUser.getPasswordHash();
-
     if (updatedUser.getPasswordHash() != null) {
       existingUser.setPassword(updatedUser.getPasswordHash());
     }
@@ -112,9 +109,6 @@ public class UserDatabase {
 
     if (existingUser == null)
       return;
-
-    String newEmail = updatedUser.getEmail();
-    String currentEmail = existingUser.getEmail();
 
     if (updatedUser.getEmail() != null) {
       existingUser.setEmail(updatedUser.getEmail());
