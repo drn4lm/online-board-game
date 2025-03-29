@@ -3,7 +3,6 @@ package com.omg.games.Chess;
 class Timer {
 
   private final int time;
-  private Integer timeLimit; // The time limit of the timer in minutes
 
   private Thread timerThread; // Pure Java implementation using Thread
 
@@ -17,7 +16,7 @@ class Timer {
   }
 
   protected void startTimer(PieceColor color) { // Starts timer for given player color
-    int totalMillis = timeLimit * 60 * 1000;
+    int totalMillis = time * 60 * 1000;
     // Create a background thread that waits, then calls timeUp
     timerThread = new Thread(() -> {
       try {
