@@ -48,6 +48,6 @@ public class ProfileService {
       if (updates.containsKey("username")) {
           user.setUsername((String) updates.get("username")); //Update username if provided
         }
-        userDatabase.update(user);
+        userDatabase.update(user); //Updated user database
     }
 }
