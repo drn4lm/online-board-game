@@ -12,32 +12,32 @@ public class ConnectFourGame {
   private List<Player> players; // A list containing the two players in the game
   Random random; // Random number generator
 
-  public ConnectFourGame(int playerOneID, String playerOneName, int playerTwoID, String playerTwoName) {
-    // Set game status
-    gameStatus = GameStatus.IN_PROGRESS;
-    // Initialize random to randomly set player colour and start
+  public ConnectFourGame(int playerOneID, String playerOneName, int playerTwoID, String playerTwoName, int timeLimitInSeconds) {
+    // Initialize random to randomly set player colour and who starts first
     random = new Random();
     // Create game board
     connectFourBoard.getConnectFourBoard();
     // Initialize players
     // Randomly select player colour
     if(random.nextBoolean()){
-      Player player1 = new Player(playerOneID, playerOneName, Colour.BLACK);
+      Player player1 = new Player(playerOneID, playerOneName, Colour.BLACK, timeLimitInSeconds);
       addPlayerToPlayers(player1);
-      Player player2 = new Player(playerTwoID, playerTwoName, Colour.RED);
+      Player player2 = new Player(playerTwoID, playerTwoName, Colour.RED, timeLimitInSeconds);
       addPlayerToPlayers(player2);
     }
     else{
-      Player player1 = new Player(playerOneID, playerOneName, Colour.RED);
+      Player player1 = new Player(playerOneID, playerOneName, Colour.RED, timeLimitInSeconds);
       addPlayerToPlayers(player1);
-      Player player2 = new Player(playerTwoID, playerTwoName, Colour.BLACK);
+      Player player2 = new Player(playerTwoID, playerTwoName, Colour.BLACK, timeLimitInSeconds);
       addPlayerToPlayers(player2);
     }
     // randomly select player to go first
     if(random.nextBoolean()){
-      currentPlayer = getPlayers().get(0);
+      setCurrentPlayer(getPlayers().getFirst());
     }
-    else currentPlayer = getPlayers().get(1);
+    else {
+      setCurrentPlayer(getPlayers().get(1));
+    }
   }
 
   /**
@@ -54,7 +54,7 @@ public class ConnectFourGame {
    *
    * @param gameStatus - the current status of the game
    */
-  protected void setGameStatus(GameStatus gameStatus)
+  private void setGameStatus(GameStatus gameStatus)
   {
     this.gameStatus = gameStatus;
   }
@@ -64,19 +64,9 @@ public class ConnectFourGame {
    *
    * @return connectFourBoard - the board that the game is being played on
    */
-  protected ConnectFourBoard getConnectFourBoard()
+  private ConnectFourBoard getConnectFourBoard()
   {
     return connectFourBoard;
-  }
-
-  /**
-   * Setter for the connectFourBoard variable
-   *
-   * @param connectFourBoard - The board that the game is being played on
-   */
-  protected void setConnectFourBoard(ConnectFourBoard connectFourBoard)
-  {
-    this.connectFourBoard = connectFourBoard;
   }
 
   /**
@@ -84,7 +74,7 @@ public class ConnectFourGame {
    *
    * @return currentPlayer - The player whose turn it is currently
    */
-  protected Player getCurrentPlayer()
+  private Player getCurrentPlayer()
   {
     return currentPlayer;
   }
@@ -104,45 +94,110 @@ public class ConnectFourGame {
    *
    * @return players - the list of players in the game of connect four
    */
-  protected List<Player> getPlayers()
+  private List<Player> getPlayers()
   {
     return players;
   }
 
   /**
+   * Function to add a player to the player list
    *
-   * @param player
+   * @param player - The player being added to the players list
    */
-  protected void addPlayerToPlayers(Player player)
+  private void addPlayerToPlayers(Player player)
   {
     players.add(player);
   }
 
   /**
-   *
-   * @param player
+   * Function to stop the timer of the current player, switch the current player to the player
+   * whose turn it now is and start their timer.
    */
-  protected void playerForfeit(Player player){
+  private void switchPlayer(){
+    if (getPlayers().get(0) == getCurrentPlayer()) {
+      getCurrentPlayer().timer.stop();
+      setCurrentPlayer(getPlayers().get(1));
+      getCurrentPlayer().timer.start(playerTimeUp(getCurrentPlayer()));
+    }
+    else {
+      setCurrentPlayer(getPlayers().getFirst());
+    }
+  }
+
+  /**
+   * Player chooses to forfeit
+   *
+   * @param player - the player who is forfeiting
+   */
+  public void playerForfeit(Player player){
     setGameStatus(player.forfeitGame());
-    endGame();
   }
 
   /**
+   * Function that is triggered when a player's reaches the set time limit
    *
-   *
+   * @param player - the player whose turn it is currently
+   * @return - null
    */
-  protected  void startGame(){
-
+  private Runnable playerTimeUp(Player player){
+    setGameStatus(player.timeUp());
+    return null;
   }
 
   /**
+   * Function to perform all game actions related to a player moving.
    *
+   * @param column - the column that the current player wishes to play their checker in
    *
-   * @return
+   * @return false if the player selected a column that is full, true otherwise
    */
-  protected GameStatus endGame(){
+  public boolean playerMove(int column){
+    // Attempt to drop the checker in the current player selected column
+    if(!getCurrentPlayer().dropChecker(column, getConnectFourBoard())){
+      // Checker could not be dropped as the column is full
+      return false;
+    }
+    // Check if there is 4 in a row
+    if(getConnectFourBoard().CheckWin(getCurrentPlayer().getColour())){
+      // Set win according to player colour
+      if (currentPlayer.getColour() == Colour.BLACK) {
+        setGameStatus(GameStatus.BLACK_WON);
+      }
+      else{
+        setGameStatus(GameStatus.RED_WON);
+      }
+    }
+    // If there was not a win, check if there is a draw
+    if(getGameStatus() == GameStatus.IN_PROGRESS) {
+      if (getConnectFourBoard().CheckDraw()){
+        setGameStatus(GameStatus.DRAW);
+      }
+    }
+    // Switch to the other player
+    switchPlayer();
+    // Checker was placed into the selected column
+    return true;
+  }
+
+  /**
+   * Function to run the game.
+   * Contains the game loop
+   *
+   * @return - the result of the game
+   */
+  public GameStatus startGame(){
+    // Set game status to be in progress to reflect the game starting
+    setGameStatus(GameStatus.IN_PROGRESS);
+    getCurrentPlayer().timer.start(playerTimeUp(getCurrentPlayer()));
+
+    // Break out of loop if game is no longer in progress
+    while(getGameStatus() == GameStatus.IN_PROGRESS){
+      // Keep function active as long as game is in progress
+    }
+    // Stop the timer of the current player as the game is over
+    getCurrentPlayer().timer.stop();
+    // End the game and return the result
     return getGameStatus();
   }
-
-
 }
+

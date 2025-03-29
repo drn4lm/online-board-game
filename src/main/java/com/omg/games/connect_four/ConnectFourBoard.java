@@ -45,13 +45,13 @@ class ConnectFourBoard {
    *
    * @return - the lowest empty cell in the column
    */
-  protected int findEmptyCellInColumn(int column){
-    for(int i = 5; i > 0; i--){
-      if(connectFourBoard[i][column].checkEmptyCell()){
-        return i;
-      }
+  protected Cell findEmptyCellInColumn(int column){
+    int row = 6; // Initialize row to bottom row of board
+    // Find the lowest row that is empty
+    while(!connectFourBoard[row][column].checkEmptyCell()) {
+      row++;
     }
-    return 0;
+    return getCell(row, column);
   }
 
   /**
