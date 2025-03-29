@@ -2,13 +2,11 @@ package com.omg.games.connect_four;
 
 import com.omg.gameframework.GameTimer;
 
-import java.util.Timer;
-
 class Player {
 
-  private Integer playerID; // Integer ID number of the player
-  private String  playerName; // Username of the player
-  private Colour colour; // Colour of the player
+  final private Integer playerID; // Integer ID number of the player
+  final private String  playerName; // Username of the player
+  final private Colour colour; // Colour of the player
   GameTimer timer;
 
   /**
@@ -53,16 +51,6 @@ class Player {
   protected Colour getColour()
   {
     return colour;
-  }
-
-  /**
-   * Setter for the colour variable
-   *
-   * @param colour - the colour that will be assigned to the player
-   */
-  protected void setColour(Colour colour)
-  {
-    this.colour = colour;
   }
 
   /**

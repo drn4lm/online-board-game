@@ -3,13 +3,13 @@ package com.omg.games.connect_four;
 import java.util.List;
 import java.util.Random;
 
-public class ConnectFourGame {
+class ConnectFourGame {
 
   ConnectFourBoard connectFourBoard; // The board that the game is being played on
   GameStatus gameStatus; // The current status of the game
   Player currentPlayer; // The player whose turn it is currently
 
-  private List<Player> players; // A list containing the two players in the game
+  private List<Player> players = null; // A list containing the two players in the game
   Random random; // Random number generator
 
   public ConnectFourGame(int playerOneID, String playerOneName, int playerTwoID, String playerTwoName, int timeLimitInSeconds) {
