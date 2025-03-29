@@ -17,9 +17,9 @@
    <right>
       <AnchorPane prefHeight="540.0" prefWidth="480.0" BorderPane.alignment="CENTER">
          <children>
-            <GridPane alignment="CENTER" AnchorPane.bottomAnchor="240.0" AnchorPane.leftAnchor="64.0" AnchorPane.rightAnchor="64.0" AnchorPane.topAnchor="240.0">
+            <GridPane alignment="BOTTOM_CENTER" AnchorPane.bottomAnchor="240.0" AnchorPane.leftAnchor="64.0" AnchorPane.rightAnchor="64.0" AnchorPane.topAnchor="240.0">
               <columnConstraints>
-                <ColumnConstraints halignment="CENTER" hgrow="SOMETIMES" maxWidth="20.0" minWidth="10.0" />
+                <ColumnConstraints hgrow="SOMETIMES" maxWidth="24.0" minWidth="10.0" />
                 <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
               </columnConstraints>
               <rowConstraints>
@@ -28,8 +28,8 @@
               </rowConstraints>
                <children>
                   <TextField promptText="User Name" style="-fx-background-color: transparent; -fx-border-color: #24252c; -fx-border-width: 0px 0px 2px 0px;" GridPane.columnIndex="1" />
-                  <FontAwesomeIconView glyphName="USER" text="" />
-                  <FontAwesomeIconView glyphName="KEY" GridPane.rowIndex="1" />
+                  <FontAwesomeIconView fill="#24252c" glyphName="USER" size="20" text="" />
+                  <FontAwesomeIconView fill="#24252c" glyphName="KEY" size="20" GridPane.rowIndex="1" />
                   <PasswordField promptText="Password" style="-fx-background-color: transparent; -fx-border-color: #24252c; -fx-border-width: 0px 0px 2px 0px;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                </children>
             </GridPane>
