@@ -104,12 +104,24 @@ public class ChatComponent extends AbstractGameComponent {
   public String filterMessage(String messageContent) {
     Set<String> bannedWords = new HashSet<>();
     readFile("src/main/resources/bad-words.txt", bannedWords);
-    for (String word : bannedWords) {
-      if (messageContent.toLowerCase().contains(word)) { //if the message has a bad word, filter it out
-        return replaceWord(messageContent, bannedWords);
+
+    // Tokenize the message and find banned words efficiently
+    Set<String> foundBannedWords = new HashSet<>();
+    String[] words = messageContent.split("\\s+"); // Split by spaces
+
+    for (String word : words) {
+      if (bannedWords.contains(word.toLowerCase())) { // If this word is banned, mark it for replacement
+        foundBannedWords.add(word.toLowerCase());
       }
     }
-    return messageContent; //otherwise return the message
+
+    // If no banned words are found, return the original message
+    if (foundBannedWords.isEmpty()) {
+        return messageContent;
+    }
+
+
+    return replaceWord(messageContent, foundBannedWords);
   }
 
   public void readFile(String filePath, Set<String> bannedWords) {
@@ -117,7 +129,8 @@ public class ChatComponent extends AbstractGameComponent {
       BufferedReader reader = new BufferedReader(new FileReader(filePath));
       String line = reader.readLine();
       while (line != null) {
-        bannedWords.add(line);
+        bannedWords.add(line.trim()); // Add the word to the set
+        // Read the next line
         line = reader.readLine();
       }
       reader.close();
