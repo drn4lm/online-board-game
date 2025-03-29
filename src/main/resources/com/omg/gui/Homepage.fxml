@@ -101,80 +101,84 @@
 
   <!-- Main area -->
   <center>
-      <VBox fx:id="mainContentArea" BorderPane.alignment="CENTER">
+      <VBox BorderPane.alignment="CENTER" style="-fx-background-color: -fx-bg-primary;" stylesheets="@style.css">
          <children>
-            <StackPane alignment="TOP_LEFT" VBox.vgrow="ALWAYS">
+            <VBox fx:id="mainContentArea">
                <children>
-                  <ImageView fitHeight="960.0" fitWidth="1032.0" pickOnBounds="true">
-                     <image>
-                        <Image url="@assets/images/home_bg.png" />
-                     </image>
-                  </ImageView>
-                  <VBox prefHeight="960.0" prefWidth="960.0" spacing="8.0">
+                  <StackPane alignment="TOP_LEFT" VBox.vgrow="ALWAYS">
                      <children>
-                        <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Enjoy Your Favourite Classic Games With Friends" wrappingWidth="648.7044677734375">
-                           <font>
-                              <Font name="Century Gothic Bold" size="64.0" />
-                           </font>
-                        </Text>
-                        <Text fill="WHITE" layoutX="74.0" layoutY="122.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Unwind with a game of Chess, Connect Four or TicTacToe" wrappingWidth="604.037841796875">
-                           <font>
-                              <Font name="Segoe UI Historic" size="18.0" />
-                           </font>
-                        </Text>
-                        <HBox spacing="32.0">
+                        <ImageView fitHeight="960.0" fitWidth="1032.0" pickOnBounds="true">
+                           <image>
+                              <Image url="@assets/images/home_bg.png" />
+                           </image>
+                        </ImageView>
+                        <VBox prefHeight="960.0" prefWidth="960.0" spacing="8.0">
                            <children>
-                             <VBox fx:id="gameCard" spacing="10" styleClass="game-card">
-                               <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
-                                    <image>
-                                       <Image url="@assets/images/chess_game_card_bg.jpg" />
-                                    </image>
-                                 </ImageView>
-                               <VBox styleClass="description">
-                                 <Label styleClass="text-wrapper" text="Chess" />
-                               </VBox>
-                             </VBox>
-                              <VBox fx:id="gameCard1" spacing="10" styleClass="game-card">
+                              <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Enjoy Your Favourite Classic Games With Friends" wrappingWidth="648.7044677734375">
+                                 <font>
+                                    <Font name="Century Gothic Bold" size="64.0" />
+                                 </font>
+                              </Text>
+                              <Text fill="WHITE" layoutX="74.0" layoutY="122.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Unwind with a game of Chess, Connect Four or TicTacToe" wrappingWidth="604.037841796875">
+                                 <font>
+                                    <Font name="Segoe UI Historic" size="18.0" />
+                                 </font>
+                              </Text>
+                              <HBox spacing="32.0">
                                  <children>
-                                    <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
-                                       <image>
-                                          <Image url="@assets/images/connectfour_game_card_bg.jpg" />
-                                       </image>
-                                    </ImageView>
-                                    <VBox styleClass="description">
+                                   <VBox fx:id="gameCard" spacing="10" styleClass="game-card">
+                                     <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
+                                          <image>
+                                             <Image url="@assets/images/chess_game_card_bg.jpg" />
+                                          </image>
+                                       </ImageView>
+                                     <VBox styleClass="description">
+                                       <Label styleClass="text-wrapper" text="Chess" />
+                                     </VBox>
+                                   </VBox>
+                                    <VBox fx:id="gameCard1" spacing="10" styleClass="game-card">
                                        <children>
-                                          <Label styleClass="text-wrapper" text="Connect Four" />
+                                          <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
+                                             <image>
+                                                <Image url="@assets/images/connectfour_game_card_bg.jpg" />
+                                             </image>
+                                          </ImageView>
+                                          <VBox styleClass="description">
+                                             <children>
+                                                <Label styleClass="text-wrapper" text="Connect Four" />
+                                             </children>
+                                          </VBox>
+                                       </children>
+                                    </VBox>
+                                    <VBox fx:id="gameCard11" layoutX="290.0" layoutY="10.0" spacing="10" styleClass="game-card">
+                                       <children>
+                                          <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
+                                             <image>
+                                                <Image url="@assets/images/tictactoe_game_card_bg.jpg" />
+                                             </image>
+                                          </ImageView>
+                                          <VBox styleClass="description">
+                                             <children>
+                                                <Label styleClass="text-wrapper" text="Tic Tac Toe" />
+                                             </children>
+                                          </VBox>
                                        </children>
                                     </VBox>
                                  </children>
-                              </VBox>
-                              <VBox fx:id="gameCard11" layoutX="290.0" layoutY="10.0" spacing="10" styleClass="game-card">
-                                 <children>
-                                    <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
-                                       <image>
-                                          <Image url="@assets/images/tictactoe_game_card_bg.jpg" />
-                                       </image>
-                                    </ImageView>
-                                    <VBox styleClass="description">
-                                       <children>
-                                          <Label styleClass="text-wrapper" text="Tic Tac Toe" />
-                                       </children>
-                                    </VBox>
+                                 <padding>
+                                    <Insets top="40.0" />
+                                 </padding>
+                              </HBox>
+      
                                  </children>
-                              </VBox>
-                           </children>
                            <padding>
-                              <Insets top="40.0" />
+                              <Insets bottom="64.0" left="64.0" right="64.0" top="64.0" />
                            </padding>
-                        </HBox>
-
-                           </children>
-                     <padding>
-                        <Insets bottom="64.0" left="64.0" right="64.0" top="64.0" />
-                     </padding>
-                  </VBox>
+                        </VBox>
+                     </children>
+                  </StackPane>
                </children>
-            </StackPane>
+            </VBox>
          </children>
       </VBox>
   </center>
