@@ -1,5 +1,8 @@
 package com.omg.usermanagement;
 
+import com.omg.types.Result;
+
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -27,7 +30,7 @@ public class UserDatabase {
    * TODO: Change return Statements to Results API
    * TODO: Switch sout to Log.{info, warn, error} (sMessage)
    */
-  public void saveUsername(User user) {
+  public synchronized Result<Void> saveUser(User user) {
     if (!usermap.containsKey(user.getusername())){
       usermap.put(user.getusername(), user);
       System.out.println("User added: " + user.getusername());
@@ -117,6 +120,32 @@ public class UserDatabase {
     }
   }
 
-  public synchronized
+  /**
+   * Deletes a User from the database
+   * @param username
+   * @return
+   * TODO: Add result API to success and failure
+   */
+  public synchronized Result<Void> deleteUser(String username) {
+    if (usermap.containsKey(username)) {
+      usermap.remove(username);
+    }
+  }
 
+  /**
+   * Gives a collection of all users currently in the database
+   * @return
+   * TODO: Add result API to success and failure
+   */
+  public Result<Collection<User>> getAllUsers() {
+  }
+
+  /**
+   * Bool check to see if a user exists in the database
+   * @param username
+   * @return true/false
+   */
+  public boolean userExists(String username) {
+    return usermap.containsKey(username);
+  }
 }
