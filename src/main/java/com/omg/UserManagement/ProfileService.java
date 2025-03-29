@@ -63,4 +63,5 @@ public class ProfileService {
     // Placeholder: delete method not yet implemented in UserDatabase
     System.out.println("Delete not implemented yet.");
   }
+
 }
