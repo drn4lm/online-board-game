@@ -76,25 +76,26 @@ public class SignUpPageController
   @FXML
   private TextField        securityAnswer5;
 
-  private final UserDatabase userDatabase = UserDatabase.getInstance();
+  private final UserDatabase m_UserDatabase = UserDatabase.getInstance();
 
   // Predefined standard security questions.
-  private final List<String> standardQuestions = Arrays.asList("What is your mother's maiden name?", "What was the name of your first pet?", "What country did you live in as a child?", "In what city were you born?", "What is your favorite book?", "What is your favorite food?");
+  private final List<String> m_StandardQuestions = Arrays.asList("What is your mother's maiden name?", "What was the name of your first pet?", "What country did you live in as a child?", "In what city were you born?", "What is your favorite book?", "What is your favorite food?");
 
-  // A list holding all the security question ComboBoxes
-  private List<ComboBox<String>> questionComboBoxes;
+  // A list holding all the security question ComboBoxes.
+  private List<ComboBox<String>> m_QuestionComboBoxes;
 
+  @SuppressWarnings("unused")
   @FXML
   public void initialize()
   {
     // Initialize the list of ComboBoxes.
-    questionComboBoxes = Arrays.asList(securityQuestion1, securityQuestion2, securityQuestion3, securityQuestion4, securityQuestion5);
+    m_QuestionComboBoxes = Arrays.asList(securityQuestion1, securityQuestion2, securityQuestion3, securityQuestion4, securityQuestion5);
 
     // Populate each ComboBox with the full list of standard questions
     // and set up a listener to update items on selection changes.
-    for (ComboBox<String> cb : questionComboBoxes)
+    for (ComboBox<String> cb : m_QuestionComboBoxes)
     {
-      cb.setItems(FXCollections.observableArrayList(standardQuestions));
+      cb.setItems(FXCollections.observableArrayList(m_StandardQuestions));
       cb.valueProperty().addListener((obs, oldVal, newVal) -> updateComboBoxes());
     }
 
@@ -110,30 +111,30 @@ public class SignUpPageController
   {
     // Build a set of selected questions.
     Set<String> selected = new HashSet<>();
-    for (ComboBox<String> cb : questionComboBoxes)
+    for (ComboBox<String> cb : m_QuestionComboBoxes)
     {
-      String value = cb.getValue();
-      if (value != null)
+      String sValue = cb.getValue();
+      if (sValue != null)
       {
-        selected.add(value);
+        selected.add(sValue);
       }
     }
 
     // For each ComboBox, update available items by allowing the current selection
     // plus any question that is not already selected in any other ComboBox.
-    for (ComboBox<String> cb : questionComboBoxes)
+    for (ComboBox<String> cb : m_QuestionComboBoxes)
     {
-      String       current   = cb.getValue();
+      String       sCurrent  = cb.getValue();
       List<String> available = new ArrayList<>();
-      for (String question : standardQuestions)
+      for (String sQuestion : m_StandardQuestions)
       {
         // If this question is already selected in another ComboBox, skip it.
         // However, always include the current value in its own list.
-        if (selected.contains(question) && (current == null || !question.equals(current)))
+        if (selected.contains(sQuestion) && (sCurrent == null || !sQuestion.equals(sCurrent)))
         {
           continue;
         }
-        available.add(question);
+        available.add(sQuestion);
       }
       ObservableList<String> items = cb.getItems();
       items.setAll(available);
@@ -145,18 +146,18 @@ public class SignUpPageController
    */
   private void handleSignUp()
   {
-    String username        = usernameField.getText().trim();
-    String email           = emailField.getText().trim();
-    String password        = passwordField.getText().trim();
-    String confirmPassword = confirmPasswordField.getText().trim();
+    String sUsername        = usernameField.getText().trim();
+    String sEmail           = emailField.getText().trim();
+    String sPassword        = passwordField.getText().trim();
+    String sConfirmPassword = confirmPasswordField.getText().trim();
 
-    if (username.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty())
+    if (sUsername.isEmpty() || sEmail.isEmpty() || sPassword.isEmpty() || sConfirmPassword.isEmpty())
     {
       updateStatus("All fields are required.", "red");
       return;
     }
 
-    if (!password.equals(confirmPassword))
+    if (!sPassword.equals(sConfirmPassword))
     {
       updateStatus("Passwords do not match.", "red");
       return;
@@ -177,9 +178,9 @@ public class SignUpPageController
     }
 
     // Create the user object with the provided details and security QAs.
-    User newUser = new User(username, password, email);
+    User newUser = new User(sUsername, sConfirmPassword, sEmail);
     newUser.setSecurityQA(securityQAList);
-    Result<Void> result = userDatabase.saveUser(newUser);
+    Result<Void> result = m_UserDatabase.saveUser(newUser);
 
     if (result.failed())
     {
@@ -201,11 +202,11 @@ public class SignUpPageController
    */
   private void addSecurityQA(ComboBox<String> questionCombo, TextField answerField, List<Pair<String, String>> list)
   {
-    String question = questionCombo.getValue();
-    String answer   = answerField.getText().trim();
-    if (question != null && !answer.isEmpty())
+    String sQuestion = questionCombo.getValue();
+    String sAnswer   = answerField.getText().trim();
+    if (sQuestion != null && !sAnswer.isEmpty())
     {
-      list.add(new Pair<>(question, answer));
+      list.add(new Pair<>(sQuestion, sAnswer));
     }
   }
 
@@ -235,12 +236,12 @@ public class SignUpPageController
   /**
    * Updates the status label with the given message and text color.
    *
-   * @param message the message to display.
-   * @param color   the text color (e.g., "red", "green").
+   * @param sMessage the message to display.
+   * @param sColor   the text color (e.g., "red", "green").
    */
-  private void updateStatus(String message, String color)
+  private void updateStatus(String sMessage, String sColor)
   {
-    statusLabel.setText(message);
-    statusLabel.setStyle("-fx-text-fill:" + color + ";");
+    statusLabel.setText(sMessage);
+    statusLabel.setStyle("-fx-text-fill:" + sColor + ";");
   }
 }
