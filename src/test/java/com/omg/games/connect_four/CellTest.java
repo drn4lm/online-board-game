@@ -13,10 +13,10 @@ class CellTest
   void testCheckEmptyCell()
   {
     // Test with empty cell
-    assertTrue(cell.checkEmptyCell());
+    assertTrue(cell.emptyCell());
     // Fill cell
     cell.setChecker(checker);
     // Test with filled cell
-    assertFalse(cell.checkEmptyCell());
+    assertFalse(cell.emptyCell());
   }
 }

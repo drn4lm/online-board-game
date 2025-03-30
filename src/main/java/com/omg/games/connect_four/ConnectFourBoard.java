@@ -28,6 +28,15 @@ class ConnectFourBoard {
   }
 
   /**
+   * Setter for the connectFourBoard array
+   *
+   * @param connectFourBoard - the board that is being set
+   */
+  protected void setConnectFourBoard(Cell[][] connectFourBoard) {
+    this.connectFourBoard = connectFourBoard;
+  }
+
+  /**
    * Getter for the specified cell in the connectFourBoard array
    *
    * @return connectFourBoard - the board that connect four is played on
@@ -53,7 +62,7 @@ class ConnectFourBoard {
    */
   protected boolean checkValidColumn(int column){
     // Check to see if top row of selected column is empty
-      return connectFourBoard[0][column].checkEmptyCell();
+      return connectFourBoard[0][column].emptyCell();
   }
 
   /**
@@ -66,7 +75,7 @@ class ConnectFourBoard {
   protected Cell findEmptyCellInColumn(int column){
     int row = 5; // Initialize row to bottom row of board
     // Find the lowest row that is empty
-    while(!getConnectFourBoard()[row][column].checkEmptyCell()) {
+    while(!getConnectFourBoard()[row][column].emptyCell()) {
       row++;
     }
     return getCell(row, column);
@@ -101,12 +110,16 @@ class ConnectFourBoard {
     // Check all possible vertical positions
     for(int row = 0; row<getConnectFourBoard().length-3; row++){
       for(int column = 0; column<getConnectFourBoard()[0].length; column++) {
-        // Check if 4 vertically adjacent tiles are of the current player's colour
-        if(getCell(row, column).getChecker().getColour() == playerColour &&
-           getCell(row+1, column).getChecker().getColour() == playerColour &&
-           getCell(row+2, column).getChecker().getColour() == playerColour &&
-           getCell(row+3, column).getChecker().getColour() == playerColour){
-          return true;
+        // Check if any of the 4 cells being checked for a win are empty
+        if(!getCell(row, column).emptyCell() && ! getCell(row + 1, column).emptyCell() &&
+           !getCell(row + 2, column).emptyCell() && !getCell(row + 3, column).emptyCell()) {
+          // Check if 4 vertically adjacent tiles are of the current player's colour
+          if (getCell(row, column).getChecker().getColour() == playerColour &&
+              getCell(row + 1, column).getChecker().getColour() == playerColour &&
+              getCell(row + 2, column).getChecker().getColour() == playerColour &&
+              getCell(row + 3, column).getChecker().getColour() == playerColour) {
+            return true;
+          }
         }
       }
     }
@@ -114,38 +127,50 @@ class ConnectFourBoard {
     // Check all possible horizontal positions
     for(int row = 0; row<getConnectFourBoard().length; row++){
       for(int column = 0; column<getConnectFourBoard()[0].length-3; column++) {
-        // Check if 4 horizontally adjacent tiles are of the current player's colour
-        if(getCell(row, column).getChecker().getColour() == playerColour &&
-          getCell(row, column+1).getChecker().getColour() == playerColour &&
-          getCell(row, column+2).getChecker().getColour() == playerColour &&
-          getCell(row, column+3).getChecker().getColour() == playerColour){
+        // Check if any of the 4 cells being checked for a win are empty
+        if(!getCell(row, column).emptyCell() && ! getCell(row, column + 1).emptyCell() &&
+           !getCell(row, column + 2).emptyCell() && !getCell(row, column + 3).emptyCell()) {
+          // Check if 4 horizontally adjacent tiles are of the current player's colour
+          if (getCell(row, column).getChecker().getColour() == playerColour &&
+              getCell(row, column + 1).getChecker().getColour() == playerColour &&
+              getCell(row, column + 2).getChecker().getColour() == playerColour &&
+              getCell(row, column + 3).getChecker().getColour() == playerColour) {
             return true;
-        }
-      }
-    }
-
-    // Check all possible \ diagonal positions
-    for(int row = 3; row<getConnectFourBoard().length; row++){
-      for(int column = 0; column<getConnectFourBoard()[0].length-3; column++) {
-        // Check if 4 horizontally adjacent tiles are of the current player's colour
-        if(getCell(row, column).getChecker().getColour() == playerColour &&
-           getCell(row-1, column+1).getChecker().getColour() == playerColour &&
-           getCell(row-2, column+2).getChecker().getColour() == playerColour &&
-           getCell(row-3, column+3).getChecker().getColour() == playerColour){
-          return true;
+          }
         }
       }
     }
 
     // Check all possible / diagonal positions
-    for(int row = 0; row<getConnectFourBoard().length; row++){
+    for(int row = 3; row<getConnectFourBoard().length; row++){
       for(int column = 0; column<getConnectFourBoard()[0].length-3; column++) {
-        // Check if 4 horizontally adjacent tiles are of the current player's colour
-        if(getCell(row, column).getChecker().getColour() == playerColour &&
-           getCell(row, column+1).getChecker().getColour() == playerColour &&
-           getCell(row, column+2).getChecker().getColour() == playerColour &&
-           getCell(row, column+3).getChecker().getColour() == playerColour){
-          return true;
+        // Check if any of the 4 cells being checked for a win are empty
+        if(!getCell(row, column).emptyCell() && ! getCell(row - 1, column + 1).emptyCell() &&
+           !getCell(row - 2, column + 2).emptyCell() && !getCell(row - 3, column + 3).emptyCell()) {
+          // Check if 4 / diagonal adjacent tiles are of the current player's colour
+          if (getCell(row, column).getChecker().getColour() == playerColour &&
+              getCell(row - 1, column + 1).getChecker().getColour() == playerColour &&
+              getCell(row - 2, column + 2).getChecker().getColour() == playerColour &&
+              getCell(row - 3, column + 3).getChecker().getColour() == playerColour) {
+            return true;
+          }
+        }
+      }
+    }
+
+    // Check all possible \ diagonal positions
+    for(int row = 0; row<getConnectFourBoard().length-3; row++){
+      for(int column = 0; column<getConnectFourBoard()[0].length-3; column++) {
+        // Check if 4 \ diagonal adjacent tiles are of the current player's colour
+        if(!getCell(row, column).emptyCell() && ! getCell(row + 1, column + 1).emptyCell() &&
+           !getCell(row + 2, column + 2).emptyCell() && !getCell(row + 3, column + 3).emptyCell()) {
+          // Check if any of the 4 cells being checked for a win are empty
+          if (getCell(row, column).getChecker().getColour() == playerColour &&
+              getCell(row + 1, column + 1).getChecker().getColour() == playerColour &&
+              getCell(row + 2, column + 2).getChecker().getColour() == playerColour &&
+              getCell(row + 3, column + 3).getChecker().getColour() == playerColour) {
+            return true;
+          }
         }
       }
     }
