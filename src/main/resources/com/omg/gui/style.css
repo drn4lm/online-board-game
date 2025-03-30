@@ -87,6 +87,10 @@
   -fx-background-color: transparent;
 }
 
+.homepage-tabs .text-wrapper:hover {
+  -fx-text-fill: -fx-blue-40;
+}
+
 .homepage-tabs.clicked-true {
   -fx-background-color: #E9EDFA1A;
   -fx-border-color: -fx-blue-10;
