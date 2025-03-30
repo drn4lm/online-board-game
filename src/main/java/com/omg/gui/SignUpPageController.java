@@ -10,6 +10,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
@@ -218,7 +219,12 @@ public class SignUpPageController
       FXMLLoader loader = new FXMLLoader(LoginPageController.class.getResource("LoginPage.fxml"));
       Parent     root   = loader.load();
       Stage      stage  = (Stage) loginLink.getScene().getWindow();
-      stage.setScene(new Scene(root));
+
+      stage.getScene().setRoot(root);
+      if (!stage.isMaximized())
+      {
+        stage.sizeToScene();
+      }
     } catch (IOException e)
     {
       updateStatus("Error loading Login page.", "red");
