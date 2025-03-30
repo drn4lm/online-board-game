@@ -1,0 +1,79 @@
+stages:
+  - build
+  - test
+  - merge
+
+build_and_test:
+  stage: build
+  script:
+    - apt-get update && apt-get install -y wget unzip
+    - TOOL_DIR=$CI_PROJECT_DIR/tools
+    - mkdir -p $TOOL_DIR
+    # Install Java
+    - wget -q https://download.oracle.com/java/23/latest/jdk-23_linux-aarch64_bin.tar.gz -O java.tar.gz
+    - tar -xzf java.tar.gz -C $TOOL_DIR
+    - export JAVA_HOME=$TOOL_DIR/jdk-23.0.2
+    - export PATH=$JAVA_HOME/bin:$PATH
+    # Install Gradle
+    - wget -q https://services.gradle.org/distributions/gradle-8.12-bin.zip -O gradle.zip
+    - unzip -qq gradle.zip -d $TOOL_DIR
+    - export GRADLE_HOME=$TOOL_DIR/gradle-8.12
+    - export PATH=$GRADLE_HOME/bin:$PATH
+    # Build and test
+    - chmod +x ./gradlew
+    - gradle clean build test
+  tags:
+    - linux
+    - docker
+  only:
+    - merge_requests
+  artifacts:
+    paths:
+      - build/reports/tests/test/
+      - build/reports/tests/test/**/*
+      - build/reports/problems/
+      - build/reports/problems/**/*
+    when: always
+
+merge_and_test:
+  stage: merge
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 0
+  before_script:
+    - apt-get update && apt-get install -y wget unzip git
+    - TOOL_DIR=$CI_PROJECT_DIR/tools
+    - mkdir -p $TOOL_DIR
+    # Install Java
+    - wget -q https://download.oracle.com/java/23/latest/jdk-23_linux-aarch64_bin.tar.gz -O java.tar.gz
+    - tar -xzf java.tar.gz -C $TOOL_DIR
+    - export JAVA_HOME=$TOOL_DIR/jdk-23.0.2
+    - export PATH=$JAVA_HOME/bin:$PATH
+    # Install Gradle
+    - wget -q https://services.gradle.org/distributions/gradle-8.12-bin.zip -O gradle.zip
+    - unzip -qq gradle.zip -d $TOOL_DIR
+    - export GRADLE_HOME=$TOOL_DIR/gradle-8.12
+    - export PATH=$GRADLE_HOME/bin:$PATH
+    # Checkout HEAD branch
+    - git checkout -B $CI_COMMIT_REF_NAME
+  script:
+    # Merge and test
+    - git config user.name "CI Automation"
+    - git config user.email "ci.automation@csgit.ucalgary.ca"
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git checkout $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git merge $CI_COMMIT_REF_NAME
+    - chmod +x ./gradlew
+    - gradle clean build test
+  tags:
+    - linux
+    - docker
+  only:
+    - merge_requests
+  artifacts:
+    paths:
+      - build/reports/tests/test/
+      - build/reports/tests/test/**/*
+      - build/reports/problems/
+      - build/reports/problems/**/*
+    when: always
