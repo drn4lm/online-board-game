@@ -33,7 +33,7 @@ class Cell
    *
    * @return true if the cell does not have a checker placed in it, false otherwise
    */
-    protected boolean checkEmptyCell(){
+    protected boolean emptyCell(){
         return checker == null;
     }
 }
