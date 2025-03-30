@@ -8,6 +8,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -93,7 +94,12 @@ public class LoginPageController
       FXMLLoader loader = new FXMLLoader(SignUpPageController.class.getResource("SignUpPage.fxml"));
       Parent     root   = loader.load();
       Stage      stage  = (Stage) signUpLink.getScene().getWindow();
-      stage.setScene(new Scene(root));
+
+      stage.getScene().setRoot(root);
+      if (!stage.isMaximized())
+      {
+        stage.sizeToScene();
+      }
     } catch (IOException e)
     {
       updateStatusLabel("Error loading Sign Up page.", "red");
@@ -110,8 +116,13 @@ public class LoginPageController
     {
       FXMLLoader loader = new FXMLLoader(ForgotPasswordPageController.class.getResource("ForgotPasswordPage.fxml"));
       Parent     root   = loader.load();
-      Stage      stage  = (Stage) forgotPasswordLink.getScene().getWindow();
-      stage.setScene(new Scene(root));
+      Stage      stage  = (Stage) signUpLink.getScene().getWindow();
+
+      stage.getScene().setRoot(root);
+      if (!stage.isMaximized())
+      {
+        stage.sizeToScene();
+      }
     } catch (IOException e)
     {
       updateStatusLabel("Error loading Forgot Password page.", "red");
