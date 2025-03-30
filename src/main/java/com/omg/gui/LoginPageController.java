@@ -6,15 +6,15 @@ import com.omg.types.Result;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 
 /**
  * Controller for the Login Page.
+ *
+ * @version 1.0.0
  */
 public class LoginPageController
 {
@@ -39,7 +39,7 @@ public class LoginPageController
   @FXML
   private Label statusLabel;
 
-  private final UserDatabase userDatabase = UserDatabase.getInstance();
+  private final UserDatabase m_UserDatabase = UserDatabase.getInstance();
 
   /**
    * Initializes the login page and sets up event handlers.
@@ -57,16 +57,16 @@ public class LoginPageController
    */
   private void handleLogin()
   {
-    String username = usernameField.getText().trim();
-    String password = passwordField.getText().trim();
+    String sUsername = usernameField.getText().trim();
+    String sPassword = passwordField.getText().trim();
 
-    if (username.isEmpty() || password.isEmpty())
+    if (sUsername.isEmpty() || sPassword.isEmpty())
     {
       updateStatusLabel("Username and password cannot be empty.", "red");
       return;
     }
 
-    Result<User> result = userDatabase.findByUsername(username);
+    Result<User> result = m_UserDatabase.findByUsername(sUsername);
     if (result.failed())
     {
       updateStatusLabel(result.getErrorMessage(), "red");
@@ -74,13 +74,39 @@ public class LoginPageController
     }
 
     User user = result.getValue().orElse(null);
-    if (user != null && user.getPasswordHash().equals(password))
+    if (user != null && user.getPasswordHash().equals(sPassword))
     {
       updateStatusLabel("Welcome, " + user.getUsername() + "!", "green");
-      // Place logic for a successful login (e.g., switch to a dashboard)
+
+      redirectToHomepage();
     } else
     {
       updateStatusLabel("Invalid username or password.", "red");
+    }
+  }
+
+  /**
+   * Redirects the user to the Home Page.
+   */
+  private void redirectToHomepage()
+  {
+    try
+    {
+      FXMLLoader loader = new FXMLLoader(HomepageController.class.getResource("Homepage.fxml"));
+      Parent     root   = loader.load();
+      Stage      stage  = (Stage) rememberMeCheckBox.getScene().getWindow();
+
+      // TODO(TE): Write Remember Me Token.
+
+      stage.getScene().setRoot(root);
+      if (!stage.isMaximized())
+      {
+        stage.sizeToScene();
+      }
+    } catch (IOException e)
+    {
+      updateStatusLabel("Error loading Home page.", "red");
+      e.printStackTrace();
     }
   }
 
@@ -133,12 +159,12 @@ public class LoginPageController
   /**
    * Updates the status label with the specified message and text color.
    *
-   * @param message The message to display.
-   * @param color   The color of the text (e.g., red, green, blue).
+   * @param sMessage The message to display.
+   * @param sColor   The color of the text (e.g., red, green, blue).
    */
-  private void updateStatusLabel(String message, String color)
+  private void updateStatusLabel(String sMessage, String sColor)
   {
-    statusLabel.setText(message);
-    statusLabel.setStyle("-fx-text-fill:" + color + ";");
+    statusLabel.setText(sMessage);
+    statusLabel.setStyle("-fx-text-fill:" + sColor + ";");
   }
 }
