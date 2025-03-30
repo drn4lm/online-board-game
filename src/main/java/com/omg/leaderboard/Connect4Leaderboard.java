@@ -4,7 +4,7 @@ public class Connect4Leaderboard extends AbstractLeaderboard
 {
   @Override
   public void updateRankings() {
-    // Placeholder for updating rankings logic
+    rankings.sort((p1, p2) -> Integer.compare(p2.getScore(), p1.getScore()));
   }
 
   @Override
@@ -14,6 +14,6 @@ public class Connect4Leaderboard extends AbstractLeaderboard
 
   @Override
   public void playerLookUp() {
-    // Placeholder for player lookup logic
+    return playerStats.getOrDefault(playerId, null);
   }
 }
