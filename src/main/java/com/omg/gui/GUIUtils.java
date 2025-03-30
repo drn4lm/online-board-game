@@ -11,8 +11,8 @@ public class GUIUtils
    * @param t The progress in which the value has gone from a to b. Must be between 0.0 - 1.0.
    * @return The value within the range [a, b], interpolated 'smoothly' by t.
    */
-  public static float smoothStep(float a, float b, float t) {
-    t = clamp(t, 0f, 1f); // Ensure t is within [0, 1]
+  public static double smoothStep(double a, double b, double t) {
+    t = clamp(t, 0.0, 1.0); // Ensure t is within [0, 1]
     return a + (b - a) * (t * t * (3 - 2 * t));
   }
 
@@ -24,7 +24,7 @@ public class GUIUtils
    * @param max The upper bound of the value.
    * @return The updated value that now fits within the bounds of the min - max.
    */
-  private static float clamp(float value, float min, float max) {
+  private static double clamp(double value, double min, double max) {
     return Math.max(min, Math.min(max, value));
   }
 }

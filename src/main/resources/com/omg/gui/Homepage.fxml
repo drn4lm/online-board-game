@@ -23,7 +23,7 @@
       <children>
             <HBox alignment="CENTER">
                <children>
-                  <ImageView fitHeight="209.0" fitWidth="178.0" pickOnBounds="true" preserveRatio="true">
+                  <ImageView blendMode="SCREEN" fitHeight="209.0" fitWidth="178.0" pickOnBounds="true" preserveRatio="true">
                      <image>
                         <Image url="@assets/images/omg_logo.png" />
                      </image>
@@ -124,7 +124,7 @@
                         </Text>
                         <HBox spacing="32.0">
                            <children>
-                             <VBox fx:id="gameCard" spacing="10" styleClass="game-card">
+                             <VBox fx:id="gameCardChess" spacing="10" styleClass="game-card">
                                <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
                                     <image>
                                        <Image url="@assets/images/chess_game_card_bg.jpg" />
@@ -134,7 +134,7 @@
                                  <Label styleClass="text-wrapper" text="Chess" />
                                </VBox>
                              </VBox>
-                              <VBox fx:id="gameCard1" spacing="10" styleClass="game-card">
+                              <VBox fx:id="gameCardConnectFour" spacing="10" styleClass="game-card">
                                  <children>
                                     <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
                                        <image>
@@ -148,7 +148,7 @@
                                     </VBox>
                                  </children>
                               </VBox>
-                              <VBox fx:id="gameCard11" layoutX="290.0" layoutY="10.0" spacing="10" styleClass="game-card">
+                              <VBox fx:id="gameCardTictactoe" layoutX="290.0" layoutY="10.0" spacing="10" styleClass="game-card">
                                  <children>
                                     <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
                                        <image>
