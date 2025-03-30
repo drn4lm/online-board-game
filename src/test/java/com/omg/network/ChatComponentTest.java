@@ -10,6 +10,7 @@ import java.io.PrintStream;
 import com.omg.gameframework.GameFramework;
 import com.omg.games.components.ChatComponent;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -56,4 +57,22 @@ public class ChatComponentTest {
       // Assert that the error message is present in the output
       assertTrue(output.contains("Failed to send message:"));
     }
+
+  @Test
+  void testFilterMessage_NoBannedWords() {
+    //Set<String> bannedWords = new HashSet<>();
+
+    chatComponent = new ChatComponent(gameFramework);
+
+    //bannedWords.add("badword");
+
+    String message = "Hello there";
+    String filteredMessage = chatComponent.filterMessage(message);
+
+    // The message should not change as there are no banned words
+    assertEquals("Hello there", filteredMessage);
+  }
+
+  
+
 }

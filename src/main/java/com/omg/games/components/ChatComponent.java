@@ -30,7 +30,7 @@ public class ChatComponent extends AbstractGameComponent {
    */
   private List<ChatMessage> m_MessageLog;
   GameFramework gameFramework;
-  private static final Set<String> bannedWords = new HashSet<>();
+  private Set<String> bannedWords;
 
   /**
    * Initializes the ChatComponent with an empty message log.
@@ -43,8 +43,8 @@ public class ChatComponent extends AbstractGameComponent {
     setUpdateRateMilliseconds(512);
 
     if (bannedWords.isEmpty()) {  // Check if the bannedWords set is empty before reading
-          readFile("src/main/resources/bad-words.txt", bannedWords);
-        }
+      this.bannedWords = readFile("src/main/resources/bad-words.txt");
+    }
   }
 
   
@@ -122,20 +122,21 @@ public class ChatComponent extends AbstractGameComponent {
    * @return The filtered message with bad words replaced, or the original message if no bad words are found.
    */
   public String filterMessage(String messageContent) {
-      Set<String> bannedStrings = new HashSet<>();
-      String[] words = messageContent.split("\s+"); // Split by spaces
-
+      //Set<String> bannedStrings = readFile("src/main/resources/banned-words.txt");
+      String[] words = messageContent.split("\\s+"); // Split by spaces
+      Set<String> bannedWordsInMessage = new HashSet<>();
       for (String word : words) {
-          if (bannedStrings.contains(word.toLowerCase())) { // Check if word is banned
-              bannedStrings.add(word.toLowerCase()); // Add to bannedStrings set
+          if (bannedWords.contains(word.toLowerCase())) { // Check if word is banned
+            bannedWordsInMessage.add(word.toLowerCase()); // Add to bannedStrings set
           }
       }
 
-      return bannedStrings.isEmpty() ? messageContent : replaceWord(messageContent, bannedStrings); // check if bannedStrings is empty
+      return bannedWordsInMessage.isEmpty() ? messageContent : replaceWord(messageContent, bannedWordsInMessage); // check if bannedStrings is empty
       // return the original message if no bad words are found
       // otherwise, replace the bad words with asterisks
   }
-  public static void readFile(String filePath, Set<String> bannedWords) {
+  public static Set<String> readFile(String filePath) {
+    Set<String> bannedWords = new HashSet<>();
     try {
       BufferedReader reader = new BufferedReader(new FileReader(filePath));
       String line = reader.readLine();
@@ -148,6 +149,8 @@ public class ChatComponent extends AbstractGameComponent {
     } catch (IOException e) {
       e.printStackTrace();
     }
+
+    return bannedWords;
   }
   
   /**
