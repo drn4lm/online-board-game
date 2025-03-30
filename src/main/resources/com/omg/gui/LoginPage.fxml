@@ -76,6 +76,9 @@
                             style="-fx-background-color: #24252c; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 5; -fx-padding: 10 30;"
                             prefWidth="200"/>
 
+                    <!-- Error/Status Label -->
+                    <Label fx:id="statusLabel" text="" style="-fx-text-fill: red; -fx-font-size: 14px;" />
+
                     <!-- Sign Up Prompt -->
                     <HBox spacing="5" alignment="CENTER">
                         <Label text="Don't have an account?" style="-fx-text-fill: #333333;" />
