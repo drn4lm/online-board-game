@@ -112,7 +112,7 @@ public class User
    * @return a list of pairs, where each pair contains a security question and its
    *         corresponding answer.
    */
-  public List<Pair<String, String>> getSecurityQuestionPairs()
+  public List<Pair<String, String>> getSecurityQA()
   {
     return m_SecurityQuestions;
   }
