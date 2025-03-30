@@ -1,8 +1,12 @@
 package com.omg.profile;
 
+import javafx.util.Pair;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * The User class represents a user profile containing a username, hashed
- * password, and an optional email address.
+ * password, an email, and security questions for account recovery.
  */
 public class User
 {
@@ -10,39 +14,42 @@ public class User
   private String m_sPasswordHash;
   private String m_sEmail;
 
+  private List<Pair<String, String>> m_SecurityQuestions;
+
   /**
-   * Constructs a new User instance with the specified username and password hash.
-   * The email address is initialized to an empty string.
+   * Constructs a new User with a username and password hash. Sets email to an
+   * empty string and initializes no security questions.
    *
-   * @param sUsername     The username of the user.
-   * @param sPasswordHash The hashed password of the user.
+   * @param sUsername     the username.
+   * @param sPasswordHash the hashed password.
    */
   public User(String sUsername, String sPasswordHash)
   {
-    m_sUsername     = sUsername;
-    m_sPasswordHash = sPasswordHash;
-    m_sEmail        = "";           // Default email is an empty string.
+    m_sUsername         = sUsername;
+    m_sPasswordHash     = sPasswordHash;
+    m_sEmail            = "";
+    m_SecurityQuestions = new ArrayList<>();
   }
 
   /**
-   * Constructs a new User instance with the specified username, password hash,
-   * and email address.
+   * Constructs a new User with username, password hash, and email.
    *
-   * @param sUsername     The username of the user.
-   * @param sPasswordHash The hashed password of the user.
-   * @param sEmail        The email address of the user.
+   * @param sUsername     the username.
+   * @param sPasswordHash the hashed password.
+   * @param sEmail        the email address.
    */
   public User(String sUsername, String sPasswordHash, String sEmail)
   {
-    m_sUsername     = sUsername;
-    m_sPasswordHash = sPasswordHash;
-    m_sEmail        = sEmail;
+    m_sUsername         = sUsername;
+    m_sPasswordHash     = sPasswordHash;
+    m_sEmail            = sEmail;
+    m_SecurityQuestions = new ArrayList<>();
   }
 
   /**
-   * Retrieves the username of the user.
+   * Returns the username of the user.
    *
-   * @return The username of the user.
+   * @return the username.
    */
   public String getUsername()
   {
@@ -50,9 +57,9 @@ public class User
   }
 
   /**
-   * Retrieves the hashed password of the user.
+   * Returns the hashed password of the user.
    *
-   * @return The hashed password of the user.
+   * @return the hashed password.
    */
   public String getPasswordHash()
   {
@@ -60,10 +67,9 @@ public class User
   }
 
   /**
-   * Retrieves the email address of the user.
+   * Returns the email address of the user.
    *
-   * @return The email address of the user. Returns an empty string if no email is
-   *         set.
+   * @return the email address.
    */
   public String getEmail()
   {
@@ -71,9 +77,9 @@ public class User
   }
 
   /**
-   * Updates the username of the user.
+   * Sets the username of the user.
    *
-   * @param sUsername The new username to set for the user.
+   * @param sUsername the new username.
    */
   public void setUsername(String sUsername)
   {
@@ -81,9 +87,9 @@ public class User
   }
 
   /**
-   * Updates the hashed password of the user.
+   * Sets the user's password hash.
    *
-   * @param sPasswordHash The new hashed password to set for the user.
+   * @param sPasswordHash the new hashed password.
    */
   public void setPassword(String sPasswordHash)
   {
@@ -91,12 +97,44 @@ public class User
   }
 
   /**
-   * Updates the email address of the user.
+   * Sets the email address of the user.
    *
-   * @param sEmail The new email address to set for the user.
+   * @param sEmail the new email address.
    */
   public void setEmail(String sEmail)
   {
     m_sEmail = sEmail;
+  }
+
+  /**
+   * Retrieves the list of security question–answer pairs.
+   *
+   * @return a list of pairs, where each pair contains a security question and its
+   *         corresponding answer.
+   */
+  public List<Pair<String, String>> getSecurityQuestionPairs()
+  {
+    return m_SecurityQuestions;
+  }
+
+  /**
+   * Sets the security questions and answers.
+   *
+   * @param securityQA a list of question–answer pairs.
+   */
+  public void setSecurityQA(List<Pair<String, String>> securityQA)
+  {
+    m_SecurityQuestions = securityQA;
+  }
+
+  /**
+   * Adds a security question and its corresponding answer.
+   *
+   * @param sQuestion the security question.
+   * @param sAnswer   the answer to the security question.
+   */
+  public void addSecurityQA(String sQuestion, String sAnswer)
+  {
+    m_SecurityQuestions.add(new Pair<>(sQuestion, sAnswer));
   }
 }
