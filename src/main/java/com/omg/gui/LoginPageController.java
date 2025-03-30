@@ -4,8 +4,17 @@ import com.omg.profile.User;
 import com.omg.usermanagement.UserDatabase;
 import com.omg.types.Result;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 
+import java.io.IOException;
+
+/**
+ * Controller for the Login Page.
+ */
 public class LoginPageController
 {
   @FXML
@@ -27,18 +36,24 @@ public class LoginPageController
   private Button loginButton;
 
   @FXML
-  private Label statusLabel; // Label for displaying error or status messages
+  private Label statusLabel;
 
   private final UserDatabase userDatabase = UserDatabase.getInstance();
 
+  /**
+   * Initializes the login page and sets up event handlers.
+   */
   @FXML
   public void initialize()
   {
     loginButton.setOnAction(_ -> handleLogin());
-    signUpLink.setOnAction(_ -> handleSignUp());
-    forgotPasswordLink.setOnAction(_ -> handleForgotPassword());
+    signUpLink.setOnAction(_ -> redirectToSignUp());
+    forgotPasswordLink.setOnAction(_ -> redirectToForgotPassword());
   }
 
+  /**
+   * Handles user login by validating input and verifying credentials.
+   */
   private void handleLogin()
   {
     String username = usernameField.getText().trim();
@@ -61,28 +76,58 @@ public class LoginPageController
     if (user != null && user.getPasswordHash().equals(password))
     {
       updateStatusLabel("Welcome, " + user.getUsername() + "!", "green");
-      // Additional logic for successful login
+      // Place logic for a successful login (e.g., switch to a dashboard)
     } else
     {
       updateStatusLabel("Invalid username or password.", "red");
     }
   }
 
-  private void handleSignUp()
+  /**
+   * Redirects the user to the Sign Up Page.
+   */
+  private void redirectToSignUp()
   {
-    updateStatusLabel("Redirecting to Sign-Up page...", "blue");
-    // Logic for sign-up navigation.
+    try
+    {
+      FXMLLoader loader = new FXMLLoader(SignUpPageController.class.getResource("SignUpPage.fxml"));
+      Parent     root   = loader.load();
+      Stage      stage  = (Stage) signUpLink.getScene().getWindow();
+      stage.setScene(new Scene(root));
+    } catch (IOException e)
+    {
+      updateStatusLabel("Error loading Sign Up page.", "red");
+      e.printStackTrace();
+    }
   }
 
-  private void handleForgotPassword()
+  /**
+   * Redirects the user to the Forgot Password Page.
+   */
+  private void redirectToForgotPassword()
   {
-    updateStatusLabel("Redirecting to Password Recovery...", "blue");
-    // Logic for password recovery.
+    try
+    {
+      FXMLLoader loader = new FXMLLoader(ForgotPasswordPageController.class.getResource("ForgotPasswordPage.fxml"));
+      Parent     root   = loader.load();
+      Stage      stage  = (Stage) forgotPasswordLink.getScene().getWindow();
+      stage.setScene(new Scene(root));
+    } catch (IOException e)
+    {
+      updateStatusLabel("Error loading Forgot Password page.", "red");
+      e.printStackTrace();
+    }
   }
 
+  /**
+   * Updates the status label with the specified message and text color.
+   *
+   * @param message The message to display.
+   * @param color   The color of the text (e.g., red, green, blue).
+   */
   private void updateStatusLabel(String message, String color)
   {
     statusLabel.setText(message);
-    statusLabel.setStyle("-fx-text-fill: " + color + ";");
+    statusLabel.setStyle("-fx-text-fill:" + color + ";");
   }
 }
