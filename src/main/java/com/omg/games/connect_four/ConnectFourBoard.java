@@ -2,12 +2,21 @@ package com.omg.games.connect_four;
 
 class ConnectFourBoard {
 
-  Cell[][] connectFourBoard = new Cell[6][7]; // Board that connect four is played on
+  Cell[][] connectFourBoard; // Board that connect four is played on
 
   /**
    * Connector for ConnectFourBoard class
    */
-  ConnectFourBoard(){}
+  ConnectFourBoard(){
+    connectFourBoard = new Cell[6][7];
+    // Initialize cells and place them inside of the board
+    for(int row = 0; row < 6; row++){
+      for(int column = 0; column < 7; column++){
+        Cell cell = new Cell();
+        connectFourBoard[row][column] = cell;
+      }
+    }
+  }
 
   /**
    * Getter for the connectFourBoard array
@@ -26,6 +35,15 @@ class ConnectFourBoard {
   protected Cell getCell(int row, int column) {
     return getConnectFourBoard()[row][column];
   }
+
+  /**
+   * Setter for the specified cell in the connectFourBoard array
+   *
+   * @return connectFourBoard - the board that connect four is played on
+   */
+  protected void setCell(int row, int column, Cell cell) {
+     getConnectFourBoard()[row][column] = cell;
+  }
   
   /**
    * Checks if there is an empty space to play in the column selected by the player
@@ -35,7 +53,7 @@ class ConnectFourBoard {
    */
   protected boolean checkValidColumn(int column){
     // Check to see if top row of selected column is empty
-      return connectFourBoard[column][0].checkEmptyCell();
+      return connectFourBoard[0][column].checkEmptyCell();
   }
 
   /**
@@ -46,9 +64,9 @@ class ConnectFourBoard {
    * @return - the lowest empty cell in the column
    */
   protected Cell findEmptyCellInColumn(int column){
-    int row = 6; // Initialize row to bottom row of board
+    int row = 5; // Initialize row to bottom row of board
     // Find the lowest row that is empty
-    while(!connectFourBoard[row][column].checkEmptyCell()) {
+    while(!getConnectFourBoard()[row][column].checkEmptyCell()) {
       row++;
     }
     return getCell(row, column);
