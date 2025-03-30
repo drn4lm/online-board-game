@@ -1,4 +1,4 @@
-package com.omg.games.components;
+package com.omg.games.components;//package com.omg.games.components;
 
 import com.omg.gameframework.AbstractGameComponent;
 import com.omg.gameframework.GameFramework;
@@ -74,7 +74,7 @@ public class ChatComponent extends AbstractGameComponent {
   /**
    * Sends a chat message to the server for broadcasting to all connected clients.
    * 
-   * @param sMessage  The content of the chat message.
+   * @param messageContent  The content of the chat message.
    */
 
   public void sendMessage(String messageContent) {
@@ -86,9 +86,9 @@ public class ChatComponent extends AbstractGameComponent {
         "[Chat-Message]",
         TransmitMode.RELIABLE).thenAccept(response -> {
           if (response.containsKey("success") && response.get("status").equals("success")) {
-            Log.info("Message sent successfully: " + response.get("message"));
+            System.out.println("Message sent successfully: " + response.get("message"));
           } else {
-            Log.error("Failed to send message: " + response.get("error"));
+            System.out.println("Failed to send message: " + response.get("error"));
           }
         });
   }
@@ -98,7 +98,7 @@ public class ChatComponent extends AbstractGameComponent {
    * 
    * @param jsonMessage The incoming message from the server in JSON format.
    */
-  public void receiveMessage(String jsonMessage) {
+  /*public void receiveMessage(String jsonMessage) {
     try {
         // Parse the JSON message
         JSONObject jsonObject = new JSONObject(jsonMessage);
@@ -115,7 +115,7 @@ public class ChatComponent extends AbstractGameComponent {
     
     
 
-  }
+  }*/
   /**
    * Filters chat messages to prevent inappropriate content from being sent as chat messages.
    * @param messageContent The message to be filtered.
@@ -126,7 +126,7 @@ public class ChatComponent extends AbstractGameComponent {
       String[] words = messageContent.split("\s+"); // Split by spaces
 
       for (String word : words) {
-          if (bannedWords.contains(word.toLowerCase())) { // Check if word is banned
+          if (bannedStrings.contains(word.toLowerCase())) { // Check if word is banned
               bannedStrings.add(word.toLowerCase()); // Add to bannedStrings set
           }
       }
@@ -167,8 +167,6 @@ public class ChatComponent extends AbstractGameComponent {
     }
 
 }
-
-
 /**
  * Represents a chat message with the sender's username and message content.
  *

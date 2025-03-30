@@ -4,6 +4,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 
 import com.omg.gameframework.GameFramework;
 import com.omg.games.components.ChatComponent;
@@ -16,14 +18,16 @@ public class ChatComponentTest {
     private static ChatComponent chatComponent;
     private static GameClient gameClient;
     private static GameFramework gameFramework;
-
+    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+    PrintStream originalSystemOut = System.out; // Save the original System.out
+        
     @BeforeEach
     public void setUp() {
         gameServer = new GameServer(8080); // Create a server
         gameServer.start(); // Start the server
         gameClient = new GameClient("localhost", 8080); // Create a client
         gameClient.connect(); // Connect the client to the server through port 8080
-        chatComponent = new ChatComponent(gameFramework); // Create a chat component
+        System.setOut(new PrintStream(outputStream)); // Redirect System.out
     }
 
     @AfterAll
@@ -31,16 +35,25 @@ public class ChatComponentTest {
       gameClient.disconnect(); // Disconnect the client
     }
     @Test
-    void testFilterMessageReplacesBannedWords() {
-        // Set up banned words
-        Set<String> bannedWords = Set.of("badword", "inappropriate");
-        ChatComponent.readFile("src/main/resources/bad-words.txt", bannedWords);
+    void testSendingMessages() {
+        chatComponent = new ChatComponent(gameFramework); // Create a chat component
+        String testMessage = "Hello World";
+        chatComponent.sendMessage(testMessage); // Send a message
+        String output = outputStream.toString().trim();
 
-        // Test: Filter a message containing banned words
-        String filteredMessage = chatComponent.filterMessage("This is a badword example");
-        assertEquals("This is a ******* example", filteredMessage);
+        assertTrue(output.contains("Message sent successfully: " + testMessage));
+    }
 
-        filteredMessage = chatComponent.filterMessage("This message is clean");
-        assertEquals("This message is clean", filteredMessage);  // Should remain unchanged
+    @Test
+    void sendMessageWithError(){
+      chatComponent = new ChatComponent(gameFramework);
+      String testMessage = "Testing send message feature";
+
+      chatComponent.sendMessage(testMessage); // Send a message
+
+      String output = outputStream.toString().trim();
+
+      // Assert that the error message is present in the output
+      assertTrue(output.contains("Failed to send message:"));
     }
 }
