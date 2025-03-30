@@ -99,7 +99,22 @@ public class ChatComponent extends AbstractGameComponent {
    * @param jsonMessage The incoming message from the server in JSON format.
    */
   public void receiveMessage(String jsonMessage) {
-    // Parse the JSON message and log it.
+    try {
+        // Parse the JSON message
+        JSONObject jsonObject = new JSONObject(jsonMessage);
+
+
+        String username = jsonObject.getString("username");
+        String messageContent = jsonObject.getString("message");
+    }catch (JSONException e) {
+        Log.error("JSON parse error: " + e.getMessage());
+    } catch (Exception e) {
+        Log.error("Error processing received message: " + e.getMessage());
+    }
+
+    
+    
+
   }
   /**
    * Filters chat messages to prevent inappropriate content from being sent as chat messages.
