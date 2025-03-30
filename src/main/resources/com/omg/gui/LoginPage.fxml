@@ -1,39 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.text.Font?>
+<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?>
 
+<BorderPane prefWidth="960.0" prefHeight="540.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.LoginPageController">
+    <!-- Left Branding Panel -->
+    <left>
+        <AnchorPane prefWidth="480.0" style="-fx-background-color: linear-gradient(to bottom right, #24252c, #444a52);">
+            <children>
+                <Label layoutX="20" layoutY="20" text="TODO: Logo Here" textFill="white">
+                    <font>
+                        <Font size="24.0" />
+                    </font>
+                </Label>
+            </children>
+        </AnchorPane>
+    </left>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="540.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.LoginPageController">
-   <left>
-      <AnchorPane prefHeight="540.0" prefWidth="480.0" style="-fx-background-color: #24252c;" BorderPane.alignment="CENTER" />
-   </left>
-   <right>
-      <AnchorPane prefHeight="540.0" prefWidth="480.0" BorderPane.alignment="CENTER">
-         <children>
-            <GridPane alignment="BOTTOM_CENTER" AnchorPane.bottomAnchor="240.0" AnchorPane.leftAnchor="64.0" AnchorPane.rightAnchor="64.0" AnchorPane.topAnchor="240.0">
-              <columnConstraints>
-                <ColumnConstraints hgrow="SOMETIMES" maxWidth="24.0" minWidth="10.0" />
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" />
-              </columnConstraints>
-              <rowConstraints>
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-              </rowConstraints>
-               <children>
-                  <TextField promptText="User Name" style="-fx-background-color: transparent; -fx-border-color: #24252c; -fx-border-width: 0px 0px 2px 0px;" GridPane.columnIndex="1" />
-                  <FontAwesomeIconView fill="#24252c" glyphName="USER" size="20" text="" />
-                  <FontAwesomeIconView fill="#24252c" glyphName="KEY" size="20" GridPane.rowIndex="1" />
-                  <PasswordField promptText="Password" style="-fx-background-color: transparent; -fx-border-color: #24252c; -fx-border-width: 0px 0px 2px 0px;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-               </children>
-            </GridPane>
-         </children>
-      </AnchorPane>
-   </right>
+    <!-- Center Form Area -->
+    <center>
+        <AnchorPane>
+            <children>
+                <VBox spacing="20" alignment="CENTER" AnchorPane.topAnchor="40" AnchorPane.bottomAnchor="40" AnchorPane.leftAnchor="40" AnchorPane.rightAnchor="40">
+                    <!-- Page heading -->
+                    <Label text="Sign in to Your Account" style="-fx-text-fill: #333333; -fx-font-size: 22px;" />
+
+                    <!-- Login Fields Container -->
+                    <GridPane hgap="10" vgap="20">
+                        <!-- Two columns: icon (15%) and input field (85%) -->
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="15" halignment="RIGHT"/>
+                            <ColumnConstraints percentWidth="85" />
+                        </columnConstraints>
+                        <children>
+                            <!-- Username/Email Row -->
+                            <Label GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                <graphic>
+                                    <FontAwesomeIconView glyphName="USER" size="20" fill="#333333" />
+                                </graphic>
+                            </Label>
+                            <TextField fx:id="usernameField" promptText="Username or Email" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                                style="-fx-background-color: transparent; -fx-border-width: 0 0 2 0; -fx-border-color: #333333; -fx-font-size: 14px; -fx-text-fill: #333333;" />
+
+                            <!-- Password Row -->
+                            <Label GridPane.rowIndex="1" GridPane.columnIndex="0">
+                                <graphic>
+                                    <FontAwesomeIconView glyphName="LOCK" size="20" fill="#333333" />
+                                </graphic>
+                            </Label>
+                            <PasswordField fx:id="passwordField" promptText="Password" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                style="-fx-background-color: transparent; -fx-border-width: 0 0 2 0; -fx-border-color: #333333; -fx-font-size: 14px; -fx-text-fill: #333333;" />
+                        </children>
+                    </GridPane>
+
+                    <!-- Options Row: Remember Me and Forgot Password -->
+                    <HBox spacing="20" alignment="CENTER">
+                        <CheckBox fx:id="rememberMeCheckBox" text="Remember me" style="-fx-text-fill: #333333;" />
+                        <Hyperlink fx:id="forgotPasswordLink" text="Forgot Password?" style="-fx-text-fill: #24252c;" />
+                    </HBox>
+
+                    <!-- Login Button -->
+                    <Button fx:id="loginButton" text="Login"
+                            style="-fx-background-color: #24252c; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 5; -fx-padding: 10 30;"
+                            prefWidth="200"/>
+
+                    <!-- Sign Up Prompt -->
+                    <HBox spacing="5" alignment="CENTER">
+                        <Label text="Don't have an account?" style="-fx-text-fill: #333333;" />
+                        <Hyperlink fx:id="signUpLink" text="Sign Up" style="-fx-text-fill: #24252c;" />
+                    </HBox>
+                </VBox>
+            </children>
+        </AnchorPane>
+    </center>
 </BorderPane>
