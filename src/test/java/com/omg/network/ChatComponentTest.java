@@ -19,6 +19,7 @@ public class ChatComponentTest {
     private static ChatComponent chatComponent;
     private static GameClient gameClient;
     private static GameFramework gameFramework;
+    // for checking output:
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
     PrintStream originalSystemOut = System.out; // Save the original System.out
         
@@ -69,10 +70,22 @@ public class ChatComponentTest {
     String message = "Hello there";
     String filteredMessage = chatComponent.filterMessage(message);
 
-    // The message should not change as there are no banned words
+    // The message should doesnt change since there are no banned words
     assertEquals("Hello there", filteredMessage);
   }
 
-  
+  @Test
+  void testFilterMessageWithBannedWords() {
+    // Initialize the ChatComponent (the constructor handles reading banned words)
+    chatComponent = new ChatComponent(gameFramework);
+
+    // Test message containing a banned word from the file
+    String message = "this is a bad word from the file: 1337";
+    String filteredMessage = chatComponent.filterMessage(message);
+
+    // The bad word should be replaced with asterisks
+    String expectedMessage = "this is a bad word from the file: ****"; // Replace with asterisks
+    assertEquals(expectedMessage, filteredMessage);
+  }
 
 }
