@@ -1,5 +1,7 @@
 package com.omg.UserManagement;
 
+import java.util.UUID;
+
 public class AuthenticationService {
 
   private final UserDatabase userDatabase;
@@ -23,6 +25,10 @@ public class AuthenticationService {
    */
   public boolean validateUser(String username, String password) {
     User user = userDatabase.findByUsername(username);
-    if (user == null) return false;
+    if (user == null) {
+      return false;
     }
+    String hashedInput = hashPassword(password);
+    return hashedInput.equals(user.getPasswordHash());
+  }
 }
