@@ -1,0 +1,85 @@
+package com.omg.gui;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.text.Text;
+
+public class TicTacToeController {
+
+  private char currentPlayer = 'X';
+
+  @FXML private Button cell00, cell01, cell02;
+  @FXML private Button cell10, cell11, cell12;
+  @FXML private Button cell20, cell21, cell22;
+  @FXML private Button resetButton;
+  @FXML private Text statusText;
+
+  private Button[][] cells;
+
+  @FXML
+  public void initialize() {
+    cells = new Button[][]{
+      {cell00, cell01, cell02},
+      {cell10, cell11, cell12},
+      {cell20, cell21, cell22}
+    };
+  }
+
+  @FXML
+  private void handleCellClick(javafx.event.ActionEvent event) {
+    Button clicked = (Button) event.getSource();
+    if (clicked.getText().isEmpty()) {
+      clicked.setText(String.valueOf(currentPlayer));
+      if (checkWin()) {
+        statusText.setText("Player " + currentPlayer + " Wins!");
+        disableBoard();
+      } else if (isBoardFull()) {
+        statusText.setText("It's a Draw!");
+      } else {
+        currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+        statusText.setText("Player " + currentPlayer + "'s Turn");
+      }
+    }
+  }
+
+  @FXML
+  private void resetGame() {
+    for (Button[] row : cells) {
+      for (Button cell : row) {
+        cell.setText("");
+        cell.setDisable(false);
+      }
+    }
+    currentPlayer = 'X';
+    statusText.setText("Player X's Turn");
+  }
+
+  private void disableBoard() {
+    for (Button[] row : cells) {
+      for (Button cell : row) {
+        cell.setDisable(true);
+      }
+    }
+  }
+
+  private boolean isBoardFull() {
+    for (Button[] row : cells) {
+      for (Button cell : row) {
+        if (cell.getText().isEmpty()) return false;
+      }
+    }
+    return true;
+  }
+
+  private boolean checkWin() {
+    String p = String.valueOf(currentPlayer);
+    // Rows and Columns
+    for (int i = 0; i < 3; i++) {
+      if (cells[i][0].getText().equals(p) && cells[i][1].getText().equals(p) && cells[i][2].getText().equals(p)) return true;
+      if (cells[0][i].getText().equals(p) && cells[1][i].getText().equals(p) && cells[2][i].getText().equals(p)) return true;
+    }
+    // Diagonals
+    return (cells[0][0].getText().equals(p) && cells[1][1].getText().equals(p) && cells[2][2].getText().equals(p)) ||
+           (cells[0][2].getText().equals(p) && cells[1][1].getText().equals(p) && cells[2][0].getText().equals(p));
+  }
+}
