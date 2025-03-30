@@ -1,22 +1,48 @@
 package com.omg.profile;
 
+/**
+ * The User class represents a user profile containing a username, hashed
+ * password, and an optional email address.
+ */
 public class User
 {
   private String m_sUsername;
   private String m_sPasswordHash;
   private String m_sEmail;
 
+  /**
+   * Constructs a new User instance with the specified username and password hash.
+   * The email address is initialized to an empty string.
+   *
+   * @param sUsername     The username of the user.
+   * @param sPasswordHash The hashed password of the user.
+   */
   public User(String sUsername, String sPasswordHash)
   {
     m_sUsername     = sUsername;
     m_sPasswordHash = sPasswordHash;
-    m_sEmail        = "";
+    m_sEmail        = "";           // Default email is an empty string.
   }
 
   /**
-   * Returns the username of the user.
+   * Constructs a new User instance with the specified username, password hash,
+   * and email address.
    *
-   * @return the username
+   * @param sUsername     The username of the user.
+   * @param sPasswordHash The hashed password of the user.
+   * @param sEmail        The email address of the user.
+   */
+  public User(String sUsername, String sPasswordHash, String sEmail)
+  {
+    m_sUsername     = sUsername;
+    m_sPasswordHash = sPasswordHash;
+    m_sEmail        = sEmail;
+  }
+
+  /**
+   * Retrieves the username of the user.
+   *
+   * @return The username of the user.
    */
   public String getUsername()
   {
@@ -24,9 +50,9 @@ public class User
   }
 
   /**
-   * Returns the hashed password of the user.
+   * Retrieves the hashed password of the user.
    *
-   * @return the hashed password
+   * @return The hashed password of the user.
    */
   public String getPasswordHash()
   {
@@ -34,9 +60,10 @@ public class User
   }
 
   /**
-   * Returns the email address of the user.
+   * Retrieves the email address of the user.
    *
-   * @return the email address
+   * @return The email address of the user. Returns an empty string if no email is
+   *         set.
    */
   public String getEmail()
   {
@@ -44,9 +71,9 @@ public class User
   }
 
   /**
-   * Sets the username of the user.
+   * Updates the username of the user.
    *
-   * @param sUsername the username to set
+   * @param sUsername The new username to set for the user.
    */
   public void setUsername(String sUsername)
   {
@@ -54,9 +81,9 @@ public class User
   }
 
   /**
-   * Sets the password of the user.
+   * Updates the hashed password of the user.
    *
-   * @param sPasswordHash the plaintext password to set
+   * @param sPasswordHash The new hashed password to set for the user.
    */
   public void setPassword(String sPasswordHash)
   {
@@ -64,9 +91,9 @@ public class User
   }
 
   /**
-   * Sets the email address of the user.
+   * Updates the email address of the user.
    *
-   * @param sEmail the email address to set
+   * @param sEmail The new email address to set for the user.
    */
   public void setEmail(String sEmail)
   {
