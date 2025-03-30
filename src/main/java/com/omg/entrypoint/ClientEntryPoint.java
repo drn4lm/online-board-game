@@ -26,7 +26,7 @@ public class ClientEntryPoint extends Application
   @Override
   public void start(Stage primaryStage) throws Exception
   {
-    Parent root  = FXMLLoader.load(HelloWorldController.class.getResource("HelloWorld.fxml"));
+    Parent root  = FXMLLoader.load(HelloWorldController.class.getResource("Homepage.fxml"));
     Scene  scene = new Scene(root, ClientEntryPoint.s_uiInitialWidth, ClientEntryPoint.s_uiInitialHeight);
 
     primaryStage.setTitle("Hello World");
