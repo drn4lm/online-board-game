@@ -2,9 +2,16 @@ package com.omg.profile;
 
 public class User
 {
-  private String username;
-  private String passwordHash;
-  private String email;
+  private String m_sUsername;
+  private String m_sPasswordHash;
+  private String m_sEmail;
+
+  public User(String sUsername, String sPasswordHash)
+  {
+    m_sUsername     = sUsername;
+    m_sPasswordHash = sPasswordHash;
+    m_sEmail        = "";
+  }
 
   /**
    * Returns the username of the user.
@@ -13,7 +20,7 @@ public class User
    */
   public String getUsername()
   {
-    return username;
+    return m_sUsername;
   }
 
   /**
@@ -23,7 +30,7 @@ public class User
    */
   public String getPasswordHash()
   {
-    return passwordHash;
+    return m_sPasswordHash;
   }
 
   /**
@@ -33,36 +40,36 @@ public class User
    */
   public String getEmail()
   {
-    return email;
+    return m_sEmail;
   }
 
   /**
    * Sets the username of the user.
    *
-   * @param username the username to set
+   * @param sUsername the username to set
    */
-  public void setUsername(String username)
+  public void setUsername(String sUsername)
   {
-    this.username = username;
+    m_sUsername = sUsername;
   }
 
   /**
    * Sets the password of the user.
    *
-   * @param password the plaintext password to set
+   * @param sPasswordHash the plaintext password to set
    */
-  public void setPassword(String password)
+  public void setPassword(String sPasswordHash)
   {
-    this.passwordHash = password; // Temp, may need to change
+    m_sPasswordHash = sPasswordHash;
   }
 
   /**
    * Sets the email address of the user.
    *
-   * @param email the email address to set
+   * @param sEmail the email address to set
    */
-  public void setEmail(String email)
+  public void setEmail(String sEmail)
   {
-    this.email = email;
+    m_sEmail = sEmail;
   }
 }

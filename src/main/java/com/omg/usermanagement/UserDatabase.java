@@ -1,5 +1,6 @@
 package com.omg.usermanagement;
 
+import com.omg.profile.User;
 import com.omg.types.Result;
 
 import java.util.Collection;
