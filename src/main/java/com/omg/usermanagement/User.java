@@ -1,4 +1,4 @@
-package com.omg.Profile;
+package com.omg.usermanagement;
 
 public class User {
 
