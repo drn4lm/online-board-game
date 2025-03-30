@@ -2,8 +2,6 @@ package com.omg.games.connect_four;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class ConnectFourGameTest
 {
   private ConnectFourGame connectFourGame = new ConnectFourGame(1,"a",2,"b",100);
@@ -14,13 +12,13 @@ class ConnectFourGameTest
   }
 
   @Test
-  void playerMove()
+  void testPlayerMove()
   {
 
   }
 
   @Test
-  void startGame()
+  void testStartGame()
   {
   }
 }

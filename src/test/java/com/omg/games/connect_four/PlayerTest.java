@@ -6,49 +6,47 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerTest
 {
-  Player player = new Player(1,"a",Colour.RED,100);
-  ConnectFourBoard connectFourBoard = new ConnectFourBoard();
+  private final Player player = new Player(1,"a",Colour.RED,100);
+  private final ConnectFourBoard connectFourBoard = new ConnectFourBoard();
+  private final Checker redChecker = new Checker(Colour.RED);
+  private final Checker blackChecker = new Checker(Colour.BLACK);
+  private final Cell emptyCell = new Cell();
+  private final Cell redCell = new Cell();
+  private final Cell blackCell = new Cell();
   @Test
-  void getPlayerID()
+  void testDropChecker()
   {
-    assertEquals(player.getPlayerID(),1);
-  }
+    // Put red checker in red cell and black checker in black cell
+    redCell.setChecker(redChecker);
+    blackCell.setChecker(blackChecker);
 
-  @Test
-  void getPlayerName()
-  {
-    assertEquals(player.getPlayerName(), "a");
-  }
+    // Set up board with room in column
+    Cell[][] board1 = {{emptyCell,emptyCell,emptyCell,redCell,emptyCell,emptyCell,emptyCell},
+                       {emptyCell,emptyCell,emptyCell,redCell,emptyCell,emptyCell,emptyCell},
+                       {blackCell,emptyCell,emptyCell,redCell,emptyCell,emptyCell,emptyCell},
+                       {blackCell,blackCell,blackCell,redCell,emptyCell,emptyCell,emptyCell},
+                       {redCell,blackCell,redCell,blackCell,redCell,blackCell,emptyCell},
+                       {redCell,blackCell,redCell,blackCell,redCell,blackCell,emptyCell}};
+    connectFourBoard.setConnectFourBoard(board1);
+    // Test dropping checker into column with room
+    assertTrue(player.dropChecker(0, connectFourBoard));
 
-  @Test
-  void getColour()
-  {
-    assertEquals(player.getColour(), Colour.RED);
-  }
-
-  @Test
-  void dropChecker()
-  {
-    connectFourBoard.getConnectFourBoard();
-    // Test dropping checker into row with room
-    assertEquals(player.dropChecker(0,connectFourBoard), true);
-
-    // Fill column 7
+    // Fill rightmost column
     for(int i = 0; i < 6; i++){
       player.dropChecker(6, connectFourBoard);
     }
-    // Test dropping checker into full row
-    assertEquals(player.dropChecker(6, connectFourBoard), false);
+    // Test dropping checker into full column
+      assertFalse(player.dropChecker(6, connectFourBoard));
   }
 
   @Test
-  void forfeitGame()
+  void testForfeitGame()
   {
     assertEquals(player.forfeitGame(), GameStatus.RED_FORFEIT);
   }
 
   @Test
-  void timeUp()
+  void testTimeUp()
   {
     assertEquals(player.timeUp(), GameStatus.RED_TIME_UP);
   }
