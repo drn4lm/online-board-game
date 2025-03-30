@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.omg.gui.TicTacToeController" spacing="20" alignment="CENTER" prefWidth="300" prefHeight="400">
+  <Text fx:id="statusText" text="Player X's Turn" style="-fx-font-size: 18px;" />
+
+  <GridPane fx:id="board" hgap="10" vgap="10" alignment="CENTER">
+    <Button fx:id="cell00" onAction="#handleCellClick" GridPane.rowIndex="0" GridPane.columnIndex="0" prefWidth="80" prefHeight="80"/>
+    <Button fx:id="cell01" onAction="#handleCellClick" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="80" prefHeight="80"/>
+    <Button fx:id="cell02" onAction="#handleCellClick" GridPane.rowIndex="0" GridPane.columnIndex="2" prefWidth="80" prefHeight="80"/>
+
+    <Button fx:id="cell10" onAction="#handleCellClick" GridPane.rowIndex="1" GridPane.columnIndex="0" prefWidth="80" prefHeight="80"/>
+    <Button fx:id="cell11" onAction="#handleCellClick" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="80" prefHeight="80"/>
+    <Button fx:id="cell12" onAction="#handleCellClick" GridPane.rowIndex="1" GridPane.columnIndex="2" prefWidth="80" prefHeight="80"/>
+
+    <Button fx:id="cell20" onAction="#handleCellClick" GridPane.rowIndex="2" GridPane.columnIndex="0" prefWidth="80" prefHeight="80"/>
+    <Button fx:id="cell21" onAction="#handleCellClick" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="80" prefHeight="80"/>
+    <Button fx:id="cell22" onAction="#handleCellClick" GridPane.rowIndex="2" GridPane.columnIndex="2" prefWidth="80" prefHeight="80"/>
+  </GridPane>
+
+  <Button fx:id="resetButton" text="Reset Game" onAction="#resetGame"/>
+</VBox>
