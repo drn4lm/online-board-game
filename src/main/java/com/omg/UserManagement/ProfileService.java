@@ -50,4 +50,18 @@ public class ProfileService {
         }
         userDatabase.update(user); //Updated user database
     }
+
+  /**
+   * Deletes the user profile from the system.
+   * Currently a placeholder, since the actual delete functionality
+   * needs to be implemented inside the UserDatabase class.
+   *
+   * @param username The username of the profile to delete.
+   */
+  public void deleteProfile(String username)
+  {
+    // Placeholder: delete method not yet implemented in UserDatabase
+    System.out.println("Delete not implemented yet.");
+  }
+
 }
