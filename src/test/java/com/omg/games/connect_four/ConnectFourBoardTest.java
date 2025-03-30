@@ -6,26 +6,27 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ConnectFourBoardTest
 {
-  ConnectFourBoard connectFourBoard = new ConnectFourBoard();
-  Cell cell = new Cell();
-  Checker redChecker = new Checker(Colour.RED);
-  Checker blackChecker = new Checker(Colour.BLACK);
-  Cell emptyCell = new Cell();
-  Cell redCell = new Cell();
-  Cell blackCell = new Cell();
+  private final ConnectFourBoard connectFourBoard = new ConnectFourBoard();
+  private final Cell cell = new Cell();
+  private final Checker redChecker = new Checker(Colour.RED);
+  private final Checker blackChecker = new Checker(Colour.BLACK);
+  private final Cell emptyCell = new Cell();
+  private final Cell redCell = new Cell();
+  private final Cell blackCell = new Cell();
 
   @Test
   void testCheckValidColumn()
   {
+    int column = 4;
     // Test with column with room
-    assertTrue(connectFourBoard.checkValidColumn(4));
+    assertTrue(connectFourBoard.checkValidColumn(column));
     // Fill column
     for(int i = 0; i < 6; i++) {
       cell.setChecker(redChecker);
-      connectFourBoard.setCell(i, 4, cell);
+      connectFourBoard.setCell(i, column, cell);
     }
     // Test with full column
-    assertFalse(connectFourBoard.checkValidColumn(4));
+    assertFalse(connectFourBoard.checkValidColumn(column));
   }
 
   @Test

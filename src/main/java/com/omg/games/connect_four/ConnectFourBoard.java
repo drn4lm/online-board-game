@@ -9,7 +9,7 @@ class ConnectFourBoard {
    */
   ConnectFourBoard(){
     connectFourBoard = new Cell[6][7];
-    // Initialize cells and place them inside of the board
+    // Initialize cells and place them inside the board
     for(int row = 0; row < 6; row++){
       for(int column = 0; column < 7; column++){
         Cell cell = new Cell();
@@ -39,6 +39,9 @@ class ConnectFourBoard {
   /**
    * Getter for the specified cell in the connectFourBoard array
    *
+   * @param row - the row that the cell being retrieved is from
+   * @param column - the column that the cell being retrieved is from
+   *
    * @return connectFourBoard - the board that connect four is played on
    */
   protected Cell getCell(int row, int column) {
@@ -48,7 +51,9 @@ class ConnectFourBoard {
   /**
    * Setter for the specified cell in the connectFourBoard array
    *
-   * @return connectFourBoard - the board that connect four is played on
+   * @param row - the row that the cell being set is located in
+   * @param column - the column that the cell being set is located in
+   * @param cell - the cell that is being set in connectFourBoard[row][column]
    */
   protected void setCell(int row, int column, Cell cell) {
      getConnectFourBoard()[row][column] = cell;
@@ -76,7 +81,7 @@ class ConnectFourBoard {
     int row = 5; // Initialize row to bottom row of board
     // Find the lowest row that is empty
     while(!getConnectFourBoard()[row][column].emptyCell()) {
-      row++;
+      row--;
     }
     return getCell(row, column);
   }
@@ -106,7 +111,6 @@ class ConnectFourBoard {
    * @return true if there is 4 checkers of the same colour in a row orthogonally or diagonally, false otherwise
    */
   protected boolean CheckWin(Colour playerColour){
-    boolean winningConfiguration = false;
     // Check all possible vertical positions
     for(int row = 0; row<getConnectFourBoard().length-3; row++){
       for(int column = 0; column<getConnectFourBoard()[0].length; column++) {
