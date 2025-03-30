@@ -11,5 +11,12 @@ public class ChessMoveComponent extends AbstractGameComponent
   public ChessMoveComponent(GameFramework gameFramework)
   {
     super(gameFramework);
+
+    setUpdateRateMilliseconds(512);
+  }
+
+  @Override
+  public void update()
+  {
   }
 }
