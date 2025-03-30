@@ -9,8 +9,9 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.text.Font?>
 <?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?>
 
@@ -29,65 +30,120 @@
             </children>
         </AnchorPane>
     </left>
-    <!-- Center Sign Up Form Area -->
+
+    <!-- Center Form Area -->
     <center>
         <AnchorPane>
             <children>
-                <VBox spacing="20" alignment="CENTER" AnchorPane.topAnchor="40"
-                      AnchorPane.bottomAnchor="40" AnchorPane.leftAnchor="40" AnchorPane.rightAnchor="40">
+                <VBox spacing="20" alignment="CENTER"
+                      AnchorPane.topAnchor="40" AnchorPane.bottomAnchor="40"
+                      AnchorPane.leftAnchor="40" AnchorPane.rightAnchor="40">
                     <!-- Page Heading -->
                     <Label text="Create Your Account" style="-fx-text-fill: #333333; -fx-font-size: 22px;"/>
-                    <!-- Sign Up Form -->
+
+                    <!-- Standard Fields -->
                     <GridPane hgap="10" vgap="20">
                         <columnConstraints>
                             <ColumnConstraints percentWidth="15" halignment="RIGHT"/>
                             <ColumnConstraints percentWidth="85"/>
                         </columnConstraints>
                         <children>
-                            <!-- Username Field -->
+                            <!-- Username -->
                             <Label GridPane.rowIndex="0" GridPane.columnIndex="0">
                                 <graphic>
                                     <FontAwesomeIconView glyphName="USER" size="20" fill="#333333"/>
                                 </graphic>
                             </Label>
-                            <TextField fx:id="usernameField" promptText="Username" GridPane.rowIndex="0"
-                                       GridPane.columnIndex="1"
-                                       style="-fx-background-color: transparent; -fx-border-width: 0 0 2 0; -fx-border-color: #333333; -fx-font-size: 14px; -fx-text-fill: #333333;"/>
-                            <!-- Email Field -->
+                            <TextField fx:id="usernameField" promptText="Username" GridPane.rowIndex="0" GridPane.columnIndex="1"
+                                       style="-fx-background-color: transparent; -fx-border-width: 0 0 2 0; -fx-border-color: #333333;"/>
+
+                            <!-- Email -->
                             <Label GridPane.rowIndex="1" GridPane.columnIndex="0">
                                 <graphic>
                                     <FontAwesomeIconView glyphName="ENVELOPE" size="20" fill="#333333"/>
                                 </graphic>
                             </Label>
-                            <TextField fx:id="emailField" promptText="Email" GridPane.rowIndex="1"
-                                       GridPane.columnIndex="1"
-                                       style="-fx-background-color: transparent; -fx-border-width: 0 0 2 0; -fx-border-color: #333333; -fx-font-size: 14px; -fx-text-fill: #333333;"/>
-                            <!-- Password Field -->
+                            <TextField fx:id="emailField" promptText="Email" GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                       style="-fx-background-color: transparent; -fx-border-width: 0 0 2 0; -fx-border-color: #333333;"/>
+
+                            <!-- Password -->
                             <Label GridPane.rowIndex="2" GridPane.columnIndex="0">
                                 <graphic>
                                     <FontAwesomeIconView glyphName="LOCK" size="20" fill="#333333"/>
                                 </graphic>
                             </Label>
-                            <PasswordField fx:id="passwordField" promptText="Password" GridPane.rowIndex="2"
-                                           GridPane.columnIndex="1"
-                                           style="-fx-background-color: transparent; -fx-border-width: 0 0 2 0; -fx-border-color: #333333; -fx-font-size: 14px; -fx-text-fill: #333333;"/>
-                            <!-- Confirm Password Field -->
+                            <PasswordField fx:id="passwordField" promptText="Password" GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                           style="-fx-background-color: transparent; -fx-border-width: 0 0 2 0; -fx-border-color: #333333;"/>
+
+                            <!-- Confirm Password -->
                             <Label GridPane.rowIndex="3" GridPane.columnIndex="0">
                                 <graphic>
                                     <FontAwesomeIconView glyphName="LOCK" size="20" fill="#333333"/>
                                 </graphic>
                             </Label>
-                            <PasswordField fx:id="confirmPasswordField" promptText="Confirm Password" GridPane.rowIndex="3"
-                                           GridPane.columnIndex="1"
-                                           style="-fx-background-color: transparent; -fx-border-width: 0 0 2 0; -fx-border-color: #333333; -fx-font-size: 14px; -fx-text-fill: #333333;"/>
+                            <PasswordField fx:id="confirmPasswordField" promptText="Confirm Password" GridPane.rowIndex="3" GridPane.columnIndex="1"
+                                           style="-fx-background-color: transparent; -fx-border-width: 0 0 2 0; -fx-border-color: #333333;"/>
                         </children>
                     </GridPane>
-                    <!-- Status/Message Label -->
+
+                    <!-- Security Questions Section -->
+                    <Label text="Security Questions (Select and answer at least 3)" style="-fx-text-fill: #333333; -fx-font-size: 16px;"/>
+                    <GridPane hgap="10" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="30"/>
+                            <ColumnConstraints percentWidth="70"/>
+                        </columnConstraints>
+                        <children>
+                            <!-- Row 0: Question 1 -->
+                            <Label text="Question 1:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="securityQuestion1" promptText="Select a question" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                            <!-- Row 1: Answer 1 -->
+                            <Label text="Your Answer:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="securityAnswer1" promptText="Answer" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                            <!-- Row 2: Question 2 -->
+                            <Label text="Question 2:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="securityQuestion2" promptText="Select a question" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                            <!-- Row 3: Answer 2 -->
+                            <Label text="Your Answer:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                            <TextField fx:id="securityAnswer2" promptText="Answer" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                            <!-- Row 4: Question 3 -->
+                            <Label text="Question 3:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="securityQuestion3" promptText="Select a question" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                            <!-- Row 5: Answer 3 -->
+                            <Label text="Your Answer:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                            <TextField fx:id="securityAnswer3" promptText="Answer" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                            <!-- Row 6: Optional Question 4 -->
+                            <Label text="Question 4:" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="securityQuestion4" promptText="Select a question" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                            <!-- Row 7: Answer 4 -->
+                            <Label text="Your Answer:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                            <TextField fx:id="securityAnswer4" promptText="Answer" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+                            <!-- Row 8: Optional Question 5 -->
+                            <Label text="Question 5:" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                            <ComboBox fx:id="securityQuestion5" promptText="Select a question" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+
+                            <!-- Row 9: Answer 5 -->
+                            <Label text="Your Answer:" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+                            <TextField fx:id="securityAnswer5" promptText="Answer" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+                        </children>
+                    </GridPane>
+
+                    <!-- Status Label -->
                     <Label fx:id="statusLabel" text="" style="-fx-text-fill: red; -fx-font-size: 14px;"/>
+
                     <!-- Sign Up Button -->
                     <Button fx:id="signUpButton" text="Sign Up"
-                            style="-fx-background-color: #24252c; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 5; -fx-padding: 10 30;"
+                            style="-fx-background-color: #24252c; -fx-text-fill: white; -fx-font-size: 16px; -fx-background-radius: 5;"
                             prefWidth="200"/>
+
                     <!-- Link to Login Page -->
                     <HBox spacing="5" alignment="CENTER">
                         <Label text="Already have an account?" style="-fx-text-fill: #333333;"/>
