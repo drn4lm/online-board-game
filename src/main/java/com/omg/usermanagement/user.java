@@ -1,6 +1,7 @@
 package com.omg.usermanagement;
 
-public class User {
+public class user
+{
 
   private String username;
   private String passwordHash;
