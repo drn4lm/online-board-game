@@ -5,6 +5,8 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
@@ -147,7 +149,8 @@
                                     </HBox>
                                  </children>
                               </VBox>
-                           </children></HBox>
+                           </children>
+                        </HBox>
                      </children></AnchorPane>
                </content>
             </Tab>
@@ -393,8 +396,19 @@
           </Tab>
         </tabs>
       </TabPane>
+      <TableView prefHeight="200.0" prefWidth="877.0">
+        <columns>
+          <TableColumn minWidth="148.0" prefWidth="-1.0" text="OPPONENT" />
+          <TableColumn minWidth="148.0" prefWidth="-1.0" text="RESULT" />
+            <TableColumn minWidth="148.0" prefWidth="-1.0" text="AVG. MOVES" />
+            <TableColumn minWidth="148.0" prefWidth="-1.0" text="XP" />
+            <TableColumn minWidth="148.0" prefWidth="-1.0" text="DATE" />
+            <TableColumn minWidth="148.0" prefWidth="-1.0" text="GAME" />
+        </columns>
+
+      </TableView>
    </children>
    <padding>
-      <Insets left="24.0" right="24.0" top="88.0" />
+      <Insets bottom="24.0" left="24.0" right="24.0" top="88.0" />
    </padding>
 </VBox>
