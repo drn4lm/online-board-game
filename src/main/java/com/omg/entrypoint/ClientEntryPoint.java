@@ -6,6 +6,7 @@ import com.omg.gui.LoginPageController;
 import com.omg.log.Log;
 import com.omg.network.GameClient;
 import com.omg.serviceprovider.GameClientService;
+import com.omg.serviceprovider.ServiceProvider;
 import com.omg.types.Result;
 
 import javafx.application.Application;
@@ -66,7 +67,7 @@ public class ClientEntryPoint extends Application
     }
 
     // Register game client to be accessible globally.
-    GameClientService.getInstance().setGameClient(gameClient);
+    ServiceProvider.getInstance().getService(GameClientService.class).setGameClient(gameClient);
 
     launch(args);
   }
