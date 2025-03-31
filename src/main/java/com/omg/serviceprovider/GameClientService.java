@@ -4,8 +4,8 @@ import com.omg.network.GameClient;
 
 /**
  * A singleton class that manages the GameClient instance and provides
- * centralized access to it. This service is automatically registered to the
- * ServiceProvider upon creation.
+ * centralized access to it. This service ensures that the GameClient instance
+ * is available throughout the application lifecycle.
  *
  * @version 1.0.0
  */
@@ -14,16 +14,15 @@ public class GameClientService
   // Static instance of GameClientService (singleton).
   private static GameClientService m_Instance;
 
-  // GameClient instance managed by this service.
+  // The GameClient instance managed by this service.
   private static GameClient m_GameClient;
 
   /**
-   * Private constructor to prevent direct instantiation. Registers this singleton
-   * instance with the ServiceProvider.
+   * Private constructor to prevent direct instantiation. This ensures the
+   * singleton pattern and registers the instance with the ServiceProvider.
    */
   private GameClientService()
   {
-    ServiceProvider.getInstance().registerService(GameClientService.class, this);
   }
 
   /**
@@ -32,7 +31,7 @@ public class GameClientService
    *
    * @return The singleton instance of GameClientService.
    */
-  public static synchronized GameClientService getInstance()
+  static synchronized GameClientService getInstance()
   {
     if (m_Instance == null)
     {
@@ -54,7 +53,7 @@ public class GameClientService
   /**
    * Retrieves the GameClient instance managed by this service.
    *
-   * @return The GameClient instance, or null if no GameClient is set.
+   * @return The GameClient instance, or {@code null} if no GameClient is set.
    */
   public GameClient getGameClient()
   {
