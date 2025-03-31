@@ -1,15 +1,28 @@
 package com.omg.profile;
 
+import com.omg.log.Log;
+import com.omg.network.GameClient;
+import com.omg.network.HandlerComponent;
+import com.omg.network.MessageHandler;
+import com.omg.network.TransmitMode;
+import com.omg.serviceprovider.GameClientService;
+import com.omg.serviceprovider.ServiceProvider;
 import com.omg.types.Result;
+import com.omg.usermanagement.UserDatabase;
 
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 /**
  * Service responsible for user account-related operations such as registration,
  * login, logout, and password management.
+ *
+ * @version 1.0.0
  */
+@HandlerComponent()
 public class AccountService
 {
   /**
@@ -20,21 +33,73 @@ public class AccountService
    * @return a successful Result if registration is done, or a failure Result with
    *         a reason message
    */
-  public Result<Void> register(String sUsername, String sPassword)
+  public static Result<Void> register(String sUsername, String sPassword)
   {
-    // if (sUsername == null || sPassword == null || sUsername.isEmpty() || sPassword.isEmpty())
-    // {
-    //   return Result.failure("Username and password cannot be empty.");
-    // }
+    if (sUsername == null || sPassword == null || sUsername.isEmpty() || sPassword.isEmpty())
+    {
+      return Result.failure("Username and password cannot be empty.");
+    }
 
-    // if (userDatabase.userExists(sUsername))
-    // {
-    //   return Result.failure(String.format("A user with the username (%s) already exists in the database.", sUsername));
-    // }
+    GameClient gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
-    // User user = new User(sUsername, sPassword);
-    // return userDatabase.saveUser(user);
+    gameClient.sendMessage(Map.of("username", sUsername, "password", sPassword), Optional.of("[REGISTER]"), TransmitMode.RELIABLE).thenAccept(content -> {
+      // Process the response here.
+      Log.info(content.toString());
+    });
+
     return Result.failure("Not yet implemented.");
+  }
+
+  @MessageHandler("[REGISTER]")
+  private static Result<Void> serverRegister(Map<String, Object> content, Map<String, Object> result)
+  {
+    UserDatabase userDatabase = UserDatabase.getInstance();
+
+    Log.info(content.toString());
+    Log.info(result.toString());
+
+    if (!content.containsKey("username"))
+    {
+      result.put("status", "failed");
+      result.put("message", "No username field provided.");
+
+      return Result.success();
+    }
+
+    if (!content.containsKey("password"))
+    {
+      result.put("status", "failed");
+      result.put("message", "No password field provided.");
+
+      return Result.success();
+    }
+
+    String sUsername = (String) content.get("username");
+    String sPassword = (String) content.get("password");
+
+    if (userDatabase.userExists(sUsername))
+    {
+      result.put("status", "failed");
+      result.put("message", String.format("A user with the username (%s) already exists in the database.", sUsername));
+
+      return Result.success();
+    }
+
+    User user = new User(sUsername, sPassword);
+
+    Result<Void> saveUserResult = userDatabase.saveUser(user);
+    if (saveUserResult.succeeded())
+    {
+      result.put("status", "succeeded");
+
+      // TODO(NetworkingTeam): Send all the data for the player profile.
+    } else
+    {
+      result.put("status", "failed");
+      result.put("message", saveUserResult.getErrorMessage());
+    }
+
+    return Result.success();
   }
 
   /**
@@ -48,7 +113,7 @@ public class AccountService
   {
     // Result<User> result = userDatabase.findByUsername(sUsername);
     // if (result.failed())
-    //   return false;
+    // return false;
 
     // Optional<User> user = result.getValue();
 
@@ -84,12 +149,13 @@ public class AccountService
     // Result<User> result = userDatabase.findByUsername(sUsername);
     // if (result.failed())
     // {
-    //   return Result.failure("User does not exist.");
+    // return Result.failure("User does not exist.");
     // }
 
     // Optional<User> user = result.getValue();
 
-    // // if (!user.isPresent() || !authService.validateUser(user.get(), oldPassword))
+    // // if (!user.isPresent() || !authService.validateUser(user.get(),
+    // oldPassword))
     // // {
     // // return Result.failure("Old password is incorrect.");
     // // }
@@ -113,14 +179,14 @@ public class AccountService
     // Result<User> result = userDatabase.findByUsername(sUsername);
     // if (result.failed())
     // {
-    //   return Result.failure("User not found.");
+    // return Result.failure("User not found.");
     // }
 
     // Optional<User> user = result.getValue();
 
     // if (!user.isPresent())
     // {
-    //   return Result.failure("User not found.");
+    // return Result.failure("User not found.");
     // }
 
     // // user.get().setPassword(authService.hashPassword(newPassword));
