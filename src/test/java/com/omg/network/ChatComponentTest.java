@@ -88,4 +88,10 @@ public class ChatComponentTest {
     assertEquals(expectedMessage, filteredMessage);
   }
 
+  @Test
+  void testFilterMessageWithMultipleBannedWords() {
+    String message = "abbo This is a sentence with addy multiple banned words: 420";
+    String filteredMessage = chatComponent.filterMessage(message);
+    assertEquals("**** This is a sentence with *** multiple banned words: ***", filteredMessage);
+  }
 }
