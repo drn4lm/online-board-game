@@ -2,6 +2,7 @@ package com.omg.gui;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.text.Text;
 
 public class TicTacToeController {
@@ -12,7 +13,11 @@ public class TicTacToeController {
   @FXML private Button cell10, cell11, cell12;
   @FXML private Button cell20, cell21, cell22;
   @FXML private Button resetButton;
-  @FXML private Text statusText;
+  @FXML private Text  statusText;
+  @FXML private Label playerXScore;
+  @FXML private Label playerOScore;
+
+
 
   private Button[][] cells;
 
@@ -33,14 +38,33 @@ public class TicTacToeController {
       if (checkWin()) {
         statusText.setText("Player " + currentPlayer + " Wins!");
         disableBoard();
-      } else if (isBoardFull()) {
+        newGameButton.setVisible(true); // Show new game button
+      }
+      else if (isBoardFull()) {
         statusText.setText("It's a Draw!");
-      } else {
+        newGameButton.setVisible(true); // Show for draw too
+    } else {
         currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
         statusText.setText("Player " + currentPlayer + "'s Turn");
       }
     }
   }
+
+  @FXML private Button newGameButton;
+
+  @FXML
+  private void startNewGame() {
+    for (Button[] row : cells) {
+      for (Button cell : row) {
+        cell.setText("");
+        cell.setDisable(false);
+      }
+    }
+    currentPlayer = 'X';
+    statusText.setText("Player X's Turn");
+    newGameButton.setVisible(false);
+  }
+
 
   @FXML
   private void resetGame() {
@@ -52,7 +76,13 @@ public class TicTacToeController {
     }
     currentPlayer = 'X';
     statusText.setText("Player X's Turn");
+
+    // Reset points
+    scoreX = 0;
+    scoreO = 0;
+    updateScores();
   }
+
 
 
 
@@ -63,6 +93,11 @@ public class TicTacToeController {
       }
     }
   }
+
+
+  private int scoreX = 0;
+  private int scoreO = 0;
+
 
   private boolean isBoardFull() {
     for (Button[] row : cells) {
@@ -75,13 +110,28 @@ public class TicTacToeController {
 
   private boolean checkWin() {
     String p = String.valueOf(currentPlayer);
-    // Rows and Columns
+    boolean won = false;
+
     for (int i = 0; i < 3; i++) {
-      if (cells[i][0].getText().equals(p) && cells[i][1].getText().equals(p) && cells[i][2].getText().equals(p)) return true;
-      if (cells[0][i].getText().equals(p) && cells[1][i].getText().equals(p) && cells[2][i].getText().equals(p)) return true;
+      if (cells[i][0].getText().equals(p) && cells[i][1].getText().equals(p) && cells[i][2].getText().equals(p)) won = true;
+      if (cells[0][i].getText().equals(p) && cells[1][i].getText().equals(p) && cells[2][i].getText().equals(p)) won = true;
     }
-    // Diagonals
-    return (cells[0][0].getText().equals(p) && cells[1][1].getText().equals(p) && cells[2][2].getText().equals(p)) ||
-           (cells[0][2].getText().equals(p) && cells[1][1].getText().equals(p) && cells[2][0].getText().equals(p));
+
+    if (cells[0][0].getText().equals(p) && cells[1][1].getText().equals(p) && cells[2][2].getText().equals(p)) won = true;
+    if (cells[0][2].getText().equals(p) && cells[1][1].getText().equals(p) && cells[2][0].getText().equals(p)) won = true;
+
+    if (won) {
+      if (currentPlayer == 'X') scoreX++;
+      else scoreO++;
+      updateScores();
+    }
+
+    return won;
   }
+
+  private void updateScores() {
+    playerXScore.setText("Player X: " + scoreX);
+    playerOScore.setText("Player O: " + scoreO);
+  }
+
 }

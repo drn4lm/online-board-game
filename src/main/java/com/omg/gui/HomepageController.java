@@ -34,11 +34,15 @@ public class HomepageController
       FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToe.fxml"));
       Parent root = loader.load();
 
+      Scene scene = new Scene(root, 600, 450);
+      scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
+
       Stage stage = new Stage();
       stage.setTitle("Tic Tac Toe");
-      stage.setScene(new Scene(root, 300, 400)); // ⬅️ Explicit width & height
-      stage.setResizable(false); // Optional: prevent user resizing
+      stage.setScene(scene);
+      stage.setResizable(false);
       stage.show();
+
     } catch (IOException e) {
       e.printStackTrace();
       Alert alert = new Alert(AlertType.ERROR);
@@ -48,5 +52,7 @@ public class HomepageController
       alert.showAndWait();
     }
   }
+
+
 
 }
