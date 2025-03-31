@@ -77,6 +77,18 @@
   -fx-font-style: normal;
 }
 
+.semibold-subheading-3 {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 24px;
+  -fx-font-style: normal;
+}
+
+.semibold-title {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 64px;
+  -fx-font-style: normal;
+}
+
 
 .dashboard {
   -fx-background-color: -fx-bg-primary;
@@ -296,9 +308,8 @@
   -fx-spacing: 24px;
   -fx-pref-width: 428px;
   -fx-max-width: Infinity;
-  -fx-pref-height: 288px;
+  -fx-pref-height: 240px;
   -fx-max-height: Infinity;
-  -fx-vgrow: always;
 }
 
 .stats-box-wdl {
