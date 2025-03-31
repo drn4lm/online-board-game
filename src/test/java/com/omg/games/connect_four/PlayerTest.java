@@ -21,7 +21,7 @@ class PlayerTest
     blackCell.setChecker(blackChecker);
 
     // Set up board with room in column
-    Cell[][] board1 = {{emptyCell,emptyCell,emptyCell,redCell,emptyCell,emptyCell,emptyCell},
+    Cell[][] board1 = {{emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell},
                        {emptyCell,emptyCell,emptyCell,redCell,emptyCell,emptyCell,emptyCell},
                        {blackCell,emptyCell,emptyCell,redCell,emptyCell,emptyCell,emptyCell},
                        {blackCell,blackCell,blackCell,redCell,emptyCell,emptyCell,emptyCell},
