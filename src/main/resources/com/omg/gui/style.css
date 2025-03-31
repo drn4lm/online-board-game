@@ -255,6 +255,11 @@
   -fx-background-color: transparent;
 }
 
+.tab-pane {
+  -fx-pref-height: 400px;
+  -fx-max-height: Infinity;
+}
+
 .tab {
   -fx-background-color: transparent;
   -fx-background-radius: 0;
@@ -269,7 +274,6 @@
   -fx-text-fill: -fx-grey-30;
   -fx-font-family: "Segoe UI Semibold";
   -fx-font-size: 14px;
-  -fx-text-alignment: CENTER;
 }
 
 .tab:selected .tab-label, .tab:hover .tab-label {
@@ -282,4 +286,28 @@
   -fx-border-width: 0 0 3 0;
   -fx-border-color: -fx-blue-60;
   -fx-effect: dropshadow(gaussian, -fx-blue-60, 10, 0.1, 0, 16);
+}
+
+.stats-box-games-played {
+  -fx-background-color: -fx-bg-primary;
+  -fx-background-radius: 8px;
+  -fx-padding: 24px;
+  -fx-alignment: center;
+  -fx-spacing: 24px;
+  -fx-pref-width: 428px;
+  -fx-max-width: Infinity;
+  -fx-pref-height: 288px;
+  -fx-max-height: Infinity;
+  -fx-vgrow: always;
+}
+
+.stats-box-wdl {
+  -fx-background-color: -fx-bg-primary;
+  -fx-background-radius: 8px;
+  -fx-padding: 24px;
+  -fx-alignment: center-left;
+  -fx-spacing: 24px;
+  -fx-pref-width: 380px;
+  -fx-max-width: Infinity;
+  -fx-pref-height: 32px;
 }
