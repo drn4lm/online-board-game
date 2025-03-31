@@ -3,6 +3,7 @@ package com.omg.gui;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.text.Text;
 
 public class TicTacToeController {
@@ -12,14 +13,14 @@ public class TicTacToeController {
   @FXML private Button cell00, cell01, cell02;
   @FXML private Button cell10, cell11, cell12;
   @FXML private Button cell20, cell21, cell22;
-  @FXML private Button resetButton;
-  @FXML private Text  statusText;
-  @FXML private Label playerXScore;
-  @FXML private Label playerOScore;
-
-
+  @FXML private Button resetButton, newGameButton;
+  @FXML private Text statusText;
+  @FXML private Label playerXScore, playerOScore;
+  @FXML private TextField playerXNameField, playerONameField;
 
   private Button[][] cells;
+  private int scoreX = 0;
+  private int scoreO = 0;
 
   @FXML
   public void initialize() {
@@ -28,6 +29,7 @@ public class TicTacToeController {
       {cell10, cell11, cell12},
       {cell20, cell21, cell22}
     };
+    updateStatusText();
   }
 
   @FXML
@@ -36,75 +38,58 @@ public class TicTacToeController {
     if (clicked.getText().isEmpty()) {
       clicked.setText(String.valueOf(currentPlayer));
       if (checkWin()) {
-        statusText.setText("Player " + currentPlayer + " Wins!");
+        statusText.setText(getCurrentPlayerName() + " Wins!");
         disableBoard();
-        newGameButton.setVisible(true); // Show new game button
-      }
-      else if (isBoardFull()) {
+        newGameButton.setVisible(true);
+      } else if (isBoardFull()) {
         statusText.setText("It's a Draw!");
-        newGameButton.setVisible(true); // Show for draw too
-    } else {
-        currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
-        statusText.setText("Player " + currentPlayer + "'s Turn");
+        newGameButton.setVisible(true);
+      } else {
+        togglePlayer();
+        updateStatusText();
       }
     }
   }
-
-  @FXML private Button newGameButton;
 
   @FXML
   private void startNewGame() {
-    for (Button[] row : cells) {
+    for (Button[] row : cells)
       for (Button cell : row) {
         cell.setText("");
         cell.setDisable(false);
       }
-    }
+
     currentPlayer = 'X';
-    statusText.setText("Player X's Turn");
+    updateStatusText();
     newGameButton.setVisible(false);
   }
 
-
   @FXML
   private void resetGame() {
-    for (Button[] row : cells) {
-      for (Button cell : row) {
-        cell.setText("");
-        cell.setDisable(false);
-      }
-    }
-    currentPlayer = 'X';
-    statusText.setText("Player X's Turn");
-
-    // Reset points
+    startNewGame();
     scoreX = 0;
     scoreO = 0;
     updateScores();
   }
 
-
-
-
-  private void disableBoard() {
-    for (Button[] row : cells) {
-      for (Button cell : row) {
-        cell.setDisable(true);
-      }
-    }
+  private void updateStatusText() {
+    statusText.setText(getCurrentPlayerName() + "'s Turn");
   }
 
+  private void togglePlayer() {
+    currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+  }
 
-  private int scoreX = 0;
-  private int scoreO = 0;
-
+  private void disableBoard() {
+    for (Button[] row : cells)
+      for (Button cell : row)
+        cell.setDisable(true);
+  }
 
   private boolean isBoardFull() {
-    for (Button[] row : cells) {
-      for (Button cell : row) {
+    for (Button[] row : cells)
+      for (Button cell : row)
         if (cell.getText().isEmpty()) return false;
-      }
-    }
     return true;
   }
 
@@ -130,8 +115,19 @@ public class TicTacToeController {
   }
 
   private void updateScores() {
-    playerXScore.setText("Player X: " + scoreX);
-    playerOScore.setText("Player O: " + scoreO);
+    playerXScore.setText(getPlayerXName() + ": " + scoreX);
+    playerOScore.setText(getPlayerOName() + ": " + scoreO);
   }
 
+  private String getCurrentPlayerName() {
+    return currentPlayer == 'X' ? getPlayerXName() : getPlayerOName();
+  }
+
+  private String getPlayerXName() {
+    return (playerXNameField != null && !playerXNameField.getText().isEmpty()) ? playerXNameField.getText() : "Player X";
+  }
+
+  private String getPlayerOName() {
+    return (playerONameField != null && !playerONameField.getText().isEmpty()) ? playerONameField.getText() : "Player O";
+  }
 }
