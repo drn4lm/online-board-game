@@ -2,10 +2,10 @@ package com.omg.entrypoint;
 
 import java.util.Optional;
 
-import com.omg.gui.HelloWorldController;
 import com.omg.gui.LoginPageController;
 import com.omg.log.Log;
 import com.omg.network.GameClient;
+import com.omg.serviceprovider.GameClientService;
 import com.omg.types.Result;
 
 import javafx.application.Application;
@@ -33,14 +33,6 @@ public class ClientEntryPoint extends Application
       primaryStage.setTitle("Online Multiplayer Board Game");
       primaryStage.setScene(scene);
       primaryStage.show();
-
-      GameClient   gameClient       = new GameClient(s_sServerAddress, s_uiServerPort);
-      Result<Void> connectionResult = gameClient.connect();
-      if (connectionResult.failed())
-      {
-        Log.error("Client connection failed to server: " + s_sServerAddress + " on port: " + s_uiServerPort);
-        return;
-      }
     } catch (Exception e)
     {
       Log.error("An error occurred while starting the application: " + e);
@@ -64,6 +56,17 @@ public class ClientEntryPoint extends Application
       Log.error("Invalid port number. Please specify a valid integer for the port." + e);
       return;
     }
+
+    GameClient   gameClient       = new GameClient(s_sServerAddress, s_uiServerPort);
+    Result<Void> connectionResult = gameClient.connect();
+    if (connectionResult.failed())
+    {
+      Log.error("Client connection failed to server: " + s_sServerAddress + " on port: " + s_uiServerPort);
+      return;
+    }
+
+    // Register game client to be accessible globally.
+    GameClientService.getInstance().setGameClient(gameClient);
 
     launch(args);
   }
