@@ -143,6 +143,24 @@ public class ChatComponentTest
     assertEquals("This is an **** situation **", filteredMessage);
   }
 
+  @Test
+  void testReplaceWord() {
+    Set<String> bannedWords = new HashSet<>();
+    bannedWords.add("test"); // add words to the set to test
+    bannedWords.add("word");
 
+    String message = "This is a test word.";
+    String filteredMessage = ChatComponent.replaceWord(message, bannedWords);
+    assertEquals("This is a **** ****.", filteredMessage);
+  }
+
+  @Test
+  void testReadFile() {
+    // Assuming "test-words.txt" is a real file containing "word1\nword2\nword3"
+    Set<String> words = ChatComponent.readFile("src/main/resources/bad-words.txt");
+    assertTrue(words.contains("Mantel"));
+    assertTrue(words.contains("kick"));
+    assertTrue(words.contains("harm"));
+  }
 
 }
