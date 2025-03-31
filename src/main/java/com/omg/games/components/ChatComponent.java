@@ -100,12 +100,13 @@ public class ChatComponent extends AbstractGameComponent {
    */
   /*public void receiveMessage(String jsonMessage) {
     try {
-        // Parse the JSON message
+        // Parses the JSON message
         JSONObject jsonObject = new JSONObject(jsonMessage);
-
-
         String username = jsonObject.getString("username");
         String messageContent = jsonObject.getString("message");
+        messageContent = filterMessage(messageContent); // Filtering the message for banned  words
+        logMessage(username, messageContent); // Records the message in the chat log
+        Log.info("Received message from " + username + ": " + messageContent); // confirming if message was recieved  
     }catch (JSONException e) {
         Log.error("JSON parse error: " + e.getMessage());
     } catch (Exception e) {
