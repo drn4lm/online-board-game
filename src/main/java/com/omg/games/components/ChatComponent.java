@@ -75,20 +75,22 @@ public class ChatComponent extends AbstractGameComponent {
    * Sends a chat message to the server for broadcasting to all connected clients.
    * 
    * @param messageContent  The content of the chat message.
+   * - sendMessage originally only took messageContent as a String, but now it takes a Map<String, Object> and i just pass in the entire map into the function
+   * Map.of(
+            "action", "chat",
+            "username", "player1",
+            "message", messageContent)
    */
 
   public void sendMessage(String messageContent) {
     getGameFramework().sendMessageWithTypeToServer(
-        Map.of(
-            "action", "chat",
-            "username", "player1",
-            "message", messageContent),
+      Map.of("content", messageContent),
         "[Chat-Message]",
         TransmitMode.RELIABLE).thenAccept(response -> {
           if (response.containsKey("success") && response.get("status").equals("success")) {
-            System.out.println("Message sent successfully: " + response.get("message"));
-          } else {
-            System.out.println("Failed to send message: " + response.get("error"));
+            Log.info("Message sent successfully");
+          } else if (response.isEmpty()){
+            Log.error("Failed to send message");
           }
         });
   }
