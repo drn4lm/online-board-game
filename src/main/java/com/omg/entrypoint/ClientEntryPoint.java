@@ -1,12 +1,12 @@
 package com.omg.entrypoint;
 
-import java.util.Map;
 import java.util.Optional;
 
-import com.omg.gui.HelloWorldController;
+import com.omg.gui.LoginPageController;
 import com.omg.log.Log;
 import com.omg.network.GameClient;
-import com.omg.network.TransmitMode;
+import com.omg.serviceprovider.GameClientService;
+import com.omg.serviceprovider.ServiceProvider;
 import com.omg.types.Result;
 
 import javafx.application.Application;
@@ -17,75 +17,58 @@ import javafx.stage.Stage;
 
 public class ClientEntryPoint extends Application
 {
-  private static final int s_uiInitialWidth  = 1240;
-  private static final int s_uiInitialHeight = 800;
+  private static final int s_uiInitialWidth  = 960;
+  private static final int s_uiInitialHeight = 540;
 
-  private static String s_sAddress = null;
-  private static int    s_uiPort   = 0;
+  private static String s_sServerAddress;
+  private static int    s_uiServerPort;
 
   @Override
-  public void start(Stage primaryStage) throws Exception
+  public void start(Stage primaryStage)
   {
-    Parent root  = FXMLLoader.load(HelloWorldController.class.getResource("Homepage.fxml"));
-    Scene  scene = new Scene(root, ClientEntryPoint.s_uiInitialWidth, ClientEntryPoint.s_uiInitialHeight);
+    try
+    {
+      Parent root  = FXMLLoader.load(LoginPageController.class.getResource("LoginPage.fxml"));
+      Scene  scene = new Scene(root, s_uiInitialWidth, s_uiInitialHeight);
 
-    primaryStage.setTitle("Hello World");
-    primaryStage.setScene(scene);
-    primaryStage.show();
-
-//   // GameClient gameClient = new GameClient(s_sAddress, s_uiPort);
-//
-//   // Result connectionResult = gameClient.connect();
-//   // if (connectionResult.failed())
-//   // {
-//    //  Log.error("Client connection failed.");
-//    //    return;
-//    //   }
-//
-//    // Send an "attack" message.
-//    //    gameClient.sendMessage(Map.of("action", "attack", "player", "player2", "target", "player1"), Optional.empty(), TransmitMode.RELIABLE).thenAccept(response ->
-//    //    {
-////       Log.info("Client Received: " + response);
-//    //    //    });
-//
-//    //    // Send a "move" message and attach a callback.
-//    //    gameClient.sendMessage(Map.of("action", "move", "player", "player1", "position", 5), Optional.empty(), TransmitMode.RELIABLE).thenAccept(response ->
-//    //   {
-//    //     Log.info("Client Received: " + response);
-//    //   });
-//
-//    // Send an "unreliable" message.
-//    gameClient.sendMessage(Map.of("action", "unreliable", "player", "player55", "target", "player22"), Optional.empty(), TransmitMode.UNRELIABLE).thenAccept(response ->
-//    {
-//      Log.info("Unreliable accepts immediately: " + response);
-//    });
-//
-//    try
-//    {
-//      // Keep the client alive briefly for responses.
-//      Thread.sleep(5000);
-//    } catch (InterruptedException e)
-//    {
-//      Log.error("Sleep interrupted: " + e.getMessage());
-//    }
-//    Result disconnectionResult = gameClient.disconnect();
-//    if (disconnectionResult.succeeded())
-//    {
-//      Log.info("Client disconnected successfully.");
-//    } else
-//    {
-//      Log.error("Client disconnection failed.");
-//    }
+      primaryStage.setTitle("Online Multiplayer Board Game");
+      primaryStage.setScene(scene);
+      primaryStage.show();
+    } catch (Exception e)
+    {
+      Log.error("An error occurred while starting the application: " + e);
+    }
   }
 
   public static void clientMain(String[] args)
   {
-    s_sAddress = args[0];
-    s_uiPort   = Integer.parseInt(args[1]);
+    if (args.length < 2)
+    {
+      Log.error("Insufficient arguments. Usage: <serverAddress> <serverPort>");
+      return;
+    }
+
+    s_sServerAddress = Optional.ofNullable(args[0]).orElseThrow(() -> new IllegalArgumentException("Server address is null."));
+    try
+    {
+      s_uiServerPort = Integer.parseInt(args[1]);
+    } catch (NumberFormatException e)
+    {
+      Log.error("Invalid port number. Please specify a valid integer for the port." + e);
+      return;
+    }
+
+    GameClient   gameClient       = new GameClient(s_sServerAddress, s_uiServerPort);
+    Result<Void> connectionResult = gameClient.connect();
+    if (connectionResult.failed())
+    {
+      Log.error("Client connection failed to server: " + s_sServerAddress + " on port: " + s_uiServerPort);
+      return;
+    }
+
+    // Register game client to be accessible globally.
+    ServiceProvider.getInstance().getService(GameClientService.class).setGameClient(gameClient);
 
     launch(args);
   }
 }
-
-
-

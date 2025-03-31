@@ -103,14 +103,14 @@ public final class Result<T>
   /**
    * Asserts that the result is successful, throwing a ResultException otherwise.
    *
-   * @param message The exception message if the assertion fails.
+   * @param sMessage The exception message if the assertion fails.
    * @throws ResultException if the result is a failure.
    */
-  public void assertSuccess(String message) throws ResultException
+  public void assertSuccess(String sMessage) throws ResultException
   {
     if (!succeeded())
     {
-      throw new ResultException(message);
+      throw new ResultException(sMessage);
     }
   }
 
