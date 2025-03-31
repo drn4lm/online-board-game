@@ -1,5 +1,6 @@
 package com.omg.games.connect_four;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -9,15 +10,16 @@ class ConnectFourGame {
   GameStatus gameStatus; // The current status of the game
   Player currentPlayer; // The player whose turn it is currently
 
-  private List<Player> players = null; // A list containing the two players in the game
+  private List<Player> players; // A list containing the two players in the game
   Random random; // Random number generator
 
   public ConnectFourGame(int playerOneID, String playerOneName, int playerTwoID, String playerTwoName, int timeLimitInSeconds) {
     // Initialize random to randomly set player colour and who starts first
     random = new Random();
     // Create game board
-    connectFourBoard.getConnectFourBoard();
+    connectFourBoard = new ConnectFourBoard();
     // Initialize players
+    players = new ArrayList<>();
     // Randomly select player colour
     if(random.nextBoolean()){
       Player player1 = new Player(playerOneID, playerOneName, Colour.BLACK, timeLimitInSeconds);
@@ -114,13 +116,17 @@ class ConnectFourGame {
    * whose turn it now is and start their timer.
    */
   private void switchPlayer(){
+    // Stop player 1 timer and switch to player 2
     if (getPlayers().get(0) == getCurrentPlayer()) {
       getCurrentPlayer().timer.stop();
       setCurrentPlayer(getPlayers().get(1));
       getCurrentPlayer().timer.start(playerTimeUp(getCurrentPlayer()));
     }
+    // Stop player 2 timer and switch to player 1
     else {
+      getCurrentPlayer().timer.stop();
       setCurrentPlayer(getPlayers().getFirst());
+      getCurrentPlayer().timer.start(playerTimeUp(getCurrentPlayer()));
     }
   }
 
@@ -186,10 +192,10 @@ class ConnectFourGame {
    * @return - the result of the game
    */
   public GameStatus startGame(){
+    System.out.println("Entered startGame()");
     // Set game status to be in progress to reflect the game starting
     setGameStatus(GameStatus.IN_PROGRESS);
     getCurrentPlayer().timer.start(playerTimeUp(getCurrentPlayer()));
-
     // Break out of loop if game is no longer in progress
     while(getGameStatus() == GameStatus.IN_PROGRESS){
       // Keep function active as long as game is in progress
