@@ -40,6 +40,9 @@ public class GameServer
   // Map tracking message handlers keyed by message type.
   private final ConcurrentMap<String, List<Object>> m_MessageHandlers = new ConcurrentHashMap<>();
 
+  // Cache instance per handler class.
+  Map<Class<?>, Object> m_HandlerInstanceCache = new HashMap<>();
+
   public GameServer(int uiPort)
   {
     m_uiPort = uiPort;
@@ -299,17 +302,14 @@ public class GameServer
     {
       // Get all classes within the package.
       Set<Class<?>> classes = getClasses(sPackageName);
-      // Cache instance per handler class.
-      Map<Class<?>, Object> instanceCache = new HashMap<>();
 
       for (Class<?> clazz : classes)
       {
-        // If you want to restrict to classes annotated with @HandlerComponent,
-        // uncomment the following lines:
-        //
-        // if (!clazz.isAnnotationPresent(HandlerComponent.class)) {
-        // continue;
-        // }
+        // We restrict this to classes annotated with @HandlerComponent.
+        if (!clazz.isAnnotationPresent(HandlerComponent.class))
+        {
+          continue;
+        }
 
         // Now iterate over every method to find our MessageHandler methods.
         for (Method method : clazz.getDeclaredMethods())
@@ -317,7 +317,7 @@ public class GameServer
           if (method.isAnnotationPresent(MessageHandler.class))
           {
             MessageHandler annotation  = method.getAnnotation(MessageHandler.class);
-            String         messageType = annotation.value();
+            String         sMessageType = annotation.value();
 
             boolean bIsStatic = Modifier.isStatic(method.getModifiers());
             // Object instance = null;
@@ -326,17 +326,17 @@ public class GameServer
             // For non-static methods, instantiate once per class.
             if (!bIsStatic)
             {
-              if (instanceCache.containsKey(clazz))
+              if (m_HandlerInstanceCache.containsKey(clazz))
               {
-                instance.set(instanceCache.get(clazz));
-                // instance = instanceCache.get(clazz);
+                instance.set(m_HandlerInstanceCache.get(clazz));
+                // instance = m_HandlerInstanceCache.get(clazz);
               } else
               {
                 try
                 {
                   // instance = clazz.getDeclaredConstructor().newInstance();
                   instance.set(clazz.getDeclaredConstructor().newInstance());
-                  instanceCache.put(clazz, instance.get());
+                  m_HandlerInstanceCache.put(clazz, instance.get());
                 } catch (Exception e)
                 {
                   Log.error(String.format("Failed to instantiate handler class: %s, %s", clazz.getName(), e));
@@ -346,7 +346,11 @@ public class GameServer
             }
 
             // Make the method accessible if it isn't public.
-            if (!method.canAccess(instance))
+            if (!bIsStatic && !method.canAccess(instance))
+            {
+              method.setAccessible(true);
+            }
+            else
             {
               method.setAccessible(true);
             }
@@ -372,8 +376,8 @@ public class GameServer
             };
 
             // Register this handler.
-            registerHandler(messageType, handler);
-            Log.info("Registered raw annotated handler for message type: " + messageType + " using method: " + method.getName() + " from class " + clazz.getName());
+            registerHandler(sMessageType, handler);
+            Log.info("Registered raw annotated handler for message type: " + sMessageType + " using method: " + method.getName() + " from class " + clazz.getName());
           }
         }
       }
