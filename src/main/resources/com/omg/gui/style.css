@@ -242,3 +242,44 @@
   -fx-border-color: transparent;
   -fx-effect: dropshadow(gaussian, rgba(37, 38, 46, 0.25), 12, 0.25, 0, 4);
 }
+
+.tab-pane > .tab-header-area > .tab-header-background {
+  -fx-background-color: transparent;
+}
+
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+  -fx-border-color: transparent;
+}
+
+.tab-pane > .tab-content-area {
+  -fx-background-color: transparent;
+}
+
+.tab {
+  -fx-background-color: transparent;
+  -fx-background-radius: 0;
+  -fx-border-width: 0 0 3 0;
+  -fx-border-color: transparent;
+  -fx-padding: 4 24;
+  -fx-alignment: CENTER;
+  -fx-cursor: hand;
+}
+
+.tab-label {
+  -fx-text-fill: -fx-grey-30;
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 14px;
+  -fx-text-alignment: CENTER;
+}
+
+.tab:selected .tab-label, .tab:hover .tab-label {
+  -fx-text-fill: white;
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 14px;
+}
+
+.tab:selected {
+  -fx-border-width: 0 0 3 0;
+  -fx-border-color: -fx-blue-60;
+  -fx-effect: dropshadow(gaussian, -fx-blue-60, 10, 0.1, 0, 16);
+}
