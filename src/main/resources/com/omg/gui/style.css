@@ -322,3 +322,48 @@
   -fx-max-width: Infinity;
   -fx-pref-height: 32px;
 }
+
+.table-view {
+  -fx-background-color: -fx-bg-secondary;
+  -fx-background-radius: 8px;
+  -fx-border-radius: 8px;
+  -fx-padding: 8px;
+  -fx-background-insets: 0;
+}
+
+.table-view .column-header {
+  -fx-background-color: -fx-bg-secondary;
+  -fx-border-color: -fx-grey-50;
+  -fx-border-width: 0 0 1 0;
+}
+
+.table-view .column-header .label {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 14px;
+  -fx-font-weight: normal;
+  -fx-text-fill: -fx-grey-30;
+}
+
+.table-row-cell {
+  -fx-background-color: -fx-bg-primary;
+  -fx-border-color: transparent;
+  -fx-text-fill: white;
+}
+
+.table-row-cell:selected {
+  -fx-background-color: -fx-bg-primary;
+  -fx-border-color: transparent;
+  -fx-text-fill: white;
+}
+
+.table-cell {
+  -fx-padding: 8px;
+  -fx-text-fill: white;
+  -fx-border-color: transparent;
+  -fx-background-color: -fx-bg-primary;
+}
+
+.table-view .table-column {
+  -fx-alignment: CENTER;
+}
+
