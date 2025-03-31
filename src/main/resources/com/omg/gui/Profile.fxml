@@ -15,7 +15,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<VBox prefHeight="400.0" prefWidth="600.0" spacing="24.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ProfileController">
+<VBox prefWidth="948.0" spacing="24.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ProfileController">
    <children>
       <HBox alignment="CENTER" prefWidth="900.0" spacing="152.0" styleClass="profile-summary">
          <children>
@@ -69,12 +69,61 @@
            </StackPane>
          </children>
       </HBox>
-      <HBox prefHeight="100.0" prefWidth="200.0" />
-      <TabPane prefHeight="200.0" prefWidth="200.0" style="-fx-padding: 0px 8px 0px 8px" styleClass="profile-summary" tabClosingPolicy="UNAVAILABLE">
+      <TabPane prefWidth="900.0" style="-fx-padding: 0px 8px 0px 8px" styleClass="profile-summary" tabClosingPolicy="UNAVAILABLE">
         <tabs>
             <Tab text="All Games">
                <content>
-                  <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+                  <AnchorPane maxHeight="Infinity" minHeight="0.0" minWidth="0.0" prefWidth="880.0">
+                     <padding>
+                        <Insets left="8.0" right="8.0" />
+                     </padding>
+                     <children>
+                        <HBox layoutX="16.0" spacing="24.0" AnchorPane.bottomAnchor="8.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="8.0" AnchorPane.topAnchor="8.0">
+                           <children>
+                              <VBox prefHeight="200.0" prefWidth="100.0" styleClass="stats-box-games-played">
+                                 <children>
+                                    <ImageView fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+                                      <image>
+                                        <Image url="@assets/icons/game circles.png" />
+                                      </image>
+                                    </ImageView>
+                                    <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0">
+                                       <children>
+                                          <Text strokeType="OUTSIDE" strokeWidth="0.0" text="5" fx:id="games_played_count" />
+                                          <Text layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Games Played" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </VBox>
+                              <VBox layoutX="10.0" layoutY="10.0" prefHeight="200.0" prefWidth="100.0" spacing="24.0">
+                                 <children>
+                                    <HBox prefHeight="100.0" prefWidth="200.0" styleClass="stats-box-wdl">
+                                       <children>
+                                         <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                                           <image>
+                                             <Image url="@assets/icons/trophy.png" />
+                                           </image>
+                                         </ImageView>
+                                       </children>
+                                    </HBox>
+                                    <HBox layoutX="10.0" layoutY="10.0" prefHeight="100.0" prefWidth="200.0" styleClass="stats-box-wdl">
+                                      <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                                        <image>
+                                          <Image url="@assets/icons/balance-scale.png" />
+                                        </image>
+                                      </ImageView>
+                                    </HBox>
+                                    <HBox layoutX="10.0" layoutY="82.0" prefHeight="100.0" prefWidth="200.0" styleClass="stats-box-wdl">
+                                      <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                                        <image>
+                                          <Image url="@assets/icons/broken-protection.png" />
+                                        </image>
+                                      </ImageView>
+                                    </HBox>
+                                 </children>
+                              </VBox>
+                           </children></HBox>
+                     </children></AnchorPane>
                </content>
             </Tab>
             <Tab text="Chess">
@@ -89,7 +138,7 @@
           </Tab>
           <Tab text="Tic Tac Toe">
             <content>
-              <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+              <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="880.0" />
             </content>
           </Tab>
         </tabs>
