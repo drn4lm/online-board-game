@@ -1,11 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
 
-
-<VBox prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ProfileController">
+<VBox prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ProfileController" stylesheets="@style.css">
    <children>
-      <Button mnemonicParsing="false" text="Button" />
+      <StackPane>
+         <children>
+            <HBox styleClass="profile-summary">
+               <children>
+                     <ImageView fitWidth="164" fitHeight="164">
+                       <image>
+                         <Image url="@assets/images/temp profile picture.png" />
+                       </image>
+                     </ImageView>
+                 <StackPane prefHeight="48.0" prefWidth="180.0">
+                   <children>
+                     <Rectangle height="12.0" style="-fx-fill: #212121" styleClass="shadow" translateY="20.0" width="180.0" />
+                     <Button layoutX="28.0" layoutY="10.0" mnemonicParsing="false" prefWidth="180.0" style="-fx-background-color: -fx-grey-100" styleClass="primary_button, primary_button-content" textFill="WHITE">
+                       <graphic>
+                         <HBox alignment="CENTER" spacing="8">
+                           <children>
+                             <ImageView fitHeight="20" fitWidth="20">
+                               <image>
+                                 <Image url="@assets/icons/edit.png" />
+                               </image>
+                             </ImageView>
+                             <Label text="Edit Profile" textFill="WHITE">
+                               <font>
+                                 <Font name="Century Gothic Bold" size="16.0" />
+                               </font>
+                             </Label>
+                           </children>
+                         </HBox>
+                       </graphic>
+                     </Button>
+                   </children>
+                 </StackPane>
+               </children></HBox>
+         </children>
+      </StackPane>
    </children>
+   <padding>
+      <Insets left="24.0" right="24.0" top="88.0" />
+   </padding>
 </VBox>
