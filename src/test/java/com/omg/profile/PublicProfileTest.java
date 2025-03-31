@@ -47,14 +47,18 @@ public class PublicProfileTest
   public void testValidProfileCreation()
   {
     var emptyGameStats = new PublicGameStats(100, 60, 30, 10, 0.6, 25.5, 15);
-    var gameStatsMap   = new HashMap<String, PublicGameStats>();
+
+    // Simulate player stats and ensure all required games have valid stats
+    var gameStatsMap = new HashMap<String, PublicGameStats>();
     gameStatsMap.put("chess", emptyGameStats);
     gameStatsMap.put("tictactoe", emptyGameStats);
     gameStatsMap.put("connectfour", emptyGameStats); // All required games provided
 
-    var friendUsernames = new HashSet<String>();
+    var friendUsernames = new HashSet<String>();                                                      // empty hashset: profile doesnt have any friends
     var joinTime        = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
 
+    // Test: Creating a valid profile with game stats for all games
+    // checks if the profile was created successfully and profile object is not null
     var result = PublicProfile.newProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "none", joinTime);
     assertTrue(result.succeeded(), "Profile should be created successfully");
     assertNotNull(result.getValue(), "Profile should not be null");
@@ -68,7 +72,7 @@ public class PublicProfileTest
     gameStatsMap.put("connectfour", emptyGameStats);
     gameStatsMap.put("tictactoe", emptyGameStats);
 
-    var friendUsernames = new HashSet<String>();
+    var friendUsernames = new HashSet<String>();                                                      // no friends
     var joinTime        = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
 
     var result = PublicProfile.newProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "none", joinTime);
@@ -76,6 +80,9 @@ public class PublicProfileTest
     assertTrue(result.getErrorMessage().equals("Game stats for chess were not given!"));
   }
 
+  // This test is for the findGameStats in the PublicProfile.java file
+  // It ensures that when a valid gameStats is made for a profile that it can
+  // accurately find the right game statistics
   @Test
   public void testFindGameStatsForValidChessGame()
   {
@@ -107,7 +114,7 @@ public class PublicProfileTest
   }
 
   @Test
-  public void testFindGameStatsThrowsGameDoesNotExist()
+  public void testFindGameStatsGameDoesNotExistFailure()
   {
     var gameStats      = new PublicGameStats(23, 30, 4, 3, 0.5, 13.2, 5);
     var emptyGameStats = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);
@@ -129,7 +136,7 @@ public class PublicProfileTest
   }
 
   @Test
-  public void testFindGameStatsThrowsGameStatsNotRecorded()
+  public void testFindGameStatsGameStatsNotRecordedFailure()
   {
     var gameStats    = new PublicGameStats(50, 6, 8, 36, 0.5, 20, 6);
     var gameStatsMap = new HashMap<String, PublicGameStats>();
