@@ -4,9 +4,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * ServiceProvider is a singleton class that provides a centralized registry for
- * managing and accessing service instances. It ensures that services can be
- * stored and retrieved based on their class type.
+ * A singleton class that provides a centralized registry for managing and
+ * accessing service instances. It ensures that services can be stored and
+ * retrieved based on their class type.
  *
  * @version 1.0.0
  */
