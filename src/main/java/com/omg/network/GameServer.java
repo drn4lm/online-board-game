@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.InetSocketAddress;
+import java.net.SocketException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.nio.ByteBuffer;
@@ -92,25 +93,28 @@ public class GameServer
             Log.info("Accepted connection from " + clientChannel.getRemoteAddress());
           } else if (key.isReadable())
           {
-            // Process incoming data.
-            SocketChannel    clientChannel = (SocketChannel) key.channel();
-            ClientAttachment attach        = (ClientAttachment) key.attachment();
-
-            int bytesRead = clientChannel.read(attach.readBuffer);
-            if (bytesRead == -1)
-            {
-              Log.info("Client disconnected.");
-              clientChannel.close();
-              continue;
-            }
-
-            attach.readBuffer.flip();
-            String sReceived = m_Charset.decode(attach.readBuffer).toString();
-            attach.readBuffer.clear();
-            attach.messageAccum.append(sReceived);
-
             try
             {
+              // Process incoming data.
+              SocketChannel    clientChannel = (SocketChannel) key.channel();
+              ClientAttachment attach        = (ClientAttachment) key.attachment();
+
+              int uiBytesRead = clientChannel.read(attach.readBuffer);
+              if (uiBytesRead == -1)
+              {
+                Log.info("Client disconnected.");
+                attach.readBuffer.clear();
+                attach.messageAccum.setLength(0);
+                key.cancel();
+                clientChannel.close();
+                continue;
+              }
+
+              attach.readBuffer.flip();
+              String sReceived = m_Charset.decode(attach.readBuffer).toString();
+              attach.readBuffer.clear();
+              attach.messageAccum.append(sReceived);
+
               // Process complete JSON messages (each terminated with a newline).
               String sStringAccumulation = attach.messageAccum.toString();
               int    uiNewlineIndex;
@@ -138,6 +142,28 @@ public class GameServer
                 sStringAccumulation = sStringAccumulation.substring(uiNewlineIndex + 1);
               }
               attach.messageAccum = new StringBuilder(sStringAccumulation);
+            } catch (SocketException e)
+            {
+              Log.error("Socket error: Connection reset by client. Cleaning up resources.");
+              key.cancel(); // Cancel the key to avoid processing invalid data.
+              try
+              {
+                key.channel().close(); // Close the channel safely.
+              } catch (IOException closeException)
+              {
+                Log.error("Failed to close channel: " + closeException.getMessage());
+              }
+            } catch (IOException e)
+            {
+              Log.error("IO error while processing client: " + e.getMessage());
+              key.cancel();
+              try
+              {
+                key.channel().close();
+              } catch (IOException closeException)
+              {
+                Log.error("Failed to close channel: " + closeException.getMessage());
+              }
             } catch (Exception e)
             {
               Log.error(e.getMessage());
@@ -145,8 +171,9 @@ public class GameServer
           }
         }
       }
-    } catch (IOException e)
+    } catch (Exception e)
     {
+      e.printStackTrace();
       return Result.failure("Server encountered an error: " + e.getMessage());
     }
     // (Normally unreachable if the server runs indefinitely.)
@@ -316,7 +343,7 @@ public class GameServer
         {
           if (method.isAnnotationPresent(MessageHandler.class))
           {
-            MessageHandler annotation  = method.getAnnotation(MessageHandler.class);
+            MessageHandler annotation   = method.getAnnotation(MessageHandler.class);
             String         sMessageType = annotation.value();
 
             boolean bIsStatic = Modifier.isStatic(method.getModifiers());
@@ -349,8 +376,7 @@ public class GameServer
             if (!bIsStatic && !method.canAccess(instance))
             {
               method.setAccessible(true);
-            }
-            else
+            } else
             {
               method.setAccessible(true);
             }
