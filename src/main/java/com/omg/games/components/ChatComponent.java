@@ -5,9 +5,9 @@ import com.omg.gameframework.GameFramework;
 import com.omg.log.Log;
 import com.omg.network.TransmitMode;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.io.BufferedReader;
@@ -15,6 +15,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.time.LocalDateTime;
 
 /**
  * The ChatComponent class is responsible for managing the chat system in the
@@ -68,7 +69,7 @@ public class ChatComponent extends AbstractGameComponent {
   /**
    * Sends a chat message to the server for broadcasting to all connected clients.
    * 
-   * @param sMessage  The content of the chat message.
+   * @param messageContent  The content of the chat message.
    */
 
   public void sendMessage(String messageContent) {
@@ -98,18 +99,19 @@ public class ChatComponent extends AbstractGameComponent {
 
   /**
    * Filters chat messages to prevent inappropriate content from being sent as chat messages
-   * @param messageContent
+   * @param message
    * @return a String that is the filtered message, or the regular message if it didnt have any bad words
    */
-  public String filterMessage(String messageContent) {
+  public String filterMessage(ChatMessage message) {
     Set<String> bannedWords = new HashSet<>();
     readFile("src/main/resources/bad-words.txt", bannedWords);
     for (String word : bannedWords) {
-      if (messageContent.toLowerCase().contains(word)) { //if the message has a bad word, filter it out
-        return replaceWord(messageContent, bannedWords);
+      if (message.getMessage().toLowerCase().contains(word)) { //if the message has a bad word, filter it out
+        message.setM_sFlag(ChatFlag.INAPPROPRIATE);
+        return replaceWord(message.getMessage(), bannedWords);
       }
     }
-    return messageContent; //otherwise return the message
+    return message.getMessage(); //otherwise return the message
   }
 
   public void readFile(String filePath, Set<String> bannedWords) {
@@ -144,9 +146,18 @@ public class ChatComponent extends AbstractGameComponent {
 
 }
 
+/**
+ * Enum that holds three different flags to be assigned to messages
+ */
+enum ChatFlag {
+  NONE,
+  SPAM,
+  INAPPROPRIATE
+}
 
 /**
- * Represents a chat message with the sender's username and message content.
+ * Represents a chat message with the sender's username, message content, timestamp, and optional
+ * content flags.
  *
  * @version 1.0.0
  */
@@ -154,6 +165,8 @@ class ChatMessage
 {
   private String m_sUsername;
   private String m_sMessage;
+  private LocalDateTime m_sTimestamp;
+  private ChatFlag m_sFlag;
 
   /**
    * Constructor to initialize a ChatMessage.
@@ -165,6 +178,8 @@ class ChatMessage
   {
     m_sUsername = sUsername;
     m_sMessage  = sMessage;
+    m_sTimestamp = LocalDateTime.now();
+    m_sFlag = ChatFlag.NONE;
   }
 
   /**
@@ -186,6 +201,27 @@ class ChatMessage
   {
     return m_sMessage;
   }
+
+  /**
+   * Gets the timestamp of the chat message.
+   *
+   * @return The timestamp.
+   */
+  public LocalDateTime getM_sTimestamp() { return m_sTimestamp; }
+
+  /**
+   * Modifies message flags to indicate bad behaviour.
+   *
+   * @param flag the flag assigned to the message
+   */
+  public void setM_sFlag(ChatFlag flag) { m_sFlag = flag; }
+
+  /**
+   * Gets any flag applied to a message
+   *
+   * @return flag
+   */
+  public ChatFlag getM_sFlag() { return m_sFlag; }
 
   @Override
   public String toString()
