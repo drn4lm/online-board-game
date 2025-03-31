@@ -10,9 +10,22 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
+<?import javafx.scene.control.TextField?>
 <HBox fx:id="root" alignment="CENTER" prefHeight="500" prefWidth="800" spacing="60" styleClass="dashboard" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/21" fx:controller="com.omg.gui.TicTacToeController">
 
+
   <!-- Game Area -->
+  <HBox spacing="10" alignment="CENTER">
+    <VBox spacing="5" alignment="CENTER_LEFT">
+      <Label text="Player X Name:" textFill="WHITE"/>
+      <TextField fx:id="playerXNameField" promptText="Player X" />
+    </VBox>
+    <VBox spacing="5" alignment="CENTER_LEFT">
+      <Label text="Player O Name:" textFill="WHITE"/>
+      <TextField fx:id="playerONameField" promptText="Player O" />
+    </VBox>
+  </HBox>
+
   <VBox alignment="CENTER_LEFT" spacing="15">
     <Text fx:id="statusText" styleClass="semibold-body-xlarge" text="Player X's Turn" />
 
