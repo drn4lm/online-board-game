@@ -1,7 +1,6 @@
 package com.omg.profile;
 
 import com.omg.types.Result;
-import com.omg.usermanagement.UserDatabase;
 
 import java.util.HashSet;
 import java.util.Optional;
@@ -13,11 +12,6 @@ import java.util.Set;
  */
 public class AccountService
 {
-  private final UserDatabase userDatabase = UserDatabase.getInstance();
-  // private final AuthenticationService authService = new
-  // AuthenticationService();
-  private final Set<String> loggedInUsers = new HashSet<>();
-
   /**
    * Registers a new user with the given username and password.
    *
@@ -28,18 +22,19 @@ public class AccountService
    */
   public Result<Void> register(String sUsername, String sPassword)
   {
-    if (sUsername == null || sPassword == null || sUsername.isEmpty() || sPassword.isEmpty())
-    {
-      return Result.failure("Username and password cannot be empty.");
-    }
+    // if (sUsername == null || sPassword == null || sUsername.isEmpty() || sPassword.isEmpty())
+    // {
+    //   return Result.failure("Username and password cannot be empty.");
+    // }
 
-    if (userDatabase.userExists(sUsername))
-    {
-      return Result.failure(String.format("A user with the username (%s) already exists in the database.", sUsername));
-    }
+    // if (userDatabase.userExists(sUsername))
+    // {
+    //   return Result.failure(String.format("A user with the username (%s) already exists in the database.", sUsername));
+    // }
 
-    User user = new User(sUsername, sPassword);
-    return userDatabase.saveUser(user);
+    // User user = new User(sUsername, sPassword);
+    // return userDatabase.saveUser(user);
+    return Result.failure("Not yet implemented.");
   }
 
   /**
@@ -51,16 +46,16 @@ public class AccountService
    */
   public boolean login(String sUsername, String sPassword)
   {
-    Result<User> result = userDatabase.findByUsername(sUsername);
-    if (result.failed())
-      return false;
+    // Result<User> result = userDatabase.findByUsername(sUsername);
+    // if (result.failed())
+    //   return false;
 
-    Optional<User> user = result.getValue();
+    // Optional<User> user = result.getValue();
 
-    // if (user.isPresent() && authService.validateUser(user.get(), sPassword)) {
-    // loggedInUsers.add(sUsername);
-    // return true;
-    // }
+    // // if (user.isPresent() && authService.validateUser(user.get(), sPassword)) {
+    // // loggedInUsers.add(sUsername);
+    // // return true;
+    // // }
 
     return false;
   }
@@ -72,7 +67,7 @@ public class AccountService
    */
   public void logout(String sUsername)
   {
-    loggedInUsers.remove(sUsername);
+    // loggedInUsers.remove(sUsername);
   }
 
   /**
@@ -86,21 +81,23 @@ public class AccountService
    */
   public Result<Void> changePassword(String sUsername, String oldPassword, String newPassword)
   {
-    Result<User> result = userDatabase.findByUsername(sUsername);
-    if (result.failed())
-    {
-      return Result.failure("User does not exist.");
-    }
-
-    Optional<User> user = result.getValue();
-
-    // if (!user.isPresent() || !authService.validateUser(user.get(), oldPassword))
+    // Result<User> result = userDatabase.findByUsername(sUsername);
+    // if (result.failed())
     // {
-    // return Result.failure("Old password is incorrect.");
+    //   return Result.failure("User does not exist.");
     // }
 
-    // user.get().setPassword(authService.hashPassword(newPassword));
-    return userDatabase.updatePasswordHash(user.get());
+    // Optional<User> user = result.getValue();
+
+    // // if (!user.isPresent() || !authService.validateUser(user.get(), oldPassword))
+    // // {
+    // // return Result.failure("Old password is incorrect.");
+    // // }
+
+    // // user.get().setPassword(authService.hashPassword(newPassword));
+    // return userDatabase.updatePasswordHash(user.get());
+
+    return Result.failure("Not yet implemented.");
   }
 
   /**
@@ -113,20 +110,21 @@ public class AccountService
    */
   public Result<Void> resetPassword(String sUsername, String newPassword)
   {
-    Result<User> result = userDatabase.findByUsername(sUsername);
-    if (result.failed())
-    {
-      return Result.failure("User not found.");
-    }
+    // Result<User> result = userDatabase.findByUsername(sUsername);
+    // if (result.failed())
+    // {
+    //   return Result.failure("User not found.");
+    // }
 
-    Optional<User> user = result.getValue();
+    // Optional<User> user = result.getValue();
 
-    if (!user.isPresent())
-    {
-      return Result.failure("User not found.");
-    }
+    // if (!user.isPresent())
+    // {
+    //   return Result.failure("User not found.");
+    // }
 
-    // user.get().setPassword(authService.hashPassword(newPassword));
-    return userDatabase.updatePasswordHash(user.get());
+    // // user.get().setPassword(authService.hashPassword(newPassword));
+    // return userDatabase.updatePasswordHash(user.get());
+    return Result.failure("Not yet implemented.");
   }
 }
