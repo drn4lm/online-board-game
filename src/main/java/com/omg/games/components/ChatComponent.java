@@ -29,6 +29,8 @@ public class ChatComponent extends AbstractGameComponent
     super(gameFramework);
 
     m_MessageLog = new ArrayList<>();
+
+    setUpdateRateMilliseconds(512);
   }
 
   /**
@@ -50,6 +52,19 @@ public class ChatComponent extends AbstractGameComponent
   public List<ChatMessage> getMessageLog()
   {
     return new ArrayList<>(m_MessageLog); // Return a (shallow?) copy for data integrity.
+  }
+
+  /*
+   * Clears the chat log.
+   */
+  public void clearMessageLog()
+  {
+    m_MessageLog.clear();
+  }
+
+  @Override
+  public void update()
+  {
   }
 }
 

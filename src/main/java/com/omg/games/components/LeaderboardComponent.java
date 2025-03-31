@@ -11,5 +11,12 @@ public class LeaderboardComponent extends AbstractGameComponent
   public LeaderboardComponent(GameFramework gameFramework)
   {
     super(gameFramework);
+
+    setUpdateRateMilliseconds(512);
+  }
+
+  @Override
+  public void update()
+  {
   }
 }
