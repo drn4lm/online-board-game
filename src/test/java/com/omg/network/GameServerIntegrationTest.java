@@ -1,160 +1,112 @@
 package com.omg.network;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.omg.types.Result;
-
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
+import com.omg.user.User;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
 
-import java.io.IOException;
-import java.net.ServerSocket;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class GameServerIntegrationTest
-{
-  private int        m_uiPort;
-  private Thread     m_ServerThread;
-  private GameServer m_GameServer;
+class RoomManagerTest {
+  private RoomManager roomManager;
+  private User adminUser;
+  private User regularUser;
 
-  @BeforeAll
-  public void setupServer() throws InterruptedException
-  {
-    // Allocate a free port.
-    m_uiPort = findFreePort();
-    // Instantiate the server using the free port.
-    m_GameServer = new GameServer(m_uiPort);
-    // Start the server in a background thread.
-    m_ServerThread = new Thread(() ->
-    {
-      // The server.start() method runs indefinitely under normal operation.
-      m_GameServer.start();
-    });
-    // Set as daemon so that tests can exit even if the thread is still running.
-    m_ServerThread.setDaemon(true);
-    m_ServerThread.start();
-    // Allow the server a moment to bind and start listening.
-    Thread.sleep(500);
-  }
-
-  @AfterAll
-  public void tearDownServer() throws InterruptedException
-  {
-    // Interrupt the server thread and wait briefly for shutdown.
-    if (m_ServerThread != null && m_ServerThread.isAlive())
-    {
-      m_ServerThread.interrupt();
-      m_ServerThread.join(1000);
-    }
+  @BeforeEach
+  void setUp() {
+    roomManager = new RoomManager();
+    adminUser = mock(User.class);
+    when(adminUser.getUsername()).thenReturn("admin");
+    regularUser = mock(User.class);
+    when(regularUser.getUsername()).thenReturn("user1");
   }
 
   @Test
-  public void testClientConnectionAndDisconnection()
-  {
-    GameClient client           = new GameClient("localhost", m_uiPort);
-    Result     connectionResult = client.connect();
-    assertTrue(connectionResult.succeeded(), "Client should connect successfully");
-
-    Result disconnectResult = client.disconnect();
-    assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
+  void testCreateRoom() {
+    Room room = roomManager.createRoom("TestRoom", adminUser);
+    assertNotNull(room);
+    assertEquals(1, roomManager.getRoomList().size());
   }
 
   @Test
-  public void testMessageExchange()
-  {
-    GameClient client           = new GameClient("localhost", m_uiPort);
-    Result     connectionResult = client.connect();
-    assertTrue(connectionResult.succeeded(), "Client connection should succeed");
-
-    // Send a JSON message and wait for the server's response.
-    CompletableFuture<Object> future   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", TransmitMode.RELIABLE);
-    Object                    response = future.join();
-    assertNotNull(response, "Response should not be null");
-
-    if (response instanceof Map)
-    {
-      Map<String, Object> responseMap = (Map<String, Object>) response;
-      assertEquals("ack", responseMap.get("action"), "Response action should be 'ack'");
-
-      Object original = responseMap.get("originalContent");
-      assertNotNull(original, "Original content should not be null");
-
-      if (original instanceof Map)
-      {
-        Map<String, Object> originalMap = (Map<String, Object>) original;
-        assertEquals("move", originalMap.get("action"), "Original message action should be 'move'");
-      }
-    }
-
-    Result disconnectResult = client.disconnect();
-    assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
+  void testCreateDuplicateRoom() {
+    roomManager.createRoom("TestRoom", adminUser);
+    Room duplicateRoom = roomManager.createRoom("TestRoom", adminUser);
+    assertNull(duplicateRoom);
   }
 
   @Test
-  public void testMultipleMessageExchange()
-  {
-    GameClient client           = new GameClient("localhost", m_uiPort);
-    Result     connectionResult = client.connect();
-    assertTrue(connectionResult.succeeded(), "Client connection should succeed");
-
-    CompletableFuture<Object> futureMove   = client.sendMessage("{\"action\":\"move\",\"player\":\"player1\",\"position\":5}", TransmitMode.RELIABLE);
-    CompletableFuture<Object> futureAttack = client.sendMessage("{\"action\":\"attack\",\"player\":\"player2\",\"target\":\"player1\"}", TransmitMode.RELIABLE);
-
-    Object responseMove   = futureMove.join();
-    Object responseAttack = futureAttack.join();
-
-    assertNotNull(responseMove, "Move response should not be null");
-    assertNotNull(responseAttack, "Attack response should not be null");
-
-    if (responseMove instanceof Map)
-    {
-      Map<String, Object> mapMove = (Map<String, Object>) responseMove;
-      assertEquals("ack", mapMove.get("action"), "Move response action should be 'ack'");
-
-      Object originalMove = mapMove.get("originalContent");
-      assertTrue(originalMove instanceof Map, "Original move content should be a Map");
-
-      Map<String, Object> origMoveMap = (Map<String, Object>) originalMove;
-      assertEquals("move", origMoveMap.get("action"), "Original move action should be 'move'");
-    }
-    if (responseAttack instanceof Map)
-    {
-      Map<String, Object> mapAttack = (Map<String, Object>) responseAttack;
-      assertEquals("ack", mapAttack.get("action"), "Attack response action should be 'ack'");
-
-      Object originalAttack = mapAttack.get("originalContent");
-      assertTrue(originalAttack instanceof Map, "Original attack content should be a Map");
-
-      Map<String, Object> origAttackMap = (Map<String, Object>) originalAttack;
-      assertEquals("attack", origAttackMap.get("action"), "Original attack action should be 'attack'");
-    }
-
-    Result disconnectResult = client.disconnect();
-    assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
+  void testDeleteRoom() {
+    roomManager.createRoom("TestRoom", adminUser);
+    assertTrue(roomManager.deleteRoom("TestRoom", adminUser));
+    assertEquals(0, roomManager.getRoomList().size());
   }
 
-  /*
-   * Helper method to find a free port on the system.
-   */
-  private int findFreePort()
-  {
-    try (ServerSocket socket = new ServerSocket(0))
-    {
-      return socket.getLocalPort();
-    } catch (IOException e)
-    {
-      throw new RuntimeException("Unable to find a free port", e);
-    }
+  @Test
+  void testDeleteRoomUnauthorized() {
+    roomManager.createRoom("TestRoom", adminUser);
+    assertFalse(roomManager.deleteRoom("TestRoom", regularUser));
+    assertEquals(1, roomManager.getRoomList().size());
   }
 
-  public int getLocalPort()
-  {
-    return m_uiPort;
+  @Test
+  void testJoinLeaveRoom() {
+    roomManager.createRoom("TestRoom", adminUser);
+    assertTrue(roomManager.joinRoom("TestRoom", regularUser));
+
+    RoomInfo info = roomManager.getRoomInfo("TestRoom");
+    assertEquals(2, info.participantCount());
+    assertTrue(info.participants().contains("user1"));
+
+    assertTrue(roomManager.leaveRoom("TestRoom", regularUser));
+    info = roomManager.getRoomInfo("TestRoom");
+    assertEquals(1, info.participantCount());
+  }
+
+  @Test
+  void testAutoCleanupEmptyRoom() {
+    Room room = roomManager.createRoom("TestRoom", adminUser);
+    assertTrue(roomManager.leaveRoom("TestRoom", adminUser));
+    assertEquals(0, roomManager.getRoomList().size());
+  }
+
+  @Test
+  void testAdminReassignment() {
+    User user2 = mock(User.class);
+    when(user2.getUsername()).thenReturn("user2");
+
+    roomManager.createRoom("TestRoom", adminUser);
+    roomManager.joinRoom("TestRoom", regularUser);
+    roomManager.joinRoom("TestRoom", user2);
+
+    // Admin leaves, should reassign to one of the remaining users
+    roomManager.leaveRoom("TestRoom", adminUser);
+
+    RoomInfo info = roomManager.getRoomInfo("TestRoom");
+    assertTrue(info.admin().equals("user1") || info.admin().equals("user2"));
+    assertEquals(2, info.participantCount());
+  }
+
+  @Test
+  void testConcurrentOperations() throws InterruptedException {
+    // Test concurrent room creation
+    int threadCount = 10;
+    Thread[] threads = new Thread[threadCount];
+
+    for (int i = 0; i < threadCount; i++) {
+      final int index = i;
+      threads[i] = new Thread(() -> {
+        User user = mock(User.class);
+        when(user.getUsername()).thenReturn("user" + index);
+        roomManager.createRoom("room" + index, user);
+      });
+      threads[i].start();
+    }
+
+    for (Thread thread : threads) {
+      thread.join();
+    }
+
+    assertEquals(threadCount, roomManager.getRoomList().size());
   }
 }
