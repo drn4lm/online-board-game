@@ -10,44 +10,62 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
 
-<VBox prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ProfileController" stylesheets="@style.css">
+<VBox prefHeight="400.0" prefWidth="600.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ProfileController">
    <children>
-      <StackPane>
+      <HBox alignment="CENTER" prefWidth="900.0" spacing="152.0" styleClass="profile-summary">
          <children>
-            <HBox styleClass="profile-summary">
+            <HBox prefHeight="164.0" spacing="32.0">
                <children>
-                     <ImageView fitWidth="164" fitHeight="164">
+                     <ImageView fx:id="profile_picture" fitHeight="164" fitWidth="164" translateY="-72.0">
                        <image>
                          <Image url="@assets/images/temp profile picture.png" />
                        </image>
                      </ImageView>
-                 <StackPane prefHeight="48.0" prefWidth="180.0">
-                   <children>
-                     <Rectangle height="12.0" style="-fx-fill: #212121" styleClass="shadow" translateY="20.0" width="180.0" />
-                     <Button layoutX="28.0" layoutY="10.0" mnemonicParsing="false" prefWidth="180.0" style="-fx-background-color: -fx-grey-100" styleClass="primary_button, primary_button-content" textFill="WHITE">
-                       <graphic>
-                         <HBox alignment="CENTER" spacing="8">
+                  <VBox prefHeight="100.0" prefWidth="100.0" spacing="8.0">
+                     <children>
+                        <Text fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="username" />
+                        <VBox prefHeight="100.0" prefWidth="100.0" spacing="4.0">
                            <children>
-                             <ImageView fitHeight="20" fitWidth="20">
-                               <image>
-                                 <Image url="@assets/icons/edit.png" />
-                               </image>
-                             </ImageView>
-                             <Label text="Edit Profile" textFill="WHITE">
-                               <font>
-                                 <Font name="Century Gothic Bold" size="16.0" />
-                               </font>
-                             </Label>
+                              <Text fx:id="player_level" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: -fx-grey-20" styleClass="semibold-body-xsmall" text="Level 1: Noob" />
+                              <ImageView fitHeight="6.0" fitWidth="320.0" pickOnBounds="true" preserveRatio="true" fx:id="xp_bar">
+                                <image>
+                                  <Image url="@assets/images/xp bar v1.png" />
+                                </image>
+                              </ImageView>
+                              <Text layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: -fx-grey-30" styleClass="semibold-body-tiny" text="300/1200 XP" fx:id="xp_count" />
                            </children>
-                         </HBox>
-                       </graphic>
-                     </Button>
-                   </children>
-                 </StackPane>
-               </children></HBox>
+                        </VBox>
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+           <StackPane maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="42.0" prefWidth="180.0" translateY="-16.0">
+             <children>
+               <Rectangle height="12.0" style="-fx-fill: #212121" styleClass="shadow" translateY="20.0" width="180.0" />
+               <Button layoutX="28.0" layoutY="10.0" mnemonicParsing="false" prefWidth="180.0" style="-fx-background-color: -fx-grey-100" styleClass="primary_button, primary_button-content" textFill="WHITE">
+                 <graphic>
+                   <HBox alignment="CENTER" spacing="8">
+                     <children>
+                       <ImageView fitHeight="20" fitWidth="20">
+                         <image>
+                           <Image url="@assets/icons/edit.png" />
+                         </image>
+                       </ImageView>
+                       <Label text="Edit Profile" textFill="WHITE">
+                         <font>
+                           <Font name="Century Gothic Bold" size="16.0" />
+                         </font>
+                       </Label>
+                     </children>
+                   </HBox>
+                 </graphic>
+               </Button>
+             </children>
+           </StackPane>
          </children>
-      </StackPane>
+      </HBox>
    </children>
    <padding>
       <Insets left="24.0" right="24.0" top="88.0" />

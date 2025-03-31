@@ -191,7 +191,7 @@
                <children>
                   <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@assets/images/placeholder.png" />
+                        <Image url="@assets/images/temp profile picture.png" />
                      </image></ImageView>
                   <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
                   <SVGPath content="M3.57733 6.91082C3.90277 6.58539 4.4304 6.58539 4.75584 6.91082L9.99992 12.1549L15.244 6.91082C15.5694 6.58539 16.0971 6.58539 16.4225 6.91082C16.7479 7.23626 16.7479 7.7639 16.4225 8.08934L10.5892 13.9227C10.2638 14.2481 9.73609 14.2481 9.41067 13.9227L3.57733 8.08934C3.25189 7.7639 3.25189 7.23626 3.57733 6.91082Z" fill="WHITE" />
