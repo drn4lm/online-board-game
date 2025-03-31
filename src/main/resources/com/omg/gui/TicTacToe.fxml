@@ -1,26 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
-<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.omg.gui.TicTacToeController" spacing="20" alignment="CENTER" prefWidth="300" prefHeight="400">
-  <Text fx:id="statusText" text="Player X's Turn" style="-fx-font-size: 18px;" />
+<HBox fx:id="root" alignment="CENTER" prefHeight="500" prefWidth="800" spacing="60" styleClass="dashboard" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/21" fx:controller="com.omg.gui.TicTacToeController">
 
-  <GridPane fx:id="board" hgap="10" vgap="10" alignment="CENTER">
-    <Button fx:id="cell00" onAction="#handleCellClick" GridPane.rowIndex="0" GridPane.columnIndex="0" prefWidth="80" prefHeight="80"/>
-    <Button fx:id="cell01" onAction="#handleCellClick" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="80" prefHeight="80"/>
-    <Button fx:id="cell02" onAction="#handleCellClick" GridPane.rowIndex="0" GridPane.columnIndex="2" prefWidth="80" prefHeight="80"/>
+  <!-- Game Area -->
+  <VBox alignment="CENTER_LEFT" spacing="15">
+    <Text fx:id="statusText" styleClass="semibold-body-xlarge" text="Player X's Turn" />
 
-    <Button fx:id="cell10" onAction="#handleCellClick" GridPane.rowIndex="1" GridPane.columnIndex="0" prefWidth="80" prefHeight="80"/>
-    <Button fx:id="cell11" onAction="#handleCellClick" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="80" prefHeight="80"/>
-    <Button fx:id="cell12" onAction="#handleCellClick" GridPane.rowIndex="1" GridPane.columnIndex="2" prefWidth="80" prefHeight="80"/>
+    <GridPane fx:id="board" alignment="CENTER" hgap="10" vgap="10">
+      <Button fx:id="cell00" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+      <Button fx:id="cell01" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+      <Button fx:id="cell02" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+      <Button fx:id="cell10" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+      <Button fx:id="cell11" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+      <Button fx:id="cell12" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+      <Button fx:id="cell20" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+      <Button fx:id="cell21" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+      <Button fx:id="cell22" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+         <columnConstraints>
+            <ColumnConstraints />
+            <ColumnConstraints />
+            <ColumnConstraints />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+         </rowConstraints>
+    </GridPane>
 
-    <Button fx:id="cell20" onAction="#handleCellClick" GridPane.rowIndex="2" GridPane.columnIndex="0" prefWidth="80" prefHeight="80"/>
-    <Button fx:id="cell21" onAction="#handleCellClick" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="80" prefHeight="80"/>
-    <Button fx:id="cell22" onAction="#handleCellClick" GridPane.rowIndex="2" GridPane.columnIndex="2" prefWidth="80" prefHeight="80"/>
-  </GridPane>
-
-  <Button fx:id="resetButton" text="Reset Game" onAction="#resetGame"/>
-</VBox>
+    <HBox alignment="CENTER" spacing="10">
+      <Button fx:id="newGameButton" onAction="#startNewGame" styleClass="primary_button-content" text="New Game" visible="false" />
+      <Button fx:id="resetButton" onAction="#resetGame" styleClass="primary_button-content" text="Reset Game" />
+    </HBox>
+  </VBox>
+   <AnchorPane>
+      <children>
+         <AnchorPane />
+       <Label fx:id="playerOScore" layoutY="161.0" styleClass="score-box" text="Player O: 0" />
+       <Label fx:id="playerXScore" layoutX="1.0" layoutY="202.0" styleClass="score-box" text="Player X: 0" />
+       <Label layoutX="-2.0" layoutY="119.0" styleClass="semibold-body-medium" text="📊 Leaderboard" textFill="white" />
+      </children>
+   </AnchorPane>
+</HBox>
