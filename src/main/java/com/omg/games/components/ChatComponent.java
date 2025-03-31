@@ -6,6 +6,7 @@ import com.omg.log.Log;
 import com.omg.network.TransmitMode;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -112,6 +113,92 @@ public class ChatComponent extends AbstractGameComponent {
       }
     }
     return message.getMessage(); //otherwise return the message
+  }
+
+  /**
+   * Tests message and character frequency to prevent spam from being sent as chat messages
+   *
+   * @param chatMessage
+   * @return a String that is the filtered message, or the regular message if it wasn't spam
+   */
+  public String detectSpam(ChatMessage chatMessage) {
+    ChatMessage prevMessage = getMessageLog().getLast(); //Finds last chat message sent
+
+    chatMessage.setM_sFlag(checkFrequency(chatMessage.getM_sTimestamp(), prevMessage.getM_sTimestamp()));
+    if (chatMessage.getM_sFlag() == ChatFlag.SPAM){ //Timeout user if spam is detected
+      // timeout/mute
+      return chatMessage.getMessage();
+    }
+
+    String newMsg = checkCharRepetitions(chatMessage); //update message to potential filtered message
+
+    newMsg = checkSubStrRepetitions(chatMessage); //update message to potential filtered message
+
+    return newMsg;
+  }
+
+  /**
+   * Checks if a user is sending consecutive messages less than 4 seconds apart, which constitutes spam
+   *
+   * @param m1 current message being handled
+   * @param m2 previous message sent, according to the message log
+   * @return   the flag "SPAM" or "NONE" depending on whether the user is spamming
+   */
+  public static ChatFlag checkFrequency(LocalDateTime m1, LocalDateTime m2)
+    {
+      //Checks if user is sending messages less than 4 seconds apart
+      long timeBetween = Duration.between(m2, m1).toSeconds();
+      if (timeBetween < 4)
+      {
+        return ChatFlag.SPAM;
+      }
+      return ChatFlag.NONE;
+    }
+
+  /**
+   * Checks for characters repeated more than six times in a row, and replaces them with two characters.
+   * Changes ChatMessage flag to SPAM if detected.
+   * e.g. "LMAOOOOOOOO" -> "LMAOO"
+   *
+   * @param m1 message being handled
+   * @return   potentially modified message
+   */
+  public static String checkCharRepetitions (ChatMessage m1) {
+    String message = m1.getMessage();
+    int repeatCounter;
+    for(int i = 0; i < message.length(); i++) {
+      repeatCounter = 0;
+      for(int j = i; j < message.length() - i; j++) {
+        if(message.charAt(i) != message.charAt(j)) {
+          break;
+        }
+        repeatCounter++;
+      }
+      if(repeatCounter > 4) {
+        message = message.substring(0, i+2) + message.substring(i+repeatCounter);
+        m1.setM_sFlag(ChatFlag.SPAM);
+      }
+    }
+    return message;
+  }
+
+  /**
+   * Checks for strings made up solely of repeating substrings. Replaces them with one instance of the substring.
+   * Changes ChatMessage flag to SPAM if detected.
+   * e.g. "hellohellohellohellohello" -> "hello"
+   *
+   * @param message
+   * @return
+   */
+  public static String checkSubStrRepetitions (ChatMessage message) {
+    String m1 = message.getMessage();
+    String m2 = m1.substring(1) + m1.charAt(0);
+    for(int i = 0; i < m1.length()/2; i++) {
+      if(m1 == m2) {
+        return m1.substring(0,i+1);
+      }
+    }
+    return m1;
   }
 
   public void readFile(String filePath, Set<String> bannedWords) {
