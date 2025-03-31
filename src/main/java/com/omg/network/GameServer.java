@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.InetSocketAddress;
+import java.net.SocketException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.nio.ByteBuffer;
@@ -39,6 +40,9 @@ public class GameServer
 
   // Map tracking message handlers keyed by message type.
   private final ConcurrentMap<String, List<Object>> m_MessageHandlers = new ConcurrentHashMap<>();
+
+  // Cache instance per handler class.
+  Map<Class<?>, Object> m_HandlerInstanceCache = new HashMap<>();
 
   public GameServer(int uiPort)
   {
@@ -89,25 +93,28 @@ public class GameServer
             Log.info("Accepted connection from " + clientChannel.getRemoteAddress());
           } else if (key.isReadable())
           {
-            // Process incoming data.
-            SocketChannel    clientChannel = (SocketChannel) key.channel();
-            ClientAttachment attach        = (ClientAttachment) key.attachment();
-
-            int bytesRead = clientChannel.read(attach.readBuffer);
-            if (bytesRead == -1)
-            {
-              Log.info("Client disconnected.");
-              clientChannel.close();
-              continue;
-            }
-
-            attach.readBuffer.flip();
-            String sReceived = m_Charset.decode(attach.readBuffer).toString();
-            attach.readBuffer.clear();
-            attach.messageAccum.append(sReceived);
-
             try
             {
+              // Process incoming data.
+              SocketChannel    clientChannel = (SocketChannel) key.channel();
+              ClientAttachment attach        = (ClientAttachment) key.attachment();
+
+              int uiBytesRead = clientChannel.read(attach.readBuffer);
+              if (uiBytesRead == -1)
+              {
+                Log.info("Client disconnected.");
+                attach.readBuffer.clear();
+                attach.messageAccum.setLength(0);
+                key.cancel();
+                clientChannel.close();
+                continue;
+              }
+
+              attach.readBuffer.flip();
+              String sReceived = m_Charset.decode(attach.readBuffer).toString();
+              attach.readBuffer.clear();
+              attach.messageAccum.append(sReceived);
+
               // Process complete JSON messages (each terminated with a newline).
               String sStringAccumulation = attach.messageAccum.toString();
               int    uiNewlineIndex;
@@ -135,6 +142,28 @@ public class GameServer
                 sStringAccumulation = sStringAccumulation.substring(uiNewlineIndex + 1);
               }
               attach.messageAccum = new StringBuilder(sStringAccumulation);
+            } catch (SocketException e)
+            {
+              Log.error("Socket error: Connection reset by client. Cleaning up resources.");
+              key.cancel(); // Cancel the key to avoid processing invalid data.
+              try
+              {
+                key.channel().close(); // Close the channel safely.
+              } catch (IOException closeException)
+              {
+                Log.error("Failed to close channel: " + closeException.getMessage());
+              }
+            } catch (IOException e)
+            {
+              Log.error("IO error while processing client: " + e.getMessage());
+              key.cancel();
+              try
+              {
+                key.channel().close();
+              } catch (IOException closeException)
+              {
+                Log.error("Failed to close channel: " + closeException.getMessage());
+              }
             } catch (Exception e)
             {
               Log.error(e.getMessage());
@@ -142,8 +171,9 @@ public class GameServer
           }
         }
       }
-    } catch (IOException e)
+    } catch (Exception e)
     {
+      e.printStackTrace();
       return Result.failure("Server encountered an error: " + e.getMessage());
     }
     // (Normally unreachable if the server runs indefinitely.)
@@ -299,25 +329,22 @@ public class GameServer
     {
       // Get all classes within the package.
       Set<Class<?>> classes = getClasses(sPackageName);
-      // Cache instance per handler class.
-      Map<Class<?>, Object> instanceCache = new HashMap<>();
 
       for (Class<?> clazz : classes)
       {
-        // If you want to restrict to classes annotated with @HandlerComponent,
-        // uncomment the following lines:
-        //
-        // if (!clazz.isAnnotationPresent(HandlerComponent.class)) {
-        // continue;
-        // }
+        // We restrict this to classes annotated with @HandlerComponent.
+        if (!clazz.isAnnotationPresent(HandlerComponent.class))
+        {
+          continue;
+        }
 
         // Now iterate over every method to find our MessageHandler methods.
         for (Method method : clazz.getDeclaredMethods())
         {
           if (method.isAnnotationPresent(MessageHandler.class))
           {
-            MessageHandler annotation  = method.getAnnotation(MessageHandler.class);
-            String         messageType = annotation.value();
+            MessageHandler annotation   = method.getAnnotation(MessageHandler.class);
+            String         sMessageType = annotation.value();
 
             boolean bIsStatic = Modifier.isStatic(method.getModifiers());
             // Object instance = null;
@@ -326,17 +353,17 @@ public class GameServer
             // For non-static methods, instantiate once per class.
             if (!bIsStatic)
             {
-              if (instanceCache.containsKey(clazz))
+              if (m_HandlerInstanceCache.containsKey(clazz))
               {
-                instance.set(instanceCache.get(clazz));
-                // instance = instanceCache.get(clazz);
+                instance.set(m_HandlerInstanceCache.get(clazz));
+                // instance = m_HandlerInstanceCache.get(clazz);
               } else
               {
                 try
                 {
                   // instance = clazz.getDeclaredConstructor().newInstance();
                   instance.set(clazz.getDeclaredConstructor().newInstance());
-                  instanceCache.put(clazz, instance.get());
+                  m_HandlerInstanceCache.put(clazz, instance.get());
                 } catch (Exception e)
                 {
                   Log.error(String.format("Failed to instantiate handler class: %s, %s", clazz.getName(), e));
@@ -346,7 +373,10 @@ public class GameServer
             }
 
             // Make the method accessible if it isn't public.
-            if (!method.canAccess(instance))
+            if (!bIsStatic && !method.canAccess(instance))
+            {
+              method.setAccessible(true);
+            } else
             {
               method.setAccessible(true);
             }
@@ -372,8 +402,8 @@ public class GameServer
             };
 
             // Register this handler.
-            registerHandler(messageType, handler);
-            Log.info("Registered raw annotated handler for message type: " + messageType + " using method: " + method.getName() + " from class " + clazz.getName());
+            registerHandler(sMessageType, handler);
+            Log.info("Registered raw annotated handler for message type: " + sMessageType + " using method: " + method.getName() + " from class " + clazz.getName());
           }
         }
       }

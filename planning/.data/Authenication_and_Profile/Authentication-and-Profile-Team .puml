@@ -1,6 +1,6 @@
 @startuml UserManagement
 
-package "com.omg.UserManagement"{
+package "com.omg.usermanagement"{
 
 class User {
 - username: String
