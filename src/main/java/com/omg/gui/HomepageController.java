@@ -1,11 +1,17 @@
 package com.omg.gui;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.control.Button;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
+
+import java.io.IOException;
+
 public class HomepageController {
 
 
@@ -28,18 +34,69 @@ public class HomepageController {
   private Button tictactoeGamepageButton;
 
   @FXML
+  private BorderPane mainPane;
+
+
+  @FXML
+  private VBox currentPage;
+
+
+  @FXML
+  public void initialize() {
+
+  }
+  @FXML
   void switchToChessGamepage(MouseEvent event) {
-    System.out.println("chess");
+    try {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ChessGamepage.fxml"));
+      VBox newPage = loader.load();
+
+      ChessGamepageController chessGamepageController = loader.getController();
+      chessGamepageController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
   }
 
   @FXML
   void switchToConnectFourGamepage(MouseEvent event) {
-    System.out.println("four");
+
+  }
+
+  @FXML
+  void switchToHomePage(MouseEvent event) {
+    try {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("Mainpage.fxml"));
+      VBox newPage = loader.load();
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
+  }
+
+  @FXML
+  void switchToProfilePage(MouseEvent event) {
+
+  }
+
+  @FXML
+  void switchToSettingsPage(MouseEvent event) {
+
   }
 
   @FXML
   void switchToTictactoeGamepage(MouseEvent event) {
-    System.out.println("tictactoe");
-  }
 
+  }
 }
