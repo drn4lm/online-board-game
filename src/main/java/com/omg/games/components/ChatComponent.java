@@ -42,7 +42,7 @@ public class ChatComponent extends AbstractGameComponent {
 
     setUpdateRateMilliseconds(512);
 
-    if (bannedWords.isEmpty()) {  // Check if the bannedWords set is empty before reading
+    if (bannedWords == null || bannedWords.isEmpty()) {  // Check if the bannedWords set is empty before reading
       this.bannedWords = readFile("src/main/resources/bad-words.txt");
     }
   }

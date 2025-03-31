@@ -1,97 +1,148 @@
 package com.omg.network;
 
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-
 import com.omg.gameframework.GameFramework;
 import com.omg.games.components.ChatComponent;
+import com.omg.types.Result;
+import org.junit.jupiter.api.*;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.util.HashSet;
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
-public class ChatComponentTest {
-    private static GameServer gameServer;
-    private static ChatComponent chatComponent;
-    private static GameClient gameClient;
-    private static GameFramework gameFramework;
-    // for checking output:
-    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-    PrintStream originalSystemOut = System.out; // Save the original System.out
-        
-    @BeforeEach
-    public void setUp() {
-        gameServer = new GameServer(8080); // Create a server
-        gameServer.start(); // Start the server
-        gameClient = new GameClient("localhost", 8080); // Create a client
-        gameClient.connect(); // Connect the client to the server through port 8080
-        System.setOut(new PrintStream(outputStream)); // Redirect System.out
+import static org.junit.jupiter.api.Assertions.*;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+public class ChatComponentTest
+{
+  private GameServerIntegrationTest m_GameServerIntegrationTest;
+  private GameFramework m_GameFramework;
+  private GameClient m_GameClient;
+  private ChatComponent m_ChatComponent;
+  // Capturing System.out output for assertions
+  private ByteArrayOutputStream outputStream;
+  private PrintStream originalSystemOut;
+
+  @BeforeAll
+  public void setupFramework() throws InterruptedException {
+    m_GameServerIntegrationTest = new GameServerIntegrationTest();
+    m_GameServerIntegrationTest.setupServer();
+
+    m_GameClient = new GameClient("localhost", m_GameServerIntegrationTest.getLocalPort());
+    Result<Void> connectionResult = m_GameClient.connect();
+    assertTrue(connectionResult.succeeded(), "Client should connect successfully.");
+
+    m_GameFramework = new GameFramework(m_GameClient) {
+      @Override
+      public void initializeGame() {
+        // no implementation needed
+      }
+    };
+  }
+
+  @AfterAll
+  public void tearDownFramework() throws InterruptedException {
+    if (m_GameClient != null) {
+      Result<Void> disconnectResult = m_GameClient.disconnect();
+      assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully.");
     }
+    m_GameServerIntegrationTest.tearDownServer();
+  }
 
-    @AfterAll
-    public static void endTests() {
-      gameClient.disconnect(); // Disconnect the client
-    }
-    @Test
-    void testSendingMessages() {
-        chatComponent = new ChatComponent(gameFramework); // Create a chat component
-        String testMessage = "Hello World";
-        chatComponent.sendMessage(testMessage); // Send a message
-        String output = outputStream.toString().trim();
+  @BeforeEach
+  public void clearAllGameComponents() {
+    m_GameFramework.clearAllGameComponents();
+    m_ChatComponent = new ChatComponent(m_GameFramework);
+    m_GameFramework.addGameComponent(m_ChatComponent);
 
-        assertTrue(output.contains("Message sent successfully: " + testMessage));
-    }
+    // Redirect System.out to capture console output
+    outputStream = new ByteArrayOutputStream();
+    originalSystemOut = System.out;
+    System.setOut(new PrintStream(outputStream));
+  }
 
-    @Test
-    void sendMessageWithError(){
-      chatComponent = new ChatComponent(gameFramework);
-      String testMessage = "Testing send message feature";
+  @Test
+  void testSendingMessages() {
+    // Simulate a successful response from the server.
+    String testMessage = "Hello World";
 
-      chatComponent.sendMessage(testMessage); // Send a message
+    // Create a mock response
+    Map<String, Object> successResponse = Map.of(
+      "success", "true",
+      "status", "success",
+      "message", testMessage
+                                                );
+    // Mock the GameFramework's sendMessageWithTypeToServer to return the mock response
+    m_GameFramework = new GameFramework(m_GameClient) {
+      @Override
+      public void initializeGame() {// no implementation needed
+        // Provide a mock implementation or no-op here since we're only testing the sendMessage behavior.
+      }
+      @Override
+      public CompletableFuture<Map<String, Object>> sendMessageWithTypeToServer(Map<String, Object> message, String tag, TransmitMode mode) {
+        CompletableFuture<Map<String, Object>> future = new CompletableFuture<>();
+        future.complete(successResponse); // Simulate success response
+        return future;
+      }
+    };
 
-      String output = outputStream.toString().trim();
+    // Send the test message
+    m_ChatComponent.sendMessage(testMessage);
 
-      // Assert that the error message is present in the output
-      assertTrue(output.contains("Failed to send message:"));
-    }
+    // remove any whitespaces from output
+    String output = outputStream.toString().trim();
+
+    // Assert the output contains the success message
+    assertTrue(output.contains("Message sent successfully: " + testMessage));
+
+  }
+  @Test
+  void sendMessageWithError() {
+    String testMessage = "Testing send message feature";
+    m_ChatComponent.sendMessage(testMessage); // Send a message
+
+    String output = outputStream.toString().trim();
+
+    // Assert that the error message is present in the output
+    assertTrue(output.contains("Failed to send message:"));
+  }
 
   @Test
   void testFilterMessage_NoBannedWords() {
-    //Set<String> bannedWords = new HashSet<>();
+    String message = "This message doesnt have any banned words.";
+    String filteredMessage = m_ChatComponent.filterMessage(message);
 
-    chatComponent = new ChatComponent(gameFramework);
-
-    //bannedWords.add("badword");
-
-    String message = "Hello there";
-    String filteredMessage = chatComponent.filterMessage(message);
-
-    // The message should doesnt change since there are no banned words
-    assertEquals("Hello there", filteredMessage);
+    // The message should remain unchanged since there are no banned words
+    assertEquals("This message doesnt have any banned words.", filteredMessage);
   }
 
   @Test
   void testFilterMessageWithBannedWords() {
-    // Initialize the ChatComponent (the constructor handles reading banned words)
-    chatComponent = new ChatComponent(gameFramework);
-
-    // Test message containing a banned word from the file
-    String message = "this is a bad word from the file: 1337";
-    String filteredMessage = chatComponent.filterMessage(message);
+    String message = "test message: 1337";
+    String filteredMessage = m_ChatComponent.filterMessage(message);
 
     // The bad word should be replaced with asterisks
-    String expectedMessage = "this is a bad word from the file: ****"; // Replace with asterisks
+    String expectedMessage = "test message: ****";
     assertEquals(expectedMessage, filteredMessage);
   }
 
   @Test
   void testFilterMessageWithMultipleBannedWords() {
-    String message = "abbo This is a sentence with addy multiple banned words: 420";
-    String filteredMessage = chatComponent.filterMessage(message);
-    assertEquals("**** This is a sentence with *** multiple banned words: ***", filteredMessage);
+    String message = "abbo This sentence has addy multiple banned words: 420";
+    String filteredMessage = m_ChatComponent.filterMessage(message);
+
+    assertEquals("**** This sentence has **** multiple banned words: ***", filteredMessage);
   }
+
+  @Test
+  void testCaseSensitivityOfFilterMessage() {
+    String message = "This is an UGLY situation NO";
+    String filteredMessage = m_ChatComponent.filterMessage(message);
+    assertEquals("This is an **** situation **", filteredMessage);
+  }
+
+
+
 }
