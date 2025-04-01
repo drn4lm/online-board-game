@@ -192,10 +192,21 @@ public class ChatComponent extends AbstractGameComponent {
    */
   public static String checkSubStrRepetitions (ChatMessage message) {
     String m1 = message.getMessage();
-    String m2 = m1.substring(1) + m1.charAt(0);
-    for(int i = 0; i < m1.length()/2; i++) {
-      if(m1 == m2) {
-        return m1.substring(0,i+1);
+    int len = m1.length();
+
+    for(int i = 1; i <= len / 2; i++) {
+      if(len % i == 0) {
+        String rep = m1.substring(0, i);
+        StringBuilder possiblem1 = new StringBuilder();
+
+        for (int j = 0; j < len / i; j++) {
+          possiblem1.append(rep);
+        }
+
+        if (possiblem1.toString().equals(m1)) {
+          message.setM_sFlag(ChatFlag.SPAM);
+          return rep;
+        }
       }
     }
     return m1;
