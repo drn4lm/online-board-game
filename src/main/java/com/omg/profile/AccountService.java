@@ -103,27 +103,82 @@ public class AccountService
   }
 
   /**
-   * Attempts to log in a user by validating their credentials.
+   * Attempts to log in a user with the given username and password.
    *
    * @param sUsername the username of the account
    * @param sPassword the password for the account
-   * @return true if login is successful, false otherwise
+   * @return a successful Result if the login message was sent, or a failure Result with
+   *         a reason message if the input is invalid
    */
-  public boolean login(String sUsername, String sPassword)
+  public static Result<Void> login(String sUsername, String sPassword)
   {
-    // Result<User> result = userDatabase.findByUsername(sUsername);
-    // if (result.failed())
-    // return false;
+    if (sUsername == null || sPassword == null || sUsername.isEmpty() || sPassword.isEmpty())
+    {
+      return Result.failure("Username and password cannot be empty.");
+    }
 
-    // Optional<User> user = result.getValue();
+    GameClient gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
-    // // if (user.isPresent() && authService.validateUser(user.get(), sPassword)) {
-    // // loggedInUsers.add(sUsername);
-    // // return true;
-    // // }
+    gameClient.sendMessage(
+      Map.of("username", sUsername, "password", sPassword),
+      Optional.of("[LOGIN]"), TransmitMode.RELIABLE).thenAccept(content -> {
+      // Handle the server response.
+      Log.info("[LOGIN Response] " + content.toString());
 
-    return false;
+      String status = (String) content.get("status");
+      if ("succeeded".equals(status))
+      {
+        Log.info("Login successful.");
+      }
+      else
+      {
+        String message = (String) content.get("message");
+        Log.warn("Login failed: " + message);
+      }
+    });
+
+    return Result.success();
   }
+
+
+  @MessageHandler("[LOGIN]")
+  private static Result<Void> serverLogin(Map<String, Object> content, Map<String, Object> result)
+  {
+    UserDatabase userDatabase = UserDatabase.getInstance();
+
+    if (!content.containsKey("username") || !content.containsKey("password"))
+    {
+      result.put("status", "failed");
+      result.put("message", "Username or password not provided.");
+      return Result.success();
+    }
+
+    String sUsername = (String) content.get("username");
+    String sPassword = (String) content.get("password");
+
+    Result<User> findResult = userDatabase.findByUsername(sUsername);
+
+    if (findResult.failed() || findResult.getValue().isEmpty())
+    {
+      result.put("status", "failed");
+      result.put("message", "Invalid username or password.");
+      return Result.success();
+    }
+
+    User user = findResult.getValue().get();
+
+    if (!user.getPasswordHash().equals(sPassword))
+    {
+      result.put("status", "failed");
+      result.put("message", "Incorrect password.");
+      return Result.success();
+    }
+
+    result.put("status", "succeeded");
+
+    return Result.success();
+  }
+
 
   /**
    * Logs out a user by removing them from the active session list.
