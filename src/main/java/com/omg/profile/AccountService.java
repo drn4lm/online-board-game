@@ -167,6 +167,7 @@ public class AccountService
 
     User user = findResult.getValue().get();
 
+    // Will need to implement hash password, from class working on by another member
     if (!user.getPasswordHash().equals(sPassword))
     {
       result.put("status", "failed");
