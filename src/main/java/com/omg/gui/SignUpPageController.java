@@ -1,5 +1,6 @@
 package com.omg.gui;
 
+import com.omg.profile.AccountService;
 import com.omg.profile.User;
 import com.omg.usermanagement.UserDatabase;
 import com.omg.types.Result;
@@ -178,9 +179,7 @@ public class SignUpPageController
     }
 
     // Create the user object with the provided details and security QAs.
-    User newUser = new User(sUsername, sConfirmPassword, sEmail);
-    newUser.setSecurityQA(securityQAList);
-    Result<Void> result = m_UserDatabase.saveUser(newUser);
+    Result<Void> result = AccountService.register(sUsername, sPassword, sEmail, securityQAList);
 
     if (result.failed())
     {
