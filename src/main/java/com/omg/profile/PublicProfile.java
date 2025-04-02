@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 
 import com.omg.games.GameDoesNotExistException;
@@ -24,6 +25,8 @@ public class PublicProfile
   private final Set<String>                  m_FriendUsernames;
   private final String                       m_sProfileIcon;
   private final Instant                      m_JoinTime;
+
+  String[] defaultIcons = {"icon1.png", "icon2.png", "icon3.png", "icon4.png"};
 
   protected PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException, GameDoesNotExistException
   {
@@ -113,4 +116,19 @@ public class PublicProfile
       throw new GameDoesNotExistException(sGame);
     }
   }
+
+  /**
+   * Assigns a default profile icon when a player first registers
+   * @return string of the default icon
+   */
+  public String assignDefaultIcon(){
+    Random randomIcon = new Random();
+    int    icon       = randomIcon.nextInt(defaultIcons.length);
+    return defaultIcons[icon];
+  }
+
+  public void chooseCustomIcon(String customIcon){
+    //set it
+  }
+
 }
