@@ -16,7 +16,9 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.time.LocalDateTime;
+
 
 /**
  * The ChatComponent class is responsible for managing the chat system in the
@@ -126,7 +128,6 @@ public class ChatComponent extends AbstractGameComponent {
 
     chatMessage.setM_sFlag(checkFrequency(chatMessage.getM_sTimestamp(), prevMessage.getM_sTimestamp()));
     if (chatMessage.getM_sFlag() == ChatFlag.SPAM){ //Timeout user if spam is detected
-      // timeout/mute
       return chatMessage.getMessage();
     }
 
@@ -155,6 +156,68 @@ public class ChatComponent extends AbstractGameComponent {
       return ChatFlag.NONE;
     }
 
+  private Map<String, Integer> FlagCounter = new HashMap<>();
+  private Map<String, LocalDateTime> muteList = new HashMap<>();
+  /**
+   * Handles Punishment based on User's flag count
+   * Warning on first flag, timeout on subsequent flags
+   *
+   * @param message
+   */
+  public void decidePunishment (ChatMessage message) {
+    String username = message.getUsername();
+    int flagcount = FlagCounter.getOrDefault(username, 0) + 1;
+    FlagCounter.put(username, flagcount);
+
+    if (flagcount == 1) {
+      Log.info(username + " has been warning for bad chat behaviour");
+    } else if (flagcount > 1) {
+      Duration muteDuration = calculateMuteDuration(flagcount);
+      LocalDateTime muteUntil = LocalDateTime.now().plus(muteDuration);
+      muteList.put(username, muteUntil);
+      Log.info(username + " has been muted for " + formatDuration(muteDuration) + ".");
+    }
+  }
+
+  /**
+   * Checks if a player is muted
+   *
+   * @param username
+   */
+  public boolean isMuted(String username) {
+    if (!muteList.containsKey(username)) return false;
+    return LocalDateTime.now().isBefore(muteList.get(username));
+  }
+
+  /**
+   * Determines how long a user should be mutes
+   *
+   * @param flagcount
+   * @return Duration of Mute
+   */
+  private Duration calculateMuteDuration(int flagcount) {
+    switch (flagcount) {
+      case 2: return Duration.ofMinutes(3);
+      case 3: return Duration.ofMinutes(15);
+      case 4: return Duration.ofMinutes(30);
+      case 5: return Duration.ofHours(1);
+      case 6: return Duration.ofHours(3);
+      default: return Duration.ofHours((long)Math.pow(2,flagcount - 4));
+    }
+  }
+
+  /**
+   * Formats durations for logging
+   *
+   * @param duration
+   * @return proper format
+   */
+  private String formatDuration(Duration duration) {
+    long hours = duration.toHours();
+    long minutes = duration.toMinutesPart();
+    return (hours > 0 ? hours + "h " : "") + minutes + "m ";
+  }
+
   /**
    * Checks for characters repeated more than six times in a row, and replaces them with two characters.
    * Changes ChatMessage flag to SPAM if detected.
@@ -177,6 +240,7 @@ public class ChatComponent extends AbstractGameComponent {
       if(repeatCounter > 4) {
         message = message.substring(0, i+2) + message.substring(i+repeatCounter);
         m1.setM_sFlag(ChatFlag.SPAM);
+
       }
     }
     return message;
