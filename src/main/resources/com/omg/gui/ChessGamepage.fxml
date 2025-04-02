@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
@@ -31,55 +29,6 @@
                         <Font name="Segoe UI Historic" size="18.0" />
                      </font>
                   </Text>
-                  <HBox spacing="32.0">
-                     <children>
-                        <VBox fx:id="gameCardChess" onMouseClicked="#switchToChessGamepage" spacing="10" styleClass="game-card">
-                           <children>
-                              <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
-                                 <image>
-                                    <Image url="@assets/images/chess_game_card_bg.jpg" />
-                                 </image>
-                              </ImageView>
-                              <VBox styleClass="description">
-                                 <children>
-                                    <Label styleClass="text-wrapper" text="Chess" />
-                                 </children>
-                              </VBox>
-                           </children>
-                        </VBox>
-                        <VBox fx:id="gameCardConnectFour" onMouseClicked="#switchToConnectFourGamepage" spacing="10" styleClass="game-card">
-                           <children>
-                              <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
-                                 <image>
-                                    <Image url="@assets/images/connectfour_game_card_bg.jpg" />
-                                 </image>
-                              </ImageView>
-                              <VBox styleClass="description">
-                                 <children>
-                                    <Label styleClass="text-wrapper" text="Connect Four" />
-                                 </children>
-                              </VBox>
-                           </children>
-                        </VBox>
-                        <VBox fx:id="gameCardTictactoe" layoutX="290.0" layoutY="10.0" onMouseClicked="#switchToTictactoeGamepage" spacing="10" styleClass="game-card">
-                           <children>
-                              <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
-                                 <image>
-                                    <Image url="@assets/images/tictactoe_game_card_bg.jpg" />
-                                 </image>
-                              </ImageView>
-                              <VBox styleClass="description">
-                                 <children>
-                                    <Label styleClass="text-wrapper" text="Tic Tac Toe" />
-                                 </children>
-                              </VBox>
-                           </children>
-                        </VBox>
-                     </children>
-                     <padding>
-                        <Insets top="40.0" />
-                     </padding>
-                  </HBox>
                </children>
                <padding>
                   <Insets bottom="64.0" left="64.0" right="64.0" top="64.0" />
