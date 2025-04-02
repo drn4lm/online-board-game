@@ -80,7 +80,8 @@ class ConnectFourBoard {
   protected Cell findEmptyCellInColumn(int column){
     int row = 5; // Initialize row to bottom row of board
     // Find the lowest row that is empty
-    while(!getConnectFourBoard()[row][column].emptyCell()) {
+
+    while(!getCell(row, column).emptyCell()) {
       row--;
     }
     return getCell(row, column);
@@ -115,8 +116,9 @@ class ConnectFourBoard {
     for(int row = 0; row<getConnectFourBoard().length-3; row++){
       for(int column = 0; column<getConnectFourBoard()[0].length; column++) {
         // Check if any of the 4 cells being checked for a win are empty
-        if(!getCell(row, column).emptyCell() && ! getCell(row + 1, column).emptyCell() &&
+        if(!getCell(row, column).emptyCell() && !getCell(row + 1, column).emptyCell() &&
            !getCell(row + 2, column).emptyCell() && !getCell(row + 3, column).emptyCell()) {
+
           // Check if 4 vertically adjacent tiles are of the current player's colour
           if (getCell(row, column).getChecker().getColour() == playerColour &&
               getCell(row + 1, column).getChecker().getColour() == playerColour &&

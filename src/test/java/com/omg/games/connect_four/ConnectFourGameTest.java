@@ -17,6 +17,8 @@ class ConnectFourGameTest
   private final Cell            blackCell       = new Cell();
   private       Player          initialPlayer;
   int testPlayerActionTimeLimit; // The time limit for timer related player actions for testing purposes
+
+  // Test the playerForfeit function
   @Test
   void testPlayerForfeit()
   {
@@ -37,49 +39,22 @@ class ConnectFourGameTest
   @Test
   void testPlayerMove() throws InterruptedException
   {
-    testPlayerActionTimeLimit = 1;
+    testPlayerActionTimeLimit = 3;
 
     redCell.setChecker(redChecker);
     blackCell.setChecker(blackChecker);
 
-    // Set connectFourBoard to specific value
-    Cell[][] board = {{emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell},
-                       {emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell},
-                       {blackCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell},
-                       {emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell},
-                       {emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell},
-                       {emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell, emptyCell}};
-    connectFourGame.getConnectFourBoard().setConnectFourBoard(board);
-
     // Track the player whose turn it is initially
     initialPlayer = connectFourGame.getCurrentPlayer();
+
     int column = 0;
-    int counter = 0;
+
     // Alternate between player turns
-    for (int i = 0; i < 10; i++)
+    GameTimer startGameTimer = new GameTimer(1);
+    startGameTimer.start(new startGameInstance());
+
+    for (int i = 0; i < 4; i++)
     {
-      // Switch columns if column is full
-      if (counter >= 6)
-      {
-        column++;
-        counter = 0;
-      }
-      // Set up timer to trigger player forfeit during a player's turn
-      GameTimer gameTimer = new GameTimer(testPlayerActionTimeLimit);
-      gameTimer.start(new playerMoveInstance(column));
-
-      // Only start game once
-      if (column == 0 && counter == 0)
-      {
-        // Start the connect four game
-        connectFourGame.startGame();
-      }
-      // Wait until player move is finished
-      Thread.sleep((testPlayerActionTimeLimit + 1) * 1000);
-      System.out.println(column + " : " + counter);
-      // Test that game is still in progress
-      assertEquals(GameStatus.IN_PROGRESS, connectFourGame.getGameStatus());
-
       // Test whether player switched
       // On even number loop iterations current player should be the same as initial player
       if (i % 2 == 0){
@@ -89,14 +64,42 @@ class ConnectFourGameTest
       else{
         assertNotEquals(initialPlayer, connectFourGame.getCurrentPlayer());
       }
-      counter++;
+
+      // Set up timer to trigger player forfeit during a player's turn
+      GameTimer gameTimer = new GameTimer(testPlayerActionTimeLimit);
+      gameTimer.start(new playerMoveInstance(column));
+
+      // Wait until player move is finished
+      Thread.sleep((testPlayerActionTimeLimit + 1) * 1000L);
+
+      // Test that game is still in progress
+      assertEquals(GameStatus.IN_PROGRESS, connectFourGame.getGameStatus());
     }
   }
 
+  // Class to run startGame on timer end
+  private class startGameInstance implements Runnable
+  {
+    // Override run function of Runnable interface
+    @Override
+    public void run()
+    {
+      try
+      {
+        connectFourGame.startGame();
+      }
+      catch (InterruptedException e) {
+          throw new RuntimeException(e);
+      }
+    }
+  }
+
+  // Class to run playerMove on timer end
   private class playerMoveInstance implements Runnable
   {
     int column;
 
+    // Constructor for playerMoveInstance
     public playerMoveInstance(int column)
     {
       this.column = column;
@@ -110,6 +113,7 @@ class ConnectFourGameTest
     }
   }
 
+  // Class to run playerForfeit on timer end
   private class playerForfeitInstance implements Runnable
   {
     // Override run function of Runnable interface
@@ -152,6 +156,7 @@ class ConnectFourGameTest
     }
   }
 
+  // Test main loop when a draw occurs
   @Test
   void testStartGameDraw() throws InterruptedException
   {

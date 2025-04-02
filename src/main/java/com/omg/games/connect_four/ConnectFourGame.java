@@ -3,7 +3,7 @@ package com.omg.games.connect_four;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
+
 import java.util.concurrent.CountDownLatch;
 
 class ConnectFourGame {
@@ -199,6 +199,7 @@ class ConnectFourGame {
       // Checker could not be dropped as the column is full
       return false;
     }
+
     // Check if there is 4 in a row
     if(getConnectFourBoard().CheckWin(getCurrentPlayer().getColour())){
       // Set win according to player colour
