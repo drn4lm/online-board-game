@@ -51,7 +51,10 @@ public class MainpageController {
       FXMLLoader loader  = new FXMLLoader(getClass().getResource("ChessGamepage.fxml"));
       VBox newPage = loader.load();
 
+      ChessGamepageController chessGamepageController = loader.getController();
+      chessGamepageController.setBorderPane(mainPane);
 
+      mainPane.setCenter(newPage);
 
       currentPage = newPage;
 

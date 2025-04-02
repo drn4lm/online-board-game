@@ -76,6 +76,9 @@ public class HomepageController {
       FXMLLoader loader  = new FXMLLoader(getClass().getResource("Mainpage.fxml"));
       VBox newPage = loader.load();
 
+      MainpageController mainpageController = loader.getController();
+      mainpageController.setBorderPane(mainPane);
+
       mainPane.setCenter(newPage);
 
       currentPage = newPage;
