@@ -15,6 +15,7 @@ public final class Result<T>
   private final ResultEnum  m_Result;
   private final Optional<T> m_Value;
   private final String      m_sErrorMessage;
+  private boolean success;
 
   /**
    * Constructs a Result object with the given status, payload, and error message.
@@ -208,6 +209,14 @@ public final class Result<T>
     {
       return Result.failure("Operation failed due to unknown reasons.");
     }
+  }
+
+  public boolean isSuccess() {
+    return success;
+  }
+
+  public void setSuccess(boolean success) {
+    this.success = success;
   }
 
   /**

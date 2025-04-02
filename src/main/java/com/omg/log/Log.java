@@ -8,7 +8,10 @@ package com.omg.log;
  */
 public class Log
 {
-  /**
+    public static void warning(String cannotDeleteDefaultRoom) {
+    }
+
+    /**
    * Enum for log levels.
    */
   public enum LogLevel
