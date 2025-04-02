@@ -1,4 +1,4 @@
-package com.omg.games.connect_four;
+package com.omg.games.connectfour;
 
 class ConnectFourBoard {
 
@@ -58,7 +58,7 @@ class ConnectFourBoard {
   protected void setCell(int row, int column, Cell cell) {
      getConnectFourBoard()[row][column] = cell;
   }
-  
+
   /**
    * Checks if there is an empty space to play in the column selected by the player
    *
@@ -106,9 +106,9 @@ class ConnectFourBoard {
 
   /**
    * Checks if there is 4 checkers of the same colour in a row orthogonally or diagonally
-   * 
+   *
    * @param playerColour - the colour of the checkers played by the player
-   * 
+   *
    * @return true if there is 4 checkers of the same colour in a row orthogonally or diagonally, false otherwise
    */
   protected boolean CheckWin(Colour playerColour){
