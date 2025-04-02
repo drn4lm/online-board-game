@@ -1,7 +1,18 @@
 package com.omg.leaderboard;
 
+import java.util.ArrayList;
+import java.util.Collections;
+
 public class ChessLeaderboard
 {
+
+
+  public void generateLeaderboard() {
+    ArrayList rankings = new ArrayList<>(playerStats.values());
+    Collections.sort(rankings, new Comparator<PLayer>()
+
+                    );
+  }
   @Override //just a rough idea of how i think the code needs to be implemented using the player class and the other methods for this class that we talked about should be in the meeting
   public void displayLeaderboard() {
     System.out.println("==== Chess Leaderboard ====");
