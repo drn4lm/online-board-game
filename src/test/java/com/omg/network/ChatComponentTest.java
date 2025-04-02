@@ -103,6 +103,21 @@ public class ChatComponentTest
     //assertTrue(output.contains("Failed to send message"), "Expected error message not found in output.");
 
   }
+   tests for  receive funciton
+
+  //Testing for receiving invalid json
+  @Test
+  void testReceiveMessage_InvalidJson() throws InterruptedException {
+    String invalidJsonMessage = "{ invalid json message }"; //defining an invalid json string to pass
+    m_ChatComponent.receiveMessage(invalidJsonMessage); //calling recieve function on invalid json string
+    Thread.sleep(500); //time given to consideer buffering
+    String output = outputStream.toString().trim();
+    assertTrue(    // Confirming a JSON parse error was logged
+        output.contains("JSON parse error:") || output.contains("Error processing received message:"),
+        "Expected an error log for malformed JSON."
+    );
+  }
+
 
   @Test
   void testFilterMessage_NoBannedWords() {
