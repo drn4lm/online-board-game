@@ -10,9 +10,9 @@ import java.util.List;
  */
 public class User
 {
-  private String m_sUsername;
-  private String m_sPasswordHash;
-  private String m_sEmail;
+  private        String m_sUsername;
+  private  String m_sPasswordHash;
+  private        String m_sEmail;
 
   private List<Pair<String, String>> m_SecurityQuestions;
 
@@ -91,7 +91,7 @@ public class User
    *
    * @param sPasswordHash the new hashed password.
    */
-  public void setPassword(String sPasswordHash)
+  public static void setPassword(String sPasswordHash)
   {
     m_sPasswordHash = sPasswordHash;
   }
