@@ -11,13 +11,10 @@ import javafx.scene.control.Button;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -26,12 +23,17 @@ import java.util.Optional;
 import java.util.Stack;
 import java.io.IOException;
 
-public class HomepageController {
+public class HomepageController
+{
   @FXML
-  private HBox profileBox;
-
-  @FXML
-  private VBox mainContentArea;
+  private void handleButtonClick()
+  {
+    Alert alert = new Alert(AlertType.INFORMATION);
+    alert.setTitle("Hello World");
+    alert.setHeaderText(null);
+    alert.setContentText("Hello, World!");
+    alert.showAndWait();
+  }
 
 
   @FXML
@@ -122,53 +124,34 @@ public class HomepageController {
 
   }
   @FXML
-  private BorderPane mainDashboard;
-
-  @FXML
-  public void showProfileDropdown() {
-    ContextMenu profileDropdown = new ContextMenu();
-    // Add icons if time permits
-    MenuItem profileOption = new MenuItem("Profile");
-    MenuItem logoutOption = new MenuItem("Log Out");
-
-    profileOption.setOnAction(event -> {
-      try {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("Profile.fxml"));
-        Parent profileContent = loader.load();
-
-        mainContentArea.getChildren().clear();
-        mainContentArea.getChildren().add(profileContent);
-        mainContentArea.setMaxHeight(Double.MAX_VALUE);
-
-      } catch (IOException e) {
-        throw new RuntimeException();
-      }
-    });
-    logoutOption.setOnAction(this::openLogoutMenu);
-    profileDropdown.getItems().addAll(profileOption, logoutOption);
-    profileBox.setOnMouseClicked(event -> profileDropdown.show(profileBox, event.getScreenX(), event.getScreenY()));
+  private void showProfileDropdown() {
+    // TODO: Implement profile dropdown logic
+    System.out.println("Profile dropdown clicked");
   }
 
   @FXML
-  private void openLogoutMenu(ActionEvent event)
-  {
-    Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-    alert.setTitle("Log Out");
-    alert.setHeaderText("Are you sure you want to log out?");
-    alert.setContentText(null);
+  private void handleTicTacToeClick() {
+    try {
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToe.fxml"));
+      Parent root = loader.load();
 
-    ButtonType logoutButton = new ButtonType("Log Out");
-    ButtonType cancelButton = new ButtonType("Cancel");
-    alert.getButtonTypes().setAll(logoutButton, cancelButton);
-    alert.showAndWait();
+      Scene scene = new Scene(root, 600, 450);
+      scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
 
-    Optional<ButtonType> result = alert.showAndWait();
-    if (result.isPresent() && result.get() == logoutButton){
-      actionLogOut();
+      Stage stage = new Stage();
+      stage.setTitle("Tic Tac Toe");
+      stage.setScene(scene);
+      stage.setResizable(false);
+      stage.show();
+
+    } catch (IOException e) {
+      e.printStackTrace();
+      Alert alert = new Alert(AlertType.ERROR);
+      alert.setTitle("Error");
+      alert.setHeaderText("Unable to load Tic Tac Toe");
+      alert.setContentText(e.getMessage());
+      alert.showAndWait();
     }
-  }
-
-  private void actionLogOut(){
-    // leads to login page
-  }
+  } //check/
 }
+
