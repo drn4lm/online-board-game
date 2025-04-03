@@ -11,7 +11,7 @@ import java.util.List;
 public class User
 {
   private        String m_sUsername;
-  private  String m_sPasswordHash;
+  private static String m_sPasswordHash;
   private        String m_sEmail;
 
   private List<Pair<String, String>> m_SecurityQuestions;
