@@ -299,7 +299,7 @@ public class ChessGame {
     return false;
   }
 
-  private Player getOpponent() {
+  public Player getOpponent() {
     if (currentPlayer == player1) {
       return player2;
     } else {

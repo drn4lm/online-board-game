@@ -6,14 +6,12 @@ import com.omg.games.Chess.ChessGame;
 
 import com.omg.games.Chess.Direction;
 import com.omg.games.Chess.GameStatus;
-
 import com.omg.games.Chess.King;
 import com.omg.games.Chess.Knight;
 import com.omg.games.Chess.Pawn;
 import com.omg.games.Chess.PieceColor;
 import com.omg.games.Chess.PieceType;
 import com.omg.games.Chess.Player;
-
 import com.omg.games.Chess.Queen;
 import com.omg.games.Chess.Rook;
 import com.omg.games.Chess.Vector2;
@@ -62,7 +60,7 @@ public class ChessTest {
   @Test
   public void testValidMoveByPawn() {
     Vector2 from = new Vector2(0, 1); // White pawn initial position
-    Vector2 to   = new Vector2(0, 3);   // Move two steps forward
+    Vector2 to = new Vector2(0, 3);   // Move two steps forward
     game.setPlayer(game.getPlayer());
     boolean result = game.movePiece(from, to, board);
     assertTrue(result);
@@ -121,7 +119,7 @@ public class ChessTest {
 
   @Test
   public void testPlayerMakeMoveThroughGame() {
-    Player player = game.getPlayer();
+    Player  player = game.getPlayer();
     Vector2 from = new Vector2(0, 1);
     Vector2 to = new Vector2(0, 2);
     boolean result = player.makeMove(from, to, game, board);
@@ -137,5 +135,35 @@ public class ChessTest {
     pos.setY(7);
     assertEquals(6, pos.getX());
     assertEquals(7, pos.getY());
+  }
+
+  @Test
+  public void testInvalidRookMove() {
+    Rook rook = new Rook(PieceColor.WHITE, new Vector2(0, 0));
+    assertFalse(rook.validMove(Direction.DIAGONAL_LEFT, 1));
+  }
+
+  @Test
+  public void testCaptureOpponentPiece() {
+    Vector2 from = new Vector2(0, 1); // White pawn
+    Vector2 to   = new Vector2(0, 6); // Black pawn
+    game.setPlayer(game.getPlayer()); // White
+    game.getOpponent().setPieces(new ArrayList<>());
+    game.getOpponent().getPieces().add(new Pawn(PieceType.PAWN, PieceColor.BLACK, new Vector2(0, 6)));
+    board.setPieceAt(new Vector2(0, 6), new Pawn(PieceType.PAWN, PieceColor.BLACK, new Vector2(0, 6)));
+    boolean result = game.movePiece(from, to, board);
+    assertFalse(result);
+  }
+
+  @Test
+  public void testKingInCheckFalse() {
+    boolean inCheck = game.isCheckmate(board);
+    assertFalse(inCheck);
+  }
+
+  @Test
+  public void testStalemate() {
+    boolean isStalemate = game.isStalemate(board);
+    assertFalse(isStalemate);
   }
 }
