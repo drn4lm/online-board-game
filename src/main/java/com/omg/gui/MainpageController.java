@@ -64,8 +64,40 @@ public class MainpageController {
   }
 
   @FXML
-  void switchToConnectFourGamepage(MouseEvent event) {
+  void switchToTictactoeGamepage(MouseEvent event) {
+    try {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("TictactoeGamepage.fxml"));
+      VBox newPage = loader.load();
 
+      TictactoeGamepageController tictactoeGamepageController = loader.getController();
+      tictactoeGamepageController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
+  }
+  @FXML
+  void switchToConnectFourGamepage(MouseEvent event) {
+    try {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ConnectFourGamepage.fxml"));
+      VBox newPage = loader.load();
+
+      ConnectFourGamepageController connectFourGamepageController = loader.getController();
+      connectFourGamepageController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
   }
 
   @FXML
@@ -83,10 +115,7 @@ public class MainpageController {
 
   }
 
-  @FXML
-  void switchToTictactoeGamepage(MouseEvent event) {
 
-  }
 
   public void setBorderPane(BorderPane pane) {
     this.mainPane = pane;
