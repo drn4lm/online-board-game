@@ -51,6 +51,6 @@ public class HomepageController
       alert.setContentText(e.getMessage());
       alert.showAndWait();
     }
-  } //check
+  } //check/
 }
 
