@@ -10,7 +10,6 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -29,8 +28,8 @@ public class HomepageController
   @FXML
   public void showProfileDropdown() {
     ContextMenu profileDropdown = new ContextMenu();
-    MenuItem profileOption = new MenuItem("Profile");
-    MenuItem logoutOption  = new MenuItem("Log Out");
+    MenuItem    profileOption   = new MenuItem("Profile");
+    MenuItem    logoutOption    = new MenuItem("Log Out");
 
     profileOption.setOnAction(event -> {
       try {
@@ -48,6 +47,7 @@ public class HomepageController
     logoutOption.setOnAction(this::openLogoutMenu);
     profileDropdown.getItems().addAll(profileOption, logoutOption);
     profileBox.setOnMouseClicked(event -> profileDropdown.show(profileBox, event.getScreenX(), event.getScreenY()));
+    System.out.println("Profile dropdown clicked");
   }
 
   @FXML
