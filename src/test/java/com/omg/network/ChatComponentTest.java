@@ -1,5 +1,8 @@
 package com.omg.network;
 
+import com.omg.games.components.ChatFlag;
+import com.omg.games.components.ChatMessage;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,4 +38,53 @@ public class ChatComponentTest {
         assertEquals("player1", loggedMessage.getUsername(), "The username should be 'player1'.");
         assertEquals("Hello, player!", loggedMessage.getMessage(), "The message content should match the received message.");
     }
+
+
+    @Test
+    public void testDetectSpam() throws InterruptedException
+    {
+      // Generic username
+      String username = "dog123";
+
+      //send two messages from the same user 2 seconds apart, anything sent less than 4 seconds apart counts as spam
+      String message = "hey!";
+      chatComponent.logMessage(username, message);
+      Thread.sleep(2000);
+      chatComponent.logMessage(username, message);
+
+      //checks to see the message was flagged as spam but stays unchanged
+      assertEquals("hey!", chatComponent.detectSpam(chatComponent.getMessageLog().getLast()), "the message should remain unchanged");
+      assertEquals(ChatFlag.SPAM, ChatComponent.checkFlag(chatComponent.getMessageLog().getLast()), "should be flagged as spam due to frequency");
+
+      //wait 5 seconds to avoid triggering frequency spam
+      Thread.sleep(5000);
+      chatComponent.logMessage(username, message);
+      Thread.sleep(5000);
+      chatComponent.logMessage(username, message);
+
+      //ensures that there is not a false positive, and message remains unflagged
+      assertEquals("hey!", chatComponent.detectSpam(chatComponent.getMessageLog().getLast()), "the message should remain unchanged");
+      assertEquals(ChatFlag.NONE, ChatComponent.checkFlag(chatComponent.getMessageLog().getLast()), "message should not be flagged as spam");
+
+      //wait 5 seconds to avoid triggering frequency spam
+      Thread.sleep(5000);
+      //message with character "i" repeating more than 6 times in a row
+      message = "hiiiiiiiiiiiiiiii";
+      chatComponent.logMessage(username, message);
+
+      //checks to make sure message is shortened to "hii" and is flagged as spam
+      assertEquals("hii", chatComponent.detectSpam(chatComponent.getMessageLog().getLast()), "should shorten to two of the repeated characters");
+      assertEquals(ChatFlag.SPAM, ChatComponent.checkFlag(chatComponent.getMessageLog().getLast()), "should be flagged as spam due to character repetitions");
+
+      //wait 5 seconds to avoid triggering frequency spam
+      Thread.sleep(5000);
+      //message made entirely of the substring "hey" repeated
+      message = "heyheyheyheyheyheyheyhey";
+      chatComponent.logMessage(username, message);
+      //checks to make sure the message is shortened to one iteration of "hey" and is flagged as spam
+      assertEquals("hey", chatComponent.detectSpam(chatComponent.getMessageLog().getLast()), "should shorten to one iteration of the repeating substring");
+      assertEquals(ChatFlag.SPAM, ChatComponent.checkFlag(chatComponent.getMessageLog().getLast()), "should be flagged as spam due to substring repetitions");
+
+    }
+
 }
