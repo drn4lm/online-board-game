@@ -270,7 +270,6 @@ class ConnectFourGame {
 
     // Stop the timer of the current player as the game is over
     getCurrentPlayer().timer.stop();
-    System.out.println(gameStatus);
     // End the game and return the result
     return getGameStatus();
   }
