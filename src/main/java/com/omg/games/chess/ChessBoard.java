@@ -1,4 +1,4 @@
-package com.omg.games.Chess;
+package com.omg.games.chess;
 
 /**
  * Represents an 8x8 chess board.

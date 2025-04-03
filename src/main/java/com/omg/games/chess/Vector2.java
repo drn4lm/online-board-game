@@ -1,4 +1,4 @@
-package com.omg.games.Chess;
+package com.omg.games.chess;
 
 /**
  * Class to represent a 2D coordinate (x, y) on the chessboard.

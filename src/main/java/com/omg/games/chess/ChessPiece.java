@@ -1,4 +1,4 @@
-package com.omg.games.Chess;
+package com.omg.games.chess;
 
 /**
  * ChessPiece is  a generic class which includes chess piece with type, color, and position.
