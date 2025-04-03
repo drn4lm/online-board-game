@@ -1,4 +1,4 @@
-package com.omg.games.Chess;
+package com.omg.games.chess;
 
 import java.util.ArrayList;
 

@@ -1,20 +1,20 @@
 package com.omg.games;
 
-import com.omg.games.Chess.Bishop;
-import com.omg.games.Chess.ChessBoard;
-import com.omg.games.Chess.ChessGame;
+import com.omg.games.chess.Bishop;
+import com.omg.games.chess.ChessBoard;
+import com.omg.games.chess.ChessGame;
 
-import com.omg.games.Chess.Direction;
-import com.omg.games.Chess.GameStatus;
-import com.omg.games.Chess.King;
-import com.omg.games.Chess.Knight;
-import com.omg.games.Chess.Pawn;
-import com.omg.games.Chess.PieceColor;
-import com.omg.games.Chess.PieceType;
-import com.omg.games.Chess.Player;
-import com.omg.games.Chess.Queen;
-import com.omg.games.Chess.Rook;
-import com.omg.games.Chess.Vector2;
+import com.omg.games.chess.Direction;
+import com.omg.games.chess.GameStatus;
+import com.omg.games.chess.King;
+import com.omg.games.chess.Knight;
+import com.omg.games.chess.Pawn;
+import com.omg.games.chess.PieceColor;
+import com.omg.games.chess.PieceType;
+import com.omg.games.chess.Player;
+import com.omg.games.chess.Queen;
+import com.omg.games.chess.Rook;
+import com.omg.games.chess.Vector2;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
