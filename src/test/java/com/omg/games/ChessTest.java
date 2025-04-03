@@ -27,6 +27,10 @@ public class ChessTest {
   private ChessGame  game;
   private ChessBoard board;
 
+
+// this is the test cases for the chess game. Hopefully it covers all the bases needed for testingsmall comm
+
+
   @BeforeEach
   public void setup() {
     game = new ChessGame();
