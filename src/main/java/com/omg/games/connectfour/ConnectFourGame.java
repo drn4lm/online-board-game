@@ -12,6 +12,8 @@ class ConnectFourGame {
   private GameStatus gameStatus; // The current status of the game
   private Player currentPlayer; // The player whose turn it is currently
   private List<Player> players; // A list containing the two players in the game
+  private boolean secondPlayerStarted = false; // Boolean representing whether the player whose turn
+                                               // is second has had a turn or not
   Random random; // Random number generator
   CountDownLatch countDownLatch = new CountDownLatch(1); // A latch to wait for a game ending status
                                                          // before ending the game
@@ -142,20 +144,38 @@ class ConnectFourGame {
     // Stop player 1 timer and switch to player 2
     if (getPlayers().get(0) == getCurrentPlayer()) {
       // Stop player 1 timer
-      getCurrentPlayer().timer.stop();
+      getCurrentPlayer().timer.pause();
       // Switch to player 2
       setCurrentPlayer(getPlayers().get(1));
-      // Start player 1 timer
-      getCurrentPlayer().timer.start(new playerTimeUp());
+      // Check whether timer should be started or resumed
+      if (!secondPlayerStarted)
+      {
+        // Start player 2 timer
+        getCurrentPlayer().timer.start(new playerTimeUp());
+        secondPlayerStarted = true;
+      }
+      else{
+        // Resume player 2 timer
+        getCurrentPlayer().timer.resume();
+      }
     }
     // Stop player 2 timer and switch to player 1
     else {
-      // Stop player 1 timer
-      getCurrentPlayer().timer.stop();
-      // Switch to player 2
+      // Stop player 2 timer
+      getCurrentPlayer().timer.pause();
+      // Switch to player 1
       setCurrentPlayer(getPlayers().getFirst());
-      // Start player 1 timer
-      getCurrentPlayer().timer.start(new playerTimeUp());
+      // Check whether timer should be started or resumed
+      if (!secondPlayerStarted)
+      {
+        // Start player 1 timer
+        getCurrentPlayer().timer.start(new playerTimeUp());
+        secondPlayerStarted = true;
+      }
+      else{
+        // resume player 1 timer
+        getCurrentPlayer().timer.resume();
+      }
     }
   }
 
@@ -242,7 +262,7 @@ class ConnectFourGame {
     // Set game status to be in progress to reflect the game starting
     setGameStatus(GameStatus.IN_PROGRESS);
 
-    // Start timer for the current player
+    // Start timer for the player who is going first
     getCurrentPlayer().timer.start(new playerTimeUp());
 
     // Wait until a gameStatus change releases latch
@@ -250,7 +270,7 @@ class ConnectFourGame {
 
     // Stop the timer of the current player as the game is over
     getCurrentPlayer().timer.stop();
-
+    System.out.println(gameStatus);
     // End the game and return the result
     return getGameStatus();
   }
