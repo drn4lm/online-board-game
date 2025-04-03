@@ -51,7 +51,7 @@ public class PrivateProfile
    * @param sUsername Username of the profile to retrieve
    * @return A PrivateProfile from the server
    */
-  public static PrivateProfile retrieve(String sUsername)
+  public static Result<PrivateProfile> retrieve(String sUsername)
   {
     throw new UnsupportedOperationException("Not implemented");
   }
@@ -62,8 +62,8 @@ public class PrivateProfile
    * @param publicProfile
    * @return A PrivateProfile from the server
    */
-  public static PrivateProfile retrieve(PublicProfile publicProfile)
+  public static Result<PrivateProfile> retrieve(PublicProfile publicProfile)
   {
-    throw new UnsupportedOperationException("Not implemented");
+    return PrivateProfile.retrieve(publicProfile.getUsername());
   }
 }
