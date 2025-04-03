@@ -1,4 +1,4 @@
-package main.java.com.omg.games.tictactoe;
+package com.omg.games.tictactoe;
 
 public class Cell {
   private Marker marker;
