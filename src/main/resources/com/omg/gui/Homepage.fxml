@@ -21,18 +21,18 @@
   <left>
     <VBox prefHeight="960.0" prefWidth="309.0" styleClass="sidebar" stylesheets="@style.css" BorderPane.alignment="CENTER">
       <children>
-            <HBox alignment="CENTER">
-               <children>
-                  <ImageView fitHeight="64.0" fitWidth="72.0" pickOnBounds="true" preserveRatio="true">
-                     <image>
-                        <Image url="@assets/images/placeholder.png" />
-                     </image>
-                  </ImageView>
-               </children>
-               <padding>
-                  <Insets bottom="16.0" />
-               </padding>
-            </HBox>
+        <HBox alignment="CENTER">
+          <children>
+            <ImageView fitHeight="64.0" fitWidth="72.0" pickOnBounds="true" preserveRatio="true">
+              <image>
+                <Image url="@assets/images/placeholder.png" />
+              </image>
+            </ImageView>
+          </children>
+          <padding>
+            <Insets bottom="16.0" />
+          </padding>
+        </HBox>
         <HBox prefHeight="80.0" prefWidth="200.0" stylesheets="@style.css">
           <children>
             <SVGPath content="M13.4508 2.53318C12.6128 1.82618 11.3872 1.82618 10.5492 2.53318L3.79916 8.22772C3.29241 8.65523 3 9.28447 3 9.94747V19.2526C3 20.2191 3.7835 21.0026 4.75 21.0026H7.75C8.7165 21.0026 9.5 20.2191 9.5 19.2526V15.25C9.5 14.5707 10.0418 14.018 10.7169 14.0004H13.2831C13.9582 14.018 14.5 14.5707 14.5 15.25V19.2526C14.5 20.2191 15.2835 21.0026 16.25 21.0026H19.25C20.2165 21.0026 21 20.2191 21 19.2526V9.94747C21 9.28447 20.7076 8.65523 20.2008 8.22772L13.4508 2.53318Z" fill="#ffffff" styleClass="icon" />
@@ -71,27 +71,27 @@
         <HBox layoutX="10.0" layoutY="93.0" prefHeight="100.0" prefWidth="200.0" styleClass="homepage-tabs" stylesheets="@style.css">
           <children>
             <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
-                     <image>
-                        <Image url="@assets/images/placeholder.png" />
-                     </image></ImageView>
+              <image>
+                <Image url="@assets/images/placeholder.png" />
+              </image></ImageView>
             <Button mnemonicParsing="false" styleClass="text-wrapper" stylesheets="@style.css" text="Chess" />
           </children>
         </HBox>
         <HBox layoutX="10.0" layoutY="185.0" prefHeight="100.0" prefWidth="200.0" styleClass="homepage-tabs" stylesheets="@style.css">
           <children>
             <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
-                     <image>
-                        <Image url="@assets/images/placeholder.png" />
-                     </image></ImageView>
+              <image>
+                <Image url="@assets/images/placeholder.png" />
+              </image></ImageView>
             <Button mnemonicParsing="false" styleClass="text-wrapper" stylesheets="@style.css" text="Connect Four" />
           </children>
         </HBox>
         <HBox layoutX="10.0" layoutY="252.0" prefHeight="100.0" prefWidth="200.0" styleClass="homepage-tabs" stylesheets="@style.css">
           <children>
             <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
-                     <image>
-                        <Image url="@assets/images/placeholder.png" />
-                     </image></ImageView>
+              <image>
+                <Image url="@assets/images/placeholder.png" />
+              </image></ImageView>
             <Button mnemonicParsing="false" styleClass="text-wrapper" stylesheets="@style.css" text="Tic Tac Toe" />
           </children>
         </HBox>
@@ -101,129 +101,136 @@
 
   <!-- Main area -->
   <center>
-      <VBox BorderPane.alignment="CENTER">
-         <children>
+    <VBox BorderPane.alignment="CENTER" style="-fx-background-color: -fx-bg-primary;" stylesheets="@style.css">
+      <children>
+        <VBox fx:id="mainContentArea">
+          <children>
             <StackPane alignment="TOP_LEFT" VBox.vgrow="ALWAYS">
-               <children>
-                  <ImageView fitHeight="960.0" fitWidth="1032.0" pickOnBounds="true">
-                     <image>
-                        <Image url="@assets/images/home_bg.png" />
-                     </image>
-                  </ImageView>
-                  <VBox prefHeight="960.0" prefWidth="960.0" spacing="8.0">
-                     <children>
-                        <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Enjoy Your Favourite Classic Games With Friends" wrappingWidth="648.7044677734375">
-                           <font>
-                              <Font name="Century Gothic Bold" size="64.0" />
-                           </font>
-                        </Text>
-                        <Text fill="WHITE" layoutX="74.0" layoutY="122.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Unwind with a game of Chess, Connect Four or TicTacToe" wrappingWidth="604.037841796875">
-                           <font>
-                              <Font name="Segoe UI Historic" size="18.0" />
-                           </font>
-                        </Text>
-                        <HBox spacing="32.0">
-                           <children>
-                             <VBox fx:id="gameCard" spacing="10" styleClass="game-card">
-                               <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
-                                    <image>
-                                       <Image url="@assets/images/chess_game_card_bg.jpg" />
-                                    </image>
-                                 </ImageView>
-                               <VBox styleClass="description">
-                                 <Label styleClass="text-wrapper" text="Chess" />
-                               </VBox>
-                             </VBox>
-                              <VBox fx:id="gameCard1" spacing="10" styleClass="game-card">
-                                 <children>
-                                    <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
-                                       <image>
-                                          <Image url="@assets/images/connectfour_game_card_bg.jpg" />
-                                       </image>
-                                    </ImageView>
-                                    <VBox styleClass="description">
-                                       <children>
-                                          <Label styleClass="text-wrapper" text="Connect Four" />
-                                       </children>
-                                    </VBox>
-                                 </children>
-                              </VBox>
-                              <VBox fx:id="gameCard11" layoutX="290.0" layoutY="10.0" spacing="10" styleClass="game-card">
-                                 <children>
-                                    <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
-                                       <image>
-                                          <Image url="@assets/images/tictactoe_game_card_bg.jpg" />
-                                       </image>
-                                    </ImageView>
-                                    <VBox styleClass="description">
-                                       <children>
-                                          <Label styleClass="text-wrapper" text="Tic Tac Toe" />
-                                       </children>
-                                    </VBox>
-                                 </children>
-                              </VBox>
-                           </children>
-                           <padding>
-                              <Insets top="40.0" />
-                           </padding>
-                        </HBox>
+              <children>
+                <ImageView fitHeight="960.0" fitWidth="1032.0" pickOnBounds="true">
+                  <image>
+                    <Image url="@assets/images/home_bg.png" />
+                  </image>
+                </ImageView>
+                <VBox prefHeight="960.0" prefWidth="960.0" spacing="8.0">
+                  <children>
+                    <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Enjoy Your Favourite Classic Games With Friends" wrappingWidth="648.7044677734375">
+                      <font>
+                        <Font name="Century Gothic Bold" size="64.0" />
+                      </font>
+                    </Text>
+                    <Text fill="WHITE" layoutX="74.0" layoutY="122.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Unwind with a game of Chess, Connect Four or TicTacToe" wrappingWidth="604.037841796875">
+                      <font>
+                        <Font name="Segoe UI Historic" size="18.0" />
+                      </font>
+                    </Text>
+                    <HBox spacing="32.0">
+                      <children>
+                        <VBox fx:id="gameCard" spacing="10" styleClass="game-card">
+                          <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
+                            <image>
+                              <Image url="@assets/images/chess_game_card_bg.jpg" />
+                            </image>
+                          </ImageView>
+                          <VBox styleClass="description">
+                            <Label styleClass="text-wrapper" text="Chess" />
+                          </VBox>
+                        </VBox>
+                        <VBox fx:id="gameCard1" spacing="10" styleClass="game-card">
+                          <children>
+                            <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
+                              <image>
+                                <Image url="@assets/images/connectfour_game_card_bg.jpg" />
+                              </image>
+                            </ImageView>
+                            <VBox styleClass="description">
+                              <children>
+                                <Label styleClass="text-wrapper" text="Connect Four" />
+                              </children>
+                            </VBox>
+                          </children>
+                        </VBox>
+                        <VBox fx:id="gameCard11" layoutX="290.0" layoutY="10.0" spacing="10" styleClass="game-card" onMouseClicked="#handleTicTacToeClick">
+                          <children>
+                            <ImageView fitHeight="242" fitWidth="280" styleClass="bg">
+                              <image>
+                                <Image url="@assets/images/tictactoe_game_card_bg.jpg" />
+                              </image>
+                            </ImageView>
+                            <VBox styleClass="description">
+                              <children>
+                                <Label styleClass="text-wrapper" text="Tic Tac Toe" />
+                              </children>
+                            </VBox>
+                          </children>
+                        </VBox>
+                      </children>
+                      <padding>
+                        <Insets top="40.0" />
+                      </padding>
+                    </HBox>
 
-                           </children>
-                     <padding>
-                        <Insets bottom="64.0" left="64.0" right="64.0" top="64.0" />
-                     </padding>
-                  </VBox>
-               </children>
+                  </children>
+                  <padding>
+                    <Insets bottom="64.0" left="64.0" right="64.0" top="64.0" />
+                  </padding>
+                </VBox>
+              </children>
             </StackPane>
-         </children>
-      </VBox>
+          </children>
+        </VBox>
+      </children>
+    </VBox>
   </center>
 
   <!-- Right sidebar -->
   <right>
     <VBox prefHeight="960.0" prefWidth="247.0" styleClass="sidebar" stylesheets="@style.css" BorderPane.alignment="CENTER">
       <children>
-            <HBox alignment="CENTER_LEFT" prefHeight="62.0" prefWidth="248.0" spacing="8.0">
-               <children>
-                  <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
-                     <image>
-                        <Image url="@assets/images/placeholder.png" />
-                     </image></ImageView>
-                  <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
-               </children>
-               <padding>
-                  <Insets left="16.0" right="16.0" />
-               </padding>
-            </HBox>
-            <VBox alignment="CENTER" prefHeight="639.0" prefWidth="248.0" spacing="12.0">
-               <children>
-                  <VBox alignment="CENTER">
-                     <children>
-                  <ImageView fitHeight="160.0" fitWidth="160.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@assets/illustrations/find_friends.png" />
-                           </image>
-                        </ImageView>
-                        <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: -fx-grey-20" styleClass="regular-body-medium, root" text="Search for friends and challenge them to games" textAlignment="CENTER" wrappingWidth="194.9141387939453" />
-                     </children>
-                  </VBox>
-                 <StackPane prefHeight="48.0" prefWidth="180.0">
-                   <children>
-                     <Rectangle height="12.0" styleClass="shadow" translateY="20.0" width="180.0" />
-                        <Button layoutX="28.0" layoutY="10.0" mnemonicParsing="false" prefWidth="180.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Find Friends" textFill="WHITE">
-                           <font>
-                              <Font name="Century Gothic Bold" size="16.0" />
-                           </font>
-                        </Button>
-                   </children>
-                 </StackPane>
-               </children>
-               <padding>
-                  <Insets bottom="120.0" left="16.0" right="16.0" top="120.0" />
-               </padding>
+        <HBox fx:id="profileBox" alignment="CENTER_LEFT" onMouseClicked="#showProfileDropdown" prefHeight="62.0" prefWidth="248.0" spacing="8.0">
+          <children>
+            <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+              <image>
+                <Image url="@assets/images/placeholder.png" />
+              </image></ImageView>
+            <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
+            <SVGPath content="M3.57733 6.91082C3.90277 6.58539 4.4304 6.58539 4.75584 6.91082L9.99992 12.1549L15.244 6.91082C15.5694 6.58539 16.0971 6.58539 16.4225 6.91082C16.7479 7.23626 16.7479 7.7639 16.4225 8.08934L10.5892 13.9227C10.2638 14.2481 9.73609 14.2481 9.41067 13.9227L3.57733 8.08934C3.25189 7.7639 3.25189 7.23626 3.57733 6.91082Z" fill="WHITE" />
+          </children>
+          <padding>
+            <Insets left="16.0" right="16.0" />
+          </padding>
+        </HBox>
+        <VBox alignment="CENTER" prefHeight="639.0" prefWidth="248.0" spacing="12.0">
+          <children>
+            <VBox alignment="CENTER">
+              <children>
+                <ImageView fitHeight="160.0" fitWidth="160.0" pickOnBounds="true" preserveRatio="true">
+                  <image>
+                    <Image url="@assets/illustrations/find_friends.png" />
+                  </image>
+                </ImageView>
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: -fx-grey-20" styleClass="regular-body-medium, root" text="Search for friends and challenge them to games" textAlignment="CENTER" wrappingWidth="194.9141387939453" />
+              </children>
             </VBox>
+            <StackPane prefHeight="48.0" prefWidth="180.0">
+              <children>
+                <Rectangle height="12.0" styleClass="shadow" translateY="20.0" width="180.0" />
+                <Button layoutX="28.0" layoutY="10.0" mnemonicParsing="false" prefWidth="180.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Find Friends" textFill="WHITE">
+                  <font>
+                    <Font name="Century Gothic Bold" size="16.0" />
+                  </font>
+                </Button>
+              </children>
+            </StackPane>
+          </children>
+          <padding>
+            <Insets bottom="120.0" left="16.0" right="16.0" top="120.0" />
+          </padding>
+        </VBox>
       </children>
     </VBox>
   </right>
 
 </BorderPane>
+
+

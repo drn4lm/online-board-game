@@ -1,4 +1,4 @@
-package com.omg.games.connect_four;
+package com.omg.games.connectfour;
 
 // Enumeration of the possible game states in connect four
 enum GameStatus {

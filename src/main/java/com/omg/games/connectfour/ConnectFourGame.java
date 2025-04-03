@@ -1,38 +1,61 @@
-package com.omg.games.connect_four;
+package com.omg.games.connectfour;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import java.util.concurrent.CountDownLatch;
+
 class ConnectFourGame {
 
-  ConnectFourBoard connectFourBoard; // The board that the game is being played on
-  GameStatus gameStatus; // The current status of the game
-  Player currentPlayer; // The player whose turn it is currently
-
+  private ConnectFourBoard connectFourBoard; // The board that the game is being played on
+  private GameStatus gameStatus; // The current status of the game
+  private Player currentPlayer; // The player whose turn it is currently
   private List<Player> players; // A list containing the two players in the game
   Random random; // Random number generator
+  CountDownLatch countDownLatch = new CountDownLatch(1); // A latch to wait for a game ending status
+                                                         // before ending the game
 
-  public ConnectFourGame(int playerOneID, String playerOneName, int playerTwoID, String playerTwoName, int timeLimitInSeconds) {
+  /**
+   * Constructor for connectFourGame
+   * @param playerOneID - The profile ID of player 1
+   * @param playerOneName - The username of player 1
+   * @param playerTwoID - The profile ID of player 2
+   * @param playerTwoName - The username of player 2
+   * @param timeLimitInSeconds - The amount of time each player can use over the course of the game
+   */
+  public ConnectFourGame(int playerOneID, String playerOneName, int playerTwoID,
+                         String playerTwoName, int timeLimitInSeconds) {
+
     // Initialize random to randomly set player colour and who starts first
     random = new Random();
+
     // Create game board
     connectFourBoard = new ConnectFourBoard();
+
     // Initialize players
     players = new ArrayList<>();
+
     // Randomly select player colour
     if(random.nextBoolean()){
+      // Create black player 1 and add them to players list
       Player player1 = new Player(playerOneID, playerOneName, Colour.BLACK, timeLimitInSeconds);
       addPlayerToPlayers(player1);
+
+      // Create red player 2 and add them to players list
       Player player2 = new Player(playerTwoID, playerTwoName, Colour.RED, timeLimitInSeconds);
       addPlayerToPlayers(player2);
     }
     else{
+      // Create red player 1 and add them to players list
       Player player1 = new Player(playerOneID, playerOneName, Colour.RED, timeLimitInSeconds);
       addPlayerToPlayers(player1);
+
+      // Create black player 2 and add them to players list
       Player player2 = new Player(playerTwoID, playerTwoName, Colour.BLACK, timeLimitInSeconds);
       addPlayerToPlayers(player2);
     }
+
     // randomly select player to go first
     if(random.nextBoolean()){
       setCurrentPlayer(getPlayers().getFirst());
@@ -47,7 +70,7 @@ class ConnectFourGame {
    *
    * @return gameStatus - the current status of the game
    */
-  private GameStatus getGameStatus() {
+  protected GameStatus getGameStatus() {
     return gameStatus;
   }
 
@@ -66,7 +89,7 @@ class ConnectFourGame {
    *
    * @return connectFourBoard - the board that the game is being played on
    */
-  private ConnectFourBoard getConnectFourBoard()
+  protected ConnectFourBoard getConnectFourBoard()
   {
     return connectFourBoard;
   }
@@ -76,7 +99,7 @@ class ConnectFourGame {
    *
    * @return currentPlayer - The player whose turn it is currently
    */
-  private Player getCurrentPlayer()
+  protected Player getCurrentPlayer()
   {
     return currentPlayer;
   }
@@ -118,15 +141,21 @@ class ConnectFourGame {
   private void switchPlayer(){
     // Stop player 1 timer and switch to player 2
     if (getPlayers().get(0) == getCurrentPlayer()) {
+      // Stop player 1 timer
       getCurrentPlayer().timer.stop();
+      // Switch to player 2
       setCurrentPlayer(getPlayers().get(1));
-      getCurrentPlayer().timer.start(playerTimeUp(getCurrentPlayer()));
+      // Start player 1 timer
+      getCurrentPlayer().timer.start(new playerTimeUp());
     }
     // Stop player 2 timer and switch to player 1
     else {
+      // Stop player 1 timer
       getCurrentPlayer().timer.stop();
+      // Switch to player 2
       setCurrentPlayer(getPlayers().getFirst());
-      getCurrentPlayer().timer.start(playerTimeUp(getCurrentPlayer()));
+      // Start player 1 timer
+      getCurrentPlayer().timer.start(new playerTimeUp());
     }
   }
 
@@ -136,18 +165,25 @@ class ConnectFourGame {
    * @param player - the player who is forfeiting
    */
   public void playerForfeit(Player player){
+    // Set game status to reflect the forfeit of the player
     setGameStatus(player.forfeitGame());
+    // Allow startGame to finish
+    countDownLatch.countDown();
   }
 
-  /**
-   * Function that is triggered when a player's reaches the set time limit
-   *
-   * @param player - the player whose turn it is currently
-   * @return - null
-   */
-  private Runnable playerTimeUp(Player player){
-    setGameStatus(player.timeUp());
-    return null;
+  // Runnable class that is instantiated when the player's timer runs out
+  private class playerTimeUp implements Runnable {
+
+    /**
+     * The function that is triggered upon timer run out
+     */
+    @Override
+    public void run(){
+      // Set the game state to reflect that a player ran out of time
+      setGameStatus(getCurrentPlayer().timeUp());
+      // Allow startGame to finish
+      countDownLatch.countDown();
+    }
   }
 
   /**
@@ -163,20 +199,30 @@ class ConnectFourGame {
       // Checker could not be dropped as the column is full
       return false;
     }
+
     // Check if there is 4 in a row
     if(getConnectFourBoard().CheckWin(getCurrentPlayer().getColour())){
       // Set win according to player colour
       if (currentPlayer.getColour() == Colour.BLACK) {
+        // Set the game state to reflect that black player won
         setGameStatus(GameStatus.BLACK_WON);
+        // Allow startGame to finish
+        countDownLatch.countDown();
       }
       else{
+        // Set the game state to reflect that the red player won
         setGameStatus(GameStatus.RED_WON);
+        // Allow startGame to finish
+        countDownLatch.countDown();
       }
     }
     // If there was not a win, check if there is a draw
     if(getGameStatus() == GameStatus.IN_PROGRESS) {
       if (getConnectFourBoard().CheckDraw()){
+        // Set the game state to reflect that a draw was reached
         setGameStatus(GameStatus.DRAW);
+        // Allow startGame to finish
+        countDownLatch.countDown();
       }
     }
     // Switch to the other player
@@ -191,17 +237,20 @@ class ConnectFourGame {
    *
    * @return - the result of the game
    */
-  public GameStatus startGame(){
-    System.out.println("Entered startGame()");
+  public GameStatus startGame() throws InterruptedException
+  {
     // Set game status to be in progress to reflect the game starting
     setGameStatus(GameStatus.IN_PROGRESS);
-    getCurrentPlayer().timer.start(playerTimeUp(getCurrentPlayer()));
-    // Break out of loop if game is no longer in progress
-    while(getGameStatus() == GameStatus.IN_PROGRESS){
-      // Keep function active as long as game is in progress
-    }
+
+    // Start timer for the current player
+    getCurrentPlayer().timer.start(new playerTimeUp());
+
+    // Wait until a gameStatus change releases latch
+    countDownLatch.await();
+
     // Stop the timer of the current player as the game is over
     getCurrentPlayer().timer.stop();
+
     // End the game and return the result
     return getGameStatus();
   }
