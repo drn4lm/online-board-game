@@ -2,8 +2,10 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Rectangle?>
@@ -26,57 +28,106 @@
                         <Font name="Century Gothic Bold" size="64.0" />
                      </font>
                   </Text>
-                  <StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="54.0" prefWidth="192.0">
+                  <AnchorPane prefHeight="157.0" prefWidth="904.0">
                      <children>
-                        <Rectangle height="12.0" styleClass="shadow" translateY="20.0" width="180.0" />
-                        <Button layoutX="28.0" layoutY="10.0" maxWidth="-Infinity" mnemonicParsing="false" prefWidth="180.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Play" textFill="WHITE">
+                        <VBox layoutY="38.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="78.0" prefWidth="160.0">
+                           <padding>
+                              <Insets top="2.0" />
+                           </padding>
+                           <children>
+                              <Button maxWidth="-Infinity" mnemonicParsing="false" onMouseClicked="#openChessGame" prefHeight="63.0" prefWidth="184.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Play" textFill="WHITE">
+                                 <font>
+                                    <Font name="Century Gothic Bold" size="26.0" />
+                                 </font>
+                              </Button>
+                              <Rectangle height="12.0" styleClass="shadow" width="161.0" />
+                           </children>
+                        </VBox>
+                        <Text boundsType="VISUAL" fill="WHITE" layoutX="420.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Open Lobbies" wrappingWidth="253.046875">
                            <font>
-                              <Font name="Century Gothic Bold" size="16.0" />
+                              <Font name="Century Gothic Bold" size="32.0" />
                            </font>
-                        </Button>
+                        </Text>
+                        <ScrollPane fx:id="openLobbiesScrollPane" blendMode="SCREEN" layoutX="422.0" layoutY="38.0" prefHeight="157.0" prefWidth="452.0">
+                           <content>
+                              <AnchorPane fx:id="rankingsScrollPane1" minHeight="0.0" minWidth="0.0" prefHeight="139.0" prefWidth="169.0" style="-fx-background-color: #444444;" styleClass="scroll-pane" stylesheets="@style.css">
+                                 <opaqueInsets>
+                                    <Insets />
+                                 </opaqueInsets>
+                              </AnchorPane>
+                           </content>
+                           <padding>
+                              <Insets top="20.0" />
+                           </padding>
+                        </ScrollPane>
                      </children>
-                  </StackPane>
-                  <Text fill="WHITE" layoutX="74.0" layoutY="122.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Chess is a board game that has stood the test of time." wrappingWidth="415.037841796875">
+                  </AnchorPane>
+                  <Text fill="WHITE" layoutX="74.0" layoutY="122.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Chess is a board game that has stood the test of time. A turn-based board game in which you advance your own pieces to deliver checkmate to your opponent." wrappingWidth="347.037841796875">
                      <font>
                         <Font name="Segoe UI Historic" size="18.0" />
                      </font>
                   </Text>
-                  <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="236.0">
-                     <children>
-                        <Text boundsType="VISUAL" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Game History" wrappingWidth="253.046875">
-                           <font>
-                              <Font name="Century Gothic Bold" size="32.0" />
-                           </font>
-                        </Text>
-                     </children>
+                  <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="607.0">
                      <padding>
                         <Insets top="2.0" />
                      </padding>
                   </VBox>
-                  <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="236.0">
+                  <AnchorPane prefHeight="211.0" prefWidth="904.0">
                      <children>
-                        <Text boundsType="VISUAL" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Rankings" wrappingWidth="253.046875">
-                           <font>
-                              <Font name="Century Gothic Bold" size="32.0" />
-                           </font>
-                        </Text>
+                        <VBox layoutX="424.0" layoutY="-247.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="437.0" prefWidth="213.0">
+                           <padding>
+                              <Insets top="2.0" />
+                           </padding>
+                           <children>
+                              <Text boundsType="VISUAL" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Game History" wrappingWidth="253.046875">
+                                 <font>
+                                    <Font name="Century Gothic Bold" size="32.0" />
+                                 </font>
+                              </Text>
+                              <ScrollPane blendMode="SCREEN" prefHeight="290.0" prefWidth="191.0">
+                                <content>
+                                  <AnchorPane fx:id="gameHistoryScrollPane" minHeight="0.0" minWidth="0.0" prefHeight="287.0" prefWidth="182.0" style="-fx-background-color: #444444;" styleClass="scroll-pane" stylesheets="@style.css">
+                                       <opaqueInsets>
+                                          <Insets />
+                                       </opaqueInsets>
+                                    </AnchorPane>
+                                </content>
+                                 <VBox.margin>
+                                    <Insets top="20.0" />
+                                 </VBox.margin>
+                              </ScrollPane>
+                           </children>
+                        </VBox>
+                        <VBox layoutX="660.0" layoutY="-247.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="447.0" prefWidth="213.0">
+                           <padding>
+                              <Insets top="2.0" />
+                           </padding>
+                           <children>
+                              <Text boundsType="VISUAL" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Rankings" wrappingWidth="253.046875">
+                                 <font>
+                                    <Font name="Century Gothic Bold" size="32.0" />
+                                 </font>
+                              </Text>
+                              <ScrollPane blendMode="SCREEN" prefHeight="290.0" prefWidth="211.0">
+                                 <content>
+                                    <AnchorPane fx:id="rankingsScrollPane" minHeight="0.0" minWidth="0.0" prefHeight="275.0" prefWidth="169.0" style="-fx-background-color: #444444;" styleClass="scroll-pane" stylesheets="@style.css">
+                                       <opaqueInsets>
+                                          <Insets />
+                                       </opaqueInsets>
+                                    </AnchorPane>
+                                 </content>
+                                 <padding>
+                                    <Insets top="20.0" />
+                                 </padding>
+                                 <VBox.margin>
+                                    <Insets top="20.0" />
+                                 </VBox.margin>
+                              </ScrollPane>
+                           </children>
+                        </VBox>
                      </children>
-                     <padding>
-                        <Insets top="2.0" />
-                     </padding>
-                  </VBox>
-                  <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="236.0">
-                     <children>
-                        <Text boundsType="VISUAL" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Open Lobbies" wrappingWidth="253.046875">
-                           <font>
-                              <Font name="Century Gothic Bold" size="32.0" />
-                           </font>
-                        </Text>
-                     </children>
-                     <padding>
-                        <Insets top="2.0" />
-                     </padding>
-                  </VBox>
+                  </AnchorPane>
+                  <StackPane prefHeight="150.0" prefWidth="200.0" />
                </children>
                <padding>
                   <Insets bottom="64.0" left="64.0" right="64.0" top="64.0" />
