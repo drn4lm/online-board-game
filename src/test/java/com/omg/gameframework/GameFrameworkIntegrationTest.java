@@ -2,8 +2,11 @@ package com.omg.gameframework;
 
 import com.omg.network.GameClient;
 import com.omg.network.GameServerIntegrationTest;
+import com.omg.network.TransmitMode;
 import com.omg.types.Result;
 import org.junit.jupiter.api.*;
+
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -23,7 +26,7 @@ public class GameFrameworkIntegrationTest
     m_GameServerIntegrationTest.setupServer();
 
     m_GameClient = new GameClient("localhost", m_GameServerIntegrationTest.getLocalPort());
-    Result connectionResult = m_GameClient.connect();
+    Result<Void> connectionResult = m_GameClient.connect();
     assertTrue(connectionResult.succeeded(), "Client should connect successfully");
 
     m_GameFramework = new GameFramework(m_GameClient)
@@ -41,7 +44,7 @@ public class GameFrameworkIntegrationTest
   {
     if (m_GameClient != null)
     {
-      Result disconnectResult = m_GameClient.disconnect();
+      Result<Void> disconnectResult = m_GameClient.disconnect();
       assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully");
     }
     m_GameServerIntegrationTest.tearDownServer();
@@ -59,7 +62,7 @@ public class GameFrameworkIntegrationTest
     gameTimer.start(() ->
     {
       gameEnded.set(true);
-      CompletableFuture<Object> response       = m_GameFramework.sendMessageToServer("{\"action\":\"endGame\"}");
+      CompletableFuture<Map<String, Object>> response       = m_GameFramework.sendMessageToServer(Map.of("action", "endGame"), TransmitMode.RELIABLE);
       Object                    serverResponse = response.join();
       assertNotNull(serverResponse, "Server response should not be null.");
     });
