@@ -1,16 +1,13 @@
 package com.omg.gui;
 
-import com.omg.profile.User;
-import com.omg.usermanagement.UserDatabase;
+import com.omg.profile.AccountService;
 import com.omg.types.Result;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
@@ -32,7 +29,6 @@ import java.util.Set;
  */
 public class SignUpPageController
 {
-
   @FXML
   private TextField usernameField;
 
@@ -75,8 +71,6 @@ public class SignUpPageController
   private ComboBox<String> securityQuestion5;
   @FXML
   private TextField        securityAnswer5;
-
-  private final UserDatabase m_UserDatabase = UserDatabase.getInstance();
 
   // Predefined standard security questions.
   private final List<String> m_StandardQuestions = Arrays.asList("What is your mother's maiden name?", "What was the name of your first pet?", "What country did you live in as a child?", "In what city were you born?", "What is your favorite book?", "What is your favorite food?");
@@ -178,9 +172,7 @@ public class SignUpPageController
     }
 
     // Create the user object with the provided details and security QAs.
-    User newUser = new User(sUsername, sConfirmPassword, sEmail);
-    newUser.setSecurityQA(securityQAList);
-    Result<Void> result = m_UserDatabase.saveUser(newUser);
+    Result<Void> result = AccountService.register(sUsername, sPassword, sEmail, securityQAList);
 
     if (result.failed())
     {
