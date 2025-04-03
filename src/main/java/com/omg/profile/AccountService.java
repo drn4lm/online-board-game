@@ -14,7 +14,6 @@ import javafx.util.Pair;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,7 +33,7 @@ public class AccountService
    * @param sUsername the username for the new account
    * @param sPassword the password for the new account
    * @return a successful Result if registration is done, or a failure Result with
-   * a reason message
+   *         a reason message
    */
   public static Result<Void> register(String sUsername, String sPassword, String sEmail, List<Pair<String, String>> securityQA)
   {
@@ -163,8 +162,8 @@ public class AccountService
    *
    * @param sUsername the username of the account
    * @param sPassword the password for the account
-   * @return a successful Result if the login message was sent, or a failure Result with
-   * a reason message if the input is invalid
+   * @return a successful Result if the login message was sent, or a failure
+   *         Result with a reason message if the input is invalid
    */
   public static Result<Void> login(String sUsername, String sPassword)
   {
@@ -175,19 +174,23 @@ public class AccountService
 
     GameClient gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
-    gameClient.sendMessage(Map.of("username", sUsername, "password", sPassword), Optional.of("[LOGIN]"), TransmitMode.RELIABLE).thenAccept(content -> {// Handle the server response.Log.info(content.toString());
+    gameClient.sendMessage(Map.of("username", sUsername, "password", sPassword), Optional.of("[LOGIN]"), TransmitMode.RELIABLE).thenAccept(content ->
+    {
+      // Handle the server response.Log.info(content.toString());
 
       String status = (String) content.get("status");
-      if ("succeeded".equals(status)) {
+      if ("succeeded".equals(status))
+      {
         Log.info("Login successful.");
-      } else {
+      } else
+      {
         String message = (String) content.get("message");
         Log.warn("Login failed: " + message);
-      }});
+      }
+    });
 
     return Result.failure("Not yet implemented.");
   }
-
 
   @MessageHandler("[LOGIN]")
   private static Result<Void> serverLogin(Map<String, Object> content, Map<String, Object> result)
@@ -228,9 +231,9 @@ public class AccountService
     return Result.success();
   }
 
-
   /**
    * Sends a logout request for the given username.
+   *
    * @param sUsername the username to log out
    * @return a Result indicating the logout request was sent
    */
@@ -242,14 +245,12 @@ public class AccountService
       return Result.failure("Username cannot be empty when logging out.");
     }
 
-    GameClient gameClient = ServiceProvider.getInstance()
-      .getService(GameClientService.class)
-      .getGameClient();
+    GameClient gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
     gameClient.sendMessage(Map.of("username", sUsername), Optional.of("[LOGOUT]"), TransmitMode.RELIABLE).thenAccept(content ->
-                                                                                                                     {
-                                                                                                                       Log.info(content.toString());
-                                                                                                                     });
+    {
+      Log.info(content.toString());
+    });
 
     return Result.failure("Not yet implemented.");
   }
@@ -273,18 +274,17 @@ public class AccountService
     return Result.success();
   }
 
-
   /**
    * Sends a request to change the user's password.
-   * @param sUsername the username
+   *
+   * @param sUsername   the username
    * @param oldPassword the current password
    * @param newPassword the new password to set
    * @return a Result indicating the request was sent
    */
   public static Result<Void> changePassword(String sUsername, String oldPassword, String newPassword)
   {
-    if (sUsername == null || oldPassword == null || newPassword == null ||
-        sUsername.isEmpty() || oldPassword.isEmpty() || newPassword.isEmpty())
+    if (sUsername == null || oldPassword == null || newPassword == null || sUsername.isEmpty() || oldPassword.isEmpty() || newPassword.isEmpty())
     {
       return Result.failure("Username, old password, and new password cannot be empty.");
     }
