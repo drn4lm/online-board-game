@@ -33,7 +33,7 @@ public class AccountService
    * @param sUsername the username for the new account
    * @param sPassword the password for the new account
    * @return a successful Result if registration is done, or a failure Result with
-   *         a reason message
+   * a reason message
    */
   public static Result<Void> register(String sUsername, String sPassword, String sEmail, List<Pair<String, String>> securityQA)
   {
@@ -163,7 +163,7 @@ public class AccountService
    * @param sUsername the username of the account
    * @param sPassword the password for the account
    * @return a successful Result if the login message was sent, or a failure
-   *         Result with a reason message if the input is invalid
+   * Result with a reason message if the input is invalid
    */
   public static Result<Void> login(String sUsername, String sPassword)
   {
@@ -174,20 +174,18 @@ public class AccountService
 
     GameClient gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
-    gameClient.sendMessage(Map.of("username", sUsername, "password", sPassword), Optional.of("[LOGIN]"), TransmitMode.RELIABLE).thenAccept(content ->
-    {
-      // Handle the server response.Log.info(content.toString());
-
-      String status = (String) content.get("status");
-      if ("succeeded".equals(status))
-      {
-        Log.info("Login successful.");
-      } else
-      {
-        String message = (String) content.get("message");
-        Log.warn("Login failed: " + message);
-      }
-    });
+    gameClient.sendMessage(Map.of("username", sUsername, "password", sPassword), Optional.of("[LOGIN]"), TransmitMode.RELIABLE).thenAccept(content -> {
+   // Handle the server response.Log.info(content.toString());
+   String status = (String) content.get("status");
+   if ("succeeded".equals(status))
+   {
+     Log.info("Login successful.");
+   } else
+   {
+     String message = (String) content.get("message");
+     Log.warn("Login failed: " + message);
+   }
+  });
 
     return Result.failure("Not yet implemented.");
   }
@@ -248,9 +246,9 @@ public class AccountService
     GameClient gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
     gameClient.sendMessage(Map.of("username", sUsername), Optional.of("[LOGOUT]"), TransmitMode.RELIABLE).thenAccept(content ->
-    {
-      Log.info(content.toString());
-    });
+                                                                                                                     {
+                                                                                                                       Log.info(content.toString());
+                                                                                                                     });
 
     return Result.failure("Not yet implemented.");
   }
@@ -296,14 +294,14 @@ public class AccountService
     gameClient.sendMessage(
       Map.of("username", sUsername, "oldPassword", oldPassword, "newPassword", newPassword),
       Optional.of("[CHANGE_PASSWORD]"),
-      TransmitMode.RELIABLE).thenAccept(content -> {
-        Log.info(content.toString());
-      });
+      TransmitMode.RELIABLE).thenAccept(content ->
+                                        {
+                                          Log.info(content.toString());
+                                        });
 
     return Result.failure("Not yet implemented");
   }
 }
-
   /**
   @MessageHandler("[CHANGE_PASSWORD]")
   private static Result<Void> serverChangePassword(Map<String, Object> content, Map<String, Object> result)
@@ -339,9 +337,10 @@ public class AccountService
       return Result.success();
     }
 
-    // Hash the new password and update
+    User user = userResult.getValue().get();
+
     String hashedNewPassword = authService.hashPassword(newPassword);
-    User.setPassword(hashedNewPassword);
+    user.setPassword(hashedNewPassword);
 
     Result<Void> updateResult = userDatabase.updatePasswordHash(user);
     if (updateResult.failed())
@@ -356,7 +355,6 @@ public class AccountService
   }
 
 
-
   public static Result<Void> resetPassword(String sUsername, String newPassword)
   {
     if (sUsername == null || newPassword == null || sUsername.isEmpty() || newPassword.isEmpty())
@@ -369,9 +367,7 @@ public class AccountService
     gameClient.sendMessage(
       Map.of("username", sUsername, "newPassword", newPassword),
       Optional.of("[RESET_PASSWORD]"),
-      TransmitMode.RELIABLE).thenAccept(content -> {
-      Log.info( content.toString());});
-
+      TransmitMode.RELIABLE).thenAccept(content -> {Log.info(content.toString());});
 
     return Result.failure("Not yet implemented");
   }
@@ -400,6 +396,7 @@ public class AccountService
       return Result.success();
     }
 
+    User user = userResult.getValue().get();
 
     String hashedPassword = authService.hashPassword(newPassword);
     user.setPassword(hashedPassword);
@@ -412,7 +409,7 @@ public class AccountService
       return Result.success();
     }
 
-    result.put("status", "succeeded");
+    result.put("status", "success");
     return Result.success();
   }
 }
