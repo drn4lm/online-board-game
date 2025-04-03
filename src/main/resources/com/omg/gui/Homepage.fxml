@@ -183,7 +183,7 @@
   <right>
     <VBox prefHeight="960.0" prefWidth="247.0" style="-fx-background-color: linear-gradient(to bottom right, #45454d, #2c2933);" styleClass="sidebar" stylesheets="@style.css" BorderPane.alignment="CENTER">
       <children>
-            <HBox alignment="CENTER_LEFT" prefHeight="62.0" prefWidth="248.0" spacing="8.0">
+            <HBox fx:id="profileBox" alignment="CENTER_LEFT" onMouseClicked="#showProfileDropdown" prefHeight="62.0" prefWidth="248.0" spacing="8.0">
                <children>
                   <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
                      <image>

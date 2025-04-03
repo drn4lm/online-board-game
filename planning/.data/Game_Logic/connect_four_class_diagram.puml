@@ -94,7 +94,6 @@ package "com.omg.connect_four"{
     "Cell" ..> "Checker"
     "Checker" --> "CheckerColour"
     "Checker" --> "Vector2"
-
 }
 
 @enduml

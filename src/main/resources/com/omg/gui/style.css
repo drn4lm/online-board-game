@@ -39,6 +39,24 @@
   -fx-font-weight: 400;
 }
 
+.semibold-body-tiny {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 10px;
+  -fx-font-style: normal;
+}
+
+.semibold-body-xsmall {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 12px;
+  -fx-font-style: normal;
+}
+
+.semibold-body-small {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 14px;
+  -fx-font-style: normal;
+}
+
 .semibold-body-medium {
   -fx-font-family: "Segoe UI Semibold";
   -fx-font-size: 16px;
@@ -52,6 +70,25 @@
   -fx-font-style: normal;
   -fx-font-weight: 400;
 }
+
+.semibold-subheading-1 {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 32px;
+  -fx-font-style: normal;
+}
+
+.semibold-subheading-3 {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 24px;
+  -fx-font-style: normal;
+}
+
+.semibold-title {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 64px;
+  -fx-font-style: normal;
+}
+
 
 .dashboard {
   -fx-background-color: -fx-bg-primary;
@@ -182,4 +219,201 @@
 
 .game-card .text-wrapper:hover {
   -fx-text-fill: -fx-blue-40;
+}
+
+/* Profile */
+.context-menu {
+  -fx-background-color: -fx-bg-primary;
+  -fx-border-radius: 4px;
+  -fx-background-radius: 4px;
+  -fx-display: flex;
+  -fx-flex-direction: column;
+  -fx-end-margin: 12px;
+  -fx-padding: 12px;
+  -fx-pref-width: 144px;
+  -fx-spacing: 8px;
+}
+
+.context-menu .label {
+  -fx-text-fill: white;
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 16px;
+}
+
+.context-menu .menu-item:hover,
+.context-menu .menu-item:focused {
+  -fx-background-color: #E9EDFA1A;
+}
+
+.profile-summary {
+  -fx-display: flex;
+  -fx-pref-width: 912px;
+  -fx-pref-height: 168px;
+  -fx-alignment: center;
+  -fx-padding: 24px 24px 0px 24px;
+  -fx-background-color: -fx-bg-secondary;
+  -fx-border-radius: 8px;
+  -fx-background-radius: 8px;
+  -fx-border-width: 2px;
+  -fx-border-color: transparent;
+  -fx-effect: dropshadow(gaussian, rgba(37, 38, 46, 0.25), 12, 0.25, 0, 4);
+}
+
+.tab-pane > .tab-header-area > .tab-header-background {
+  -fx-background-color: transparent;
+}
+
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+  -fx-border-color: transparent;
+}
+
+.tab-pane > .tab-content-area {
+  -fx-background-color: transparent;
+}
+
+.tab-pane {
+  -fx-pref-height: 508px;
+  -fx-max-height: Infinity;
+}
+
+.tab {
+  -fx-background-color: transparent;
+  -fx-background-radius: 0;
+  -fx-border-width: 0 0 3 0;
+  -fx-border-color: transparent;
+  -fx-padding: 4 24;
+  -fx-alignment: CENTER;
+  -fx-cursor: hand;
+}
+
+.tab-label {
+  -fx-text-fill: -fx-grey-30;
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 14px;
+}
+
+.tab:selected .tab-label, .tab:hover .tab-label {
+  -fx-text-fill: white;
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 14px;
+}
+
+.tab:selected {
+  -fx-border-width: 0 0 3 0;
+  -fx-border-color: -fx-blue-60;
+  -fx-effect: dropshadow(gaussian, -fx-blue-60, 10, 0.1, 0, 16);
+}
+
+.stats-box-games-played {
+  -fx-background-color: -fx-bg-primary;
+  -fx-background-radius: 8px;
+  -fx-padding: 24px;
+  -fx-alignment: center;
+  -fx-spacing: 24px;
+  -fx-pref-width: 428px;
+  -fx-max-width: Infinity;
+  -fx-pref-height: 240px;
+  -fx-max-height: Infinity;
+}
+
+.stats-box-wdl {
+  -fx-background-color: -fx-bg-primary;
+  -fx-background-radius: 8px;
+  -fx-padding: 24px;
+  -fx-alignment: center-left;
+  -fx-spacing: 24px;
+  -fx-pref-width: 380px;
+  -fx-max-width: Infinity;
+  -fx-pref-height: 32px;
+}
+
+.table-view {
+  -fx-background-color: -fx-bg-secondary;
+  -fx-background-radius: 8px;
+  -fx-border-radius: 8px;
+  -fx-padding: 8px;
+  -fx-background-insets: 0;
+}
+
+.table-view .column-header {
+  -fx-background-color: -fx-bg-secondary;
+  -fx-border-color: -fx-grey-50;
+  -fx-border-width: 0 0 1 0;
+}
+
+.table-view .column-header .label {
+  -fx-font-family: "Segoe UI Semibold";
+  -fx-font-size: 14px;
+  -fx-font-weight: normal;
+  -fx-text-fill: -fx-grey-30;
+}
+
+.table-row-cell {
+  -fx-background-color: -fx-bg-primary;
+  -fx-border-color: transparent;
+  -fx-text-fill: white;
+}
+
+.table-row-cell:selected {
+  -fx-background-color: -fx-bg-primary;
+  -fx-border-color: transparent;
+  -fx-text-fill: white;
+}
+
+.table-cell {
+  -fx-padding: 8px;
+  -fx-text-fill: white;
+  -fx-border-color: transparent;
+  -fx-background-color: -fx-bg-primary;
+}
+
+.table-view .table-column {
+  -fx-alignment: CENTER;
+}
+
+/* Scrollbar styling */
+.scroll-bar:vertical, .scroll-bar:horizontal {
+  -fx-background-color: #22232A;
+  -fx-pref-width: 12px;
+}
+
+.scroll-bar:vertical .thumb, .scroll-bar:horizontal .thumb {
+  -fx-background-color: #515162;
+  -fx-background-radius: 6px;
+}
+
+.scroll-bar:vertical .thumb:hover, .scroll-bar:horizontal .thumb:hover {
+  -fx-background-color: #5C5C70;
+}
+
+.scroll-bar:vertical .thumb:pressed, .scroll-bar:horizontal .thumb:pressed {
+  -fx-background-color: #68687E;
+}
+
+.scroll-bar:vertical .increment-button,
+.scroll-bar:vertical .decrement-button,
+.scroll-bar:horizontal .increment-button,
+.scroll-bar:horizontal .decrement-button {
+  -fx-background-color: #22232A;
+  -fx-padding: 4;
+}
+
+.scroll-bar:vertical .increment-arrow,
+.scroll-bar:vertical .decrement-arrow,
+.scroll-bar:horizontal .increment-arrow,
+.scroll-bar:horizontal .decrement-arrow {
+  -fx-background-color: #888888;
+}
+
+.scroll-pane {
+  -fx-background-color: transparent;
+  -fx-background: transparent;
+}
+
+.scroll-pane > .viewport {
+  -fx-background-color: transparent;
+}
+
+.scroll-pane > .corner {
+  -fx-background-color: transparent;
 }
