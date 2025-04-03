@@ -1,4 +1,4 @@
-package com.omg.games.connect_four;
+package com.omg.games.connectfour;
 
 class ConnectFourBoard {
 
@@ -58,7 +58,7 @@ class ConnectFourBoard {
   protected void setCell(int row, int column, Cell cell) {
      getConnectFourBoard()[row][column] = cell;
   }
-  
+
   /**
    * Checks if there is an empty space to play in the column selected by the player
    *
@@ -80,7 +80,8 @@ class ConnectFourBoard {
   protected Cell findEmptyCellInColumn(int column){
     int row = 5; // Initialize row to bottom row of board
     // Find the lowest row that is empty
-    while(!getConnectFourBoard()[row][column].emptyCell()) {
+
+    while(!getCell(row, column).emptyCell()) {
       row--;
     }
     return getCell(row, column);
@@ -105,9 +106,9 @@ class ConnectFourBoard {
 
   /**
    * Checks if there is 4 checkers of the same colour in a row orthogonally or diagonally
-   * 
+   *
    * @param playerColour - the colour of the checkers played by the player
-   * 
+   *
    * @return true if there is 4 checkers of the same colour in a row orthogonally or diagonally, false otherwise
    */
   protected boolean CheckWin(Colour playerColour){
@@ -115,8 +116,9 @@ class ConnectFourBoard {
     for(int row = 0; row<getConnectFourBoard().length-3; row++){
       for(int column = 0; column<getConnectFourBoard()[0].length; column++) {
         // Check if any of the 4 cells being checked for a win are empty
-        if(!getCell(row, column).emptyCell() && ! getCell(row + 1, column).emptyCell() &&
+        if(!getCell(row, column).emptyCell() && !getCell(row + 1, column).emptyCell() &&
            !getCell(row + 2, column).emptyCell() && !getCell(row + 3, column).emptyCell()) {
+
           // Check if 4 vertically adjacent tiles are of the current player's colour
           if (getCell(row, column).getChecker().getColour() == playerColour &&
               getCell(row + 1, column).getChecker().getColour() == playerColour &&
