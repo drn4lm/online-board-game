@@ -124,10 +124,11 @@ public class ChatComponent extends AbstractGameComponent {
    * @return a String that is the filtered message, or the regular message if it wasn't spam
    */
   public String detectSpam(ChatMessage chatMessage) {
-    ChatMessage prevMessage = getMessageLog().getLast(); //Finds last chat message sent
+    ChatMessage prevMessage = getMessageLog().get(getMessageLog().size() - 2); //Finds previous chat message sent
 
     chatMessage.setM_sFlag(checkFrequency(chatMessage.getM_sTimestamp(), prevMessage.getM_sTimestamp()));
     if (chatMessage.getM_sFlag() == ChatFlag.SPAM){ //Timeout user if spam is detected
+
       return chatMessage.getMessage();
     }
 
@@ -306,15 +307,9 @@ public class ChatComponent extends AbstractGameComponent {
         return message;
     }
 
-}
-
-/**
- * Enum that holds three different flags to be assigned to messages
- */
-enum ChatFlag {
-  NONE,
-  SPAM,
-  INAPPROPRIATE
+  public static ChatFlag checkFlag (ChatMessage chatMessage) {
+    return chatMessage.getM_sFlag();
+  }
 }
 
 /**
@@ -323,7 +318,7 @@ enum ChatFlag {
  *
  * @version 1.0.0
  */
-class ChatMessage
+ class ChatMessage
 {
   private String m_sUsername;
   private String m_sMessage;
