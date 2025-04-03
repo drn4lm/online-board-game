@@ -10,6 +10,12 @@ import com.omg.serviceprovider.ServiceProvider;
 import com.omg.types.Result;
 import com.omg.usermanagement.UserDatabase;
 
+import javafx.util.Pair;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -30,66 +36,119 @@ public class AccountService
    * @return a successful Result if registration is done, or a failure Result with
    * a reason message
    */
-  public static Result<Void> register(String sUsername, String sPassword)
+  public static Result<Void> register(String sUsername, String sPassword, String sEmail, List<Pair<String, String>> securityQA)
   {
     if (sUsername == null || sPassword == null || sUsername.isEmpty() || sPassword.isEmpty())
     {
       return Result.failure("Username and password cannot be empty.");
     }
+    if (sEmail == null)
+    {
+      return Result.failure("Email cannot be null.");
+    }
+    if (securityQA == null)
+    {
+      return Result.failure("Security questions cannot be null.");
+    }
 
     GameClient gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
-    gameClient.sendMessage(Map.of("username", sUsername, "password", sPassword), Optional.of("[REGISTER]"), TransmitMode.RELIABLE).thenAccept(content ->
-                                                                                                                                              {
-                                                                                                                                                // Process the response here.
-                                                                                                                                                Log.info(content.toString());
-                                                                                                                                              });
-    return Result.failure("Not yet implemented.");
+    Map<String, Object> jsonContent = new HashMap<>();
+    jsonContent.put("username", sUsername);
+    jsonContent.put("password", sPassword);
+    jsonContent.put("email", sEmail);
+
+    List<String> securityQuestions = new ArrayList<>();
+    List<String> securityAnswers   = new ArrayList<>();
+
+    for (var qa : securityQA)
+    {
+      securityQuestions.add(qa.getKey());
+      securityAnswers.add(qa.getValue());
+    }
+
+    jsonContent.put("securityquestions", securityQuestions);
+    jsonContent.put("securityanswers", securityAnswers);
+
+    Map<String, Object> response = gameClient.sendMessage(jsonContent, Optional.of("register"), TransmitMode.RELIABLE).join();
+    Log.info("Register Content: " + response);
+
+    if (response.get("status").equals("failed"))
+    {
+      return Result.failure((String) response.get("message"));
+    }
+    return Result.success();
   }
 
-  @MessageHandler("[REGISTER]")
+  @SuppressWarnings("unchecked")
+  @MessageHandler("register")
   private static Result<Void> serverRegister(Map<String, Object> content, Map<String, Object> result)
   {
     UserDatabase userDatabase = UserDatabase.getInstance();
-
-    Log.info(content.toString());
-    Log.info(result.toString());
 
     if (!content.containsKey("username"))
     {
       result.put("status", "failed");
       result.put("message", "No username field provided.");
-
       return Result.success();
     }
-
     if (!content.containsKey("password"))
     {
       result.put("status", "failed");
       result.put("message", "No password field provided.");
-
       return Result.success();
     }
 
-    String sUsername = (String) content.get("username");
-    String sPassword = (String) content.get("password");
+    if (!content.containsKey("email"))
+    {
+      result.put("status", "failed");
+      result.put("message", "No email field provided.");
+      return Result.success();
+    }
+    if (!content.containsKey("securityquestions"))
+    {
+      result.put("status", "failed");
+      result.put("message", "No security questions field provided.");
+      return Result.success();
+    }
+    if (!content.containsKey("securityanswers"))
+    {
+      result.put("status", "failed");
+      result.put("message", "No security answers field provided.");
+      return Result.success();
+    }
+
+    String       sUsername         = (String) content.get("username");
+    String       sPassword         = (String) content.get("password");
+    String       sEmail            = (String) content.get("email");
+    List<String> securityQuestions = (List<String>) content.get("securityquestions");
+    List<String> securityAnswers   = (List<String>) content.get("securityquestions");
 
     if (userDatabase.userExists(sUsername))
     {
       result.put("status", "failed");
       result.put("message", String.format("A user with the username (%s) already exists in the database.", sUsername));
-
+      return Result.success();
+    }
+    if (securityQuestions.size() != securityAnswers.size())
+    {
+      result.put("status", "failed");
+      result.put("message", String.format("There is a mismatch between the number of security questions (%d) and answers (%d) provided.", securityQuestions.size(), securityAnswers.size()));
       return Result.success();
     }
 
-    User user = new User(sUsername, sPassword);
+    User                       user       = new User(sUsername, sPassword, sEmail);
+    List<Pair<String, String>> securityQA = new ArrayList<>();
+    for (int i = 0; i < securityQuestions.size(); ++i)
+    {
+      securityQA.add(new Pair<String, String>(securityQuestions.get(i), securityAnswers.get(i)));
+    }
+    user.setSecurityQA(securityQA);
 
     Result<Void> saveUserResult = userDatabase.saveUser(user);
     if (saveUserResult.succeeded())
     {
       result.put("status", "succeeded");
-
-      // TODO(NetworkingTeam): Send all the data for the player profile.
     } else
     {
       result.put("status", "failed");
