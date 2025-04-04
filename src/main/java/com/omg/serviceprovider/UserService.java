@@ -47,9 +47,9 @@ public class UserService
    *
    * @param user The User instance to manage.
    */
-  public void setUser(Optional<User> user)
+  public void setUser(User user)
   {
-    m_User = user;
+    m_User = Optional.of(user);
   }
 
   /**
