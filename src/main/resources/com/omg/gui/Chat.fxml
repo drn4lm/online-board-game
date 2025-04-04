@@ -15,7 +15,7 @@
 <AnchorPane stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ChatController">
   <BorderPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
     <center>
-         <ScrollPane hbarPolicy="NEVER" BorderPane.alignment="CENTER">
+         <ScrollPane fitToHeight="true" hbarPolicy="NEVER" BorderPane.alignment="CENTER">
             <content>
             <ListView fx:id="chatBox" style="-fx-background-color: -fx-bg-primary; -fx-background-radius: 4px;">
                   <padding>
@@ -52,7 +52,7 @@
                            <Image fx:id="opponentProfilePicture" url="@assets/images/profile picture penguin.png" />
                         </image>
                      </ImageView>
-                     <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="opponent" />
+                     <Text fx:id="opponentUsername" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="opponent" />
                   </children>
                </HBox>
             </children>
