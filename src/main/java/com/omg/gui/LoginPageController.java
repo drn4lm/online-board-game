@@ -4,7 +4,6 @@ import com.omg.profile.AccountService;
 import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
-import com.omg.usermanagement.UserDatabase;
 import com.omg.types.Result;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -41,8 +40,6 @@ public class LoginPageController
 
   @FXML
   private Label statusLabel;
-
-  private final UserDatabase m_UserDatabase = UserDatabase.getInstance();
 
   /**
    * Initializes the login page and sets up event handlers.

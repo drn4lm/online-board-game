@@ -319,17 +319,20 @@ public class AccountService
 
     Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
-    gameClient.get().sendMessage(Map.of("username", sUsername, "oldPassword", oldPassword, "newPassword", newPassword), Optional.of("[RESET_PASSWORD]"), TransmitMode.RELIABLE).thenAccept(content ->
-    {
-      Log.info(content.toString());
+    var content = gameClient.get().sendMessage(Map.of("username", sUsername, "oldPassword", oldPassword, "newPassword", newPassword), Optional.of("[RESET_PASSWORD]"), TransmitMode.RELIABLE).join();
 
-      Optional<User> user = ServiceProvider.getInstance().getService(UserService.class).getUser();
+    Optional<User> user = ServiceProvider.getInstance().getService(UserService.class).getUser();
+
+    if (content.get("status").equals("succeeded"))
+    {
       if (user.isPresent())
       {
         user.get().setPassword((String) content.get("newPassword"));
       }
-    });
-
+    } else
+    {
+      return Result.failure((String) content.get("message"));
+    }
     return Result.success();
   }
 
@@ -349,15 +352,6 @@ public class AccountService
 
     UserDatabase userDatabase = UserDatabase.getInstance();
 
-    // Validate the old password through the auth service
-    boolean isValid = AuthenticationService.validateUser(sUsername, oldPassword);
-    if (!isValid)
-    {
-      result.put("status", "failed");
-      result.put("message", "Old password is incorrect.");
-      return Result.success();
-    }
-
     Result<User> userResult = userDatabase.findByUsername(sUsername);
     if (userResult == null || userResult.failed())
     {
@@ -367,6 +361,15 @@ public class AccountService
     }
 
     User user = userResult.getValue().get();
+
+    // Validate the old password through the auth service
+    boolean isValid = oldPassword.equals(user.getPasswordHash());
+    if (!isValid)
+    {
+      result.put("status", "failed");
+      result.put("message", "Old password is incorrect.");
+      return Result.success();
+    }
 
     String hashedNewPassword = AuthenticationService.hashPassword(newPassword);
     user.setPassword(hashedNewPassword);

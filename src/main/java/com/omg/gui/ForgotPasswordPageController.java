@@ -195,7 +195,7 @@ public class ForgotPasswordPageController
       return;
     }
     // Update the user's password.
-    Result<Void> result = AccountService.resetPassword(m_CurrentUser.getUsername(), sConfirmPassword, sNewPassword);
+    Result<Void> result = AccountService.resetPassword(m_CurrentUser.getUsername(), m_CurrentUser.getPasswordHash(), sNewPassword);
     if (result.failed())
     {
       updateStatus("Failed to reset password: " + result.getErrorMessage(), "red");
