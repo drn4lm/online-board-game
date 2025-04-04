@@ -1,4 +1,4 @@
-package com.omg.UserManagement;
+package com.omg.usermanagement;
 
 /**
  * ProfileService handles user profile-related operations such as retrieving,
