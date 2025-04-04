@@ -25,6 +25,7 @@ public class UserService
    */
   private UserService()
   {
+    m_User = Optional.empty();
   }
 
   /**
