@@ -1,4 +1,4 @@
-package com.omg.UserManagement;
+package com.omg.usermanagement;
 
 import java.util.UUID;
 
