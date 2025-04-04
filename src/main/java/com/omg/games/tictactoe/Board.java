@@ -3,6 +3,8 @@ package com.omg.games.tictactoe;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.omg.log.Log;
+
 public class Board {
   private Cell[][] cells = new Cell[3][3];
   private List<Move> moves = new ArrayList<>();
@@ -24,15 +26,15 @@ public class Board {
   }
 
   public void display() {
-    System.out.println("Board:");
+    Log.info("Board:");
     for (int i = 0; i < 3; i++) {
       for (int j = 0; j < 3; j++) {
         Marker m = cells[i][j].getMarker();
         System.out.print(m == Marker.EMPTY ? "-" : m);
         if (j < 2) System.out.print(" | ");
       }
-      System.out.println();
-      if (i < 2) System.out.println("---------");
+      Log.info("");
+      if (i < 2) Log.info("---------");
     }
   }
 

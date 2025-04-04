@@ -2,6 +2,8 @@ package com.omg.games.tictactoe;
 
 import java.util.List;
 
+import com.omg.log.Log;
+
 public class Game {
   private Board board;
   private List<Player> players;
@@ -18,24 +20,24 @@ public class Game {
   public void start() {
     while (state == GameState.IN_PROGRESS) {
       board.display();
-      System.out.println(currentPlayer.getName() + "'s turn (" + currentPlayer.getMarker() + ")");
+      Log.info(currentPlayer.getName() + "'s turn (" + currentPlayer.getMarker() + ")");
       boolean moveMade = false;
       while (!moveMade) {
         Move move = currentPlayer.makeMove();
         moveMade = board.markCell(move);
         if (!moveMade) {
-          System.out.println("Cell already taken. Try again.");
+          Log.info("Cell already taken. Try again.");
         }
       }
 
       if (board.checkWin(currentPlayer.getMarker())) {
         board.display();
         state = currentPlayer.getMarker() == Marker.X ? GameState.X_WINS : GameState.O_WINS;
-        System.out.println("Player " + currentPlayer.getName() + " wins!");
+        Log.info("Player " + currentPlayer.getName() + " wins!");
       } else if (board.isFull()) {
         board.display();
         state = GameState.DRAW;
-        System.out.println("Game is a draw!");
+        Log.info("Game is a draw!");
       } else {
         switchPlayer();
       }
