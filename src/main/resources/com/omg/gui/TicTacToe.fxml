@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -13,61 +12,12 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
-
-<BorderPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.TicTacToeController">
-   <center>
-      <HBox fx:id="root" alignment="CENTER" prefHeight="500" prefWidth="1000" spacing="60" styleClass="dashboard">
-      
-                    <!-- Game Area -->
-        <VBox alignment="CENTER_LEFT" spacing="15">
-          <Text fx:id="statusText" styleClass="semibold-body-xlarge" text="Player X's Turn" />
-      
-                      <GridPane fx:id="board" alignment="CENTER" hgap="10" vgap="10">
-            <Button fx:id="cell00" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-            <Button fx:id="cell01" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-            <Button fx:id="cell02" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="2" GridPane.rowIndex="0" />
-      
-                        <Button fx:id="cell10" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-            <Button fx:id="cell11" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-            <Button fx:id="cell12" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-      
-                        <Button fx:id="cell20" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-            <Button fx:id="cell21" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-            <Button fx:id="cell22" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="2" GridPane.rowIndex="2" />
-      
-                        <columnConstraints>
-              <ColumnConstraints />
-              <ColumnConstraints />
-              <ColumnConstraints />
-            </columnConstraints>
-            <rowConstraints>
-              <RowConstraints />
-              <RowConstraints />
-              <RowConstraints />
-            </rowConstraints>
-          </GridPane>
-      
-                      <HBox alignment="CENTER" spacing="10">
-            <Button fx:id="newGameButton" onAction="#startNewGame" styleClass="primary_button-content" text="New Game" visible="false" />
-            <Button fx:id="resetButton" onAction="#resetGame" styleClass="primary_button-content" text="Reset Game" />
-          </HBox>
-        </VBox>
-      
-                    <!-- Chat -->
-      <!--        <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="160.0" prefWidth="100.0">-->
-      <!--          <fx:include fx:id="ChatSection" source="Chat.fxml" />-->
-      <!--        </AnchorPane>-->
-      
-                  </HBox>
-   </center>
-   <top>
-      <HBox prefHeight="100.0" prefWidth="200.0" BorderPane.alignment="CENTER" />
-   </top>
-   <left>
-      <VBox BorderPane.alignment="CENTER">
+<HBox styleClass="dashboard" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.TicTacToeController">
+   <children>
+      <VBox>
          <children>
          
-                                <!-- Leaderboard -->
+                                            <!-- Leaderboard -->
            <AnchorPane>
              <children>
                <Label layoutY="128.0" styleClass="semibold-body-medium" text="📊 Leaderboard" textFill="white" />
@@ -76,7 +26,7 @@
              </children>
            </AnchorPane>
          
-                                <!-- Player Name Input Area -->
+                                            <!-- Player Name Input Area -->
            <VBox alignment="TOP_CENTER" spacing="15">
                <AnchorPane>
                   <children>
@@ -95,11 +45,57 @@
            </VBox>
          </children>
       </VBox>
-   </left>
-   <bottom>
-      <HBox prefHeight="100.0" prefWidth="200.0" BorderPane.alignment="CENTER" />
-   </bottom>
-   <right>
-      <ScrollPane prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER" />
-   </right>
-</BorderPane>
+      <HBox alignment="CENTER" prefHeight="500" prefWidth="1000" spacing="60">
+      
+                          <VBox alignment="CENTER_LEFT" spacing="15">
+          <Text fx:id="statusText" styleClass="semibold-body-xlarge" text="Player X's Turn" />
+      
+                              <GridPane fx:id="board" alignment="CENTER" hgap="10" vgap="10">
+            <Button fx:id="cell00" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+            <Button fx:id="cell01" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+            <Button fx:id="cell02" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+      
+                                          <Button fx:id="cell10" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+            <Button fx:id="cell11" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <Button fx:id="cell12" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+      
+                                          <Button fx:id="cell20" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+            <Button fx:id="cell21" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+            <Button fx:id="cell22" onAction="#handleCellClick" prefHeight="80" prefWidth="80" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+      
+                                          <columnConstraints>
+              <ColumnConstraints />
+              <ColumnConstraints />
+              <ColumnConstraints />
+            </columnConstraints>
+            <rowConstraints>
+              <RowConstraints />
+              <RowConstraints />
+              <RowConstraints />
+            </rowConstraints>
+          </GridPane>
+      
+                                        <HBox alignment="CENTER" spacing="10">
+            <Button fx:id="newGameButton" onAction="#startNewGame" styleClass="primary_button-content" text="New Game" visible="false" />
+            <Button fx:id="resetButton" onAction="#resetGame" styleClass="primary_button-content" text="Reset Game" />
+          </HBox>
+        </VBox>
+         <HBox prefHeight="100.0" prefWidth="200.0" />
+         <HBox prefHeight="100.0" prefWidth="200.0" />
+       </HBox>
+
+       <!-- Chat -->
+       <AnchorPane style="-fx-background-color: -fx-bg-secondary; -fx-background-radius: 8px;">
+         <children>
+                <fx:include fx:id="chatSection" source="Chat.fxml" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
+         </children>
+         <padding>
+            <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+         </padding>
+       </AnchorPane>
+
+   </children>
+   <padding>
+      <Insets bottom="32.0" left="32.0" right="32.0" top="32.0" />
+   </padding>
+</HBox>
