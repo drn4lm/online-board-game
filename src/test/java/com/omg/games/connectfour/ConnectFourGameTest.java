@@ -49,7 +49,7 @@ class ConnectFourGameTest
 
     int column = 0;
 
-    // Alternate between player turns
+    // Set the game to start upon timer expiry
     GameTimer startGameTimer = new GameTimer(1);
     startGameTimer.start(new startGameInstance());
 
@@ -65,7 +65,7 @@ class ConnectFourGameTest
         assertNotEquals(initialPlayer, connectFourGame.getCurrentPlayer());
       }
 
-      // Set up timer to trigger player forfeit during a player's turn
+      // Set up timer to trigger player move
       GameTimer gameTimer = new GameTimer(testPlayerActionTimeLimit);
       gameTimer.start(new playerMoveInstance(column));
 
@@ -124,6 +124,49 @@ class ConnectFourGameTest
     }
   }
 
+  // Test player running out of time
+  @Test
+  void startGamePlayerTimeUp() throws InterruptedException
+  {
+    testPlayerActionTimeLimit = 3;
+
+    redCell.setChecker(redChecker);
+    blackCell.setChecker(blackChecker);
+
+    int column = 0;
+
+    // Set the game to start upon timer expiry
+    GameTimer startGameTimer = new GameTimer(1);
+    startGameTimer.start(new startGameInstance());
+
+    // Set up timer to trigger player 1 move
+    GameTimer gameTimer = new GameTimer(testPlayerActionTimeLimit);
+    gameTimer.start(new playerMoveInstance(column));
+
+    // Wait until player move is finished
+    Thread.sleep((testPlayerActionTimeLimit + 1) * 1000L);
+
+    // Set up timer to trigger player 2 move
+    gameTimer = new GameTimer(testPlayerActionTimeLimit);
+    gameTimer.start(new playerMoveInstance(column));
+
+    // Wait until player move is finished
+    Thread.sleep((testPlayerActionTimeLimit + 1) * 1000L);
+
+    // Player 1 runs out of time
+    Thread.sleep((playerTimeLimit+1)* 1000L);
+
+    if(connectFourGame.getCurrentPlayer().getColour() == Colour.BLACK)
+    {
+      // Test that black player has run out of time
+      assertEquals(GameStatus.BLACK_TIME_UP, connectFourGame.getGameStatus());
+    }
+    else
+    {
+      // Test that red player has run out of time
+      assertEquals(GameStatus.RED_TIME_UP, connectFourGame.getGameStatus());
+    }
+  }
 
   // Test main loop when player forfeits
   @Test
