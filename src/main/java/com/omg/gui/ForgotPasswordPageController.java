@@ -1,7 +1,8 @@
 package com.omg.gui;
 
+import com.omg.profile.AccountService;
 import com.omg.profile.User;
-import com.omg.usermanagement.UserDatabase;
+import com.omg.usermanagement.ProfileService;
 import com.omg.types.Result;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -61,8 +62,6 @@ public class ForgotPasswordPageController
   @FXML
   private Hyperlink loginLink;
 
-  private final UserDatabase m_UserDatabase = UserDatabase.getInstance();
-
   // Save the currently retrieved user after username lookup.
   private User m_CurrentUser;
 
@@ -92,7 +91,7 @@ public class ForgotPasswordPageController
       updateStatus("Username is required.", "red");
       return;
     }
-    Result<User> result = m_UserDatabase.findByUsername(sUsername);
+    Result<User> result = ProfileService.findByUsername(sUsername);
     if (result.failed())
     {
       updateStatus(result.getErrorMessage(), "red");
@@ -196,8 +195,7 @@ public class ForgotPasswordPageController
       return;
     }
     // Update the user's password.
-    m_CurrentUser.setPassword(sNewPassword);
-    Result<Void> result = m_UserDatabase.updatePasswordHash(m_CurrentUser);
+    Result<Void> result = AccountService.resetPassword(m_CurrentUser.getUsername(), sConfirmPassword, sNewPassword);
     if (result.failed())
     {
       updateStatus("Failed to reset password: " + result.getErrorMessage(), "red");

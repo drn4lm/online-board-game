@@ -11,7 +11,7 @@ public class AuthenticationService
    * Hashes the password by generating a UUID from the password string. This gives
    * a consistent UUID every time for the same password.
    */
-  public String hashPassword(String password)
+  public static String hashPassword(String password)
   {
     return UUID.nameUUIDFromBytes(password.getBytes()).toString();
   }
@@ -24,7 +24,7 @@ public class AuthenticationService
    * @param password The plain text password to validate.
    * @return true if valid, false otherwise.
    */
-  public boolean validateUser(String username, String password)
+  public static boolean validateUser(String username, String password)
   {
     Result<User> result = UserDatabase.getInstance().findByUsername(username);
 
