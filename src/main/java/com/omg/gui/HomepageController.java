@@ -217,6 +217,7 @@ public class HomepageController
   @FXML
   private void handleTicTacToeClick() {
     try {
+
       FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToe.fxml"));
       Parent root = loader.load();
 

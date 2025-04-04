@@ -14,7 +14,6 @@ import java.io.IOException;
 
 public class MainpageController {
 
-
   @FXML
   private Button chessGamepageButton;
 
@@ -36,10 +35,8 @@ public class MainpageController {
   @FXML
   private BorderPane mainPane;
 
-
   @FXML
   private VBox currentPage;
-
 
   @FXML
   public void initialize() {
@@ -81,6 +78,7 @@ public class MainpageController {
       e.printStackTrace();
     }
   }
+
   @FXML
   void switchToConnectFourGamepage(MouseEvent event) {
     try {
@@ -114,9 +112,6 @@ public class MainpageController {
   void switchToSettingsPage(MouseEvent event) {
 
   }
-
-
-
   public void setBorderPane(BorderPane pane) {
     this.mainPane = pane;
   }
