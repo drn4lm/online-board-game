@@ -4,6 +4,7 @@ import com.omg.log.Log;
 import com.omg.types.Result;
 import com.omg.types.ResultEnum;
 import com.omg.utils.JSONParser;
+import com.omg.utils.NetworkUtilities;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -11,10 +12,14 @@ import java.nio.ByteBuffer;
 import java.nio.channels.*;
 import java.nio.charset.*;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.function.Function;
 
 /*
  * @version 1.0.0
@@ -24,6 +29,9 @@ public class GameServer
   private final int         m_uiPort;
   private final Charset     m_Charset             = StandardCharsets.UTF_8;
   private final Set<String> m_ProcessedMessageIds = ConcurrentHashMap.newKeySet();
+
+  // Map tracking message handlers keyed by message type.
+  private final ConcurrentMap<String, List<Object>> m_MessageHandlers = new ConcurrentHashMap<>();
 
   public GameServer(int uiPort)
   {
@@ -38,60 +46,10 @@ public class GameServer
   }
 
   /**
-   * A rudimentary JSON serializer for simple cases.
-   */
-  private String toJson(Object obj)
-  {
-    if (obj == null)
-      return "null";
-
-    if (obj instanceof String)
-      return "\"" + obj + "\"";
-
-    if (obj instanceof Number || obj instanceof Boolean)
-      return obj.toString();
-
-    if (obj instanceof Map)
-    {
-      StringBuilder sb    = new StringBuilder("{");
-      boolean       first = true;
-
-      for (Object entryObj : ((Map<?, ?>) obj).entrySet())
-      {
-        Map.Entry<?, ?> entry = (Map.Entry<?, ?>) entryObj;
-        if (!first)
-          sb.append(",");
-        sb.append(toJson(entry.getKey().toString()));
-        sb.append(":");
-        sb.append(toJson(entry.getValue()));
-        first = false;
-      }
-      sb.append("}");
-      return sb.toString();
-    }
-    if (obj instanceof Iterable<?>)
-    {
-      StringBuilder sb    = new StringBuilder("[");
-      boolean       first = true;
-
-      for (Object item : (Iterable<?>) obj)
-      {
-        if (!first)
-          sb.append(",");
-        sb.append(toJson(item));
-        first = false;
-      }
-      sb.append("]");
-      return sb.toString();
-    }
-    return "\"" + obj.toString() + "\"";
-  }
-
-  /**
    * Starts the server. In case of an unrecoverable error, a failure Result is
    * returned.
    */
-  public Result start()
+  public Result<Void> start()
   {
     try (Selector selector = Selector.open(); ServerSocketChannel serverChannel = ServerSocketChannel.open())
     {
@@ -152,12 +110,13 @@ public class GameServer
 
                 if (!sLine.isEmpty())
                 {
-                  Log.info("Server received JSON: " + sLine);
+                  Log.info("Server received JSON: " + NetworkUtilities.prettyPrintJson(sLine));
 
                   // Parse the JSON message.
                   Object parsed = new JSONParser(sLine).parse();
                   if (parsed instanceof Map)
                   {
+                    @SuppressWarnings("unchecked")
                     Map<String, Object> messageMap = (Map<String, Object>) parsed;
 
                     processMessage(clientChannel, messageMap);
@@ -179,12 +138,32 @@ public class GameServer
     } catch (IOException e)
     {
       Log.error("Server encountered an error: " + e.getMessage());
-      return new Result(ResultEnum.FAILURE);
+      return new Result<>(ResultEnum.FAILURE);
     }
     // (Normally unreachable if the server runs indefinitely.)
     // return new Result(ResultEnum.SUCCESS);
   }
 
+  /**
+   * Processes a message received from a client and handles it appropriately.
+   * <p>
+   * This method ensures that duplicate messages are ignored and marks each unique
+   * message as processed. It employs a cache mechanism to prevent memory growth
+   * by removing older message IDs. Based on the "type" field in the message, it
+   * resolves and invokes the appropriate handlers (Runnable or Function). After
+   * processing, the method generates a response and sends it back to the client
+   * through the provided {@link SocketChannel}.
+   * </p>
+   *
+   * @param clientChannel A {@link SocketChannel} representing the connection to
+   *                      the client.
+   * @param messageMap    A {@code Map<String, Object>} containing the message
+   *                      details, including fields such as "messageId", "type",
+   *                      and "content".
+   * @throws IOException If an error occurs while writing the response to the
+   *                     client.
+   */
+  @SuppressWarnings("unchecked")
   private void processMessage(SocketChannel clientChannel, Map<String, Object> messageMap) throws IOException
   {
     String sMessageId = (String) messageMap.get("messageId");
@@ -204,7 +183,7 @@ public class GameServer
     {
       // Arbitrary cache size.
       Iterator<String> iterator = m_ProcessedMessageIds.iterator();
-      for (int i = 0; i < 128; i++)
+      for (int i = 0; i < 128; ++i)
       {
         if (iterator.hasNext())
         {
@@ -217,18 +196,83 @@ public class GameServer
       }
     }
 
-    // Process the content of the message.
-    Object              content         = messageMap.get("content");
+    // Handle the "type" field to resolve and invoke handlers.
+    String              sType           = (String) messageMap.get("type");
+    Map<String, Object> content         = (Map<String, Object>) messageMap.get("content");
     Map<String, Object> responseContent = new HashMap<>();
-    responseContent.put("action", "ack");
-    responseContent.put("originalContent", content);
+
+    List<Map<String, Object>> functionArguments = new ArrayList<>();
+    functionArguments.add(content);
+    functionArguments.add(responseContent);
+
+    if (sType != null)
+    {
+      List<Object> handlers = m_MessageHandlers.getOrDefault(sType, new ArrayList<>());
+      for (Object handler : handlers)
+      {
+        if (handler instanceof Runnable)
+        {
+          ((Runnable) handler).run(); // Execute Runnable.
+        } else if (handler instanceof Function)
+        {
+          if (((Function<List<Map<String, Object>>, Result<Void>>) handler).apply(functionArguments).failed())
+          {
+            Log.error("Function handler failed to resolve response.");
+          }
+        } else
+        {
+          Log.warn("Unsupported handler type: " + handler.getClass().getName());
+        }
+      }
+    }
 
     Map<String, Object> responseMap = new HashMap<>();
     responseMap.put("messageId", sMessageId);
     responseMap.put("content", responseContent);
 
-    String     sResponseJson = toJson(responseMap) + "\n";
+    String     sResponseJson = NetworkUtilities.toJson(responseMap) + "\n";
     ByteBuffer writeBuffer   = m_Charset.encode(sResponseJson);
     clientChannel.write(writeBuffer);
+  }
+
+  /**
+   * Registers a Runnable handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The Runnable callback to execute.
+   */
+  public void registerHandler(String sType, Runnable handler)
+  {
+    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+  }
+
+  /**
+   * Registers a Function handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The Function callback to execute.
+   */
+  public <T, R> void registerHandler(String sType, Function<T, R> handler)
+  {
+    m_MessageHandlers.computeIfAbsent(sType, k -> new ArrayList<>()).add(handler);
+  }
+
+  /**
+   * Removes a specific handler for a message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The handler to remove (Runnable or Function).
+   * @return true if the handler was successfully removed, false otherwise.
+   */
+  public Result<Void> removeHandler(String sType, Object handler)
+  {
+    List<Object> handlers = m_MessageHandlers.get(sType);
+
+    if (handlers != null)
+    {
+      return new Result<>(handlers.remove(handler));
+    }
+
+    return new Result<>(ResultEnum.FAILURE); // Handler or type does not exist.
   }
 }
