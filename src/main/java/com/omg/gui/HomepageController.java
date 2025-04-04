@@ -17,6 +17,8 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.util.Optional;
 
+import com.omg.log.Log;
+
 public class HomepageController
 {
   @FXML
@@ -47,7 +49,7 @@ public class HomepageController
     logoutOption.setOnAction(this::openLogoutMenu);
     profileDropdown.getItems().addAll(profileOption, logoutOption);
     profileBox.setOnMouseClicked(event -> profileDropdown.show(profileBox, event.getScreenX(), event.getScreenY()));
-    System.out.println("Profile dropdown clicked");
+    Log.info("Profile dropdown clicked");
   }
 
   @FXML
