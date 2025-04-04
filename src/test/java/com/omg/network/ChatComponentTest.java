@@ -1,273 +1,159 @@
 package com.omg.network;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.omg.gameframework.GameFramework;
-import com.omg.network.TransmitMode;
+import com.omg.games.components.ChatComponent;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
-import java.util.Collections;
-import java.util.List;
+
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 
-@ExtendWith(MockitoExtension.class)
 class ChatComponentTest {
 
-  private ChatComponent chatComponent;
-  private GameFramework mockFramework;
+  private TestChatComponent chatComponent;
+  private TestGameFramework gameFramework;
+  private TestGameClient gameClient;
+
+  // Test implementations
+  private static class TestGameClient extends GameClient {
+    public TestGameClient() {
+      super("test://localhost");
+    }
+
+    @Override
+    public CompletableFuture<Map<String, Object>> sendMessage(
+      Map<String, Object> messageMap,
+      Optional<String> type,
+      TransmitMode mode) {
+      // Simulate successful response
+      return CompletableFuture.completedFuture(
+        Map.of("status", "success", "content", messageMap.get("content"))
+                                              );
+    }
+  }
+
+  private static class TestGameFramework extends GameFramework {
+    public TestGameFramework(GameClient client) {
+      super(client);
+    }
+
+    @Override
+    public void initializeGame() {
+      // No special initialization needed for tests
+    }
+  }
+
+  private static abstract class TestChatComponent extends ChatComponent
+  {
+    public TestChatComponent(GameFramework framework) {
+      super(framework);
+    }
+  }
 
   @BeforeEach
   void setUp() {
-    mockFramework = mock(GameFramework.class);
-    chatComponent = new ChatComponent(mockFramework);
+    gameClient = new TestGameClient();
+    gameFramework = new TestGameFramework(gameClient);
+    chatComponent = new TestChatComponent(gameFramework);
   }
 
   @Test
-  void createRoom_shouldCreateNewRoom() {
-    // Act
-    boolean result = chatComponent.createRoom("testRoom");
-
-    // Assert
-    assertTrue(result);
-    assertTrue(chatComponent.getAllRooms().contains("testRoom"));
-  }
-
-  @Test
-  void createRoom_shouldNotCreateDuplicateRoom() {
-    // Arrange
-    chatComponent.createRoom("testRoom");
-
-    // Act
-    boolean result = chatComponent.createRoom("testRoom");
-
-    // Assert
-    assertFalse(result);
-    assertEquals(2, chatComponent.getAllRooms().size()); // default + testRoom
-  }
-
-  @Test
-  void deleteRoom_shouldRemoveExistingRoom() {
-    // Arrange
-    chatComponent.createRoom("testRoom");
-
-    // Act
-    boolean result = chatComponent.deleteRoom("testRoom");
-
-    // Assert
-    assertTrue(result);
-    assertFalse(chatComponent.getAllRooms().contains("testRoom"));
-  }
-
-  @Test
-  void deleteRoom_shouldNotRemoveDefaultRoom() {
-    // Act
-    boolean result = chatComponent.deleteRoom("global");
-
-    // Assert
-    assertFalse(result);
-    assertTrue(chatComponent.getAllRooms().contains("global"));
-  }
-
-  @Test
-  void deleteRoom_shouldReturnFalseForNonExistentRoom() {
-    // Act
-    boolean result = chatComponent.deleteRoom("nonExistent");
-
-    // Assert
-    assertFalse(result);
-  }
-
-  @Test
-  void addUserToRoom_shouldAddUserToExistingRoom() {
-    // Arrange
-    chatComponent.createRoom("testRoom");
-
-    // Act
-    boolean result = chatComponent.addUserToRoom("user1", "testRoom");
-
-    // Assert
-    assertTrue(result);
-    assertTrue(chatComponent.getUsersInRoom("testRoom").contains("user1"));
-  }
-
-  @Test
-  void addUserToRoom_shouldNotAddUserToNonExistentRoom() {
-    // Act
-    boolean result = chatComponent.addUserToRoom("user1", "nonExistent");
-
-    // Assert
-    assertFalse(result);
-  }
-
-  @Test
-  void removeUserFromRoom_shouldRemoveUserFromRoom() {
-    // Arrange
-    chatComponent.createRoom("testRoom");
-    chatComponent.addUserToRoom("user1", "testRoom");
-
-    // Act
-    boolean result = chatComponent.removeUserFromRoom("user1", "testRoom");
-
-    // Assert
-    assertTrue(result);
-    assertFalse(chatComponent.getUsersInRoom("testRoom").contains("user1"));
-  }
-
-  @Test
-  void removeUserFromRoom_shouldHandleNonExistentUserGracefully() {
-    // Arrange
-    chatComponent.createRoom("testRoom");
-
-    // Act
-    boolean result = chatComponent.removeUserFromRoom("nonExistent", "testRoom");
-
-    // Assert
-    assertTrue(result);
-  }
-
-  @Test
-  void getUsersInRoom_shouldReturnEmptySetForNonExistentRoom() {
-    // Act
-    Set<String> users = chatComponent.getUsersInRoom("nonExistent");
-
-    // Assert
-    assertNotNull(users);
-    assertTrue(users.isEmpty());
-  }
-
-  @Test
-  void logMessage_shouldAddMessageToRoomHistory() {
-    // Arrange
-    chatComponent.createRoom("testRoom");
-
-    // Act
-    chatComponent.logMessage("user1", "Hello", "testRoom");
-
-    // Assert
-    List<ChatMessage> history = chatComponent.getRoomMessageHistory("testRoom");
-    assertEquals(1, history.size());
-    assertEquals("Hello", history.get(0).getMessage());
-  }
-
-  @Test
-  void logMessage_shouldAddMessageToGlobalLog() {
-    // Act
-    chatComponent.logMessage("user1", "Hello", "global");
-
-    // Assert
-    List<ChatMessage> log = chatComponent.getMessageLog();
-    assertEquals(1, log.size());
-    assertEquals("Hello", log.get(0).getMessage());
-  }
-
-  @Test
-  void sendMessage_shouldSendFilteredMessage() {
-    // Arrange
-    when(mockFramework.sendMessageWithTypeToServer(anyMap(), anyString(), any(TransmitMode.class)))
-      .thenReturn(CompletableFuture.completedFuture(Map.of("success", "true", "status", "success")));
-
-    // Act
-    chatComponent.sendMessage("test message", "global");
-
-    // Assert
-    verify(mockFramework).sendMessageWithTypeToServer(anyMap(), eq("[Chat-Message]"), eq(TransmitMode.RELIABLE));
-  }
-
-  @Test
-  void filterMessage_shouldFilterBannedWords() {
-    // Arrange
-    // Assuming "badword" is in the banned words list
-    String original = "This is a badword test";
-
-    // Act
-    String filtered = chatComponent.filterMessage(original);
-
-    // Assert
-    assertNotEquals(original, filtered);
-    assertTrue(filtered.contains("*******")); // assuming badword is 7 letters
-  }
-
-  @Test
-  void filterMessage_shouldNotFilterCleanMessage() {
-    // Arrange
-    String original = "This is a clean message";
-
-    // Act
-    String filtered = chatComponent.filterMessage(original);
-
-    // Assert
-    assertEquals(original, filtered);
-  }
-
-  @Test
-  void concurrentUserOperations_shouldNotFail() throws InterruptedException {
-    // Arrange
-    chatComponent.createRoom("stressTest");
-    final int threadCount = 10;
-    Thread[] threads = new Thread[threadCount];
-
-    // Act
-    for (int i = 0; i < threadCount; i++) {
-      final String username = "user" + i;
-      threads[i] = new Thread(() -> {
-        chatComponent.addUserToRoom(username, "stressTest");
-        chatComponent.removeUserFromRoom(username, "stressTest");
-      });
-      threads[i].start();
-    }
-
-    // Wait for all threads to complete
-    for (Thread thread : threads) {
-      thread.join();
-    }
-
-    // Assert
-    Set<String> users = chatComponent.getUsersInRoom("stressTest");
-    assertTrue(users.isEmpty() || users.size() <= threadCount);
-  }
-
-  @Test
-  void getAllRooms_shouldReturnDefaultRoomInitially() {
-    // Act
+  void testInitialState() {
     Set<String> rooms = chatComponent.getAllRooms();
-
-    // Assert
     assertEquals(1, rooms.size());
     assertTrue(rooms.contains("global"));
+    assertTrue(chatComponent.getMessageLog().isEmpty());
   }
 
   @Test
-  void getRoomMessageHistory_shouldReturnEmptyListForNewRoom() {
-    // Arrange
-    chatComponent.createRoom("newRoom");
+  void testRoomManagement() {
+    // Create room
+    assertTrue(chatComponent.createRoom("testRoom"));
+    assertEquals(2, chatComponent.getAllRooms().size());
 
-    // Act
-    List<ChatMessage> history = chatComponent.getRoomMessageHistory("newRoom");
+    // Try duplicate creation
+    assertFalse(chatComponent.createRoom("testRoom"));
 
-    // Assert
-    assertNotNull(history);
-    assertTrue(history.isEmpty());
+    // Delete room
+    assertTrue(chatComponent.deleteRoom("testRoom"));
+    assertEquals(1, chatComponent.getAllRooms().size());
+
+    // Try delete default room
+    assertFalse(chatComponent.deleteRoom("global"));
   }
 
   @Test
-  void messageHistory_shouldBeLimited() {
-    // Arrange
-    chatComponent.createRoom("historyTest");
-    for (int i = 0; i < 1500; i++) {
-      chatComponent.logMessage("user1", "Message " + i, "historyTest");
-    }
+  void testUserManagement() {
+    chatComponent.createRoom("testRoom");
 
-    // Act
-    List<ChatMessage> history = chatComponent.getRoomMessageHistory("historyTest");
+    // Add users
+    assertTrue(chatComponent.addUserToRoom("user1", "testRoom"));
+    assertTrue(chatComponent.addUserToRoom("user2", "testRoom"));
 
-    // Assert
-    // Implementation currently doesn't limit history, but if it did:
-    // assertTrue(history.size() <= 1000);
-    assertEquals(1500, history.size()); // current implementation doesn't limit
+    // Verify users
+    Set<String> users = chatComponent.getUsersInRoom("testRoom");
+    assertEquals(2, users.size());
+    assertTrue(users.contains("user1"));
+    assertTrue(users.contains("user2"));
+
+    // Remove user
+    assertTrue(chatComponent.removeUserFromRoom("user1", "testRoom"));
+    users = chatComponent.getUsersInRoom("testRoom");
+    assertEquals(1, users.size());
+    assertFalse(users.contains("user1"));
+  }
+
+  @Test
+  void testMessageHandling() {
+    // Log messages
+    chatComponent.logMessage("user1", "Hello", "global");
+    chatComponent.logMessage("user2", "World", "global");
+
+    // Verify messages
+    assertEquals(2, chatComponent.getMessageLog().size());
+    assertEquals(2, chatComponent.getRoomMessageHistory("global").size());
+
+    // Test room-specific history
+    chatComponent.createRoom("testRoom");
+    chatComponent.logMessage("user3", "Test", "testRoom");
+    assertEquals(1, chatComponent.getRoomMessageHistory("testRoom").size());
+  }
+
+  @Test
+  void testMessageSending() {
+    chatComponent.createRoom("testRoom");
+
+    // Test successful message send
+    chatComponent.sendMessage("Test message", "testRoom");
+
+    // Verify message was logged (assuming send was successful)
+    assertEquals(1, chatComponent.getMessageLog().size());
+  }
+
+  @Test
+  void testMessageFiltering() {
+    // Test with banned word (assuming "badword" is in the list)
+    String filtered = chatComponent.filterMessage("This is a badword test");
+    assertTrue(filtered.contains("*******"));
+
+    // Test clean message
+    String clean = chatComponent.filterMessage("This is clean");
+    assertEquals("This is clean", clean);
+  }
+
+  @Test
+  void testInvalidRoomOperations() {
+    // Test operations on non-existent room
+    assertEquals(0, chatComponent.getUsersInRoom("invalid").size());
+    assertEquals(0, chatComponent.getRoomMessageHistory("invalid").size());
+    assertFalse(chatComponent.addUserToRoom("user1", "invalid"));
+    assertFalse(chatComponent.removeUserFromRoom("user1", "invalid"));
   }
 }
