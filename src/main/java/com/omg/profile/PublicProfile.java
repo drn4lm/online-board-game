@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import com.omg.games.GameDoesNotExistException;
 import com.omg.games.GameManager;
+import com.omg.types.Result;
 
 /**
  * Contains generic information of a profile. Does not contain sensitive
@@ -25,7 +25,7 @@ public class PublicProfile
   private final String                       m_sProfileIcon;
   private final Instant                      m_JoinTime;
 
-  protected PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException, GameDoesNotExistException
+  private PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime)
   {
     m_Name            = name;
     m_sUsername       = sUsername;
@@ -34,22 +34,29 @@ public class PublicProfile
     m_FriendUsernames = Collections.unmodifiableSet(friendUsernames);
     m_sProfileIcon    = sProfileIcon;
     m_JoinTime        = joinTime;
+  }
+
+  protected static Result<PublicProfile> newProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime)
+  {
+    var profile = new PublicProfile(name, sUsername, region, gameStatsMap, friendUsernames, sProfileIcon, joinTime);
 
     for (String gameName : GameManager.getInstance().getGameNames())
     {
-      if (!m_GameStatsMap.containsKey(gameName))
+      if (!profile.m_GameStatsMap.containsKey(gameName))
       {
-        throw new GameStatsNotRecordedException(gameName);
+        return Result.failure("Game stats for " + gameName + " were not given!");
       }
     }
 
-    for (String gameName : m_GameStatsMap.keySet())
+    for (String gameName : profile.m_GameStatsMap.keySet())
     {
       if (!GameManager.getInstance().doesGameExist(gameName))
       {
-        throw new GameDoesNotExistException(gameName);
+        return Result.failure("Game " + gameName + " does not exist!");
       }
     }
+
+    return Result.success(profile);
   }
 
   /**
@@ -99,18 +106,17 @@ public class PublicProfile
    * 
    * @param sGame "chess" "tictactoe" or "connectfour"
    */
-  public PublicGameStats findGameStats(String sGame) throws GameDoesNotExistException, GameStatsNotRecordedException
+  public Result<PublicGameStats> findGameStats(String sGame)
   {
-    try
+    if (m_GameStatsMap.containsKey(sGame))
     {
-      return m_GameStatsMap.get(sGame);
-    } catch (NullPointerException e)
-    {
-      if (GameManager.getInstance().doesGameExist(sGame))
-      {
-        throw new GameStatsNotRecordedException(sGame);
-      }
-      throw new GameDoesNotExistException(sGame);
+      return Result.success(m_GameStatsMap.get(sGame));
     }
+
+    if (GameManager.getInstance().doesGameExist(sGame))
+    {
+      return Result.failure("Game stats for " + sGame + " cannot be found!");
+    }
+    return Result.failure("Game " + sGame + " does not exist!");
   }
 }
