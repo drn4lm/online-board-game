@@ -1,10 +1,13 @@
 package com.omg.gameframework;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.omg.log.Log;
 import com.omg.network.GameClient;
@@ -35,6 +38,15 @@ public abstract class GameFramework
   private final Map<Class<?>, AbstractGameComponent> m_GameComponentsCache = new HashMap<>();
 
   /**
+   * Indicates whether the framework is currently running.
+   * <p>
+   * This field is declared as a {@code volatile} {@link AtomicBoolean} to ensure
+   * thread-safe updates and visibility across multiple threads.
+   * </p>
+   */
+  private volatile AtomicBoolean m_bIsRunning = new AtomicBoolean(true);
+
+  /**
    * Constructs a {@code GameFramework} with the specified {@link GameClient}.
    *
    * @param gameClient The game client used for server communication.
@@ -42,6 +54,11 @@ public abstract class GameFramework
   protected GameFramework(GameClient gameClient)
   {
     m_GameClient = gameClient;
+
+    initializeGame();
+
+    // Start a new component updater thread.
+    new Thread(new ComponentUpdater()).start();
   }
 
   /**
@@ -76,16 +93,66 @@ public abstract class GameFramework
   /**
    * Ensures a connection to the server and sends a message using the
    * {@link GameClient}.
+   * <p>
+   * This method ensures that the client is connected to the server before sending
+   * the specified message. It utilizes the
+   * {@link GameClient#sendMessage(Map, Optional, TransmitMode)} method to handle
+   * the actual transmission. The transmission mode determines whether the message
+   * is sent reliably with retries or unreliably without retries.
+   * </p>
    *
-   * @param sMessage The message to send to the server.
-   * @return A {@link CompletableFuture} representing the result of the server
-   *         response.
+   * @param messageMap A {@code Map<String, Object>} containing the message
+   *                   content to be sent to the server. Each entry in the map
+   *                   represents a part of the JSON payload.
+   * @param mode       A {@link TransmitMode} indicating the transmission mode
+   *                   (RELIABLE or UNRELIABLE).
+   * @return A {@link CompletableFuture<Map<String, Object>>} representing the
+   *         result of the server's response. The future will be completed with
+   *         the server's response or exceptionally if an error occurs.
+   * @throws IOException If an error occurs while ensuring connection or sending
+   *                     the message.
    */
-  public CompletableFuture<Object> sendMessageToServer(String sMessage, TransmitMode mode)
+  public CompletableFuture<Map<String, Object>> sendMessageToServer(Map<String, Object> messageMap, TransmitMode mode)
   {
+    // Ensure the connection to the server is active.
     ensureReconnection();
 
-    return m_GameClient.sendMessage(sMessage, mode);
+    // Send the message using the GameClient instance.
+    return m_GameClient.sendMessage(messageMap, Optional.empty(), mode);
+  }
+
+  /**
+   * Ensures a connection to the server and sends a message using the
+   * {@link GameClient}.
+   * <p>
+   * This method ensures that the client is connected to the server before sending
+   * the specified message. It utilizes the
+   * {@link GameClient#sendMessage(Map, Optional, TransmitMode)} method to handle
+   * the actual transmission. The message content is provided as a structured map,
+   * and the message type is supplied as an optional string. The transmission mode
+   * determines whether the message is sent reliably with retries or unreliably
+   * without retries.
+   * </p>
+   *
+   * @param messageMap A {@code Map<String, Object>} containing the message
+   *                   content to be sent to the server. Each entry in the map
+   *                   represents a part of the JSON payload.
+   * @param sType      A {@code String} specifying the type of the message.
+   * @param mode       A {@link TransmitMode} indicating the transmission mode
+   *                   (RELIABLE or UNRELIABLE).
+   * @return A {@link CompletableFuture<Map<String, Object>>} representing the
+   *         result of the server's response. The future will be completed with
+   *         the server's response or exceptionally if an error occurs.
+   * @throws IOException If an error occurs while ensuring connection or sending
+   *                     the message.
+   */
+  public CompletableFuture<Map<String, Object>> sendMessageWithTypeToServer(Map<String, Object> messageMap, String sType, TransmitMode mode)
+  {
+    // Ensure the connection to the server is active.
+    ensureReconnection();
+
+    // Send the message using the GameClient instance with the specified type.
+    return m_GameClient.sendMessage(messageMap, Optional.of(sType), mode);
   }
 
   /**
@@ -270,10 +337,67 @@ public abstract class GameFramework
   }
 
   /**
+   * Stops the framework by updating the {@link AtomicBoolean}
+   * {@code m_bIsRunning} to {@code false}.
+   * <p>
+   * This method ensures a thread-safe and atomic update to signal all components
+   * and threads that the framework should cease operation.
+   * </p>
+   */
+  public void stopFramework()
+  {
+    m_bIsRunning.set(false); // Atomically update the running state.
+  }
+
+  public GameClient getGameClient()
+  {
+    return m_GameClient;
+  }
+
+  /**
    * Abstract method to initialize the game-specific logic.
    * <p>
    * This method must be implemented by subclasses to define the behavior specific
    * to the game.
    */
   public abstract void initializeGame();
+
+  private class ComponentUpdater implements Runnable
+  {
+    @Override
+    public void run()
+    {
+      while (m_bIsRunning.get())
+      {
+        // Using AtomicBoolean for thread-safe state checking.
+        long uiCurrentTime = System.currentTimeMillis();
+
+        for (int i = 0; i < m_GameComponents.size(); ++i)
+        {
+          AbstractGameComponent component = m_GameComponents.get(i);
+
+          if (uiCurrentTime % component.getUpdateRateMilliseconds() == 0)
+          {
+            try
+            {
+              component.update();
+            } catch (Exception e)
+            {
+              Log.error("Error updating component: " + e.getMessage());
+            }
+          }
+        }
+
+        // Yield time slice. This causes severe delay in time scheduling.
+        // try
+        // {
+        //   Thread.sleep(10); // Prevent busy-waiting.
+        // } catch (InterruptedException e)
+        // {
+        //   Thread.currentThread().interrupt();
+        //   Log.error("ComponentUpdater interrupted: " + e.getMessage());
+        // }
+      }
+    }
+  }
 }
