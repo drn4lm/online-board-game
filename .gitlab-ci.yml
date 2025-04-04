@@ -29,7 +29,10 @@ build_and_test:
     - merge_requests
   artifacts:
     paths:
-      - build/reports/tests/test/index.html
+      - build/reports/tests/test/
+      - build/reports/tests/test/**/*
+      - build/reports/problems/
+      - build/reports/problems/**/*
     when: always
 
 merge_and_test:
@@ -69,5 +72,8 @@ merge_and_test:
     - merge_requests
   artifacts:
     paths:
-      - build/reports/tests/test/index.html
+      - build/reports/tests/test/
+      - build/reports/tests/test/**/*
+      - build/reports/problems/
+      - build/reports/problems/**/*
     when: always
