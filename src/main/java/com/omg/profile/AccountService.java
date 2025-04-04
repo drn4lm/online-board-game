@@ -7,6 +7,7 @@ import com.omg.network.MessageHandler;
 import com.omg.network.TransmitMode;
 import com.omg.serviceprovider.GameClientService;
 import com.omg.serviceprovider.ServiceProvider;
+import com.omg.serviceprovider.UserService;
 import com.omg.types.Result;
 import com.omg.usermanagement.UserDatabase;
 
@@ -33,7 +34,7 @@ public class AccountService
    * @param sUsername the username for the new account
    * @param sPassword the password for the new account
    * @return a successful Result if registration is done, or a failure Result with
-   * a reason message
+   *         a reason message
    */
   public static Result<Void> register(String sUsername, String sPassword, String sEmail, List<Pair<String, String>> securityQA)
   {
@@ -69,7 +70,7 @@ public class AccountService
     jsonContent.put("securityquestions", securityQuestions);
     jsonContent.put("securityanswers", securityAnswers);
 
-    Map<String, Object> response = gameClient.sendMessage(jsonContent, Optional.of("register"), TransmitMode.RELIABLE).join();
+    Map<String, Object> response = gameClient.sendMessage(jsonContent, Optional.of("[REGISTER]"), TransmitMode.RELIABLE).join();
     Log.info("Register Content: " + response);
 
     if (response.get("status").equals("failed"))
@@ -80,7 +81,7 @@ public class AccountService
   }
 
   @SuppressWarnings("unchecked")
-  @MessageHandler("register")
+  @MessageHandler("[REGISTER]")
   private static Result<Void> serverRegister(Map<String, Object> content, Map<String, Object> result)
   {
     UserDatabase userDatabase = UserDatabase.getInstance();
@@ -121,7 +122,7 @@ public class AccountService
     String       sPassword         = (String) content.get("password");
     String       sEmail            = (String) content.get("email");
     List<String> securityQuestions = (List<String>) content.get("securityquestions");
-    List<String> securityAnswers   = (List<String>) content.get("securityquestions");
+    List<String> securityAnswers   = (List<String>) content.get("securityanswers");
 
     if (userDatabase.userExists(sUsername))
     {
@@ -163,8 +164,9 @@ public class AccountService
    * @param sUsername the username of the account
    * @param sPassword the password for the account
    * @return a successful Result if the login message was sent, or a failure
-   * Result with a reason message if the input is invalid
+   *         Result with a reason message if the input is invalid
    */
+  @SuppressWarnings("unchecked")
   public static Result<Void> login(String sUsername, String sPassword)
   {
     if (sUsername == null || sPassword == null || sUsername.isEmpty() || sPassword.isEmpty())
@@ -174,20 +176,31 @@ public class AccountService
 
     GameClient gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
-    gameClient.sendMessage(Map.of("username", sUsername, "password", sPassword), Optional.of("[LOGIN]"), TransmitMode.RELIABLE).thenAccept(content -> {
-   // Handle the server response.Log.info(content.toString());
-   String status = (String) content.get("status");
-   if ("succeeded".equals(status))
-   {
-     Log.info("Login successful.");
-   } else
-   {
-     String message = (String) content.get("message");
-     Log.warn("Login failed: " + message);
-   }
-  });
+    Map<String, Object> jsonContent = new HashMap<>();
+    jsonContent.put("username", sUsername);
+    jsonContent.put("password", sPassword);
 
-    return Result.failure("Not yet implemented.");
+    Map<String, Object> response = gameClient.sendMessage(jsonContent, Optional.of("[LOGIN]"), TransmitMode.RELIABLE).join();
+    Log.info("Login Content: " + response);
+
+    if (response.get("status").equals("failed"))
+    {
+      return Result.failure((String) response.get("message"));
+    }
+
+    User user = new User((String) response.get("username"), (String) response.get("password"), (String) response.get("email"));
+
+    List<String> securityQuestions = (List<String>) response.get("securityquestions");
+    List<String> securityAnswers   = (List<String>) response.get("securityanswers");
+
+    for (int i = 0; i < securityQuestions.size(); ++i)
+    {
+      user.addSecurityQA(securityQuestions.get(i), securityAnswers.get(i));
+    }
+
+    ServiceProvider.getInstance().getService(UserService.class).setUser(Optional.of(user));
+
+    return Result.success();
   }
 
   @MessageHandler("[LOGIN]")
@@ -216,7 +229,7 @@ public class AccountService
 
     User user = findResult.getValue().get();
 
-    // Will need to implement hash password, from class working on by another member
+    // TODO(Authentication): Generate password hash with the stored salt.
     if (!user.getPasswordHash().equals(sPassword))
     {
       result.put("status", "failed");
@@ -225,6 +238,21 @@ public class AccountService
     }
 
     result.put("status", "succeeded");
+    result.put("username", user.getUsername());
+    result.put("password", user.getPasswordHash());
+    result.put("email", user.getEmail());
+
+    var          securityQA        = user.getSecurityQA();
+    List<String> securityQuestions = new ArrayList<>();
+    List<String> securityAnswers   = new ArrayList<>();
+    for (var qa : securityQA)
+    {
+      securityQuestions.add(qa.getKey());
+      securityAnswers.add(qa.getValue());
+    }
+
+    result.put("securityquestions", securityQuestions);
+    result.put("securityanswers", securityAnswers);
 
     return Result.success();
   }
@@ -246,9 +274,9 @@ public class AccountService
     GameClient gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
     gameClient.sendMessage(Map.of("username", sUsername), Optional.of("[LOGOUT]"), TransmitMode.RELIABLE).thenAccept(content ->
-                                                                                                                     {
-                                                                                                                       Log.info(content.toString());
-                                                                                                                     });
+    {
+      Log.info(content.toString());
+    });
 
     return Result.failure("Not yet implemented.");
   }
@@ -287,130 +315,93 @@ public class AccountService
       return Result.failure("Username, old password, and new password cannot be empty.");
     }
 
-    GameClient gameClient = ServiceProvider.getInstance()
-      .getService(GameClientService.class)
-      .getGameClient();
-
-    gameClient.sendMessage(
-      Map.of("username", sUsername, "oldPassword", oldPassword, "newPassword", newPassword),
-      Optional.of("[CHANGE_PASSWORD]"),
-      TransmitMode.RELIABLE).thenAccept(content ->
-                                        {
-                                          Log.info(content.toString());
-                                        });
-
-    return Result.failure("Not yet implemented");
-  }
-}
-  /**
-  @MessageHandler("[CHANGE_PASSWORD]")
-  private static Result<Void> serverChangePassword(Map<String, Object> content, Map<String, Object> result)
-  {
-    if (!content.containsKey("username") || !content.containsKey("oldPassword") || !content.containsKey("newPassword"))
-    {
-      result.put("status", "failed");
-      result.put("message", "Missing required fields: username, oldPassword, or newPassword.");
-      return Result.success();
-    }
-
-    String sUsername   = (String) content.get("username");
-    String oldPassword = (String) content.get("oldPassword");
-    String newPassword = (String) content.get("newPassword");
-
-    UserDatabase userDatabase = UserDatabase.getInstance();
-    AuthenticationService authService = AuthenticationService.getInstance();
-
-    // Validate the old password through the auth service
-    boolean isValid = authService.validateUser(sUsername, oldPassword);
-    if (!isValid)
-    {
-      result.put("status", "failed");
-      result.put("message", "Old password is incorrect.");
-      return Result.success();
-    }
-
-    Result<User> userResult = userDatabase.findByUsername(sUsername);
-    if (userResult == null || userResult.failed())
-    {
-      result.put("status", "failed");
-      result.put("message", "User does not exist.");
-      return Result.success();
-    }
-
-    User user = userResult.getValue().get();
-
-    String hashedNewPassword = authService.hashPassword(newPassword);
-    user.setPassword(hashedNewPassword);
-
-    Result<Void> updateResult = userDatabase.updatePasswordHash(user);
-    if (updateResult.failed())
-    {
-      result.put("status", "failed");
-      result.put("message", updateResult.getErrorMessage());
-      return Result.success();
-    }
-
-    result.put("status", "succeeded");
-    return Result.success();
-  }
-
-
-  public static Result<Void> resetPassword(String sUsername, String newPassword)
-  {
-    if (sUsername == null || newPassword == null || sUsername.isEmpty() || newPassword.isEmpty())
-    {
-      return Result.failure("Username and new password cannot be empty.");
-    }
-
     GameClient gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
-    gameClient.sendMessage(
-      Map.of("username", sUsername, "newPassword", newPassword),
-      Optional.of("[RESET_PASSWORD]"),
-      TransmitMode.RELIABLE).thenAccept(content -> {Log.info(content.toString());});
+    gameClient.sendMessage(Map.of("username", sUsername, "oldPassword", oldPassword, "newPassword", newPassword), Optional.of("[CHANGE_PASSWORD]"), TransmitMode.RELIABLE).thenAccept(content ->
+    {
+      Log.info(content.toString());
+    });
 
     return Result.failure("Not yet implemented");
   }
-
-  @MessageHandler("[RESET_PASSWORD]")
-  private static Result<Void> serverResetPassword(Map<String, Object> content, Map<String, Object> result)
-  {
-    UserDatabase userDatabase = UserDatabase.getInstance();
-    AuthenticationService authService  = AuthenticationService.getInstance();
-
-    if (!content.containsKey("username") || !content.containsKey("newPassword"))
-    {
-      result.put("status", "failed");
-      result.put("message", "Missing required fields: username or newPassword.");
-      return Result.success();
-    }
-
-    String sUsername   = (String) content.get("username");
-    String newPassword = (String) content.get("newPassword");
-
-    Result<User> userResult = userDatabase.findByUsername(sUsername);
-    if (userResult == null || userResult.failed())
-    {
-      result.put("status", "failed");
-      result.put("message", "User not found.");
-      return Result.success();
-    }
-
-    User user = userResult.getValue().get();
-
-    String hashedPassword = authService.hashPassword(newPassword);
-    user.setPassword(hashedPassword);
-
-    Result<Void> updateResult = userDatabase.updatePasswordHash(user);
-    if (updateResult.failed())
-    {
-      result.put("status", "failed");
-      result.put("message", updateResult.getErrorMessage());
-      return Result.success();
-    }
-
-    result.put("status", "success");
-    return Result.success();
-  }
 }
-*/
+/**
+ * @MessageHandler("[CHANGE_PASSWORD]") private static Result<Void>
+ * serverChangePassword(Map<String, Object> content, Map<String, Object> result)
+ * { if (!content.containsKey("username") || !content.containsKey("oldPassword")
+ * || !content.containsKey("newPassword")) { result.put("status", "failed");
+ * result.put("message", "Missing required fields: username, oldPassword, or
+ * newPassword."); return Result.success(); }
+ *
+ * String sUsername = (String) content.get("username"); String oldPassword =
+ * (String) content.get("oldPassword"); String newPassword = (String)
+ * content.get("newPassword");
+ *
+ * UserDatabase userDatabase = UserDatabase.getInstance(); AuthenticationService
+ * authService = AuthenticationService.getInstance();
+ *
+ * // Validate the old password through the auth service boolean isValid =
+ * authService.validateUser(sUsername, oldPassword); if (!isValid) {
+ * result.put("status", "failed"); result.put("message", "Old password is
+ * incorrect."); return Result.success(); }
+ *
+ * Result<User> userResult = userDatabase.findByUsername(sUsername); if
+ * (userResult == null || userResult.failed()) { result.put("status", "failed");
+ * result.put("message", "User does not exist."); return Result.success(); }
+ *
+ * User user = userResult.getValue().get();
+ *
+ * String hashedNewPassword = authService.hashPassword(newPassword);
+ * user.setPassword(hashedNewPassword);
+ *
+ * Result<Void> updateResult = userDatabase.updatePasswordHash(user); if
+ * (updateResult.failed()) { result.put("status", "failed");
+ * result.put("message", updateResult.getErrorMessage()); return
+ * Result.success(); }
+ *
+ * result.put("status", "succeeded"); return Result.success(); }
+ *
+ *
+ * public static Result<Void> resetPassword(String sUsername, String
+ * newPassword) { if (sUsername == null || newPassword == null ||
+ * sUsername.isEmpty() || newPassword.isEmpty()) { return
+ * Result.failure("Username and new password cannot be empty."); }
+ *
+ * GameClient gameClient =
+ * ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
+ *
+ * gameClient.sendMessage( Map.of("username", sUsername, "newPassword",
+ * newPassword), Optional.of("[RESET_PASSWORD]"),
+ * TransmitMode.RELIABLE).thenAccept(content ->
+ * {Log.info(content.toString());});
+ *
+ * return Result.failure("Not yet implemented"); }
+ *
+ * @MessageHandler("[RESET_PASSWORD]") private static Result<Void>
+ * serverResetPassword(Map<String, Object> content, Map<String, Object> result)
+ * { UserDatabase userDatabase = UserDatabase.getInstance();
+ * AuthenticationService authService = AuthenticationService.getInstance();
+ *
+ * if (!content.containsKey("username") || !content.containsKey("newPassword"))
+ * { result.put("status", "failed"); result.put("message", "Missing required
+ * fields: username or newPassword."); return Result.success(); }
+ *
+ * String sUsername = (String) content.get("username"); String newPassword =
+ * (String) content.get("newPassword");
+ *
+ * Result<User> userResult = userDatabase.findByUsername(sUsername); if
+ * (userResult == null || userResult.failed()) { result.put("status", "failed");
+ * result.put("message", "User not found."); return Result.success(); }
+ *
+ * User user = userResult.getValue().get();
+ *
+ * String hashedPassword = authService.hashPassword(newPassword);
+ * user.setPassword(hashedPassword);
+ *
+ * Result<Void> updateResult = userDatabase.updatePasswordHash(user); if
+ * (updateResult.failed()) { result.put("status", "failed");
+ * result.put("message", updateResult.getErrorMessage()); return
+ * Result.success(); }
+ *
+ * result.put("status", "success"); return Result.success(); } }
+ */
