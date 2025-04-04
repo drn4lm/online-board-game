@@ -81,13 +81,12 @@ public class HomepageController
       FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToe.fxml"));
       Parent root = loader.load();
 
-      Scene scene = new Scene(root, 600, 450);
+      Scene scene = new Scene(root);
       scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
 
       Stage stage = new Stage();
       stage.setTitle("Tic Tac Toe");
       stage.setScene(scene);
-      stage.setResizable(false);
       stage.show();
 
     } catch (IOException e) {
