@@ -12,7 +12,7 @@ public class ServerEntryPoint
 
     // Since start() never returns under normal operation, we only see a result if
     // an error occurs.
-    Result result = gameServer.start();
+    Result<Void> result = gameServer.start();
     if (result.failed())
     {
       Log.error("Server terminated with failure.");

@@ -21,21 +21,21 @@ public class ChessFramework extends GameFramework
   {
     // Add Chat Component.
     {
-      ChatComponent chatComponent = new ChatComponent();
+      ChatComponent chatComponent = new ChatComponent(this);
 
       addGameComponent(chatComponent);
     }
 
     // Add Leaderboard Component.
     {
-      LeaderboardComponent leaderboardComponent = new LeaderboardComponent();
+      LeaderboardComponent leaderboardComponent = new LeaderboardComponent(this);
 
       addGameComponent(leaderboardComponent);
     }
 
     // Add Chess Move Component.
     {
-      ChessMoveComponent chessMoveComponent = new ChessMoveComponent();
+      ChessMoveComponent chessMoveComponent = new ChessMoveComponent(this);
 
       addGameComponent(chessMoveComponent);
     }
