@@ -2,7 +2,6 @@ package com.omg.network;
 
 import com.omg.log.Log;
 import com.omg.types.Result;
-import com.omg.types.ResultEnum;
 
 import org.junit.jupiter.api.*;
 
@@ -134,7 +133,7 @@ public class GameServerIntegrationTest
       assertEquals(arguments.size(), 2);
       assertTrue(arguments.get(0) instanceof Map, "Arguments[0] should be a Map");
       assertTrue(arguments.get(1) instanceof Map, "Arguments[1] should be a Map");
-      return new Result<>(ResultEnum.SUCCESS);
+      return Result.success();
     });
 
     // Simulate an incoming JSON message with type "toUpperCase"
@@ -156,7 +155,7 @@ public class GameServerIntegrationTest
       assertEquals(arguments.size(), 2);
       assertTrue(arguments.get(0) instanceof Map, "Arguments[0] should be a Map");
       assertTrue(arguments.get(1) instanceof Map, "Arguments[1] should be a Map");
-      return new Result<>(ResultEnum.SUCCESS);
+      return Result.success();
     });
 
     // Simulate an incoming JSON message with type "doubleProcess"
@@ -179,7 +178,7 @@ public class GameServerIntegrationTest
     {
       assertNotNull(content, "Content should not be null");
       assertTrue(content instanceof Map, "Content should be a Map");
-      return new Result<>(ResultEnum.SUCCESS);
+      return Result.success();
     });
 
     // Simulate a JSON response for the Runnable handler
@@ -204,7 +203,7 @@ public class GameServerIntegrationTest
     {
       assertNotNull(content, "Content should not be null");
       assertTrue(content instanceof Map, "Content should be a Map");
-      return new Result<>(ResultEnum.SUCCESS);
+      return Result.success();
     });
 
     // Simulate a JSON response for the Function handler

@@ -3,64 +3,57 @@ package com.omg.types;
 import java.util.Optional;
 
 /**
- * Final class representing a Result with a ResultEnum value and an optional
- * payload.
+ * Represents a result with a specific status and associated optional payload or
+ * error message. The result can indicate either success or failure, with a
+ * payload or error message accordingly.
  *
- * @version 1.0.0
  * @param <T> The type of the payload value contained in the Result.
+ * @version 1.0.0
  */
 public final class Result<T>
 {
   private final ResultEnum  m_Result;
   private final Optional<T> m_Value;
+  private final String      m_sErrorMessage;
 
   /**
-   * Constructs a Result with the specified ResultEnum value and optional payload.
+   * Constructs a Result object with the given status, payload, and error message.
    *
-   * @param result The ResultEnum value indicating success or failure.
-   * @param value  The payload associated with the result, may be null.
+   * @param result        The ResultEnum indicating the status (SUCCESS or
+   *                      FAILURE).
+   * @param value         The payload associated with a successful result. Can be
+   *                      null for void results.
+   * @param sErrorMessage The error message associated with a failed result. Must
+   *                      be non-null.
+   * @throws IllegalArgumentException if the parameters are inconsistent with the
+   *                                  result status.
    */
-  public Result(ResultEnum result, T value)
+  private Result(ResultEnum result, T value, String sErrorMessage, boolean bPermitVoid)
   {
     m_Result = result;
     m_Value  = Optional.ofNullable(value);
+
+    if (m_Result == ResultEnum.FAILURE)
+    {
+      if (sErrorMessage == null)
+      {
+        throw new IllegalArgumentException("The error message cannot be null for a failed result.");
+      }
+      m_sErrorMessage = sErrorMessage;
+    } else
+    {
+      if (value == null && !bPermitVoid)
+      {
+        throw new IllegalArgumentException("The payload cannot be null for a successful result, except for void results.");
+      }
+      m_sErrorMessage = "";
+    }
   }
 
   /**
-   * Constructs a Result with only a ResultEnum value (no payload).
+   * Checks whether the result indicates success.
    *
-   * @param result The ResultEnum value indicating success or failure.
-   */
-  public Result(ResultEnum result)
-  {
-    this(result, null);
-  }
-
-  /**
-   * Constructs a Result from a boolean variable and optional payload.
-   *
-   * @param bResult The boolean value indicating success or failure.
-   * @param value   The payload associated with the result, may be null.
-   */
-  public Result(boolean bResult, T value)
-  {
-    this(bResult ? ResultEnum.SUCCESS : ResultEnum.FAILURE, value);
-  }
-
-  /*
-   * Constructs a Result with only a boolean value (no payload).
-   *
-   * @param bResult The boolan value indicating success or failure.
-   */
-  public Result(boolean bResult)
-  {
-    this(bResult ? ResultEnum.SUCCESS : ResultEnum.FAILURE, null);
-  }
-
-  /**
-   * Checks if the result is a success.
-   *
-   * @return true if the result is SUCCESS, false otherwise.
+   * @return true if the result is successful; false otherwise.
    */
   public boolean succeeded()
   {
@@ -68,9 +61,9 @@ public final class Result<T>
   }
 
   /**
-   * Checks if the result is a failure.
+   * Checks whether the result indicates failure.
    *
-   * @return true if the result is FAILURE, false otherwise.
+   * @return true if the result indicates failure; false otherwise.
    */
   public boolean failed()
   {
@@ -78,43 +71,61 @@ public final class Result<T>
   }
 
   /**
-   * Retrieves the optional payload associated with the result.
+   * Retrieves the optional payload of a successful result.
    *
-   * @return An {@link Optional} containing the payload value, or empty if no
-   *         value exists.
+   * @return An Optional containing the payload, or empty if there is none.
+   * @throws IllegalStateException if the result is a failure.
    */
   public Optional<T> getValue()
   {
+    if (failed())
+    {
+      throw new IllegalStateException("Cannot retrieve the payload from a failed result.");
+    }
     return m_Value;
   }
 
   /**
-   * Asserts that the function succeeded. In case of failure, throws a
-   * ResultException.
+   * Retrieves the error message from a failed result.
    *
-   * @param message The message for the exception if the assertion fails.
-   * @throws ResultException if the result is not SUCCESS.
+   * @return The error message as a string.
+   * @throws IllegalStateException if the result is a success.
    */
-  public void assertSuccess(String message) throws ResultException
+  public String getErrorMessage()
+  {
+    if (succeeded())
+    {
+      throw new IllegalStateException("Cannot retrieve the error message from a successful result.");
+    }
+    return m_sErrorMessage;
+  }
+
+  /**
+   * Asserts that the result is successful, throwing a ResultException otherwise.
+   *
+   * @param sMessage The exception message if the assertion fails.
+   * @throws ResultException if the result is a failure.
+   */
+  public void assertSuccess(String sMessage) throws ResultException
   {
     if (!succeeded())
     {
-      throw new ResultException(message);
+      throw new ResultException(sMessage);
     }
   }
 
   /**
-   * Ignores the result and does nothing.
+   * Ignores the result without any action or consequence.
    */
   public void ignoreResult()
   {
   }
 
   /**
-   * Compares this Result with another object for equality.
+   * Compares this Result instance with another object for equality.
    *
-   * @param rhs The object to compare with.
-   * @return true if the objects are equal, false otherwise.
+   * @param rhs The object to compare to.
+   * @return true if the objects are equal; false otherwise.
    */
   @Override
   public boolean equals(Object rhs)
@@ -132,9 +143,9 @@ public final class Result<T>
   }
 
   /**
-   * Computes the hash code for this Result.
+   * Computes the hash code for this Result instance.
    *
-   * @return The hash code value.
+   * @return The computed hash code.
    */
   @Override
   public int hashCode()
@@ -145,14 +156,69 @@ public final class Result<T>
   }
 
   /**
-   * Exception class for Result-related errors.
+   * Creates a successful Result instance with no payload.
+   *
+   * @return A Result<Void> object indicating success.
+   */
+  public static Result<Void> success()
+  {
+    return new Result<>(ResultEnum.SUCCESS, null, "", true);
+  }
+
+  /**
+   * Creates a successful Result instance with a specified payload.
+   *
+   * @param <T>   The type parameter for the Result payload.
+   * @param value The payload value to associate with the success result.
+   * @return A Result object indicating success with the given payload.
+   */
+  public static <T> Result<T> success(T value)
+  {
+    return new Result<>(ResultEnum.SUCCESS, value, "", false);
+  }
+
+  /**
+   * Creates a failed Result instance with a specified error message.
+   *
+   * @param <T>           The type parameter for the Result payload.
+   * @param sErrorMessage The error message to associate with the failed result.
+   * @return A Result object indicating failure with the given error message.
+   */
+  public static <T> Result<T> failure(String sErrorMessage)
+  {
+    return new Result<>(ResultEnum.FAILURE, null, sErrorMessage, true);
+  }
+
+  /**
+   * Converts a boolean value into a Result object.
+   *
+   * @param <T>     The type of the payload contained in the Result.
+   * @param bResult The boolean value indicating success (true) or failure
+   *                (false).
+   * @return A Result object. If bResult is true, it returns a successful Result
+   *         with no payload (void). If bResult is false, it returns a failed
+   *         Result with a default error message.
+   */
+  public static Result<Void> toResult(boolean bResult)
+  {
+    if (bResult)
+    {
+      return Result.success();
+    } else
+    {
+      return Result.failure("Operation failed due to unknown reasons.");
+    }
+  }
+
+  /**
+   * Represents exceptions thrown by Result methods when an error occurs.
    */
   public static final class ResultException extends Exception
   {
     /**
-     * Constructs a ResultException with the specified message.
+     * Constructs a ResultException with the given error message.
      *
-     * @param sMessage The message for the exception.
+     * @param sMessage The message describing the exception.
      */
     public ResultException(String sMessage)
     {
