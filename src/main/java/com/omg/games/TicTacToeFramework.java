@@ -4,96 +4,132 @@ import com.omg.gameframework.GameFramework;
 import com.omg.games.components.ChatComponent;
 import com.omg.games.components.LeaderboardComponent;
 import com.omg.games.components.TicTacToeMovementComponent;
+import com.omg.games.components.TicTacToeStateComponent;
 import com.omg.games.tictactoe.*;
 import com.omg.log.Log;
 import com.omg.network.GameClient;
 
 import java.util.List;
 
-public class TicTacToeFramework extends GameFramework
-{
-  private Board        m_Board;
-  private List<Player> m_Players;
-  private Player       m_CurrentPlayer;
-  private GameState    m_State;
+public class TicTacToeFramework extends GameFramework {
+  private Board board;
+  private List<Player> players;
+  private Player currentPlayer;
+  private TicTacToeMovementComponent movementComponent;
+  private TicTacToeStateComponent stateComponent;
 
-  public TicTacToeFramework(GameClient gameClient, List<Player> players, Board board)
-  {
+  public TicTacToeFramework(GameClient gameClient, List<Player> players, Board board) {
     super(gameClient);
-
-    m_Board         = board;
-    m_Players       = players;
-    m_CurrentPlayer = players.get(0);
-    m_State         = GameState.IN_PROGRESS;
+    this.board = board;
+    this.players = players;
+    this.currentPlayer = players.get(0);
   }
 
   @Override
-  public void initializeGame()
-  {
-    // Add Chat Component.
+  public void initializeGame() {
+    // Add Chat Component
     ChatComponent chatComponent = new ChatComponent(this);
     addGameComponent(chatComponent);
 
-    // Add Leaderboard Component.
+    // Add Leaderboard Component
     LeaderboardComponent leaderboardComponent = new LeaderboardComponent(this);
     addGameComponent(leaderboardComponent);
 
-    // Add TicTacToe Move Component.
-    TicTacToeMovementComponent ticTacToeMovementComponent = new TicTacToeMovementComponent(this, m_Board);
-    addGameComponent(ticTacToeMovementComponent);
+    // Add TicTacToe Move Component
+    movementComponent = new TicTacToeMovementComponent(this, board);
+    addGameComponent(movementComponent);
+
+    // Add TicTacToe State Component
+    stateComponent = new TicTacToeStateComponent(this, board);
+    addGameComponent(stateComponent);
+
+    // Initial state log
+    Log.info("Game initialized. " + getCurrentPlayer().getName() + "'s turn (" +
+             getCurrentPlayer().getMarker() + ")");
   }
 
-  private void switchPlayer()
-  {
-    m_CurrentPlayer = (m_CurrentPlayer == m_Players.get(0)) ? m_Players.get(1) : m_Players.get(0);
-  }
+  /**
+   * Handles a player's move at the specified position
+   * @param row Row position
+   * @param col Column position
+   * @return true if the move was successful, false otherwise
+   */
+  public boolean handlePlayerMove(int row, int col) {
+    if (getGameState() != GameState.IN_PROGRESS) {
+      return false;
+    }
 
-  public void start()
-  {
-    while (m_State == GameState.IN_PROGRESS)
-    {
-      m_Board.display();
-      Log.info(m_CurrentPlayer.getName() + "'s turn (" + m_CurrentPlayer.getMarker() + ")");
-      boolean moveMade = false;
-      while (!moveMade)
-      {
-        Move move = m_CurrentPlayer.makeMove();
-        moveMade = m_Board.markCell(move);
-        if (!moveMade)
-        {
-          Log.error("Cell already taken. Try again.");
+    Move move = new Move(row, col, getCurrentPlayer().getMarker());
+
+    if (movementComponent.isValidMove(move)) {
+      boolean moveSuccessful = movementComponent.handleMove(getCurrentPlayer(), move);
+
+      if (moveSuccessful) {
+        // Check game state after move using the state component
+        GameState updatedState = stateComponent.checkGameState(getCurrentPlayer());
+
+        // Switch player if game is still in progress
+        if (updatedState == GameState.IN_PROGRESS) {
+          switchPlayer();
         }
-      }
 
-      if (m_Board.checkWin(m_CurrentPlayer.getMarker()))
-      {
-        m_Board.display();
-        m_State = m_CurrentPlayer.getMarker() == Marker.X ? GameState.X_WINS : GameState.O_WINS;
-        Log.info("Player " + m_CurrentPlayer.getName() + " wins!");
-      } else if (m_Board.isFull())
-      {
-        m_Board.display();
-        m_State = GameState.DRAW;
-        Log.info("Game is a draw!");
-      } else
-      {
-        switchPlayer();
+        return true;
       }
     }
+
+    return false;
   }
 
-  public Player getCurrentPlayer()
-  {
-    return m_CurrentPlayer;
+  /**
+   * Switches the current player
+   */
+  public void switchPlayer() {
+    currentPlayer = (currentPlayer == players.get(0)) ? players.get(1) : players.get(0);
+    Log.info(getCurrentPlayer().getName() + "'s turn (" + getCurrentPlayer().getMarker() + ")");
   }
 
-  public GameState getGameState()
-  {
-    return m_State;
+  /**
+   * Resets the game to its initial state
+   */
+  public void resetGame() {
+    // Reset board
+    for (int i = 0; i < 3; i++) {
+      for (int j = 0; j < 3; j++) {
+        board.getCell(i, j).setMarker(Marker.EMPTY);
+      }
+    }
+
+    // Reset state using the state component
+    stateComponent.resetGameState();
+
+    // Reset to first player
+    currentPlayer = players.get(0);
+
+    Log.info("Game reset. " + getCurrentPlayer().getName() + "'s turn (" +
+             getCurrentPlayer().getMarker() + ")");
   }
 
-  public Board getBoard()
-  {
-    return m_Board;
+  /**
+   * Gets the current player
+   * @return The current player
+   */
+  public Player getCurrentPlayer() {
+    return currentPlayer;
+  }
+
+  /**
+   * Gets the current game state
+   * @return The current game state
+   */
+  public GameState getGameState() {
+    return stateComponent.getCurrentState();
+  }
+
+  /**
+   * Gets the game board
+   * @return The game board
+   */
+  public Board getBoard() {
+    return board;
   }
 }
