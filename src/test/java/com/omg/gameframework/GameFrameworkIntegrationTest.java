@@ -1,16 +1,22 @@
 package com.omg.gameframework;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.omg.network.GameClient;
 import com.omg.network.GameServerIntegrationTest;
 import com.omg.network.TransmitMode;
 import com.omg.types.Result;
-import org.junit.jupiter.api.*;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class GameFrameworkIntegrationTest
@@ -60,12 +66,12 @@ public class GameFrameworkIntegrationTest
 
     // Start the timer and execute a framework operation on game end.
     gameTimer.start(() ->
-    {
-      gameEnded.set(true);
-      CompletableFuture<Map<String, Object>> response       = m_GameFramework.sendMessageToServer(Map.of("action", "endGame"), TransmitMode.RELIABLE);
-      Object                    serverResponse = response.join();
-      assertNotNull(serverResponse, "Server response should not be null.");
-    });
+                    {
+                      gameEnded.set(true);
+                      CompletableFuture<Map<String, Object>> response       = m_GameFramework.sendMessageToServer(Map.of("action", "endGame"), TransmitMode.RELIABLE);
+                      Object                    serverResponse = response.join();
+                      assertNotNull(serverResponse, "Server response should not be null.");
+                    });
 
     // Ensure the timer is running.
     assertTrue(gameTimer.isRunning(), "Timer should be running after start.");

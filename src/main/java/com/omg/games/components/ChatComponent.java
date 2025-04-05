@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * The ChatComponent class manages the chat system including room management,
  * message handling, and moderation features.
  */
-public abstract class ChatComponent extends AbstractGameComponent {
+public class ChatComponent extends AbstractGameComponent {
   private List<ChatMessage> m_MessageLog;
   private GameFramework gameFramework;
   private Set<String> bannedWords;

@@ -31,10 +31,10 @@ public class GameServerIntegrationTest
     m_GameServer = new GameServer(m_uiPort);
     // Start the server in a background thread.
     m_ServerThread = new Thread(() ->
-    {
-      // The server.start() method runs indefinitely under normal operation.
-      m_GameServer.start();
-    });
+                                {
+                                  // The server.start() method runs indefinitely under normal operation.
+                                  m_GameServer.start();
+                                });
     // Set as daemon so that tests can exit even if the thread is still running.
     m_ServerThread.setDaemon(true);
     m_ServerThread.start();
