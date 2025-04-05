@@ -49,7 +49,7 @@
                   <children>
                      <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true" HBox.hgrow="ALWAYS">
                         <image>
-                           <Image fx:id="opponentProfilePicture" url="@assets/images/profile picture penguin.png" />
+                           <Image fx:id="opponentProfilePicture" url="@assets/images/profile_picture_wolf.png" />
                         </image>
                      </ImageView>
                      <Text fx:id="opponentUsername" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="opponent" />
