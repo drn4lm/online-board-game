@@ -1,13 +1,13 @@
 package com.omg.entrypoint;
 
-import java.util.Optional;
-
 import com.omg.gui.LoginPageController;
 import com.omg.log.Log;
 import com.omg.network.GameClient;
 import com.omg.serviceprovider.GameClientService;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.types.Result;
+
+import java.util.Optional;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;

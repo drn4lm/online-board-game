@@ -1,5 +1,9 @@
 package com.omg.gameframework;
 
+import com.omg.log.Log;
+import com.omg.network.GameClient;
+import com.omg.network.TransmitMode;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -8,10 +12,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
-
-import com.omg.log.Log;
-import com.omg.network.GameClient;
-import com.omg.network.TransmitMode;
 
 /**
  * Abstract base class for game frameworks that handle server communication and

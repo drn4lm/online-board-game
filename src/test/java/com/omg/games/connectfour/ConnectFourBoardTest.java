@@ -1,8 +1,10 @@
 package com.omg.games.connectfour;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class ConnectFourBoardTest
 {
@@ -80,11 +82,11 @@ class ConnectFourBoardTest
 
     // Set up blocked horizontal win board
     Cell[][] board2 = {{emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell},
-                      {emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell},
-                      {emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell},
-                      {emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell},
-                      {emptyCell,redCell,redCell,redCell,blackCell,blackCell,blackCell},
-                      {redCell,blackCell,redCell,redCell,redCell,blackCell,blackCell}};
+                       {emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell},
+                       {emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell},
+                       {emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell,emptyCell},
+                       {emptyCell,redCell,redCell,redCell,blackCell,blackCell,blackCell},
+                       {redCell,blackCell,redCell,redCell,redCell,blackCell,blackCell}};
     connectFourBoard.setConnectFourBoard(board2);
     // Test if red or black win
     assertFalse(connectFourBoard.CheckWin(Colour.BLACK));
@@ -158,7 +160,7 @@ class ConnectFourBoardTest
                        {blackCell,emptyCell,emptyCell,redCell,emptyCell,emptyCell,emptyCell},
                        {redCell,blackCell,blackCell,redCell,redCell,emptyCell,emptyCell},
                        {redCell,blackCell,blackCell,redCell,redCell,redCell,emptyCell}};
-     connectFourBoard.setConnectFourBoard(board8);
+    connectFourBoard.setConnectFourBoard(board8);
     // Test if red or black win
     assertFalse(connectFourBoard.CheckWin(Colour.BLACK));
     assertFalse(connectFourBoard.CheckWin(Colour.RED));

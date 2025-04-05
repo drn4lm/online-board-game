@@ -12,24 +12,24 @@
 <?import javafx.scene.text.Text?>
 
 <HBox fx:id="root" alignment="CENTER" prefHeight="500" prefWidth="1000" spacing="60" styleClass="dashboard" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.TicTacToeController">
-   <AnchorPane>
-      <children>
-      
-        <!-- Player Name Input Area -->
-        <VBox alignment="TOP_CENTER" spacing="15">
-          <HBox alignment="CENTER" spacing="10">
-            <VBox alignment="CENTER_LEFT" spacing="5">
-              <Label text="Player X Name:" textFill="WHITE" />
-            </VBox>
-            <VBox alignment="CENTER_LEFT" spacing="5">
-              <Label text="Player O Name:" textFill="WHITE" />
-            </VBox>
-          </HBox>
-        </VBox>
-     <TextField fx:id="playerONameField" layoutX="9.0" layoutY="168.0" promptText="Player O" />
-     <TextField fx:id="playerXNameField" layoutX="9.0" layoutY="117.0" promptText="Player X" />
-      </children>
-   </AnchorPane>
+  <AnchorPane>
+    <children>
+
+      <!-- Player Name Input Area -->
+      <VBox alignment="TOP_CENTER" spacing="15">
+        <HBox alignment="CENTER" spacing="10">
+          <VBox alignment="CENTER_LEFT" spacing="5">
+            <Label text="Player X Name:" textFill="WHITE" />
+          </VBox>
+          <VBox alignment="CENTER_LEFT" spacing="5">
+            <Label text="Player O Name:" textFill="WHITE" />
+          </VBox>
+        </HBox>
+      </VBox>
+      <TextField fx:id="playerONameField" layoutX="9.0" layoutY="168.0" promptText="Player O" />
+      <TextField fx:id="playerXNameField" layoutX="9.0" layoutY="117.0" promptText="Player X" />
+    </children>
+  </AnchorPane>
 
   <!-- Game Area -->
   <VBox alignment="CENTER_LEFT" spacing="15">

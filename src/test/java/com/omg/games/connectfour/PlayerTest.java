@@ -1,8 +1,10 @@
 package com.omg.games.connectfour;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class PlayerTest
 {
@@ -36,7 +38,7 @@ class PlayerTest
       player.dropChecker(6, connectFourBoard);
     }
     // Test dropping checker into full column
-      assertFalse(player.dropChecker(6, connectFourBoard));
+    assertFalse(player.dropChecker(6, connectFourBoard));
   }
 
   @Test

@@ -1,20 +1,19 @@
 package com.omg.usermanagement;
 
+import com.omg.network.GameClient;
+import com.omg.network.HandlerComponent;
+import com.omg.network.MessageHandler;
+import com.omg.network.TransmitMode;
+import com.omg.profile.User;
+import com.omg.serviceprovider.GameClientService;
+import com.omg.serviceprovider.ServiceProvider;
+import com.omg.types.Result;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import com.omg.network.GameClient;
-import com.omg.network.HandlerComponent;
-import com.omg.network.MessageHandler;
-import com.omg.network.TransmitMode;
-
-import com.omg.profile.User;
-import com.omg.serviceprovider.GameClientService;
-import com.omg.serviceprovider.ServiceProvider;
-import com.omg.types.Result;
 
 /**
  * ProfileService handles user profile-related operations such as retrieving,

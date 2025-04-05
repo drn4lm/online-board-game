@@ -1,8 +1,8 @@
 package com.omg.serviceprovider;
 
-import java.util.Optional;
-
 import com.omg.profile.User;
+
+import java.util.Optional;
 
 /**
  * A singleton class that manages the User instance and provides centralized

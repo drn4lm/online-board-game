@@ -1,14 +1,14 @@
 package com.omg.gameframework;
 
+import com.omg.log.Log;
+import com.omg.network.MessageHandler;
+import com.omg.types.Result;
+
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-
-import com.omg.log.Log;
-import com.omg.network.MessageHandler;
-import com.omg.types.Result;
 
 /**
  * Represents an abstract game component within the game framework. This class

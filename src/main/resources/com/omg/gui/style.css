@@ -123,6 +123,10 @@
   -fx-background-color: transparent;
 }
 
+.homepage-tabs .text-wrapper:hover {
+  -fx-text-fill: -fx-blue-40;
+}
+
 .homepage-tabs.clicked-true {
   -fx-background-color: #E9EDFA1A;
   -fx-border-color: -fx-blue-10;
@@ -482,5 +486,29 @@
   -fx-alignment: center;
 }
 
+.scroll-pane {
+  -fx-background-color: #444444;
+  -fx-border-color: #444444;
+}
+
+.scroll-pane .viewport {
+  -fx-background-color: #444444;
+}
+
+.scroll-bar {
+  -fx-background-color: #444444;
+}
+
+.scroll-bar .thumb {
+  -fx-background-color: #666666;
+}
+
+.increment-button, .decrement-button {
+  -fx-background-color: #444444;
+}
+
+.scroll-pane .corner {
+  -fx-background-color: #444444;
+}
 
 

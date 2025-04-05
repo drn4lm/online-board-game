@@ -61,10 +61,10 @@ public class GameTimer
     m_uiStartTimeMillis     = System.currentTimeMillis();
     m_bIsTimerRunning       = true;
     m_GameEndFuture         = m_Scheduler.schedule(() ->
-                            {
-                              m_bIsTimerRunning = false;
-                              m_OnGameEnd.run();
-                            }, m_uiRemainingTimeMillis, TimeUnit.MILLISECONDS);
+                                                   {
+                                                     m_bIsTimerRunning = false;
+                                                     m_OnGameEnd.run();
+                                                   }, m_uiRemainingTimeMillis, TimeUnit.MILLISECONDS);
   }
 
   /**
@@ -109,10 +109,10 @@ public class GameTimer
     m_bIsTimerRunning   = true;
     m_bIsPaused         = false;
     m_GameEndFuture     = m_Scheduler.schedule(() ->
-                        {
-                          m_bIsTimerRunning = false;
-                          m_OnGameEnd.run();
-                        }, m_uiRemainingTimeMillis, TimeUnit.MILLISECONDS);
+                                               {
+                                                 m_bIsTimerRunning = false;
+                                                 m_OnGameEnd.run();
+                                               }, m_uiRemainingTimeMillis, TimeUnit.MILLISECONDS);
   }
 
   /**

@@ -1,10 +1,12 @@
 package com.omg.games.connectfour;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import com.omg.gameframework.GameTimer;
 
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class ConnectFourGameTest
 {
@@ -89,7 +91,7 @@ class ConnectFourGameTest
         connectFourGame.startGame();
       }
       catch (InterruptedException e) {
-          throw new RuntimeException(e);
+        throw new RuntimeException(e);
       }
     }
   }
@@ -214,11 +216,11 @@ class ConnectFourGameTest
 
     // Set connectFourBoard to specific value
     Cell[][] board = {{blackCell, redCell, blackCell, redCell, blackCell, redCell, emptyCell},
-                       {blackCell, redCell, blackCell, redCell, blackCell, redCell, blackCell},
-                       {blackCell, redCell, blackCell, redCell, blackCell, redCell, blackCell},
-                       {redCell, blackCell, redCell, blackCell, redCell, blackCell, redCell},
-                       {redCell, blackCell, redCell, blackCell, redCell, blackCell, redCell},
-                       {redCell, blackCell, redCell, blackCell, redCell, blackCell, redCell}};
+                      {blackCell, redCell, blackCell, redCell, blackCell, redCell, blackCell},
+                      {blackCell, redCell, blackCell, redCell, blackCell, redCell, blackCell},
+                      {redCell, blackCell, redCell, blackCell, redCell, blackCell, redCell},
+                      {redCell, blackCell, redCell, blackCell, redCell, blackCell, redCell},
+                      {redCell, blackCell, redCell, blackCell, redCell, blackCell, redCell}};
     connectFourGame.getConnectFourBoard().setConnectFourBoard(board);
 
     // Start the timer

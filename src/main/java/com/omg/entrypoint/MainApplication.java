@@ -1,8 +1,8 @@
 package com.omg.entrypoint;
 
-import java.util.regex.Pattern;
-
 import com.omg.log.Log;
+
+import java.util.regex.Pattern;
 
 /**
  * This is the main program entry point. This class launches the application as

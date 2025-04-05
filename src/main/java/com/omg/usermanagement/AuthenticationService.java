@@ -1,9 +1,9 @@
 package com.omg.usermanagement;
 
-import java.util.UUID;
-
 import com.omg.profile.User;
 import com.omg.types.Result;
+
+import java.util.UUID;
 
 public class AuthenticationService
 {

@@ -1,8 +1,8 @@
 package com.omg.serviceprovider;
 
-import java.util.Optional;
-
 import com.omg.network.GameClient;
+
+import java.util.Optional;
 
 /**
  * A singleton class that manages the GameClient instance and provides

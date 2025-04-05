@@ -12,13 +12,13 @@ import com.omg.types.Result;
 import com.omg.usermanagement.AuthenticationService;
 import com.omg.usermanagement.UserDatabase;
 
-import javafx.util.Pair;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import javafx.util.Pair;
 
 /**
  * Service responsible for user account-related operations such as registration,
@@ -274,11 +274,11 @@ public class AccountService
     Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
 
     gameClient.get().sendMessage(Map.of("username", sUsername), Optional.of("[LOGOUT]"), TransmitMode.RELIABLE).thenAccept(content ->
-    {
-      Log.info(content.toString());
+                                                                                                                           {
+                                                                                                                             Log.info(content.toString());
 
-      ServiceProvider.getInstance().getService(UserService.class).setUser(null);
-    });
+                                                                                                                             ServiceProvider.getInstance().getService(UserService.class).setUser(null);
+                                                                                                                           });
 
     return Result.success();
   }
