@@ -2,52 +2,74 @@ package com.omg.games.components;
 
 import com.omg.gameframework.AbstractGameComponent;
 import com.omg.gameframework.GameFramework;
+import com.omg.games.TicTacToeFramework;
 import com.omg.games.tictactoe.Board;
 import com.omg.games.tictactoe.Move;
 import com.omg.games.tictactoe.Player;
+import com.omg.log.Log;
 
-/*
- * @version 1.0.0
+/**
+ * Component responsible for handling movement logic in the Tic Tac Toe game
  */
-public class TicTacToeMovementComponent extends AbstractGameComponent
-{
-  private Board m_Board;
+public class TicTacToeMovementComponent extends AbstractGameComponent {
+  private Board board;
 
-  public TicTacToeMovementComponent(GameFramework gameFramework, Board board)
-  {
+  public TicTacToeMovementComponent(GameFramework gameFramework, Board board) {
     super(gameFramework);
-
-    m_Board = board;
-
-    setUpdateRateMilliseconds(512);
+    this.board = board;
   }
 
   @Override
-  public void update()
-  {
+  public void update() {
+    // Periodic updates if needed
   }
 
-  public boolean handleMove(Player player)
-  {
-    Move move = player.makeMove();
-    if (isValidMove(move))
-    {
-      m_Board.markCell(move);
-      return true;
-    }
-    return false;
-  }
+  /**
+   * Checks if a move is valid
+   * @param move The move to check
+   * @return true if the move is valid, false otherwise
+   */
+  public boolean isValidMove(Move move) {
+    int row = move.getRow();
+    int col = move.getCol();
 
-  public boolean isValidMove(Move move)
-  {
-    int iRow    = move.getRow();
-    int iColumn = move.getCol();
-
-    if (iRow < 0 || iRow >= 3 || iColumn < 0 || iColumn >= 3)
-    {
+    // Check if coordinates are within bounds
+    if (row < 0 || row >= 3 || col < 0 || col >= 3) {
       return false;
     }
 
-    return m_Board.getCell(iRow, iColumn).isEmpty();
+    // Check if the cell is empty
+    return board.getCell(row, col).isEmpty();
+  }
+
+  /**
+   * Handles a player's move
+   * @param player The player making the move
+   * @param move The move to make
+   * @return true if the move was successful, false otherwise
+   */
+  public boolean handleMove(Player player, Move move) {
+    if (!isValidMove(move)) {
+      return false;
+    }
+
+    boolean result = board.markCell(move);
+    if (result) {
+      Log.info("Player " + player.getName() + " made a move at row " +
+               move.getRow() + ", column " + move.getCol());
+    }
+
+    return result;
+  }
+
+  /**
+   * Process a cell click from the UI
+   * @param row The row that was clicked
+   * @param col The column that was clicked
+   * @return true if the move was processed successfully, false otherwise
+   */
+  public boolean processCellClick(int row, int col) {
+    TicTacToeFramework framework = (TicTacToeFramework) getGameFramework();
+    return framework.handlePlayerMove(row, col);
   }
 }
