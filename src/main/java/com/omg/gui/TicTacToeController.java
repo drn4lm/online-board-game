@@ -5,10 +5,11 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.text.Text;
+import com.omg.games.TicTacToeGame;
 
 public class TicTacToeController {
 
-  private char currentPlayer = 'X';
+  private TicTacToeGame game;
 
   @FXML private Button cell00, cell01, cell02;
   @FXML private Button cell10, cell11, cell12;
@@ -19,11 +20,10 @@ public class TicTacToeController {
   @FXML private TextField playerXNameField, playerONameField;
 
   private Button[][] cells;
-  private int scoreX = 0;
-  private int scoreO = 0;
 
   @FXML
   public void initialize() {
+    game = new TicTacToeGame();
     cells = new Button[][]{
       {cell00, cell01, cell02},
       {cell10, cell11, cell12},
@@ -35,17 +35,32 @@ public class TicTacToeController {
   @FXML
   private void handleCellClick(javafx.event.ActionEvent event) {
     Button clicked = (Button) event.getSource();
-    if (clicked.getText().isEmpty()) {
-      clicked.setText(String.valueOf(currentPlayer));
-      if (checkWin()) {
+
+    // Find the row and col of the clicked button
+    int row = -1, col = -1;
+    for (int i = 0; i < 3; i++) {
+      for (int j = 0; j < 3; j++) {
+        if (cells[i][j] == clicked) {
+          row = i;
+          col = j;
+          break;
+        }
+      }
+    }
+
+    if (row != -1 && col != -1 && clicked.getText().isEmpty()) {
+      clicked.setText(String.valueOf(game.getCurrentPlayer()));
+      boolean gameWon = game.makeMove(row, col);
+
+      if (gameWon) {
         statusText.setText(getCurrentPlayerName() + " Wins!");
         disableBoard();
         newGameButton.setVisible(true);
-      } else if (isBoardFull()) {
+        updateScores();
+      } else if (game.isDraw()) {
         statusText.setText("It's a Draw!");
         newGameButton.setVisible(true);
       } else {
-        togglePlayer();
         updateStatusText();
       }
     }
@@ -53,31 +68,26 @@ public class TicTacToeController {
 
   @FXML
   private void startNewGame() {
+    game.resetBoard();
     for (Button[] row : cells)
       for (Button cell : row) {
         cell.setText("");
         cell.setDisable(false);
       }
 
-    currentPlayer = 'X';
     updateStatusText();
     newGameButton.setVisible(false);
   }
 
   @FXML
   private void resetGame() {
+    game = new TicTacToeGame(); // Reset the game and scores
     startNewGame();
-    scoreX = 0;
-    scoreO = 0;
     updateScores();
   }
 
   private void updateStatusText() {
     statusText.setText(getCurrentPlayerName() + "'s Turn");
-  }
-
-  private void togglePlayer() {
-    currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
   }
 
   private void disableBoard() {
@@ -86,41 +96,13 @@ public class TicTacToeController {
         cell.setDisable(true);
   }
 
-  private boolean isBoardFull() {
-    for (Button[] row : cells)
-      for (Button cell : row)
-        if (cell.getText().isEmpty()) return false;
-    return true;
-  }
-
-  private boolean checkWin() {
-    String p = String.valueOf(currentPlayer);
-    boolean won = false;
-
-    for (int i = 0; i < 3; i++) {
-      if (cells[i][0].getText().equals(p) && cells[i][1].getText().equals(p) && cells[i][2].getText().equals(p)) won = true;
-      if (cells[0][i].getText().equals(p) && cells[1][i].getText().equals(p) && cells[2][i].getText().equals(p)) won = true;
-    }
-
-    if (cells[0][0].getText().equals(p) && cells[1][1].getText().equals(p) && cells[2][2].getText().equals(p)) won = true;
-    if (cells[0][2].getText().equals(p) && cells[1][1].getText().equals(p) && cells[2][0].getText().equals(p)) won = true;
-
-    if (won) {
-      if (currentPlayer == 'X') scoreX++;
-      else scoreO++;
-      updateScores();
-    }
-
-    return won;
-  }
-
   private void updateScores() {
-    playerXScore.setText(getPlayerXName() + ": " + scoreX);
-    playerOScore.setText(getPlayerOName() + ": " + scoreO);
+    playerXScore.setText(getPlayerXName() + ": " + game.getScoreX());
+    playerOScore.setText(getPlayerOName() + ": " + game.getScoreO());
   }
 
   private String getCurrentPlayerName() {
-    return currentPlayer == 'X' ? getPlayerXName() : getPlayerOName();
+    return game.getCurrentPlayer() == 'X' ? getPlayerXName() : getPlayerOName();
   }
 
   private String getPlayerXName() {
@@ -131,4 +113,3 @@ public class TicTacToeController {
     return (playerONameField != null && !playerONameField.getText().isEmpty()) ? playerONameField.getText() : "Player O";
   }
 }
-
