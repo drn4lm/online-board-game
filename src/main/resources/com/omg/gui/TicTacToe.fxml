@@ -12,12 +12,11 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
-<HBox styleClass="dashboard" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.TicTacToeController">
+<HBox stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.TicTacToeController" style="-fx-background-image: url(com/omg/gui/assets/images/tictactoe_game_bg_01.jpg); -fx-background-size: cover; -fx-background-repeat: no-repeat;">
    <children>
       <VBox>
          <children>
-         
-                                            <!-- Leaderboard -->
+             <!-- Leaderboard -->
            <AnchorPane>
              <children>
                <Label layoutY="128.0" styleClass="semibold-body-medium" text="📊 Leaderboard" textFill="white" />
@@ -25,8 +24,7 @@
                <Label fx:id="playerXScore" layoutY="203.0" styleClass="score-box" text="Player X: 0" />
              </children>
            </AnchorPane>
-         
-                                            <!-- Player Name Input Area -->
+             <!-- Player Name Input Area -->
            <VBox alignment="TOP_CENTER" spacing="15">
                <AnchorPane>
                   <children>
