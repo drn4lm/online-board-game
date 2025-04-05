@@ -32,6 +32,13 @@
 }
 
 /* Font */
+.regular-body-small {
+  -fx-font-family: "Segoe UI";
+  -fx-font-size: 14px;
+  -fx-font-style: normal;
+  -fx-font-weight: 400;
+}
+
 .regular-body-medium {
   -fx-font-family: "Segoe UI";
   -fx-font-size: 16px;
@@ -441,8 +448,6 @@
   -fx-text-fill: #17171C;
 }
 
-/* ========== Tic Tac Toe Styles ========== */
-
 /* Game Board Buttons */
 #board Button {
   -fx-background-color: -fx-grey-10;
@@ -533,5 +538,8 @@
 .scroll-pane .corner {
     -fx-background-color: #444444;
 }
+
+/* Tic Tac Toe Styles */
+
 
 
