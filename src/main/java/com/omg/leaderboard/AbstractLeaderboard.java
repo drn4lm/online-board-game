@@ -55,8 +55,8 @@ public abstract class AbstractLeaderboard extends AbstractGameComponent
 
   }
 
-  public void playerLookUp() {
-
+  public Player playerLookUp(int playerId) { //This method isnt necessary and can be removed if the gui doesnt support this 
+    return playerStats.get(playerId);   
   }
 }
 
