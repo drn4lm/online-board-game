@@ -25,4 +25,8 @@ public class ChessLeaderboard
                          " | Win Ratio: " + player.getWinRatio());
     }
   }
+  @Override
+  public int getELO(Player player) {
+    return player.ELO;
+  }
 }
