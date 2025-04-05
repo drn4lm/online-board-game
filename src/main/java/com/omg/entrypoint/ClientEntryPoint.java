@@ -86,3 +86,4 @@ public class ClientEntryPoint extends Application
     launch(args);
   }
 }
+
