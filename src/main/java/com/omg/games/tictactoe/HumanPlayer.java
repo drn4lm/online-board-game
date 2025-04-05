@@ -5,8 +5,8 @@ package com.omg.games.tictactoe;
  */
 public class HumanPlayer extends Player {
 
-  public HumanPlayer(String name, Marker marker) {
-    super(name, marker);
+  public HumanPlayer(String name, Marker marker, int timeLimitInSeconds) {
+    super(name, marker, timeLimitInSeconds);
   }
 
   @Override

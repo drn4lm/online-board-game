@@ -1,5 +1,5 @@
 package com.omg.games.tictactoe;
 
 public enum GameState {
-  IN_PROGRESS, X_WINS, O_WINS, DRAW
+  IN_PROGRESS, X_WINS, O_WINS, DRAW, TIMEOUT
 }

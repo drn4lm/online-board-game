@@ -98,4 +98,10 @@ public class TicTacToeStateComponent extends AbstractGameComponent {
   public int getScoreO() {
     return scoreO;
   }
+
+  public void setTimeoutState()
+  {
+
+    this.currentState = GameState.TIMEOUT;
+  }
 }
