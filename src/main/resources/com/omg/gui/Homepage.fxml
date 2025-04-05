@@ -23,7 +23,7 @@
       <children>
             <HBox alignment="CENTER">
                <children>
-                  <ImageView blendMode="SCREEN" fitHeight="209.0" fitWidth="178.0" pickOnBounds="true" preserveRatio="true">
+                  <ImageView fitHeight="209.0" fitWidth="178.0" pickOnBounds="true" preserveRatio="true">
                      <image>
                         <Image url="@assets/images/omg_logo.png" />
                      </image>
@@ -187,7 +187,7 @@
                <children>
                   <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@assets/images/placeholder.png" />
+                        <Image url="@assets/images/temp%20profile%20picture.png" />
                      </image></ImageView>
                   <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
                </children>
