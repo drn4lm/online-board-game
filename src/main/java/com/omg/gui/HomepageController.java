@@ -32,6 +32,35 @@ public class HomepageController
   private VBox mainContentArea;
 
   @FXML
+  private Button chessGamepageButton;
+
+  @FXML
+  private Button connectFourGamepageButton;
+
+  @FXML
+  private VBox gameCardChess;
+
+  @FXML
+  private VBox gameCardConnectFour;
+
+  @FXML
+  private VBox gameCardTictactoe;
+
+  @FXML
+  private Button tictactoeGamepageButton;
+
+  @FXML
+  private BorderPane mainPane;
+
+  @FXML
+  private VBox currentPage;
+
+  @FXML
+  public void initialize() {
+
+  }
+
+  @FXML
   public void showProfileDropdown() {
     ContextMenu profileDropdown = new ContextMenu();
     MenuItem    profileOption   = new MenuItem("Profile");
@@ -39,15 +68,19 @@ public class HomepageController
 
     profileOption.setOnAction(event -> {
       try {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("Profile.fxml"));
-        Parent profileContent = loader.load();
+        // Load the new VBox from the FXML file.
+        FXMLLoader loader  = new FXMLLoader(getClass().getResource("Profile.fxml"));
+        VBox newPage = loader.load();
 
-        mainContentArea.getChildren().clear();
-        mainContentArea.getChildren().add(profileContent);
-        mainContentArea.setMaxHeight(Double.MAX_VALUE);
+        ProfileController profileController = loader.getController();
+        profileController.setBorderPane(mainPane);
+
+        mainPane.setCenter(newPage);
+
+        currentPage = newPage;
 
       } catch (IOException e) {
-        throw new RuntimeException();
+        e.printStackTrace();
       }
     });
     logoutOption.setOnAction(this::openLogoutMenu);
@@ -77,35 +110,6 @@ public class HomepageController
 
   private void actionLogOut(){
     // TODO: leads to login page
-  }
-
-  @FXML
-  private Button chessGamepageButton;
-
-  @FXML
-  private Button connectFourGamepageButton;
-
-  @FXML
-  private VBox gameCardChess;
-
-  @FXML
-  private VBox gameCardConnectFour;
-
-  @FXML
-  private VBox gameCardTictactoe;
-
-  @FXML
-  private Button tictactoeGamepageButton;
-
-  @FXML
-  private BorderPane mainPane;
-
-  @FXML
-  private VBox currentPage;
-
-  @FXML
-  public void initialize() {
-
   }
   @FXML
   void switchToChessGamepage(MouseEvent event) {
