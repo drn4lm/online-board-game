@@ -13,9 +13,13 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
 import java.io.IOException;
 import java.util.Optional;
+import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.input.MouseEvent;
+
+
 
 import com.omg.log.Log;
 
@@ -28,6 +32,35 @@ public class HomepageController
   private VBox mainContentArea;
 
   @FXML
+  private Button chessGamepageButton;
+
+  @FXML
+  private Button connectFourGamepageButton;
+
+  @FXML
+  private VBox gameCardChess;
+
+  @FXML
+  private VBox gameCardConnectFour;
+
+  @FXML
+  private VBox gameCardTictactoe;
+
+  @FXML
+  private Button tictactoeGamepageButton;
+
+  @FXML
+  private BorderPane mainPane;
+
+  @FXML
+  private VBox currentPage;
+
+  @FXML
+  public void initialize() {
+
+  }
+
+  @FXML
   public void showProfileDropdown() {
     ContextMenu profileDropdown = new ContextMenu();
     MenuItem    profileOption   = new MenuItem("Profile");
@@ -35,15 +68,19 @@ public class HomepageController
 
     profileOption.setOnAction(event -> {
       try {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("Profile.fxml"));
-        Parent profileContent = loader.load();
+        // Load the new VBox from the FXML file.
+        FXMLLoader loader  = new FXMLLoader(getClass().getResource("Profile.fxml"));
+        VBox newPage = loader.load();
 
-        mainContentArea.getChildren().clear();
-        mainContentArea.getChildren().add(profileContent);
-        mainContentArea.setMaxHeight(Double.MAX_VALUE);
+        ProfileController profileController = loader.getController();
+        profileController.setBorderPane(mainPane);
+
+        mainPane.setCenter(newPage);
+
+        currentPage = newPage;
 
       } catch (IOException e) {
-        throw new RuntimeException();
+        e.printStackTrace();
       }
     });
     logoutOption.setOnAction(this::openLogoutMenu);
@@ -73,6 +110,90 @@ public class HomepageController
 
   private void actionLogOut(){
     // TODO: leads to login page
+  }
+  @FXML
+  void switchToChessGamepage(MouseEvent event) {
+    try {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ChessGamepage.fxml"));
+      VBox newPage = loader.load();
+
+      ChessGamepageController chessGamepageController = loader.getController();
+      chessGamepageController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
+  }
+
+  @FXML
+  void switchToTictactoeGamepage(MouseEvent event) {
+    try {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("TictactoeGamepage.fxml"));
+      VBox newPage = loader.load();
+
+      TictactoeGamepageController tictactoeGamepageController = loader.getController();
+      tictactoeGamepageController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
+  }
+  @FXML
+  void switchToConnectFourGamepage(MouseEvent event) {
+    try {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ConnectFourGamepage.fxml"));
+      VBox newPage = loader.load();
+
+      ConnectFourGamepageController connectFourGamepageController = loader.getController();
+      connectFourGamepageController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
+  }
+
+  @FXML
+  void switchToHomePage(MouseEvent event) {
+    try {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("Mainpage.fxml"));
+      VBox newPage = loader.load();
+
+      MainpageController mainpageController = loader.getController();
+      mainpageController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
+  }
+
+  @FXML
+  void switchToProfilePage(MouseEvent event) {
+
+  }
+
+  @FXML
+  void switchToSettingsPage(MouseEvent event) {
+
   }
 
   @FXML
