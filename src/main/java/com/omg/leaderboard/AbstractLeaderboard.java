@@ -1,8 +1,13 @@
 package com.omg.leaderboard;
 
 import com.omg.gameframework.AbstractGameComponent;
+import com.omg.gameframework.GameFramework;
+import com.omg.profile.User;
+import com.omg.types.Result;
+import com.omg.usermanagement.UserDatabase;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 
@@ -10,17 +15,35 @@ public abstract class AbstractLeaderboard extends AbstractGameComponent
 {
 
   // String to be replaced with PLayer later
-  protected HashMap<Integer, Player> playerStats = new HashMap();
-  protected ArrayList<Player> rankings = new ArrayList();
+  private final UserDatabase userDatabase;
+  protected HashMap<String, User> playerStats = new HashMap<>();
+  protected ArrayList<User> rankings = new ArrayList<>();
+
+  /**
+   * Constructs a new AbstractGameComponent with the specified game framework.
+   *
+   * @param gameFramework The game framework to associate with this game
+   *                      component.
+   */
+  protected AbstractLeaderboard(GameFramework gameFramework, UserDatabase userDatabase)
+  {
+    super(gameFramework);
+    this.userDatabase = userDatabase;
+  }
 
   public void addPlayer() {
-    playerStats.put(player.getId(), player);
+    Result<Collection<User>> result = userDatabase.getAllUsers();
 
-    if (!rankings.contains(player)) {   //if player isnt in the ranking list , player is added 
-        rankings.add(player);           
+    if (result.succeeded()) {
+      for (User user : result.getValue().get()) {
+        playerStats.put(user.getUsername(), user);
+
+        if (!rankings.contains(user)) {
+          rankings.add(user); //if player isnt in the ranking list , player is added
+          updateRankings(); //updates ranking after adding player
+        }
+      }
     }
-    updateRankings();                  //updates ranking after adding player
-
   }
 
   public void removePlayer() {
@@ -38,10 +61,6 @@ public abstract class AbstractLeaderboard extends AbstractGameComponent
     }
     return -1;  // Returns -1 if player is not found in the rankings list
     
-
-  }
-
-  public void updateRankings() {
 
   }
 
