@@ -37,7 +37,7 @@ class UserTest {
   }
 
   @Test
-  void updateUserFields() {
+  void updateUserFieldsUsingSetters() {
     user.setUsername("newUser");
     user.setPassword("newHash");
     user.setEmail("newEmail@gmail.com");
@@ -48,7 +48,26 @@ class UserTest {
   }
 
   @Test
-  void setSecurityQA_setsNewList() {
+  void getSecurityQA() {
+    // Initially, the list should be empty
+    List<Pair<String, String>> emptyList = user.getSecurityQA();
+    assertNotNull(emptyList);
+    assertTrue(emptyList.isEmpty());
+
+    user.addSecurityQA("What is your favorite food?", "Pizza");
+    user.addSecurityQA("What is your mother's maiden name?", "Johnson");
+
+    // Retrieve and verify the list
+    List<Pair<String, String>> QAList = user.getSecurityQA();
+    assertEquals(2, QAList.size());
+    assertEquals("What is your favorite food?", QAList.get(0).getKey());
+    assertEquals("Pizza", QAList.get(0).getValue());
+    assertEquals("What is your mother's maiden name?", QAList.get(1).getKey());
+    assertEquals("Johnson", QAList.get(1).getValue());
+  }
+
+  @Test
+  void setSecurityQA() {
     List<Pair<String, String>> QA = new ArrayList<>();
     QA.add(new Pair<>("What's your pet's name?", "Fluffy"));
     QA.add(new Pair<>("What's your mother's maiden name?", "Smith"));
@@ -64,7 +83,7 @@ class UserTest {
   }
 
   @Test
-  void addSecurityQA_addsSingleQuestionAnswerPair() {
+  void addSecurityQA() {
     user.addSecurityQA("What's your favorite color?", "Blue");
 
     List<Pair<String, String>> QAList = user.getSecurityQA();
