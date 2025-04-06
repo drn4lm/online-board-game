@@ -1,15 +1,22 @@
 package com.omg.gui;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.text.Text;
 import com.omg.games.TicTacToeGame;
+
+import java.util.Objects;
 
 public class TicTacToeController {
 
   private TicTacToeGame game;
+  private Button[][] cells;
+  private Image xImage;
+  private Image oImage;
 
   @FXML private Button cell00, cell01, cell02;
   @FXML private Button cell10, cell11, cell12;
@@ -20,7 +27,6 @@ public class TicTacToeController {
   @FXML private Text playerXName, playerOName;
   @FXML private TextField playerXNameField, playerONameField;
 
-  private Button[][] cells;
 
   @FXML
   public void initialize() {
@@ -30,6 +36,8 @@ public class TicTacToeController {
       {cell10, cell11, cell12},
       {cell20, cell21, cell22}
     };
+    xImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/com/omg/gui/assets/images/x_image_small.png")));
+    oImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/com/omg/gui/assets/images/o_image_small.png")));
     updateStatusText();
   }
 
@@ -49,8 +57,9 @@ public class TicTacToeController {
       }
     }
 
-    if (row != -1 && col != -1 && clicked.getText().isEmpty()) {
+    if (row != -1 && col != -1 && clicked.getText().isEmpty() && clicked.getGraphic() == null) {
       clicked.setText(String.valueOf(game.getCurrentPlayer()));
+      clicked.setGraphic(getSymbol(game.getCurrentPlayer()));
       boolean gameWon = game.makeMove(row, col);
 
       if (gameWon) {
@@ -74,6 +83,7 @@ public class TicTacToeController {
       for (Button cell : row) {
         cell.setText("");
         cell.setDisable(false);
+        cell.setGraphic(null);
       }
 
     updateStatusText();
@@ -123,4 +133,13 @@ public class TicTacToeController {
   private void setPlayerOName() {
     playerOName.setText(playerONameField.getText());
   }
+
+  @FXML
+  private ImageView getSymbol(char player) {
+    ImageView imageView = new ImageView(player == 'X' ? xImage : oImage);
+    imageView.setFitWidth(48);
+    imageView.setFitHeight(48);
+    return imageView;
+  }
+
 }
