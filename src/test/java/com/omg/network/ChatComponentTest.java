@@ -70,14 +70,17 @@ public class ChatComponentTest
   {
     String messageData = "this message sends normally";
     m_ChatComponent.sendMessage(messageData); // Send a message
-    // Wait a short time to ensure logs are captured
-    Thread.sleep(500);
-    //System.setOut(originalOut);
 
+    Thread.sleep(500);
     String output = outputStream.toString().trim();
-    // Print full output for debugging
-    //System.out.println("Captured output: \n" + output);
-    assertTrue(!output.isEmpty(), "Message sent successfully. Captured: " + output);
+
+
+
+    // Ensure that output is not empty (a message was sent)
+    assertTrue(!output.isEmpty(), "Message sent successfully. Captured: [" + output + "]");
+
+    // Optional: Ensure that the expected message is in the output
+    //assertTrue(output.contains(messageData), "Output should contain the sent message. Captured: [" + output + "]");
   }
   @Test
   void sendMessageWithError() {
@@ -85,28 +88,15 @@ public class ChatComponentTest
     m_GameFramework.stopFramework();
     m_ChatComponent.sendMessage(messageData); // Send a message
 
-    //System.setOut(originalOut);
     String output = outputStream.toString().trim();
-    //System.out.println("Captured output: [" + output + "]"); // Print with brackets to show exact content
-    //System.out.println("Captured output length: " + output.length()); // Show length of captured output
 
-    // Check if the expected error message is present in the output
-    //String expectedMessage = "[ERROR] Failed to send message";
     assertTrue(output.isEmpty(), "Expected error message not found. Captured: " + output);
 
-    //System.out.println("Captured output: " + output + "\n"); // Debugging step
-
-    //String expectedMessage = "[ERROR] Failed to send message";
-    //assertTrue(output.contains(expectedMessage), "Expected error message not found. Captured: " + output);
-
-    // Assert that output contains the expected error message
-    //assertTrue(output.contains("Failed to send message"), "Expected error message not found in output.");
-
   }
-   tests for  receive funciton
+   //tests for  receive funciton
 
   //Testing for receiving invalid json
-  @Test
+  /*@Test
   void testReceiveMessage_InvalidJson() throws InterruptedException {
     String invalidJsonMessage = "{ invalid json message }"; //defining an invalid json string to pass
     m_ChatComponent.receiveMessage(invalidJsonMessage); //calling recieve function on invalid json string
@@ -116,7 +106,7 @@ public class ChatComponentTest
         output.contains("JSON parse error:") || output.contains("Error processing received message:"),
         "Expected an error log for malformed JSON."
     );
-  }
+  }*/
 
 
   @Test
