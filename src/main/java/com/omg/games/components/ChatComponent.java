@@ -15,6 +15,8 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
+import org.json.JSONObject;
+import org.json.JSONException;
 
 /**
  * The ChatComponent class is responsible for managing the chat system in the
