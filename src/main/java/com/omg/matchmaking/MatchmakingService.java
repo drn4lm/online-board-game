@@ -54,6 +54,29 @@ public class MatchmakingService {
         return Result.success(null);
     }
 
+  /**
+   * Returns the number of users currently in the matchmaking queue.
+   *
+   * @return the number of users in the queue
+   */
+  public int getQueueSize() {
+    return queue.size();
+  }
+
+  /**
+   * Cancels matchmaking and removes all users from the queue.
+   *
+   * @return a successful Result if all users are removed
+   */
+  public Result<Void> cancelMatchmakingForAll() {
+    queue.clear();
+    userStates.clear();
+    return Result.success(null);
+  }
+
+
+
+
 
 
 } 
