@@ -187,7 +187,7 @@
                <children>
                   <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@assets/images/temp%20profile%20picture.png" />
+                        <Image url="@assets/images/temp profile picture.png" />
                      </image></ImageView>
                   <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
                </children>
