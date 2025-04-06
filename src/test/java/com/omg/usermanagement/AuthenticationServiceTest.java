@@ -44,4 +44,18 @@ public class AuthenticationServiceTest {
     assertNotEquals(hashedPassword1, hashPassword2);
   }
 
+  @Test //test for whether the user is valid or not - this should pass
+  void testValidateUser_correctCredentials() {
+    assertTrue(AuthenticationService.validateUser(username, password));
+  }
+
+  @Test //test for whether the user is valid or not - this should fail
+  void testValidateUser_wrongPassword() {
+    assertFalse(AuthenticationService.validateUser(username, wrongPassword));
+  }
+
+  @Test //checking whether a non-existent user fails
+  void testValidateUser_nonExistentUser() {
+    assertFalse(AuthenticationService.validateUser("non-existent", "idontexist"));
+  }
 }
