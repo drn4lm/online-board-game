@@ -12,36 +12,24 @@ public class User
 {
   private String m_sUsername;
   private String m_sPasswordHash;
+  private String m_sPasswordSalt;
   private String m_sEmail;
 
   private List<Pair<String, String>> m_SecurityQuestions;
 
   /**
-   * Constructs a new User with a username and password hash. Sets email to an
-   * empty string and initializes no security questions.
+   * Constructs a new User with username, password hash, password salt, and email.
    *
    * @param sUsername     the username.
    * @param sPasswordHash the hashed password.
-   */
-  public User(String sUsername, String sPasswordHash)
-  {
-    m_sUsername         = sUsername;
-    m_sPasswordHash     = sPasswordHash;
-    m_sEmail            = "";
-    m_SecurityQuestions = new ArrayList<>();
-  }
-
-  /**
-   * Constructs a new User with username, password hash, and email.
-   *
-   * @param sUsername     the username.
-   * @param sPasswordHash the hashed password.
+   * @param sPasswordSalt the password salt.
    * @param sEmail        the email address.
    */
-  public User(String sUsername, String sPasswordHash, String sEmail)
+  public User(String sUsername, String sPasswordHash, String sPasswordSalt, String sEmail)
   {
     m_sUsername         = sUsername;
     m_sPasswordHash     = sPasswordHash;
+    m_sPasswordSalt     = sPasswordSalt;
     m_sEmail            = sEmail;
     m_SecurityQuestions = new ArrayList<>();
   }
@@ -64,6 +52,16 @@ public class User
   public String getPasswordHash()
   {
     return m_sPasswordHash;
+  }
+
+  /**
+   * Returns the password salt of the user.
+   *
+   * @return the password salt.
+   */
+  public String getPasswordSalt()
+  {
+    return m_sPasswordSalt;
   }
 
   /**
@@ -94,6 +92,16 @@ public class User
   public void setPassword(String sPasswordHash)
   {
     m_sPasswordHash = sPasswordHash;
+  }
+
+  /**
+   * Sets the user's hashed password salt.
+   *
+   * @param sPasswordSalt the new hashed password salt.
+   */
+  public void setPasswordSalt(String sPasswordSalt)
+  {
+    m_sPasswordSalt = sPasswordSalt;
   }
 
   /**
