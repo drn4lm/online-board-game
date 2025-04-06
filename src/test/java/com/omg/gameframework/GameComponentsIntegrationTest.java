@@ -22,7 +22,7 @@ public class GameComponentsIntegrationTest
     m_GameServerIntegrationTest.setupServer();
 
     m_GameClient = new GameClient("localhost", m_GameServerIntegrationTest.getLocalPort());
-    Result connectionResult = m_GameClient.connect();
+    Result<Void> connectionResult = m_GameClient.connect();
     assertTrue(connectionResult.succeeded(), "Client should connect successfully.");
 
     m_GameFramework = new GameFramework(m_GameClient)
@@ -40,7 +40,7 @@ public class GameComponentsIntegrationTest
   {
     if (m_GameClient != null)
     {
-      Result disconnectResult = m_GameClient.disconnect();
+      Result<Void> disconnectResult = m_GameClient.disconnect();
       assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully.");
     }
     m_GameServerIntegrationTest.tearDownServer();
@@ -55,8 +55,8 @@ public class GameComponentsIntegrationTest
   @Test
   public void testAddAndRetrieveGameComponents()
   {
-    AbstractGameComponent componentA = new ExampleGameComponentA();
-    AbstractGameComponent componentB = new ExampleGameComponentB();
+    AbstractGameComponent componentA = new ExampleGameComponentA(m_GameFramework);
+    AbstractGameComponent componentB = new ExampleGameComponentB(m_GameFramework);
 
     // Add components to the framework.
     m_GameFramework.addGameComponent(componentA);
@@ -77,8 +77,8 @@ public class GameComponentsIntegrationTest
   @Test
   public void testRetrieveAllGameComponentsOfType()
   {
-    AbstractGameComponent componentA = new ExampleGameComponentA();
-    AbstractGameComponent componentC = new ExampleGameComponentC(); // Another instance derived from ComponentA.
+    AbstractGameComponent componentA = new ExampleGameComponentA(m_GameFramework);
+    AbstractGameComponent componentC = new ExampleGameComponentC(m_GameFramework); // Another instance derived from ComponentA.
 
     m_GameFramework.addGameComponent(componentA);
     m_GameFramework.addGameComponent(componentC);
@@ -92,7 +92,7 @@ public class GameComponentsIntegrationTest
   @Test
   public void testGameComponentConstraints()
   {
-    AbstractGameComponent componentA = new ExampleGameComponentA();
+    AbstractGameComponent componentA = new ExampleGameComponentA(m_GameFramework);
 
     // Add a component.
     m_GameFramework.addGameComponent(componentA);
@@ -110,15 +110,24 @@ public class GameComponentsIntegrationTest
 // Example game component classes
 class ExampleGameComponentA extends AbstractGameComponent
 {
-  // Implementation specific to this component.
+  public ExampleGameComponentA(GameFramework gameFramework)
+  {
+    super(gameFramework);
+  }
 }
 
 class ExampleGameComponentB extends AbstractGameComponent
 {
-  // Implementation specific to this component.
+  public ExampleGameComponentB(GameFramework gameFramework)
+  {
+    super(gameFramework);
+  }
 }
 
 class ExampleGameComponentC extends ExampleGameComponentA
 {
-  // Implementation specific to this component.
+  public ExampleGameComponentC(GameFramework gameFramework)
+  {
+    super(gameFramework);
+  }
 }
