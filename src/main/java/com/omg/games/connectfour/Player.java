@@ -15,6 +15,7 @@ class Player {
    * @param playerID - The Integer ID number of the player
    * @param playerName - Username of the player
    * @param colour - Colour of the player
+   * @param timeLimitInSeconds - the allotted time for the player to make all their moves in
    */
   protected Player(int playerID, String playerName, Colour colour, int timeLimitInSeconds){
     this.playerID = playerID;
@@ -68,6 +69,7 @@ class Player {
     }
     else {
       Checker checker = new Checker(getColour());
+      // Put checker in lowest empty cell of selected column of board
       connectFourBoard.findEmptyCellInColumn(column).setChecker(checker);
     }
     return true;

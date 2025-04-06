@@ -7,7 +7,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
-import com.omg.games.TicTacToeGame;
+import com.omg.games.tictactoe.TicTacToeGame;
 
 import java.util.Objects;
 
