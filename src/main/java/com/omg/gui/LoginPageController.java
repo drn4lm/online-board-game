@@ -1,7 +1,9 @@
 package com.omg.gui;
 
+import com.omg.profile.AccountService;
 import com.omg.profile.User;
-import com.omg.usermanagement.UserDatabase;
+import com.omg.serviceprovider.ServiceProvider;
+import com.omg.serviceprovider.UserService;
 import com.omg.types.Result;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -39,8 +41,6 @@ public class LoginPageController
   @FXML
   private Label statusLabel;
 
-  private final UserDatabase m_UserDatabase = UserDatabase.getInstance();
-
   /**
    * Initializes the login page and sets up event handlers.
    */
@@ -66,18 +66,17 @@ public class LoginPageController
       return;
     }
 
-    Result<User> result = m_UserDatabase.findByUsername(sUsername);
+    Result<Void> result = AccountService.login(sUsername, sPassword);
     if (result.failed())
     {
       updateStatusLabel(result.getErrorMessage(), "red");
       return;
     }
 
-    User user = result.getValue().orElse(null);
-    if (user != null && user.getPasswordHash().equals(sPassword))
+    User user = ServiceProvider.getInstance().getService(UserService.class).getUser().orElse(null);
+    if (user != null)
     {
       updateStatusLabel("Welcome, " + user.getUsername() + "!", "green");
-
       redirectToHomepage();
     } else
     {

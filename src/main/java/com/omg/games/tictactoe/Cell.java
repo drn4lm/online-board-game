@@ -11,6 +11,10 @@ public class Cell {
     this.marker = marker;
   }
 
+  public Marker getMarker() {
+    return this.marker;
+  }
+
   public boolean isEmpty() {
     return this.marker == Marker.EMPTY;
   }
