@@ -195,29 +195,5 @@ public class HomepageController
   void switchToSettingsPage(MouseEvent event) {
 
   }
-
-  @FXML
-  private void handleTicTacToeClick() {
-    try {
-      FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToe.fxml"));
-      Parent root = loader.load();
-
-      Scene scene = new Scene(root);
-      scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
-
-      Stage stage = new Stage();
-      stage.setTitle("Tic Tac Toe");
-      stage.setScene(scene);
-      stage.show();
-
-    } catch (IOException e) {
-      e.printStackTrace();
-      Alert alert = new Alert(AlertType.ERROR);
-      alert.setTitle("Error");
-      alert.setHeaderText("Unable to load Tic Tac Toe");
-      alert.setContentText(e.getMessage());
-      alert.showAndWait();
-    }
-  } //check/
 }
 
