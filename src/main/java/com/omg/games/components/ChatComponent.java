@@ -1,6 +1,7 @@
 package com.omg.games.components;
 
 import com.omg.gameframework.AbstractGameComponent;
+import com.omg.gameframework.GameFramework;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -23,9 +24,13 @@ public class ChatComponent extends AbstractGameComponent
   /**
    * Initializes the ChatComponent with an empty message log.
    */
-  public ChatComponent()
+  public ChatComponent(GameFramework gameFramework)
   {
+    super(gameFramework);
+
     m_MessageLog = new ArrayList<>();
+
+    setUpdateRateMilliseconds(512);
   }
 
   /**
@@ -47,6 +52,19 @@ public class ChatComponent extends AbstractGameComponent
   public List<ChatMessage> getMessageLog()
   {
     return new ArrayList<>(m_MessageLog); // Return a (shallow?) copy for data integrity.
+  }
+
+  /*
+   * Clears the chat log.
+   */
+  public void clearMessageLog()
+  {
+    m_MessageLog.clear();
+  }
+
+  @Override
+  public void update()
+  {
   }
 }
 
