@@ -171,15 +171,15 @@ public class PublicProfileTest
   {
     String[] defaultIcons = {
       "assets/images/profile_picture_wolf.png",
-      "assets/images/profile_picture_tiger.png",
-      "assets/images/profile_picture_bear.png"
+      "assets/images/temp profile picture.png",
+      "assets/images/profile picture penguin.png"
     };
 
     String icon = ProfileIcon.assignDefaultIcon();
     assertTrue(
       icon.equals("assets/images/profile_picture_wolf.png") ||
-      icon.equals("assets/images/profile_picture_tiger.png") ||
-      icon.equals("assets/images/profile_picture_bear.png"),
+      icon.equals("assets/images/temp profile picture.png") ||
+      icon.equals("assets/images/profile picture penguin.png"),
       "Generated icon should be one of the default icons.");
   }
 
