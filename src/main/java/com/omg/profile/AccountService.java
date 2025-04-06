@@ -9,16 +9,17 @@ import com.omg.serviceprovider.GameClientService;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
 import com.omg.types.Result;
-import com.omg.usermanagement.AuthenticationService;
+import com.omg.usermanagement.ProfileService;
 import com.omg.usermanagement.UserDatabase;
+import com.omg.utils.PasswordUtilities;
+
+import javafx.util.Pair;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import javafx.util.Pair;
 
 /**
  * Service responsible for user account-related operations such as registration,
@@ -138,7 +139,16 @@ public class AccountService
       return Result.success();
     }
 
-    User                       user       = new User(sUsername, AuthenticationService.hashPassword(sPassword), sEmail);
+    String         sPasswordSalt = PasswordUtilities.generateSalt();
+    Result<String> passwordHash  = PasswordUtilities.hashPassword(sPassword, sPasswordSalt);
+    if (passwordHash.failed())
+    {
+      result.put("status", "failed");
+      result.put("message", "Encountered an internal server error. Please try again later.");
+      return Result.success();
+    }
+
+    User                       user       = new User(sUsername, passwordHash.getValue().get(), sPasswordSalt, sEmail);
     List<Pair<String, String>> securityQA = new ArrayList<>();
     for (int i = 0; i < securityQuestions.size(); ++i)
     {
@@ -167,7 +177,6 @@ public class AccountService
    * @return a successful Result if the login message was sent, or a failure
    *         Result with a reason message if the input is invalid
    */
-  @SuppressWarnings("unchecked")
   public static Result<Void> login(String sUsername, String sPassword)
   {
     if (sUsername == null || sPassword == null || sUsername.isEmpty() || sPassword.isEmpty())
@@ -189,17 +198,11 @@ public class AccountService
       return Result.failure((String) response.get("message"));
     }
 
-    User user = new User((String) response.get("username"), (String) response.get("password"), (String) response.get("email"));
+    Result<User> user = ProfileService.parseUserMap(response, false);
+    if (user.failed())
+      return Result.failure("Encountered an internal server error: " + user.getErrorMessage());
 
-    List<String> securityQuestions = (List<String>) response.get("securityquestions");
-    List<String> securityAnswers   = (List<String>) response.get("securityanswers");
-
-    for (int i = 0; i < securityQuestions.size(); ++i)
-    {
-      user.addSecurityQA(securityQuestions.get(i), securityAnswers.get(i));
-    }
-
-    ServiceProvider.getInstance().getService(UserService.class).setUser(user);
+    ServiceProvider.getInstance().getService(UserService.class).setUser(user.getValue().get());
 
     return Result.success();
   }
@@ -230,7 +233,7 @@ public class AccountService
 
     User user = findResult.getValue().get();
 
-    if (!user.getPasswordHash().equals(AuthenticationService.hashPassword(sPassword)))
+    if (!user.getPasswordHash().equals(PasswordUtilities.hashPassword(sPassword, user.getPasswordSalt()).getValue().get()))
     {
       result.put("status", "failed");
       result.put("message", "Incorrect password.");
@@ -238,21 +241,7 @@ public class AccountService
     }
 
     result.put("status", "succeeded");
-    result.put("username", user.getUsername());
-    result.put("password", user.getPasswordHash());
-    result.put("email", user.getEmail());
-
-    var          securityQA        = user.getSecurityQA();
-    List<String> securityQuestions = new ArrayList<>();
-    List<String> securityAnswers   = new ArrayList<>();
-    for (var qa : securityQA)
-    {
-      securityQuestions.add(qa.getKey());
-      securityAnswers.add(qa.getValue());
-    }
-
-    result.put("securityquestions", securityQuestions);
-    result.put("securityanswers", securityAnswers);
+    result.putAll(ProfileService.packUserMap(user).getValue().get());
 
     return Result.success();
   }
@@ -260,12 +249,12 @@ public class AccountService
   /**
    * Sends a logout request for the given username.
    *
-   * @param sUsername the username to log out
-   * @return a Result indicating the logout request was sent
+   * @param sUsername the username to log out.
+   * @return a Result indicating the logout request was sent.
    */
   public static Result<Void> logout(String sUsername)
   {
-    // Checking if user is empty or null (needed in order to log out)
+    // Checking if user is empty or null (needed in order to log out).
     if (sUsername == null || sUsername.isEmpty())
     {
       return Result.failure("Username cannot be empty when logging out.");
@@ -362,7 +351,7 @@ public class AccountService
 
     User user = userResult.getValue().get();
 
-    // Validate the old password through the auth service
+    // Validate the old password.
     boolean isValid = oldPassword.equals(user.getPasswordHash());
     if (!isValid)
     {
@@ -371,19 +360,12 @@ public class AccountService
       return Result.success();
     }
 
-    String hashedNewPassword = AuthenticationService.hashPassword(newPassword);
-    user.setPassword(hashedNewPassword);
-
-    Result<Void> updateResult = userDatabase.updatePasswordHash(user);
-    if (updateResult.failed())
-    {
-      result.put("status", "failed");
-      result.put("message", updateResult.getErrorMessage());
-      return Result.success();
-    }
+    String sNewPasswordHash = PasswordUtilities.hashPassword(newPassword, user.getPasswordSalt()).getValue().get();
+    user.setPassword(sNewPasswordHash);
 
     result.put("status", "succeeded");
-    result.put("newPassword", hashedNewPassword);
+    result.put("newPassword", sNewPasswordHash);
+
     return Result.success();
   }
 }
