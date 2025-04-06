@@ -92,7 +92,17 @@ public class ChatComponentTest
 
     assertTrue(output.isEmpty(), "Expected error message not found. Captured: " + output);
 
+    //System.out.println("Captured output: " + output + "\n"); // Debugging step
+
+    //String expectedMessage = "[ERROR] Failed to send message";
+    //assertTrue(output.contains(expectedMessage), "Expected error message not found. Captured: " + output);
+
+    // Assert that output contains the expected error message
+    //assertTrue(output.contains("Failed to send message"), "Expected error message not found in output.");
+
   }
+   //Tests for  receive funciton
+  
    //tests for  receive funciton
 
   //Testing for receiving invalid json
@@ -101,12 +111,24 @@ public class ChatComponentTest
     String invalidJsonMessage = "{ invalid json message }"; //defining an invalid json string to pass
     m_ChatComponent.receiveMessage(invalidJsonMessage); //calling recieve function on invalid json string
     Thread.sleep(500); //time given to consideer buffering
-    String output = outputStream.toString().trim();
+    String output = outputStream.toString().trim(); 
     assertTrue(    // Confirming a JSON parse error was logged
         output.contains("JSON parse error:") || output.contains("Error processing received message:"),
         "Expected an error log for malformed JSON."
     );
-  }*/
+  }
+  //testing for null inputs 
+  @Test
+  void testReceiveMessage_NullJson() throws InterruptedException {
+    m_ChatComponent.receiveMessage(null); //passing a null vaue in receive function
+    Thread.sleep(500);
+    String output = outputStream.toString().trim(); //converting the output into string 
+    assertTrue(
+        output.contains("Error processing received message:") ||output.contains("JSON parse error:"),
+        "Expected error log for null JSON input."
+    );
+  } 
+*/
 
 
   @Test
