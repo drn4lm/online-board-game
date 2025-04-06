@@ -16,7 +16,8 @@ public class TicTacToeController {
   @FXML private Button cell20, cell21, cell22;
   @FXML private Button resetButton, newGameButton;
   @FXML private Text statusText;
-  @FXML private Label playerXScore, playerOScore;
+  @FXML private Text playerXScore, playerOScore;
+  @FXML private Text playerXName, playerOName;
   @FXML private TextField playerXNameField, playerONameField;
 
   private Button[][] cells;
@@ -97,8 +98,8 @@ public class TicTacToeController {
   }
 
   private void updateScores() {
-    playerXScore.setText(getPlayerXName() + ": " + game.getScoreX());
-    playerOScore.setText(getPlayerOName() + ": " + game.getScoreO());
+    playerXScore.setText(String.valueOf(game.getScoreX()));
+    playerOScore.setText(String.valueOf(game.getScoreO()));
   }
 
   private String getCurrentPlayerName() {
@@ -111,5 +112,15 @@ public class TicTacToeController {
 
   private String getPlayerOName() {
     return (playerONameField != null && !playerONameField.getText().isEmpty()) ? playerONameField.getText() : "Player O";
+  }
+
+  @FXML
+  private void setPlayerXName() {
+    playerXName.setText(playerXNameField.getText());
+  }
+
+  @FXML
+  private void setPlayerOName() {
+    playerOName.setText(playerONameField.getText());
   }
 }

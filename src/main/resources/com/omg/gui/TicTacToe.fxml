@@ -22,30 +22,14 @@
       <VBox>
          <children>
              <!-- Player Name Input Area -->
-           <VBox alignment="TOP_CENTER" spacing="15">
+           <VBox alignment="TOP_CENTER" spacing="16">
                <AnchorPane>
                   <children>
-                 <TextField fx:id="playerONameField" layoutX="9.0" layoutY="168.0" promptText="Player O" />
-                 <TextField fx:id="playerXNameField" layoutX="9.0" layoutY="117.0" promptText="Player X" />
+                 <TextField fx:id="playerONameField" layoutX="9.0" layoutY="168.0" promptText="Player O" onAction="#setPlayerOName" />
+                 <TextField fx:id="playerXNameField" layoutX="9.0" layoutY="117.0" promptText="Player X" onAction="#setPlayerXName" />
                   </children>
                </AnchorPane>
-             <HBox alignment="CENTER" spacing="10">
-               <VBox alignment="CENTER_LEFT" spacing="5" />
-               <VBox alignment="CENTER_LEFT" spacing="5" />
-             </HBox>
            </VBox>
-            <VBox>
-               <children>
-               <Label fx:id="playerOScore" styleClass="score-box" text="Player O: 0" />
-              <Label text="Player O Name:" textFill="WHITE" />
-               </children>
-            </VBox>
-         <Label fx:id="playerXScore" styleClass="score-box" text="Player X: 0" />
-            <VBox>
-               <children>
-              <Label text="Player X Name:" textFill="WHITE" />
-               </children>
-            </VBox>
          </children>
       </VBox>
 
@@ -68,7 +52,7 @@
                                  <VBox alignment="CENTER" spacing="4.0">
                                     <children>
                                        <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="regular-body-small" text="Player X" />
-                                       <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
+                                       <Text fx:id="playerXName" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
                                     </children>
                                  </VBox>
                                  <ImageView fx:id="opponentSymbol1" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
@@ -76,7 +60,7 @@
                                        <Image url="@assets/images/x_image_small.png" />
                                     </image>
                                  </ImageView>
-                                 <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
+                                 <Text fx:id="playerXScore" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
                                     <font>
                                        <Font name="Century Gothic" size="64.0" />
                                     </font>
@@ -162,14 +146,14 @@
                                  <VBox alignment="CENTER" spacing="4.0">
                                     <children>
                                        <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="regular-body-small" text="Player O" />
-                                       <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
+                                       <Text fx:id="playerOName" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
                                     </children>
                                  </VBox>
                                  <ImageView fx:id="opponentSymbol" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
                                        <Image url="@assets/images/o_image_small.png" />
                                     </image></ImageView>
-                                 <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
+                                 <Text fx:id="playerOScore" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
                                     <font>
                                        <Font name="Century Gothic" size="64.0" />
                                     </font></Text>
