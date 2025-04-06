@@ -1,5 +1,7 @@
 package com.omg.serviceprovider;
 
+import java.util.Optional;
+
 import com.omg.network.GameClient;
 
 /**
@@ -15,7 +17,7 @@ public class GameClientService
   private static GameClientService m_Instance;
 
   // The GameClient instance managed by this service.
-  private static GameClient m_GameClient;
+  private static Optional<GameClient> m_GameClient;
 
   /**
    * Private constructor to prevent direct instantiation. This ensures the
@@ -47,7 +49,7 @@ public class GameClientService
    */
   public void setGameClient(GameClient gameClient)
   {
-    m_GameClient = gameClient;
+    m_GameClient = Optional.of(gameClient);
   }
 
   /**
@@ -55,7 +57,7 @@ public class GameClientService
    *
    * @return The GameClient instance, or {@code null} if no GameClient is set.
    */
-  public GameClient getGameClient()
+  public Optional<GameClient> getGameClient()
   {
     return m_GameClient;
   }
