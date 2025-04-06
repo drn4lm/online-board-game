@@ -1,4 +1,4 @@
-package com.omg.profile;
+package com.omg.utils;
 
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -43,7 +43,7 @@ public class PasswordUtilities
     return Result.failure("Failed to generate password hash due to an unknown error.");
   }
 
-  private static byte[] xorWithMemory(byte[] data, int uiMemoryCost)
+  static byte[] xorWithMemory(byte[] data, int uiMemoryCost)
   {
     byte[] memoryBuffer = new byte[uiMemoryCost];
     new SecureRandom().nextBytes(memoryBuffer); // Simulate a memory buffer.
