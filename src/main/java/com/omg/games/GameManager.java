@@ -1,7 +1,5 @@
 package com.omg.games;
 
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -9,7 +7,7 @@ import java.util.Set;
  * Generic utility functions and state based functions for game-related code.
  * It's a singleton used by calling `getInstance` to retrieve an instance of the
  * class.
- * 
+ *
  * @version 1.0.0
  */
 public class GameManager
