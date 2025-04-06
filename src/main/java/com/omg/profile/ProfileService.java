@@ -62,8 +62,7 @@ public class ProfileService
   @MessageHandler("registerProfile")
   private static Result<Void> serverRegisterProfile(Map<String, Object> content, Map<String, Object> result)
   {
-    // Validate incoming content (ensure "username", "displayName", etc. exist)
-    if (!content.containsKey("username") || !content.containsKey("displayName"))
+    if (!content.containsKey("username"))
     {
       result.put("status", "failed");
       result.put("message", "Required fields are missing.");
