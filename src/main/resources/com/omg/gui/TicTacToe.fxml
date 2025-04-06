@@ -49,7 +49,7 @@
          </children>
       </VBox>
 
-       <!-- Player 1 -->
+       <!-- Player X -->
        <HBox alignment="CENTER" prefHeight="500" prefWidth="1000" spacing="60">
          <VBox alignment="CENTER">
             <children>
@@ -62,7 +62,7 @@
                               <children>
                                  <ImageView fx:id="opponentProfilePictureScoreBoard1" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
-                                       <Image url="@assets/images/temp%20profile%20picture.png" />
+                                       <Image url="@assets/images/profile_picture_panda.png" />
                                     </image>
                                  </ImageView>
                                  <VBox alignment="CENTER" spacing="4.0">
@@ -73,7 +73,7 @@
                                  </VBox>
                                  <ImageView fx:id="opponentSymbol1" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
-                                       <Image url="@assets/images/x_image.png" />
+                                       <Image url="@assets/images/x_image_small.png" />
                                     </image>
                                  </ImageView>
                                  <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
@@ -145,7 +145,7 @@
                </HBox>
            </VBox>
 
-           <!-- Player 2 -->
+           <!-- Player O -->
            <VBox alignment="CENTER" layoutX="145.0" layoutY="10.0">
             <children>
                <VBox layoutX="10.0" layoutY="237.0">
@@ -167,7 +167,7 @@
                                  </VBox>
                                  <ImageView fx:id="opponentSymbol" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
-                                       <Image url="@assets/images/o_image.png" />
+                                       <Image url="@assets/images/o_image_small.png" />
                                     </image></ImageView>
                                  <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
                                     <font>
