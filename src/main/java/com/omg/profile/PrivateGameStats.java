@@ -4,7 +4,7 @@ package com.omg.profile;
  * Contains private game statistic information of a profile, such as the current
  * win streak. Instance should only be retrieved by an authenticated user signed
  * into the profile.
- *
+ * 
  * @version 1.0.0
  */
 public class PrivateGameStats
@@ -31,7 +31,7 @@ public class PrivateGameStats
 
   /**
    * Gets the current win streak associated with these game stats.
-   *
+   * 
    * @return Win streak. A streak of wins is cumulatively positive. A streak of
    *         losses is cumulatively negative.
    */
