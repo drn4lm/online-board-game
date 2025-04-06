@@ -5,6 +5,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 import com.omg.games.TicTacToeGame;
 
@@ -21,6 +22,7 @@ public class TicTacToeController {
   @FXML private Button cell10, cell11, cell12;
   @FXML private Button cell20, cell21, cell22;
   @FXML private Button resetButton, newGameButton;
+  @FXML private Rectangle newGameButtonShadow;
   @FXML private Text statusText;
   @FXML private Text playerXScore, playerOScore;
   @FXML private Text playerXName, playerOName;
@@ -37,6 +39,7 @@ public class TicTacToeController {
     };
     xImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/com/omg/gui/assets/images/x_image.png")));
     oImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/com/omg/gui/assets/images/o_image.png")));
+    newGameButtonShadow.setVisible(false);
     updateStatusText();
   }
 
@@ -69,6 +72,7 @@ public class TicTacToeController {
       } else if (game.isDraw()) {
         statusText.setText("It's a Draw!");
         newGameButton.setVisible(true);
+        newGameButtonShadow.setVisible(true);
       } else {
         updateStatusText();
       }
@@ -87,6 +91,7 @@ public class TicTacToeController {
 
     updateStatusText();
     newGameButton.setVisible(false);
+    newGameButtonShadow.setVisible(false);
   }
 
   @FXML
