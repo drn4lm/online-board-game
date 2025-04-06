@@ -108,7 +108,7 @@ public class ChatComponent extends AbstractGameComponent {
    * 
    * @param jsonMessage The incoming message from the server in JSON format.
    */
-  /*public void receiveMessage(String jsonMessage) {
+  public void receiveMessage(String jsonMessage) {
     try {
         // Parses the JSON message
         JSONObject jsonObject = new JSONObject(jsonMessage);
@@ -126,7 +126,7 @@ public class ChatComponent extends AbstractGameComponent {
     
     
 
-  }*/
+  }
   /**
    * Filters chat messages to prevent inappropriate content from being sent as chat messages.
    * @param messageContent The message to be filtered.
