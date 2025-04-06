@@ -35,7 +35,7 @@
                               <Insets top="2.0" />
                            </padding>
                            <children>
-                              <Button maxWidth="-Infinity" mnemonicParsing="false" onMouseClicked="#openTictactoeGame" prefHeight="63.0" prefWidth="184.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Play" textFill="WHITE">
+                              <Button maxWidth="-Infinity" mnemonicParsing="false" onMouseClicked="#openTictactoeGame" prefHeight="63.0" prefWidth="184.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Play" textFill="WHITE" onAction="#openTictactoeGame">
                                  <font>
                                     <Font name="Century Gothic Bold" size="26.0" />
                                  </font>
