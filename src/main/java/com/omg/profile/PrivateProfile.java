@@ -5,13 +5,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import com.omg.games.GameDoesNotExistException;
+import com.omg.types.Result;
 
 /**
  * Like the profile class but contains sensitive/private information about the
  * profile too (nothing related to the passwords though). Instance should only
  * be retrieved by a verified user signed into this profile.
- *
+ * 
  * @version 1.0.0
  */
 public class PrivateProfile
@@ -25,10 +25,14 @@ public class PrivateProfile
     m_sEmail        = sEmail;
   }
 
-  protected PrivateProfile(Optional<String> name, String sUsername, String sEmail, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime) throws GameStatsNotRecordedException, GameDoesNotExistException
+  static protected Result<PrivateProfile> newProfile(Optional<String> name, String sUsername, String sEmail, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime)
   {
-    m_PublicProfile = new PublicProfile(name, sUsername, region, gameStatsMap, friendUsernames, sProfileIcon, joinTime);
-    m_sEmail        = sEmail;
+    var publicProfileResult = PublicProfile.newProfile(name, sUsername, region, gameStatsMap, friendUsernames, sProfileIcon, joinTime);
+    if (publicProfileResult.failed())
+    {
+      return Result.failure(publicProfileResult.getErrorMessage());
+    }
+    return Result.success(new PrivateProfile(publicProfileResult.getValue().get(), sEmail));
   }
 
   public String getEmail()
@@ -43,7 +47,7 @@ public class PrivateProfile
 
   /**
    * Queries the server for a PrivateProfile.
-   *
+   * 
    * @param sUsername Username of the profile to retrieve
    * @return A PrivateProfile from the server
    */
@@ -54,7 +58,7 @@ public class PrivateProfile
 
   /**
    * Queries the server for a PrivateProfile.
-   *
+   * 
    * @param publicProfile
    * @return A PrivateProfile from the server
    */
@@ -63,4 +67,3 @@ public class PrivateProfile
     throw new UnsupportedOperationException("Not implemented");
   }
 }
-
