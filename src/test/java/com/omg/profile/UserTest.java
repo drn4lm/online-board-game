@@ -75,4 +75,3 @@ class UserTest {
     assertEquals("Blue", QAList.get(0).getValue());
   }
 }
-
