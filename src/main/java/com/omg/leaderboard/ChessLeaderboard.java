@@ -8,10 +8,10 @@ public class ChessLeaderboard
 
 
   public void generateLeaderboard() {
-    ArrayList rankings = new ArrayList<>(playerStats.values());
-    Collections.sort(rankings, new Comparator<PLayer>(){
-      public int compare(Player x, Player y){
-        return Integer.compare(x.ELO, y.ELO)
+    ArrayList rankings = new ArrayList<>(playerStats.values());   //Create an Array List that stores the rankings using values from player stats
+    Collections.sort(rankings, new Comparator<PLayer>(){   //Sorts the players using comparator by ranking
+      public int compare(Player x, Player y){      //Compares each players rankings
+        return Integer.compare(x.ELO, y.ELO)     //Assigns integer value to ELO and compares
       }
                      }
                     );
