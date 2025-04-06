@@ -220,12 +220,12 @@ public class ConnectFourController {
 
   private String getPlayer1Name() {
     return (player1NameField != null && !player1NameField.getText().isEmpty()) ?
-           player1NameField.getText() : "Player 1 (Red)";
+           player1NameField.getText() : "Player 1 ";
   }
 
   private String getPlayer2Name() {
     return (player2NameField != null && !player2NameField.getText().isEmpty()) ?
-           player2NameField.getText() : "Player 2 (Yellow)";
+           player2NameField.getText() : "Player 2 ";
   }
 
   private void showAlert(String title, String message) {
