@@ -2,7 +2,6 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
@@ -25,8 +24,8 @@
            <VBox alignment="TOP_CENTER" spacing="16">
                <AnchorPane>
                   <children>
-                 <TextField fx:id="playerONameField" layoutX="9.0" layoutY="168.0" promptText="Player O" onAction="#setPlayerOName" />
-                 <TextField fx:id="playerXNameField" layoutX="9.0" layoutY="117.0" promptText="Player X" onAction="#setPlayerXName" />
+                 <TextField fx:id="playerONameField" layoutX="9.0" layoutY="168.0" onAction="#setPlayerOName" promptText="Player O" />
+                 <TextField fx:id="playerXNameField" layoutX="9.0" layoutY="117.0" onAction="#setPlayerXName" promptText="Player X" />
                   </children>
                </AnchorPane>
            </VBox>
@@ -94,15 +93,15 @@
                   <VBox>
                      <children>
                          <GridPane fx:id="board" alignment="CENTER" hgap="12.0" vgap="12.0">
-                             <Button fx:id="cell00" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                             <Button fx:id="cell01" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                             <Button fx:id="cell02" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="0" />
-                             <Button fx:id="cell10" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                             <Button fx:id="cell11" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                             <Button fx:id="cell12" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-                             <Button fx:id="cell20" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                             <Button fx:id="cell21" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                             <Button fx:id="cell22" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                             <Button fx:id="cell00" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                             <Button fx:id="cell01" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                             <Button fx:id="cell02" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                             <Button fx:id="cell10" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                             <Button fx:id="cell11" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                             <Button fx:id="cell12" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                             <Button fx:id="cell20" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                             <Button fx:id="cell21" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                             <Button fx:id="cell22" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="2" />
                              <columnConstraints>
                                  <ColumnConstraints />
                                  <ColumnConstraints />
@@ -168,6 +167,10 @@
                </VBox>
             </children>
            </VBox>
+         <ImageView fx:id="imager" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+            <image>
+               <Image url="@assets/images/balance-scale.png" />
+            </image></ImageView>
        </HBox>
 
        <!-- Chat -->
