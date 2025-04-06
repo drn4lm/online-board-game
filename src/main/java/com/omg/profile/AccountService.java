@@ -363,16 +363,9 @@ public class AccountService
     String sNewPasswordHash = PasswordUtilities.hashPassword(newPassword, user.getPasswordSalt()).getValue().get();
     user.setPassword(sNewPasswordHash);
 
-    Result<Void> updateResult = userDatabase.updatePasswordHash(user);
-    if (updateResult.failed())
-    {
-      result.put("status", "failed");
-      result.put("message", updateResult.getErrorMessage());
-      return Result.success();
-    }
-
     result.put("status", "succeeded");
     result.put("newPassword", sNewPasswordHash);
+
     return Result.success();
   }
 }
