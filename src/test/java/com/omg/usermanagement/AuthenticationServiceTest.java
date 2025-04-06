@@ -11,6 +11,8 @@ public class AuthenticationServiceTest {
 
   private final String username = "xyzabc";
   private final String password = "password123";
+
+  private final String wrongPassword = "wrongpassword"; //for the test cases concerning validity.
   @BeforeEach
   void setUp() {
     // Clear and re-add a user before every test
@@ -34,4 +36,12 @@ public class AuthenticationServiceTest {
     String hash1 = AuthenticationService.hashPassword("mypassword");
     String hash2 = AuthenticationService.hashPassword("mypassword");
     assertEquals(hash1, hash2);
-  }}
+  }
+  @Test //checking if the 2 different inputs outputs 2 different hash.
+  void testHashPassword_differentInputDifferentHash() {
+    String hashedPassword1 = AuthenticationService.hashPassword("abc");
+    String hashPassword2 = AuthenticationService.hashPassword("xyz");
+    assertNotEquals(hashedPassword1, hashPassword2);
+  }
+
+}
