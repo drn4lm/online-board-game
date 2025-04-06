@@ -67,6 +67,14 @@ public class ChatComponent extends AbstractGameComponent {
     return new ArrayList<>(m_MessageLog); // Return a (shallow?) copy for data integrity.
   }
 
+  /*
+   * Clears the chat log.
+   */
+  public void clearMessageLog()
+  {
+    m_MessageLog.clear();
+  }
+
   @Override
   public void update() {
   }
