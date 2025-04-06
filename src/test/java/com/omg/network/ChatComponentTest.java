@@ -101,12 +101,9 @@ public class ChatComponentTest
     //assertTrue(output.contains("Failed to send message"), "Expected error message not found in output.");
 
   }
-   //Tests for  receive funciton
-  
-   //tests for  receive funciton
 
   //Testing for receiving invalid json
-  /*@Test
+  @Test
   void testReceiveMessage_InvalidJson() throws InterruptedException {
     String invalidJsonMessage = "{ invalid json message }"; //defining an invalid json string to pass
     m_ChatComponent.receiveMessage(invalidJsonMessage); //calling recieve function on invalid json string
@@ -117,7 +114,7 @@ public class ChatComponentTest
         "Expected an error log for malformed JSON."
     );
   }
-  //testing for null inputs 
+  //Testing for null inputs 
   @Test
   void testReceiveMessage_NullJson() throws InterruptedException {
     m_ChatComponent.receiveMessage(null); //passing a null vaue in receive function
@@ -128,8 +125,6 @@ public class ChatComponentTest
         "Expected error log for null JSON input."
     );
   } 
-*/
-
 
   @Test
   void testFilterMessage_NoBannedWords() {
