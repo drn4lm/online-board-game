@@ -56,7 +56,7 @@
                                  </VBox>
                                  <ImageView fx:id="opponentSymbol1" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
-                                       <Image url="@assets/images/x_image_small.png" />
+                                       <Image url="@assets/images/x_image.png" />
                                     </image>
                                  </ImageView>
                                  <Text fx:id="playerXScore" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
@@ -150,7 +150,7 @@
                                  </VBox>
                                  <ImageView fx:id="opponentSymbol" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
-                                       <Image url="@assets/images/o_image_small.png" />
+                                       <Image url="@assets/images/o_image.png" />
                                     </image></ImageView>
                                  <Text fx:id="playerOScore" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
                                     <font>
@@ -167,10 +167,6 @@
                </VBox>
             </children>
            </VBox>
-         <ImageView fx:id="imager" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
-            <image>
-               <Image url="@assets/images/balance-scale.png" />
-            </image></ImageView>
        </HBox>
 
        <!-- Chat -->
