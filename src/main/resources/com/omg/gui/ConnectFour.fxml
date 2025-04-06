@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<HBox spacing="16.0" style="-fx-background-image: url(com/omg/gui/assets/images/connectfour_bg.png); -fx-background-size: cover; -fx-background-repeat: no-repeat;" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ConnectFourController">
+  <children>
+    <VBox>
+      <children>
+        <!-- Player Name Input Area -->
+        <VBox alignment="TOP_CENTER" spacing="15">
+          <AnchorPane>
+            <children>
+              <TextField fx:id="player1NameField" layoutX="9.0" layoutY="168.0" promptText="Player 1 (Red)" />
+              <TextField fx:id="player2NameField" layoutX="9.0" layoutY="117.0" promptText="Player 2 (Yellow)" />
+            </children>
+          </AnchorPane>
+          <HBox alignment="CENTER" spacing="10">
+            <VBox alignment="CENTER_LEFT" spacing="5" />
+            <VBox alignment="CENTER_LEFT" spacing="5" />
+          </HBox>
+        </VBox>
+        <VBox>
+          <children>
+            <Label fx:id="scorePlayer1Label" styleClass="score-box" text="Player 1 (Red): 0" />
+            <Label text="Player 1 Name:" textFill="WHITE" />
+          </children>
+        </VBox>
+        <Label fx:id="scorePlayer2Label" styleClass="score-box" text="Player 2 (Yellow): 0" />
+        <VBox>
+          <children>
+            <Label text="Player 2 Name:" textFill="WHITE" />
+          </children>
+        </VBox>
+      </children>
+    </VBox>
+
+    <!-- Player 1 -->
+    <HBox alignment="CENTER" prefHeight="500" prefWidth="1000" spacing="60">
+      <VBox alignment="CENTER">
+        <children>
+          <VBox>
+            <children>
+              <StackPane>
+                <children>
+                  <Rectangle arcHeight="8.0" arcWidth="8.0" blendMode="HARD_LIGHT" height="238.6" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" style="-fx-fill: -fx-bg-secondary;" width="150.0" />
+                  <VBox alignment="CENTER" spacing="8.0">
+                    <children>
+                      <ImageView fx:id="player1ProfilePicture" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                          <Image url="@assets/images/profile picture penguin.png" />
+                        </image>
+                      </ImageView>
+                      <VBox alignment="CENTER" spacing="4.0">
+                        <children>
+                          <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="regular-body-small" text="Player 1" />
+                          <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
+                        </children>
+                      </VBox>
+                      <ImageView fx:id="player1Symbol" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                          <Image url="@assets/images/x_image.png" />
+                        </image>
+                      </ImageView>
+                      <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
+                        <font>
+                          <Font name="Century Gothic" size="64.0" />
+                        </font>
+                      </Text>
+                    </children>
+                    <StackPane.margin>
+                      <Insets bottom="12.0" top="12.0" />
+                    </StackPane.margin>
+                  </VBox>
+                </children>
+              </StackPane>
+            </children>
+          </VBox>
+        </children>
+      </VBox>
+
+      <VBox alignment="CENTER" spacing="15">
+        <!-- Turn Message -->
+        <VBox>
+          <children>
+            <Text fx:id="turnLabel" styleClass="semibold-body-xlarge" text="Player 1's Turn" />
+          </children>
+        </VBox>
+        <StackPane style="-fx-background-radius: 12; -fx-border-radius: 12;">
+          <VBox.margin>
+            <Insets />
+          </VBox.margin>
+          <children>
+            <Rectangle arcHeight="24.0" arcWidth="24.0" blendMode="HARD_LIGHT" height="500.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" style="-fx-fill: -fx-bg-secondary;" width="500.0" />
+            <VBox>
+              <children>
+                <GridPane fx:id="gameGrid" alignment="CENTER" hgap="5.0" vgap="5.0" style="-fx-background-color: #1a3e8c;">
+                  <columnConstraints>
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="60.0" />
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="60.0" />
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="60.0" />
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="60.0" />
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="60.0" />
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="60.0" />
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="60.0" />
+                  </columnConstraints>
+                  <rowConstraints>
+                    <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
+                    <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
+                    <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
+                    <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
+                    <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
+                    <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
+                  </rowConstraints>
+                </GridPane>
+              </children>
+              <padding>
+                <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+              </padding>
+            </VBox>
+          </children>
+        </StackPane>
+
+        <!-- Action Buttons -->
+        <HBox alignment="CENTER" spacing="10">
+          <Button fx:id="newGameButton" onAction="#handleNewGame" styleClass="primary_button-content" text="New Game" visible="false" />
+          <Button fx:id="restartButton" onAction="#handleRestart" styleClass="primary_button-content" text="Reset Scores" />
+          <Button fx:id="closeButton" onAction="#handleClose" styleClass="primary_button-content" text="Close" />
+        </HBox>
+      </VBox>
+
+      <!-- Player 2 -->
+      <VBox alignment="CENTER" layoutX="145.0" layoutY="10.0">
+        <children>
+          <VBox layoutX="10.0" layoutY="237.0">
+            <children>
+              <StackPane>
+                <children>
+                  <Rectangle arcHeight="8.0" arcWidth="8.0" blendMode="HARD_LIGHT" height="238.6" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" style="-fx-fill: -fx-bg-secondary;" width="150.0" />
+                  <VBox alignment="CENTER" spacing="8.0">
+                    <children>
+                      <ImageView fx:id="player2ProfilePicture" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                          <Image url="@assets/images/profile_picture_wolf.png" />
+                        </image>
+                      </ImageView>
+                      <VBox alignment="CENTER" spacing="4.0">
+                        <children>
+                          <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="regular-body-small" text="Player 2" />
+                          <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
+                        </children>
+                      </VBox>
+                      <ImageView fx:id="player2Symbol" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                          <Image url="@assets/images/o_image.png" />
+                        </image>
+                      </ImageView>
+                      <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
+                        <font>
+                          <Font name="Century Gothic" size="64.0" />
+                        </font>
+                      </Text>
+                    </children>
+                    <StackPane.margin>
+                      <Insets bottom="12.0" top="12.0" />
+                    </StackPane.margin>
+                  </VBox>
+                </children>
+              </StackPane>
+            </children>
+          </VBox>
+        </children>
+      </VBox>
+    </HBox>
+
+    <!-- Chat -->
+    <AnchorPane style="-fx-background-color: -fx-bg-secondary; -fx-background-radius: 8px;">
+      <children>
+        <fx:include fx:id="chatSection" source="Chat.fxml" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
+      </children>
+      <padding>
+        <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+      </padding>
+    </AnchorPane>
+  </children>
+  <padding>
+    <Insets bottom="32.0" left="32.0" right="32.0" top="32.0" />
+  </padding>
+</HBox>
