@@ -10,6 +10,26 @@ import org.junit.jupiter.api.Test;
 public class PasswordUtilitiesTest
 {
   @Test
+  public void testGenerateSalt()
+  {
+    // Generate two salts and ensure they are well-formed.
+    String sSalt1 = PasswordUtilities.generateSalt();
+    String sSalt2 = PasswordUtilities.generateSalt();
+
+    // They should not be null or empty.
+    assertNotNull(sSalt1, "Generated salt should not be null.");
+    assertNotNull(sSalt2, "Generated salt should not be null.");
+    assertFalse(sSalt1.isEmpty(), "Generated salt should not be empty.");
+    assertFalse(sSalt2.isEmpty(), "Generated salt should not be empty.");
+
+    // By chance, two generated salts should not be identical.
+    assertNotEquals(sSalt1, sSalt2, "Two generated salts should be different.");
+
+    // Base64-encoded 16 bytes of salt should be 24 characters long.
+    assertEquals(24, sSalt1.length(), "A Base64-encoded 16-byte salt should be 24 characters long.");
+  }
+
+  @Test
   public void testDeterministicHash()
   {
     String sPassword = "StrongPassword123";

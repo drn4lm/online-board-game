@@ -3,6 +3,7 @@ package com.omg.utils;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.Base64;
 
 import com.omg.types.Result;
@@ -16,6 +17,20 @@ import com.omg.types.Result;
  */
 public class PasswordUtilities
 {
+  /**
+   * Generates a random salt as a Base64-encoded string. Uses 16 bytes of
+   * randomness.
+   *
+   * @return A Base64-encoded random salt.
+   */
+  public static String generateSalt()
+  {
+    byte[]       salt   = new byte[16];
+    SecureRandom random = new SecureRandom();
+    random.nextBytes(salt);
+    return Base64.getEncoder().encodeToString(salt);
+  }
+
   /**
    * Hashes a password using a custom memory-hard hashing algorithm inspired by
    * Argon2. The hash is based on multiple iterations of memory mixing and
