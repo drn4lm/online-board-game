@@ -29,7 +29,7 @@ public class ClientEntryPoint extends Application
   {
     try
     {
-      Parent root  = FXMLLoader.load(LoginPageController.class.getResource("LoginPage.fxml"));
+      Parent root  = FXMLLoader.load(LoginPageController.class.getResource("HomePage.fxml"));
       Scene  scene = new Scene(root, s_uiInitialWidth, s_uiInitialHeight);
 
       primaryStage.setTitle("Online Multiplayer Board Game");
