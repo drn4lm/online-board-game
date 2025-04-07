@@ -72,7 +72,7 @@ public class TicTacToeGame
    *
    * @return gameState - the current State of the game
    */
-  protected GameState getGameState() {
+  public GameState getGameState() {
     return gameState;
   }
 
@@ -101,7 +101,7 @@ public class TicTacToeGame
    *
    * @return currentPlayer - The player whose turn it is currently
    */
-  protected Player getCurrentPlayer()
+  public Player getCurrentPlayer()
   {
     return currentPlayer;
   }
