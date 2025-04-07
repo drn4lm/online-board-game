@@ -10,14 +10,17 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Handles matchmaking and room management on the server side. It
- * employs our Result API to report operation outcomes.
+ * Handles matchmaking and room management on the server side. It employs our
+ * Result API to report operation outcomes.
+ *
+ * @version 1.0.0
  */
 public class MatchmakingManager
 {
   private final ConcurrentHashMap<String, Room> m_RoomMap          = new ConcurrentHashMap<>();
   private final ConcurrentLinkedQueue<User>     m_MatchmakingQueue = new ConcurrentLinkedQueue<>();
   private final AtomicInteger                   m_RoomCounter      = new AtomicInteger(0);
+  private IRoomAssignmentAlgorithm              m_RoomAssignmentAlgorithm;
   private final int                             m_uiDefaultRoomCapacity;
 
   /**
@@ -111,42 +114,60 @@ public class MatchmakingManager
   }
 
   /**
+   * Sets a custom room assignment algorithm for processing the matchmaking queue.
+   *
+   * @param assignmentAlgorithm The algorithm to use.
+   */
+  public void setRoomAssignmentAlgorithm(IRoomAssignmentAlgorithm assignmentAlgorithm)
+  {
+    m_RoomAssignmentAlgorithm = assignmentAlgorithm;
+  }
+
+  /**
    * Processes the matchmaking queue. When enough users are waiting (>=
    * m_uiDefaultRoomCapacity), an auto room is created and the users are added to
    * that room.
    */
   public synchronized void processMatchmakingQueue()
   {
-    while (m_MatchmakingQueue.size() >= m_uiDefaultRoomCapacity)
+    if (m_RoomAssignmentAlgorithm != null)
     {
-      List<User> listUsersForRoom = new ArrayList<>();
-      for (int i = 0; i < m_uiDefaultRoomCapacity; ++i)
+      // Delegate the grouping logic to the provided algorithm.
+      m_RoomAssignmentAlgorithm.processQueue(m_MatchmakingQueue, this, m_uiDefaultRoomCapacity);
+    } else
+    {
+      // Default behavior: group users based solely on m_uiDefaultRoomCapacity.
+      while (m_MatchmakingQueue.size() >= m_uiDefaultRoomCapacity)
       {
-        User user = m_MatchmakingQueue.poll();
-        if (user != null)
+        List<User> listUsersForRoom = new ArrayList<>();
+        for (int i = 0; i < m_uiDefaultRoomCapacity; ++i)
         {
-          listUsersForRoom.add(user);
-        }
-      }
-
-      // Create a new auto-named room.
-      Result<Room> roomResult = createRoom("AutoRoom-" + m_RoomCounter.get(), m_uiDefaultRoomCapacity);
-      if (roomResult.succeeded())
-      {
-        Room room = roomResult.getValue().get();
-        for (User user : listUsersForRoom)
-        {
-          Result<Void> addResult = room.addUser(user);
-          if (addResult.failed())
+          User user = m_MatchmakingQueue.poll();
+          if (user != null)
           {
-            // Log error if a user cannot be added (e.g., duplicate or room full).
-            Log.error("Failed to add user " + user.getUsername() + ": " + addResult.getErrorMessage());
+            listUsersForRoom.add(user);
           }
         }
-        Log.info("Created room: " + room.getRoomId() + " with users: " + room.getUsers());
-      } else
-      {
-        Log.error("Failed to create room: " + roomResult.getErrorMessage());
+
+        // Create a new auto-named room.
+        Result<Room> roomResult = createRoom("AutoRoom-" + m_RoomCounter.get(), m_uiDefaultRoomCapacity);
+        if (roomResult.succeeded())
+        {
+          Room room = roomResult.getValue().get();
+          for (User user : listUsersForRoom)
+          {
+            Result<Void> addResult = room.addUser(user);
+            if (addResult.failed())
+            {
+              // Log error if a user cannot be added (e.g., duplicate or room full).
+              Log.error("Failed to add user " + user.getUsername() + ": " + addResult.getErrorMessage());
+            }
+          }
+          Log.info("Created room: " + room.getRoomId() + " with users: " + room.getUsers());
+        } else
+        {
+          Log.error("Failed to create room: " + roomResult.getErrorMessage());
+        }
       }
     }
   }
