@@ -210,7 +210,7 @@
                  <StackPane prefHeight="48.0" prefWidth="180.0">
                    <children>
                      <Rectangle height="12.0" styleClass="shadow" translateY="20.0" width="180.0" />
-                        <Button layoutX="28.0" layoutY="10.0" mnemonicParsing="false" prefWidth="180.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Find Friends" textFill="WHITE">
+                        <Button onAction="#openSearchProfilesPopUp" layoutX="28.0" layoutY="10.0" mnemonicParsing="false" prefWidth="180.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Find Friends" textFill="WHITE">
                            <font>
                               <Font name="Century Gothic Bold" size="16.0" />
                            </font>
