@@ -12,6 +12,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+private List<User> getCurrentQueueSnapshot() {
+  return new ArrayList<>(queue); // a method that returns the queue.
+}
+
+public List<User> getQueue() {
+  return List.copyOf(queue); // added a getter for the queue
+}
+
+
 
 public class MatchmakingService {
     private List<User> queue;
@@ -68,9 +77,13 @@ public class MatchmakingService {
    *
    * @return a successful Result if all users are removed
    */
-  public Result<Void> cancelMatchmakingForAll() {
+  private void clearAllQueues() {
     queue.clear();
     userStates.clear();
+  }
+
+  public Result<Void> cancelMatchmakingForAll() {
+    clearAllQueues();
     return Result.success(null);
   }
 
