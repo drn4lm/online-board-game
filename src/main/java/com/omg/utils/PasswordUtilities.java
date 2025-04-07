@@ -1,12 +1,12 @@
 package com.omg.utils;
 
-import com.omg.types.Result;
-
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+
+import com.omg.types.Result;
 
 /**
  * Utility class for password hashing using a custom memory-hard hash function
