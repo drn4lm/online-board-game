@@ -6,7 +6,6 @@ import java.util.Collections;
 public class ChessLeaderboard
 {
 
-
   public void generateLeaderboard() {
     ArrayList rankings = new ArrayList<>(playerStats.values());   //Create an Array List that stores the rankings using values from player stats
     Collections.sort(rankings, new Comparator<PLayer>(){   //Sorts the players using comparator by ranking
