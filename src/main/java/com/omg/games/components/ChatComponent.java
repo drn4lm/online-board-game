@@ -149,7 +149,7 @@ public class ChatComponent extends AbstractGameComponent
    * Filters chat messages to prevent inappropriate content from being sent as
    * chat messages.
    *
-   * @param messageContent The message to be filtered.
+   * @param sMessageContent The message to be filtered.
    * @return The filtered message with bad words replaced, or the original message
    *         if no bad words are found.
    */
