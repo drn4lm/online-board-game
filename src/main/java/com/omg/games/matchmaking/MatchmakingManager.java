@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * NetworkManager handles matchmaking and room management on the server side. It
  * employs our Result API to report operation outcomes.
  */
-public class NetworkManager
+public class MatchmakingManager
 {
   private final ConcurrentHashMap<String, Room> m_RoomMap          = new ConcurrentHashMap<>();
   private final ConcurrentLinkedQueue<User>     m_MatchmakingQueue = new ConcurrentLinkedQueue<>();
@@ -25,7 +25,7 @@ public class NetworkManager
    *
    * @param uiDefaultRoomCapacity The maximum number of users allowed in a room.
    */
-  public NetworkManager(int uiDefaultRoomCapacity)
+  public MatchmakingManager(int uiDefaultRoomCapacity)
   {
     if (uiDefaultRoomCapacity < 1)
     {
