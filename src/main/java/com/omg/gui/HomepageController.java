@@ -10,8 +10,10 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import java.io.IOException;
 import java.util.Optional;
@@ -187,9 +189,31 @@ public class HomepageController
   }
 
   @FXML
-  void switchToProfilePage(MouseEvent event) {
+  private void openSearchProfilesPopUp(ActionEvent event) {
+    try {
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("SearchProfiles.fxml"));
+      AnchorPane popUp  = loader.load();
 
+      Scene scene = new Scene(popUp);
+      scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
+
+      Stage stage = new Stage();
+      stage.setTitle("Find Friends");
+      stage.setScene(scene);
+      stage.initOwner(mainPane.getScene().getWindow());
+      stage.initModality(Modality.WINDOW_MODAL);
+      stage.show();
+
+    } catch (IOException e) {
+      e.printStackTrace();
+      Alert alert = new Alert(Alert.AlertType.ERROR);
+      alert.setTitle("Error");
+      alert.setHeaderText("Unable to search profiles at the moment");
+      alert.setContentText(e.getMessage());
+      alert.showAndWait();
+    }
   }
+
 
   @FXML
   void switchToSettingsPage(MouseEvent event) {
