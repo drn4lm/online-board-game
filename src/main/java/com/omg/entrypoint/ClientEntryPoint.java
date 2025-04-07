@@ -2,7 +2,6 @@ package com.omg.entrypoint;
 
 import java.util.Optional;
 
-import com.omg.gui.HomepageController;
 import com.omg.gui.LoginPageController;
 import com.omg.log.Log;
 import com.omg.network.GameClient;
