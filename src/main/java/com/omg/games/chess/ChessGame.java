@@ -9,6 +9,7 @@ import java.util.concurrent.CountDownLatch;
  * ChessGame is a class consisting of the chess game with two players and the current game status.
  */
 public class ChessGame {
+
   ChessBoard board;
   private final Player player1;
   private final Player player2;
@@ -52,7 +53,7 @@ public class ChessGame {
       setCurrentPlayer(players.getFirst());
 
       // Create black player 2 and add them to players list
-      player2 = new Player(playerTwoID, playerTwoName, PieceColor.BLACK.BLACK, timeLimitInSeconds);
+      player2 = new Player(playerTwoID, playerTwoName, PieceColor.BLACK, timeLimitInSeconds);
       addPlayerToPlayers(player2);
     }
 
@@ -158,11 +159,20 @@ public class ChessGame {
   }
 
   /**
+   * Getter for the game board
+   * @return -  the board the game is being played on
+   */
+  public ChessBoard getBoard()
+  {
+    return board;
+  }
+
+  /**
    * Getter for the currentPlayer variable
    *
    * @return currentPlayer - The player whose turn it is currently
    */
-  protected Player getCurrentPlayer()
+  public Player getCurrentPlayer()
   {
     return currentPlayer;
   }
@@ -201,7 +211,7 @@ public class ChessGame {
    * Function to stop the timer of the current player, switch the current player to the player
    * whose turn it now is and start their timer.
    */
-  private void switchPlayer(){
+  public void switchPlayer(){
     // Stop player 1 timer and switch to player 2
     if (getPlayers().get(0) == getCurrentPlayer()) {
       // Stop player 1 timer
