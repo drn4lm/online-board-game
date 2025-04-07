@@ -64,6 +64,7 @@ public class ProfileService
 
     map.put("username", user.getUsername());
     map.put("password", user.getPasswordHash());
+    map.put("salt", user.getPasswordSalt());
     map.put("email", user.getEmail());
 
     List<String> securityQuestions = new ArrayList<>();
@@ -96,6 +97,10 @@ public class ProfileService
     {
       return Result.failure("No password field provided.");
     }
+    if (!map.containsKey("salt"))
+    {
+      return Result.failure("No password salt field provided.");
+    }
     if (!map.containsKey("email"))
     {
       return Result.failure("No email field provided.");
@@ -111,6 +116,7 @@ public class ProfileService
 
     String       sUsername         = (String) map.get("username");
     String       sPassword         = (String) map.get("password");
+    String       sSalt             = (String) map.get("salt");
     String       sEmail            = (String) map.get("email");
     List<String> securityQuestions = (List<String>) map.get("securityquestions");
     List<String> securityAnswers   = (List<String>) map.get("securityanswers");
@@ -120,7 +126,7 @@ public class ProfileService
       return Result.failure(String.format("There is a mismatch between the number of security questions (%d) and answers (%d) provided.", securityQuestions.size(), securityAnswers.size()));
     }
 
-    User user = new User(sUsername, sPassword, sEmail);
+    User user = new User(sUsername, sPassword, sSalt, sEmail);
     for (int i = 0; i < securityQuestions.size(); ++i)
     {
       user.addSecurityQA(securityQuestions.get(i), securityAnswers.get(i));
