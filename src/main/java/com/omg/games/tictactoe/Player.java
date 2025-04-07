@@ -70,7 +70,7 @@ public class Player {
   /**
    * End the game and give the forfeiting player a loss
    *
-   * @return GameStatus.RED_FORFEIT if red forfeited, GameStatus.BLACK_FORFEIT otherwise
+   * @return GameState.O_FORFEIT if O forfeited, GameState.X_FORFEIT otherwise
    */
   protected GameState forfeitGame(){
     if(getMarker() == Marker.X) {
@@ -84,7 +84,7 @@ public class Player {
   /**
    * Set the game status to give the player who ran out of time a loss
    *
-   * @return BLACK_TIME_UP if black player ran out of time, RED_TIME_UP otherwise
+   * @return x_TIME_UP if X player ran out of time, O_TIME_UP otherwise
    */
   protected GameState timeUp()
   {
