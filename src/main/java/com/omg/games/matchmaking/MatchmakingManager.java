@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * NetworkManager handles matchmaking and room management on the server side. It
+ * Handles matchmaking and room management on the server side. It
  * employs our Result API to report operation outcomes.
  */
 public class MatchmakingManager
@@ -21,7 +21,7 @@ public class MatchmakingManager
   private final int                             m_uiDefaultRoomCapacity;
 
   /**
-   * Constructs a NetworkManager with a specified default room capacity.
+   * Constructs a MatchmakingManager with a specified default room capacity.
    *
    * @param uiDefaultRoomCapacity The maximum number of users allowed in a room.
    */
