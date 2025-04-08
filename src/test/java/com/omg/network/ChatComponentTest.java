@@ -159,6 +159,23 @@ public class ChatComponentTest {
     assertEquals("Hello!", log.get(0).getMessage());
   }
 
+  @Test
+  void testUpdateChatMessage_MultipleUsers() {
+    List<List<String>> messages = List.of(
+        List.of("Alice", "Hi there!"),
+        List.of("Bob", "Hello Alice."),
+        List.of("Charlie", "What's up?"));
+    Map<String, Object> content = Map.of("messages", messages);
+
+    Result<Void> result = m_ChatComponent.updateChatMessage(content);
+
+    assertTrue(result.succeeded());
+    List<ChatMessageTemp> log = m_ChatComponent.getMessageLog();
+    assertEquals(3, log.size());
+    assertEquals("Alice", log.get(0).getUsername());
+    assertEquals("Hi there!", log.get(0).getMessage());
+  }
+
   /*
    * 
    * //Testing for receiving invalid json
