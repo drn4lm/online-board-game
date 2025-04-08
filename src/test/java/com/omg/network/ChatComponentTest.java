@@ -16,7 +16,8 @@ import java.util.List;
 
 public class ChatComponentTest {
 
-  private ChatComponentTest chatComponentTest;
+  private GameFramework mockGameFramework;
+  private GameClient mockGameClient;
   private ChatComponent chatComponent; //create an instance of ChatComponent class
 
   public ChatComponentTest(GameFramework mockGameFramework) {
@@ -24,9 +25,20 @@ public class ChatComponentTest {
     chatComponent = new ChatComponent(mockGameFramework);
   }
 
+  private ChatComponentTest chatComponentTest;
+
   @BeforeEach
   void setup() {
-      chatComponentTest = new ChatComponentTest(null);
+    mockGameClient = new GameClient("localhost", 12345);
+    mockGameFramework = new GameFramework(mockGameClient)
+    {
+      @Override
+      public void initializeGame()
+      {
+
+      }
+    };
+    chatComponentTest = new ChatComponentTest(mockGameFramework);
   }
 
     @Test
