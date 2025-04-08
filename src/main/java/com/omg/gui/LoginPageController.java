@@ -52,13 +52,14 @@ public class LoginPageController
     signUpLink.setOnAction(_ -> redirectToSignUp());
     forgotPasswordLink.setOnAction(_ -> redirectToForgotPassword());
     
-    // Check for saved credentials and attempt auto-login
+    // Try to load saved credentials
     String[] savedCredentials = CredentialStorage.getSavedCredentials();
     if (savedCredentials != null) {
       usernameField.setText(savedCredentials[0]);
       passwordField.setText(savedCredentials[1]);
       rememberMeCheckBox.setSelected(true);
-      handleLogin();
+      // Optionally auto-login:
+      // handleLogin();
     }
   }
 
@@ -80,13 +81,17 @@ public class LoginPageController
     if (result.failed())
     {
       updateStatusLabel(result.getErrorMessage(), "red");
+      // Clear saved credentials if login fails
+      if (rememberMeCheckBox.isSelected()) {
+        CredentialStorage.clearCredentials();
+      }
       return;
     }
 
     User user = ServiceProvider.getInstance().getService(UserService.class).getUser().orElse(null);
     if (user != null)
     {
-      // Save credentials if "Remember Me" is checked
+      // Save or clear credentials based on Remember Me checkbox
       if (rememberMeCheckBox.isSelected()) {
         CredentialStorage.saveCredentials(sUsername, sPassword);
       } else {
