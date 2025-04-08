@@ -9,46 +9,55 @@ import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class UserTest {
+class UserTest
+{
   private User user;
 
   @BeforeEach
-  void setUp() {
-    user = new User("testUser", "hash");
+  void setUp()
+  {
+    user = new User("testUser", "hash", "salt", "email");
   }
 
   @Test
-  void settingUsernameAndPassword() {
+  void settingUsernameAndPassword()
+  {
     assertEquals("testUser", user.getUsername());
     assertEquals("hash", user.getPasswordHash());
+    assertEquals("salt", user.getPasswordSalt());
     // Email should default to an empty string.
-    assertEquals("", user.getEmail());
+    assertEquals("email", user.getEmail());
     // Security question list should be empty by default.
     assertTrue(user.getSecurityQA().isEmpty());
   }
 
-
   @Test
-  void settingUsernamePasswordAndEmail() {
-    User userWithEmail = new User("TestUser2", "hash2", "TestUser2@example.com");
+  void settingUsernamePasswordAndEmail()
+  {
+    User userWithEmail = new User("TestUser2", "hash2", "salt2", "TestUser2@example.com");
     assertEquals("TestUser2", userWithEmail.getUsername());
     assertEquals("hash2", userWithEmail.getPasswordHash());
+    assertEquals("salt2", userWithEmail.getPasswordSalt());
     assertEquals("TestUser2@example.com", userWithEmail.getEmail());
   }
 
   @Test
-  void updateUserFieldsUsingSetters() {
+  void updateUserFieldsUsingSetters()
+  {
     user.setUsername("newUser");
     user.setPassword("newHash");
+    user.setPasswordSalt("newSalt");
     user.setEmail("newEmail@gmail.com");
 
     assertEquals("newUser", user.getUsername());
     assertEquals("newHash", user.getPasswordHash());
+    assertEquals("newSalt", user.getPasswordSalt());
     assertEquals("newEmail@gmail.com", user.getEmail());
   }
 
   @Test
-  void getSecurityQA() {
+  void getSecurityQA()
+  {
     // Initially, the list should be empty
     List<Pair<String, String>> emptyList = user.getSecurityQA();
     assertNotNull(emptyList);
@@ -67,7 +76,8 @@ class UserTest {
   }
 
   @Test
-  void setSecurityQA() {
+  void setSecurityQA()
+  {
     List<Pair<String, String>> QA = new ArrayList<>();
     QA.add(new Pair<>("What's your pet's name?", "Fluffy"));
     QA.add(new Pair<>("What's your mother's maiden name?", "Smith"));
@@ -83,7 +93,8 @@ class UserTest {
   }
 
   @Test
-  void addSecurityQA() {
+  void addSecurityQA()
+  {
     user.addSecurityQA("What's your favorite color?", "Blue");
 
     List<Pair<String, String>> QAList = user.getSecurityQA();

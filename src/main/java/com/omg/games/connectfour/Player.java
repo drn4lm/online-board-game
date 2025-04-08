@@ -15,7 +15,7 @@ class Player {
    * @param playerID - The Integer ID number of the player
    * @param playerName - Username of the player
    * @param colour - Colour of the player
-   * @param timeLimitInSeconds - the allotted time for the player to make all their moves in
+   * @param timeLimitInSeconds - the amount of time that the player has to make all of their moves
    */
   protected Player(int playerID, String playerName, Colour colour, int timeLimitInSeconds){
     this.playerID = playerID;
