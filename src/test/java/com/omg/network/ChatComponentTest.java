@@ -189,4 +189,21 @@ public class ChatComponentTest {
     assertEquals("Just one message", log.get(0).getMessage());
   }
 
+  
+  @Test
+  void testUpdateChatMessage_WithEmojisAndSpecialChars() {
+    List<List<String>> messages = List.of(
+      List.of("Eve", "Hello 😊!"),
+      List.of("Frank", "@everyone check this out!"));
+    Map<String, Object> content = Map.of("messages", messages);
+
+    Result<Void> result = m_ChatComponent.updateChatMessage(content);
+
+    assertTrue(result.succeeded());
+    List<ChatMessageTemp> log = m_ChatComponent.getMessageLog();
+    assertEquals(2, log.size());
+    assertEquals("Eve", log.get(0).getUsername());
+    assertEquals("Hello 😊!", log.get(0).getMessage());
+  }
+
 }
