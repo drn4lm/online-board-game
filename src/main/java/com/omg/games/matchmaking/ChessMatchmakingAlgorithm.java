@@ -13,12 +13,6 @@ import com.omg.types.Types;
 
 public class ChessMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
 {
-  // Chess requires exactly 2 players per room.
-  private final int m_uiPlayersNeeded = 2;
-  // Maximum ELO difference allowed for matching
-  private final int MAX_ELO_DIFFERENCE = 200;
-  // Default ELO rating for new players
-  private final int DEFAULT_ELO = 1000;
 
   @Override
   public void processQueue(ConcurrentLinkedQueue<User> matchmakingQueue, MatchmakingManager matchmakingManager, int iDefaultCapacity)
@@ -33,6 +27,8 @@ public class ChessMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
     }
 
     // Try to find the best matches based on ELO
+    // Chess requires exactly 2 players per room.
+    int m_uiPlayersNeeded = 2;
     while (availablePlayers.size() >= m_uiPlayersNeeded) {
       User player1 = availablePlayers.removeFirst();
       User player2 = findBestMatch(availablePlayers, player1);
@@ -99,7 +95,9 @@ public class ChessMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
    * @param player The player to get the rating for
    * @return The player's ELO rating, or DEFAULT_ELO if not found
    */
-  private int getPlayerRating(User player) {
+  protected int getPlayerRating(User player) {
+    // Default ELO rating for new players
+    int DEFAULT_ELO = 1000;
     try {
       // Get the player's public profile
       PublicProfile profile = PublicProfile.retrieve(player.getUsername());
@@ -134,11 +132,12 @@ public class ChessMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
    * @param currentPlayer The player to find a match for
    * @return The best matching player or null if no good match found
    */
-  private User findBestMatch(List<User> players, User currentPlayer)
+  protected User findBestMatch(List<User> players, User currentPlayer)
   {
     int  currentRating = getPlayerRating(currentPlayer);
     User bestMatch     = null;
-    int  smallestDiff  = MAX_ELO_DIFFERENCE;
+    // Maximum ELO difference allowed for matching
+    int smallestDiff = 200;
 
     for (User potentialMatch : players)
     {
