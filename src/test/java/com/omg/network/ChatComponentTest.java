@@ -176,40 +176,4 @@ public class ChatComponentTest {
     assertEquals("Hi there!", log.get(0).getMessage());
   }
 
-  /*
-   * 
-   * //Testing for receiving invalid json
-   * 
-   * @Test
-   * void testReceiveMessage_InvalidJson() throws InterruptedException {
-   * String invalidJsonMessage = "{ invalid json message }"; //defining an invalid
-   * json string to pass
-   * m_ChatComponent.receiveMessage(invalidJsonMessage); //calling recieve
-   * function on invalid json string
-   * Thread.sleep(500); //time given to consideer buffering
-   * String output = outputStream.toString().trim();
-   * assertTrue( // Confirming a JSON parse error was logged
-   * output.contains("JSON parse error:") ||
-   * output.contains("Error processing received message:"),
-   * "Expected an error log for malformed JSON."
-   * );
-   * }
-   * //Testing for null inputs
-   * 
-   * @Test
-   * void testReceiveMessage_NullJson() throws InterruptedException {
-   * m_ChatComponent.receiveMessage(null); //passing a null vaue in receive
-   * function
-   * Thread.sleep(500);
-   * String output = outputStream.toString().trim(); //converting the output into
-   * string
-   * assertTrue(
-   * output.contains("Error processing received message:")
-   * ||output.contains("JSON parse error:"),
-   * "Expected error log for null JSON input."
-   * );
-   * }
-   * 
-   */
-
 }
