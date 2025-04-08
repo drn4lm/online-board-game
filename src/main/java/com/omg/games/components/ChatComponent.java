@@ -239,7 +239,7 @@ public class ChatComponent extends AbstractGameComponent {
     int repeatCounter;
     for(int i = 0; i < message.length(); i++) {
       repeatCounter = 0;
-      for(int j = i; j < message.length() - i; j++) {
+      for(int j = i; j < message.length(); j++) {
         if(message.charAt(i) != message.charAt(j)) {
           break;
         }
