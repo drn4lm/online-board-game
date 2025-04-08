@@ -326,7 +326,7 @@ public class ChatComponent extends AbstractGameComponent {
  *
  * @version 1.0.0
  */
- class ChatMessage
+public class ChatMessage
 {
   private String m_sUsername;
   private String m_sMessage;
