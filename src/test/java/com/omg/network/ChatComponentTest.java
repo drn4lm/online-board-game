@@ -89,44 +89,60 @@ public class ChatComponentTest
       "Expected chat-related output. Got: [" + output + "]");
   }
 
+  @Test
+  void testFilterMessage_NoBannedWords() {
+    String message = "This message doesnt have any banned words.";
+    String filteredMessage = m_ChatComponent.filterChatMessage(message);
+
+    // The message should remain unchanged since there are no banned words
+    assertEquals("This message doesnt have any banned words.", filteredMessage);
+  }
+
+  @Test
+  void testFilterMessageWithBannedWords() {
+    String message = "test message: 1337";
+    String filteredMessage = m_ChatComponent.filterChatMessage(message);
+
+    // The bad word should be replaced with asterisks
+    String expectedMessage = "test message: ****";
+    assertEquals(expectedMessage, filteredMessage);
+  }
+
+  @Test
+  void testFilterMessageWithMultipleBannedWords() {
+    String message = "abbo This sentence has addy multiple banned words: 420";
+    String filteredMessage = m_ChatComponent.filterChatMessage(message);
+
+    assertEquals("**** This sentence has **** multiple banned words: ***", filteredMessage);
+  }
+
+  @Test
+  void testCaseSensitivityOfFilterMessage() {
+    String message = "This is an UGLY situation NO";
+    String filteredMessage = m_ChatComponent.filterChatMessage(message);
+    assertEquals("This is an **** situation **", filteredMessage);
+  }
+
+  @Test
+  void testReplaceWord() {
+    Set<String> bannedWords = new HashSet<>();
+    bannedWords.add("test"); // add words to the set to test
+    bannedWords.add("word");
+
+    String message = "This is a test word.";
+    String filteredMessage = ChatComponent.replaceWord(message, bannedWords);
+    assertEquals("This is a **** ****.", filteredMessage);
+  }
+
+  @Test
+  void testBannedWordsWithPunctuation() {
+    Set<String> bannedWords = Set.of("bad");
+    String message = "This is bad, really bad!";
+    String expected = "This is ***, really ***!";
+    assertEquals(expected, ChatComponent.replaceWord(message, bannedWords));
+  }
 
  /*
-  @Test
-  void testSendingMessages() throws InterruptedException
-  {
-    String messageData = "this message sends normally";
-    m_ChatComponent.sendMessage(messageData); // Send a message
-
-    Thread.sleep(500);
-    String output = outputStream.toString().trim();
-
-
-
-    // Ensure that output is not empty (a message was sent)
-    assertTrue(!output.isEmpty(), "Message sent successfully. Captured: [" + output + "]");
-
-    // Optional: Ensure that the expected message is in the output
-    //assertTrue(output.contains(messageData), "Output should contain the sent message. Captured: [" + output + "]");
-  }
-  @Test
-  void sendMessageWithError() {
-    String messageData = "here is a message";
-    m_GameFramework.stopFramework();
-    m_ChatComponent.sendMessage(messageData); // Send a message
-
-    String output = outputStream.toString().trim();
-
-    assertTrue(output.isEmpty(), "Expected error message not found. Captured: " + output);
-
-    //System.out.println("Captured output: " + output + "\n"); // Debugging step
-
-    //String expectedMessage = "[ERROR] Failed to send message";
-    //assertTrue(output.contains(expectedMessage), "Expected error message not found. Captured: " + output);
-
-    // Assert that output contains the expected error message
-    //assertTrue(output.contains("Failed to send message"), "Expected error message not found in output.");
-
-  }
 
   //Testing for receiving invalid json
   @Test
@@ -152,67 +168,8 @@ public class ChatComponentTest
     );
   } 
 
-  @Test
-  void testFilterMessage_NoBannedWords() {
-    String message = "This message doesnt have any banned words.";
-    String filteredMessage = m_ChatComponent.filterMessage(message);
-
-    // The message should remain unchanged since there are no banned words
-    assertEquals("This message doesnt have any banned words.", filteredMessage);
-  }
-
-  @Test
-  void testFilterMessageWithBannedWords() {
-    String message = "test message: 1337";
-    String filteredMessage = m_ChatComponent.filterMessage(message);
-
-    // The bad word should be replaced with asterisks
-    String expectedMessage = "test message: ****";
-    assertEquals(expectedMessage, filteredMessage);
-  }
-
-  @Test
-  void testFilterMessageWithMultipleBannedWords() {
-    String message = "abbo This sentence has addy multiple banned words: 420";
-    String filteredMessage = m_ChatComponent.filterMessage(message);
-
-    assertEquals("**** This sentence has **** multiple banned words: ***", filteredMessage);
-  }
-
-  @Test
-  void testCaseSensitivityOfFilterMessage() {
-    String message = "This is an UGLY situation NO";
-    String filteredMessage = m_ChatComponent.filterMessage(message);
-    assertEquals("This is an **** situation **", filteredMessage);
-  }
-
-  @Test
-  void testReplaceWord() {
-    Set<String> bannedWords = new HashSet<>();
-    bannedWords.add("test"); // add words to the set to test
-    bannedWords.add("word");
-
-    String message = "This is a test word.";
-    String filteredMessage = ChatComponent.replaceWord(message, bannedWords);
-    assertEquals("This is a **** ****.", filteredMessage);
-  }
-
-  @Test
-  void testReadFile() {
-    // Assuming "test-words.txt" is a real file containing "word1\nword2\nword3"
-    Set<String> words = ChatComponent.readFile("src/main/resources/bad-words.txt");
-    assertTrue(words.contains("Mantel"));
-    assertTrue(words.contains("kick"));
-    assertTrue(words.contains("harm"));
-  }
 */
-  @Test
-  void testBannedWordsWithPunctuation() {
-    Set<String> bannedWords = Set.of("bad");
-    String message = "This is bad, really bad!";
-    String expected = "This is ***, really ***!";
-    assertEquals(expected, ChatComponent.replaceWord(message, bannedWords));
-  }
+
 
 
 }
