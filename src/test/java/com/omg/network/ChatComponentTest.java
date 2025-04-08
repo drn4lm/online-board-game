@@ -189,7 +189,6 @@ public class ChatComponentTest {
     assertEquals("Just one message", log.get(0).getMessage());
   }
 
-  
   @Test
   void testUpdateChatMessage_WithEmojisAndSpecialChars() {
     List<List<String>> messages = List.of(
@@ -205,5 +204,6 @@ public class ChatComponentTest {
     assertEquals("Eve", log.get(0).getUsername());
     assertEquals("Hello 😊!", log.get(0).getMessage());
   }
+
 
 }
