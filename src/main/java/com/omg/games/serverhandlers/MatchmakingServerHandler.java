@@ -13,6 +13,12 @@ import java.util.Optional;
 @HandlerComponent
 public class MatchmakingServerHandler
 {
+  /**
+   *
+   * @param content Content of message
+   * @param result Results
+   * @return Result ENUM
+   */
   @MessageHandler("[Join-Queue]")
   private static Result<Void> handleJoinQueue(Map<String, Object> content, Map<String, Object> result)
   {
@@ -27,27 +33,26 @@ public class MatchmakingServerHandler
       return Result.success();
     }
 
-    String sUsername = (String) content.get("username");
-    int sSkillLevel = (int) content.get("skillLevel");
-
-    UserDatabase   db     = UserDatabase.getInstance();
-    Optional<User> userOptional   = db.findByUsername(sUsername).getValue();
-
-    if (!userOptional.isPresent()) {
-      result.put("status", "failed");
-      result.put("message", "User not found.");
-      return Result.success();
-    }
-
-    User user = userOptional.get();
+    String sUsername            = (String)content.get("username");
+    int sSkillLevel             = (int)content.get("skillLevel");
+    UserDatabase db             = UserDatabase.getInstance();
+    Optional<User> userOptional = db.findByUsername(sUsername).getValue();
+    User sUser                  = userOptional.get();
 
     //Add user to queue
 
     return Result.success();
   }
 
+  /**
+   *
+   * @param content Content of message
+   * @param result Results
+   * @return Result ENUM
+   */
   @MessageHandler("[Leave-Queue]")
-  private static Result<Void> handleLeaveQueue(Map<String, Object> content, Map<String, Object> result) {
+  private static Result<Void> handleLeaveQueue(Map<String, Object> content, Map<String, Object> result)
+  {
     if (!content.containsKey("username")) {
       result.put("status", "failed");
       result.put("message", "No username provided.");
@@ -66,9 +71,11 @@ public class MatchmakingServerHandler
 
     User user = userOptional.get();
 
-    //leave room
-
     return Result.success();
   }
+
+//@MessageHandler("[Create-Room]")
+
+    //TODO @MessageHandler
 
 }
