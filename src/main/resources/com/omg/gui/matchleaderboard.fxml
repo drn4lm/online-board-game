@@ -26,7 +26,7 @@
 
     <!-- Match Summary Section -->
     <GridPane hgap="10" prefHeight="130.0" prefWidth="282.0" vgap="10">
-         <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="20.0" styleClass="winner-section" stylesheets="@../../../../../Desktop/winner.css" GridPane.columnIndex="3" GridPane.hgrow="ALWAYS" GridPane.rowIndex="2">
+         <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="20.0" styleClass="winner-section">
             <children>
                <VBox prefHeight="102.0" prefWidth="252.0" styleClass="winner-name">
                   <children>
