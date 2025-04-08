@@ -14,13 +14,21 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-import org.w3c.dom.Text;
 
 public class SearchProfilesController
 {
   @FXML private TextField searchBar;
   @FXML private Button    searchButton;
   @FXML private VBox     searchResults;
+  @FXML private VBox     profileNotFoundBox;
+  @FXML private Label    profileNotFoundLabel;
+  @FXML private Label    resultsCount;
+
+  public void initialize(){
+    profileNotFoundBox.setVisible(false);
+    resultsCount.setVisible(false);
+    searchBar.setStyle("-fx-text-fill: -fx-grey-30; -fx-background-color: -fx-bg-primary;");
+  }
 
   @FXML
   private void search(ActionEvent event){
@@ -42,8 +50,13 @@ public class SearchProfilesController
 
 
       } else {
+        profileNotFoundLabel.setText("Sorry, we couldn’t find a player with the username " + searchString + ". Confirm your friend’s username and try again!");
+        resultsCount.setText("Profile (0)");
+        profileNotFoundBox.setVisible(true);
+        resultsCount.setVisible(true);
+        searchResults.getChildren().add(profileNotFoundBox);
         System.out.println("User not found: " + result.getErrorMessage());
-        // TODO: Show message in GUI
+
         // TODO: Users should not be able to challenge their own profile
       }
     }
@@ -59,7 +72,6 @@ public class SearchProfilesController
 //    userProfileIcon.setImage();
 
     Label userName = new Label(user.getUsername());
-    userName.getStyleClass().add("user-profile-row-username");
 
     userProfileRow.getChildren().add(userName);
 
