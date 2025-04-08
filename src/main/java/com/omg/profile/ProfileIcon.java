@@ -5,9 +5,14 @@ import java.util.Random;
 public class ProfileIcon
 {
   public static final String[] defaultIcons = {
+    "assets/images/profile_picture_crocodile.png",
+    "assets/images/profile_picture_dog.png",
+    "assets/images/profile_picture_giraffe.png",
+    "assets/images/profile_picture_lion.png",
+    "assets/images/profile_picture_panda.png",
+    "assets/images/profile_picture_penguin.png",
+    "assets/images/profile_picture_tiger.png",
     "assets/images/profile_picture_wolf.png",
-    "assets/images/temp profile picture.png",
-    "assets/images/profile picture penguin.png"
   };
 
   public static String assignDefaultIcon(){
