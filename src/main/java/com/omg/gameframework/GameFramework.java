@@ -55,6 +55,8 @@ public abstract class GameFramework
   {
     m_GameClient = gameClient;
 
+    initializeGame();
+
     // Start a new component updater thread.
     new Thread(new ComponentUpdater()).start();
   }
@@ -374,8 +376,10 @@ public abstract class GameFramework
         // Using AtomicBoolean for thread-safe state checking.
         long uiCurrentTime = System.currentTimeMillis();
 
-        for (AbstractGameComponent component : m_GameComponents)
+        for (int i = 0; i < m_GameComponents.size(); ++i)
         {
+          AbstractGameComponent component = m_GameComponents.get(i);
+
           if (uiCurrentTime % component.getUpdateRateMilliseconds() == 0)
           {
             try
@@ -388,15 +392,15 @@ public abstract class GameFramework
           }
         }
 
-        // Yield time slice.
-        try
-        {
-          Thread.sleep(10); // Prevent busy-waiting.
-        } catch (InterruptedException e)
-        {
-          Thread.currentThread().interrupt();
-          Log.error("ComponentUpdater interrupted: " + e.getMessage());
-        }
+        // Yield time slice. This causes severe delay in time scheduling.
+        // try
+        // {
+        //   Thread.sleep(10); // Prevent busy-waiting.
+        // } catch (InterruptedException e)
+        // {
+        //   Thread.currentThread().interrupt();
+        //   Log.error("ComponentUpdater interrupted: " + e.getMessage());
+        // }
       }
     }
   }

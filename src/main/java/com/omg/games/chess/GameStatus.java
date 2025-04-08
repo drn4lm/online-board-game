@@ -1,0 +1,6 @@
+package com.omg.games.chess;
+
+public enum GameStatus
+{
+  IN_PROGRESS, WHITE_CHECKMATE, BLACK_CHECKMATE, STALEMATE, BLACK_FORFEIT, WHITE_FORFEIT, WHITE_TIME_UP, BLACK_TIME_UP
+}

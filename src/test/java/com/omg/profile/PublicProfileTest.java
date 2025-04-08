@@ -1,22 +1,17 @@
 package com.omg.profile;
 
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-
-import com.omg.games.GameDoesNotExistException;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class PublicProfileTest
@@ -38,84 +33,76 @@ public class PublicProfileTest
     var friendUsernames = new HashSet<String>();
     var joinTime        = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
 
-    assertThrows(GameDoesNotExistException.class, () ->
-    {
-      new PublicProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMapWithFakeGame, friendUsernames, "none", joinTime);
-    }, "backgammon should not be a valid game");
+    // Using newProfile so that failures are returned as Result failures.
+    var result1 = PublicProfile.newProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMapWithFakeGame, friendUsernames, "none", joinTime);
+    assertTrue(result1.failed(), "Profile creation should fail when an invalid game is provided");
+    assertTrue(result1.getErrorMessage().contains("backgammon"), "backgammon should not be a valid game");
 
-    assertThrows(GameStatsNotRecordedException.class, () ->
-    {
-      new PublicProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMapWithMissingGame, friendUsernames, "none", joinTime);
-    }, "Should be missing connectfour game");
+    var result2 = PublicProfile.newProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMapWithMissingGame, friendUsernames, "none", joinTime);
+    assertTrue(result2.failed(), "Profile creation should fail when a required game stat is missing");
+    assertTrue(result2.getErrorMessage().equals("Game stats for connectfour were not given!"), "Should be missing connectfour game");
   }
 
   @Test
-  public void testValidProfileCreation() throws GameDoesNotExistException, GameStatsNotRecordedException
+  public void testValidProfileCreation()
   {
     var emptyGameStats = new PublicGameStats(100, 60, 30, 10, 0.6, 25.5, 15);
-    // creates a new PublicGameStats object
 
     // Simulate player stats and ensure all required games have valid stats
     var gameStatsMap = new HashMap<String, PublicGameStats>();
     gameStatsMap.put("chess", emptyGameStats);
     gameStatsMap.put("tictactoe", emptyGameStats);
-    gameStatsMap.put("connectfour", emptyGameStats); // Add connectfour to the map
+    gameStatsMap.put("connectfour", emptyGameStats); // All required games provided
 
     var friendUsernames = new HashSet<String>();                                                      // empty hashset: profile doesnt have any friends
     var joinTime        = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
 
     // Test: Creating a valid profile with game stats for all games
     // checks if the profile was created successfully and profile object is not null
-    PublicProfile profile = new PublicProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "none", joinTime);
-    assertNotNull(profile, "Profile should be created successfully");
+    var result = PublicProfile.newProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "none", joinTime);
+    assertTrue(result.succeeded(), "Profile should be created successfully");
+    assertNotNull(result.getValue(), "Profile should not be null");
   }
 
-  // profile should throw error because the profile doesnt have stats for chess
   @Test
   public void testMissingGameStats()
   {
-    // create a PublicGameStats object with fake data
     var emptyGameStats = new PublicGameStats(100, 60, 30, 10, 0.6, 25.5, 15);
-
-    var gameStatsMap = new HashMap<String, PublicGameStats>(); // stores game stats
-    // dont store stats for chess
+    var gameStatsMap   = new HashMap<String, PublicGameStats>();             // Missing chess stats
     gameStatsMap.put("connectfour", emptyGameStats);
     gameStatsMap.put("tictactoe", emptyGameStats);
 
     var friendUsernames = new HashSet<String>();                                                      // no friends
     var joinTime        = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
 
-    try
-    {
-      // Test: Creating a profile with missing game stats for "chess"
-      new PublicProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "none", joinTime);
-      fail("GameStatsNotRecordedException should be thrown"); // if no exception is thrown, the test fails
-    } catch (GameStatsNotRecordedException | GameDoesNotExistException e)
-    {
-      // Expected exception
-      assertInstanceOf(GameStatsNotRecordedException.class, e);
-    }
+    var result = PublicProfile.newProfile(Optional.empty(), "player1", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "none", joinTime);
+    assertTrue(result.failed(), "Profile creation should fail when game stats for chess are missing");
+    assertTrue(result.getErrorMessage().equals("Game stats for chess were not given!"));
   }
 
   // This test is for the findGameStats in the PublicProfile.java file
   // It ensures that when a valid gameStats is made for a profile that it can
   // accurately find the right game statistics
   @Test
-  public void testFindGameStatsForValidChessGame() throws GameDoesNotExistException, GameStatsNotRecordedException
+  public void testFindGameStatsForValidChessGame()
   {
-    var gameStats      = new PublicGameStats(20, 10, 5, 5, 0.5, 15.2, 3); // Creating random gameStats
-    var emptyGameStats = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);        // Creating empty game stats for tic tac toe and connect 4
+    var gameStats      = new PublicGameStats(20, 10, 5, 5, 0.5, 15.2, 3);
+    var emptyGameStats = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);
     var gameStatsMap   = new HashMap<String, PublicGameStats>();
     gameStatsMap.put("chess", gameStats);
-    gameStatsMap.put("tictactoe", emptyGameStats); // Putting the emptyGameStats for the tictactoe and connectfour because
-                                                   // gameManager needs all 3 games
+    gameStatsMap.put("tictactoe", emptyGameStats);
     gameStatsMap.put("connectfour", emptyGameStats);
 
-    var           friendUsernames = new HashSet<String>();
-    var           joinTime        = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
-    PublicProfile profile         = new PublicProfile(Optional.of("Test Player"), "randomPlayer", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "profile icon", joinTime);
+    var friendUsernames = new HashSet<String>();
+    var joinTime        = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
 
-    PublicGameStats stats = profile.findGameStats("chess");
+    var profileResult = PublicProfile.newProfile(Optional.of("Test Player"), "randomPlayer", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "profile icon", joinTime);
+    assertTrue(profileResult.succeeded(), "Profile creation should be successful");
+    PublicProfile profile = profileResult.getValue().get();
+
+    var statsResult = profile.findGameStats("chess");
+    assertTrue(statsResult.succeeded(), "Finding game stats for a valid game should be successful");
+    PublicGameStats stats = statsResult.getValue().get();
     assertNotNull(stats, "Game stats should not be null for a valid game");
     assertTrue(stats.getGamesPlayed() == 20, "Games played should match input");
     assertTrue(stats.getWins() == 10, "Wins should match input");
@@ -124,72 +111,106 @@ public class PublicProfileTest
     assertTrue(stats.getWinRate() == 0.5, "Win rate should match input");
     assertTrue(stats.getAverageMovesPerGame() == 15.2, "Average moves per game should match input");
     assertTrue(stats.getBestWinStreak() == 3, "Best win streak should match input");
-
   }
 
-  // This test ensures that no other game can be recorded except for tic tac toe,
-  // chess and connect 4
   @Test
-  public void testFindGameStatsThrowsGameDoesNotExistException()
+  public void testFindGameStatsGameDoesNotExistFailure()
   {
-    var gameStats      = new PublicGameStats(23, 30, 4, 3, 0.5, 13.2, 5); // Creating random gameStats
-    var emptyGameStats = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);        // Creating empty game stats for tic tac toe and connect 4
+    var gameStats      = new PublicGameStats(23, 30, 4, 3, 0.5, 13.2, 5);
+    var emptyGameStats = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);
     var gameStatsMap   = new HashMap<String, PublicGameStats>();
     gameStatsMap.put("chess", gameStats);
-    gameStatsMap.put("tictactoe", emptyGameStats); // Putting the emptyGameStats for the tictactoe and connectfour because
-                                                   // gameManager needs all 3 games
+    gameStatsMap.put("tictactoe", emptyGameStats);
     gameStatsMap.put("connectfour", emptyGameStats);
 
     var friendUsernames = new HashSet<String>();
     var joinTime        = LocalDateTime.of(2025, 3, 27, 9, 30).atZone(ZoneId.of("GMT-6")).toInstant();
 
-    try
-    {
-      PublicProfile profile = new PublicProfile(Optional.of("Test Player"), "RandomPlayer", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "player icon", joinTime);
-      profile.findGameStats("checkers"); // Trying to find a gameStats of checkers
-    } catch (GameStatsNotRecordedException | GameDoesNotExistException e)
-    {
-      assertInstanceOf(GameDoesNotExistException.class, e);
-    }
+    var profileResult = PublicProfile.newProfile(Optional.of("Test Player"), "RandomPlayer", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "player icon", joinTime);
+    assertTrue(profileResult.succeeded(), "Profile creation should be successful");
+    PublicProfile profile = profileResult.getValue().get();
+
+    var statsResult = profile.findGameStats("checkers");
+    assertTrue(statsResult.failed(), "Finding stats for a game that does not exist should fail");
+    assertTrue(statsResult.getErrorMessage().contains("Game checkers does not exist!"));
   }
 
-  // This test ensures that the GameStatsNotRecordedException is being thrown when
-  // necessary
   @Test
-  public void testFindGameStatsThrowsGameStatsNotRecordedException()
+  public void testFindGameStatsGameStatsNotRecordedFailure()
   {
     var gameStats    = new PublicGameStats(50, 6, 8, 36, 0.5, 20, 6);
     var gameStatsMap = new HashMap<String, PublicGameStats>();
+    // Missing "tictactoe" stats intentionally.
     gameStatsMap.put("chess", gameStats);
     gameStatsMap.put("connectfour", gameStats);
 
     var friendUsernames = new HashSet<String>();
     var joinTime        = LocalDateTime.of(2025, 3, 27, 8, 40).atZone(ZoneId.of("GMT-6")).toInstant();
 
-    try
-    {
-      PublicProfile profile = new PublicProfile(Optional.of("Test Player"), "RandomPlayer", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "player icon", joinTime);
-      profile.findGameStats("tictactoe");
-    } catch (GameStatsNotRecordedException | GameDoesNotExistException e)
-    {
-      assertInstanceOf(GameStatsNotRecordedException.class, e);
-    }
-
+    var result = PublicProfile.newProfile(Optional.of("Test Player"), "RandomPlayer", RegionEnum.NORTH_AMERICA, gameStatsMap, friendUsernames, "player icon", joinTime);
+    assertTrue(result.failed(), "Profile creation should fail when game stats for tictactoe are missing");
+    assertTrue(result.getErrorMessage().contains("Game stats for tictactoe were not given!"));
   }
 
   @Test
   public void testNullGameStatsMap()
   {
-    // define players friends and join time
     var friendUsernames = new HashSet<String>();
     var joinTime        = LocalDateTime.of(2025, 3, 27, 12, 0).atZone(ZoneId.of("GMT-6")).toInstant();
 
-    // null pointer exception should be thrown when a null value is passed for
-    // gameStatsMap
+    // A null gameStatsMap should throw a NullPointerException due to the
+    // unmodifiableMap call.
     assertThrows(NullPointerException.class, () ->
     {
-      new PublicProfile(Optional.of("player1"), "player1", RegionEnum.NORTH_AMERICA, null, friendUsernames, "none", joinTime);
+      PublicProfile.newProfile(Optional.of("player1"), "player1", RegionEnum.NORTH_AMERICA, null, friendUsernames, "none", joinTime);
     }, "Profile should throw an exception for null gameStatsMap");
   }
+
+  @Test
+  public void testDefaultProfileIconIsInArray()
+  {
+    String[] defaultIcons = {
+      "assets/images/profile_picture_wolf.png",
+      "assets/images/temp profile picture.png",
+      "assets/images/profile picture penguin.png"
+    };
+
+    String icon = ProfileIcon.assignDefaultIcon();
+    assertTrue(
+      icon.equals("assets/images/profile_picture_wolf.png") ||
+      icon.equals("assets/images/temp profile picture.png") ||
+      icon.equals("assets/images/profile picture penguin.png"),
+      "Generated icon should be one of the default icons.");
+  }
+
+  @Test
+  public void testProfileCreationWithDefaultIcon()
+  {
+    var gameStats = new PublicGameStats(10, 5, 2, 3, 0.5, 20, 7);
+    var gameStatsMap = new HashMap<String, PublicGameStats>();
+    gameStatsMap.put("chess", gameStats);
+    gameStatsMap.put("tictactoe", gameStats);
+    gameStatsMap.put("connectfour", gameStats);
+
+    var friendUsernames = new HashSet<String>();
+    var joinTime        = LocalDateTime.of(2025, 3, 27, 9, 30).atZone(ZoneId.of("GMT-6")).toInstant();
+
+    String defaultIcon = ProfileIcon.assignDefaultIcon(); // Generate a default icon
+    assertNotNull(defaultIcon, "Default icon should not be null.");
+
+    var result = PublicProfile.newProfile(
+      Optional.of("Test Player"),
+      "player1",
+      RegionEnum.NORTH_AMERICA,
+      gameStatsMap,
+      friendUsernames,
+      defaultIcon,
+      joinTime
+                                         );
+    assertTrue(result.succeeded(), "Profile should be created successfully with the default icon.");
+    assertNotNull(result.getValue(), "Profile object should not be null.");
+
+  }
+
 
 }
