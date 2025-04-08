@@ -141,7 +141,9 @@ public class ChatComponent extends AbstractGameComponent {
 
     String newMsg = checkCharRepetitions(chatMessage); //update message to potential filtered message
 
-    newMsg = checkSubStrRepetitions(chatMessage); //update message to potential filtered message
+    chatMessage.setM_sMessage(newMsg);
+    newMsg = checkSubStrRepetitions(chatMessage);
+    chatMessage.setM_sMessage(newMsg);
 
     return newMsg;
   }
@@ -234,23 +236,26 @@ public class ChatComponent extends AbstractGameComponent {
    * @param m1 message being handled
    * @return   potentially modified message
    */
-  public static String checkCharRepetitions (ChatMessage m1) {
+  public static String checkCharRepetitions(ChatMessage m1) {
     String message = m1.getMessage();
     int repeatCounter;
-    for(int i = 0; i < message.length(); i++) {
-      repeatCounter = 0;
-      for(int j = i; j < message.length(); j++) {
-        if(message.charAt(i) != message.charAt(j)) {
+    for (int i = 0; i < message.length(); i++) {
+      repeatCounter = 1;
+
+      for (int j = i + 1; j < message.length(); j++) {
+        if (message.charAt(i) != message.charAt(j)) {
           break;
         }
         repeatCounter++;
       }
-      if(repeatCounter > 4) {
-        message = message.substring(0, i+2) + message.substring(i+repeatCounter);
-        m1.setM_sFlag(ChatFlag.SPAM);
 
+      if (repeatCounter > 4) {
+        message = message.substring(0, i + 2) + message.substring(i + repeatCounter);
+        m1.setM_sFlag(ChatFlag.SPAM);
+        break;
       }
     }
+
     return message;
   }
 

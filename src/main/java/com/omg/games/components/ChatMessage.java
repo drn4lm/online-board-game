@@ -47,6 +47,10 @@ public class ChatMessage
     return m_sMessage;
   }
 
+  public void setM_sMessage(String message) {
+    this.m_sMessage = message;
+  }
+
   /**
    * Gets the timestamp of the chat message.
    *
