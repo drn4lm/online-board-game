@@ -80,10 +80,28 @@ public class GameStats
     overallDraws += draws;
   }
 
-  // Getters for overall stats
+  /**
+   * This method gets the overall games played stats
+   * @return an int of the overall games played
+   */
   public int getOverallGamesPlayed() { return overallGamesPlayed; }
+
+  /**
+   * This method gets the overall wins stats
+   * @return an int of the overall wins
+   */
   public int getOverallWins() { return overallWins; }
+
+  /**
+   * This method gets the overall losses stats
+   * @return an int of the overall losses
+   */
   public int getOverallLosses() { return overallLosses; }
+
+  /**
+   * This method gets the overall draws stats
+   * @return an int of the overall draws
+   */
   public int getOverallDraws() { return overallDraws; }
 
   // Getters for TicTacToe stats
