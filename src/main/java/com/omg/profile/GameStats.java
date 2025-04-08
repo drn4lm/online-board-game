@@ -7,6 +7,84 @@ package com.omg.profile;
  */
 public class GameStats
 {
+  private int overallGamesPlayed;
+  private int overallWins;
+  private int overallLosses;
+  private int overallDraws;
+  private int ticTacToeGamesPlayed, ticTacToeWins, ticTacToeLosses, ticTacToeDraws;
+  private int chessGamesPlayed, chessWins, chessLosses, chessDraws;
+  private int connect4GamesPlayed, connect4Wins, connect4Losses, connect4Draws;
+
+  /**
+   * This GameStats constructor initializes all the stats to zero
+   * Since when a user is first made they don't have any stats
+   */
+  public GameStats() {}
+
+  /**
+   * The ypdateTicTacToeStats method updates the game stats for the tic tac toe game
+   * @param gamesPlayed This int stores the new number of games played
+   * @param wins
+   * @param losses
+   * @param draws
+   */
+  public void updateTicTacToeStats(int gamesPlayed, int wins, int losses, int draws) {
+    ticTacToeGamesPlayed += gamesPlayed;
+    ticTacToeWins += wins;
+    ticTacToeLosses += losses;
+    ticTacToeDraws += draws;
+    updateOverallStats(gamesPlayed, wins, losses, draws);
+  }
+
+  public void updateChessStats(int gamesPlayed, int wins, int losses, int draws) {
+    chessGamesPlayed += gamesPlayed;
+    chessWins += wins;
+    chessLosses += losses;
+    chessDraws += draws;
+    updateOverallStats(gamesPlayed, wins, losses, draws);
+  }
+
+  public void updateConnect4Stats(int gamesPlayed, int wins, int losses, int draws) {
+    connect4GamesPlayed += gamesPlayed;
+    connect4Wins += wins;
+    connect4Losses += losses;
+    connect4Draws += draws;
+    updateOverallStats(gamesPlayed, wins, losses, draws);
+  }
+
+  // Private method to update overall stats
+  private void updateOverallStats(int gamesPlayed, int wins, int losses, int draws) {
+    overallGamesPlayed += gamesPlayed;
+    overallWins += wins;
+    overallLosses += losses;
+    overallDraws += draws;
+  }
+
+  // Getters for overall stats
+  public int getOverallGamesPlayed() { return overallGamesPlayed; }
+  public int getOverallWins() { return overallWins; }
+  public int getOverallLosses() { return overallLosses; }
+  public int getOverallDraws() { return overallDraws; }
+
+  // Getters for TicTacToe stats
+  public int getTicTacToeGamesPlayed() { return ticTacToeGamesPlayed; }
+  public int getTicTacToeWins() { return ticTacToeWins; }
+  public int getTicTacToeLosses() { return ticTacToeLosses; }
+  public int getTicTacToeDraws() { return ticTacToeDraws; }
+
+  // Getters for Chess stats
+  public int getChessGamesPlayed() { return chessGamesPlayed; }
+  public int getChessWins() { return chessWins; }
+  public int getChessLosses() { return chessLosses; }
+  public int getChessDraws() { return chessDraws; }
+
+  // Getters for Connect4 stats
+  public int getConnect4GamesPlayed() { return connect4GamesPlayed; }
+  public int getConnect4Wins() { return connect4Wins; }
+  public int getConnect4Losses() { return connect4Losses; }
+  public int getConnect4Draws() { return connect4Draws; }
+
+  /*
   private final int    m_iGamesPlayed;
   private final int    m_iWins;
   private final int    m_iLosses;
@@ -59,5 +137,5 @@ public class GameStats
   public int getDraws()
   {
     return m_iDraws;
-  }
+  }*/
 }
