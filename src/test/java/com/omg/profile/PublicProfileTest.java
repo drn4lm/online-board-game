@@ -165,4 +165,52 @@ public class PublicProfileTest
       PublicProfile.newProfile(Optional.of("player1"), "player1", RegionEnum.NORTH_AMERICA, null, friendUsernames, "none", joinTime);
     }, "Profile should throw an exception for null gameStatsMap");
   }
+
+  @Test
+  public void testDefaultProfileIconIsInArray()
+  {
+    String[] defaultIcons = {
+      "assets/images/profile_picture_wolf.png",
+      "assets/images/temp profile picture.png",
+      "assets/images/profile picture penguin.png"
+    };
+
+    String icon = ProfileIcon.assignDefaultIcon();
+    assertTrue(
+      icon.equals("assets/images/profile_picture_wolf.png") ||
+      icon.equals("assets/images/temp profile picture.png") ||
+      icon.equals("assets/images/profile picture penguin.png"),
+      "Generated icon should be one of the default icons.");
+  }
+
+  @Test
+  public void testProfileCreationWithDefaultIcon()
+  {
+    var gameStats = new PublicGameStats(10, 5, 2, 3, 0.5, 20, 7);
+    var gameStatsMap = new HashMap<String, PublicGameStats>();
+    gameStatsMap.put("chess", gameStats);
+    gameStatsMap.put("tictactoe", gameStats);
+    gameStatsMap.put("connectfour", gameStats);
+
+    var friendUsernames = new HashSet<String>();
+    var joinTime        = LocalDateTime.of(2025, 3, 27, 9, 30).atZone(ZoneId.of("GMT-6")).toInstant();
+
+    String defaultIcon = ProfileIcon.assignDefaultIcon(); // Generate a default icon
+    assertNotNull(defaultIcon, "Default icon should not be null.");
+
+    var result = PublicProfile.newProfile(
+      Optional.of("Test Player"),
+      "player1",
+      RegionEnum.NORTH_AMERICA,
+      gameStatsMap,
+      friendUsernames,
+      defaultIcon,
+      joinTime
+                                         );
+    assertTrue(result.succeeded(), "Profile should be created successfully with the default icon.");
+    assertNotNull(result.getValue(), "Profile object should not be null.");
+
+  }
+
+
 }
