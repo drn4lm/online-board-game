@@ -1,5 +1,6 @@
 package com.omg.usermanagement;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -10,7 +11,8 @@ import com.omg.network.GameClient;
 import com.omg.network.HandlerComponent;
 import com.omg.network.MessageHandler;
 import com.omg.network.TransmitMode;
-
+import com.omg.profile.ProfileIcon;
+import com.omg.profile.Region;
 import com.omg.profile.User;
 import com.omg.serviceprovider.GameClientService;
 import com.omg.serviceprovider.ServiceProvider;
@@ -126,7 +128,7 @@ public class ProfileService
       return Result.failure(String.format("There is a mismatch between the number of security questions (%d) and answers (%d) provided.", securityQuestions.size(), securityAnswers.size()));
     }
 
-    User user = new User(sUsername, sPassword, sSalt, sEmail);
+    User user = new User(sUsername, sPassword, sSalt, sEmail, Optional.empty(), Region.NORTH_AMERICA, Instant.now(), ProfileIcon.assignDefaultIcon());
     for (int i = 0; i < securityQuestions.size(); ++i)
     {
       user.addSecurityQA(securityQuestions.get(i), securityAnswers.get(i));
