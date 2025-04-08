@@ -10,6 +10,8 @@ public class ServerEntryPoint
   {
     GameServer gameServer = new GameServer(Integer.parseInt(args[1]));
 
+    gameServer.registerAnnotatedHandlersRaw("com.omg");
+
     // Since start() never returns under normal operation, we only see a result if
     // an error occurs.
     Result<Void> result = gameServer.start();
