@@ -132,11 +132,26 @@ public class GameStats
 
   /**
    * This method gets the chess games played stats
-   * @return an int
+   * @return an int of the overall chess games played
    */
   public int getChessGamesPlayed() { return chessGamesPlayed; }
+
+  /**
+   * This method gets the chess wins stats
+   * @return an int of the overall chess wins
+   */
   public int getChessWins() { return chessWins; }
+
+  /**
+   * This method gets the chess losses stats
+   * @return an int of the overall chess losses
+   */
   public int getChessLosses() { return chessLosses; }
+
+  /**
+   * This method gets the chess draws stats
+   * @return an int of the overall chess draws
+   */
   public int getChessDraws() { return chessDraws; }
 
   // Getters for Connect4 stats
