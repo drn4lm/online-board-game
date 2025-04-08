@@ -41,6 +41,9 @@ public class LoginPageController
   @FXML
   private Label statusLabel;
 
+  @FXML
+  private HomepageController homepageController;
+
   /**
    * Initializes the login page and sets up event handlers.
    */
@@ -93,8 +96,11 @@ public class LoginPageController
     {
       FXMLLoader loader = new FXMLLoader(HomepageController.class.getResource("Homepage.fxml"));
       Parent     root   = loader.load();
-      Stage      stage  = (Stage) rememberMeCheckBox.getScene().getWindow();
 
+      HomepageController homepageController = loader.getController();
+      homepageController.setUsername(usernameField.getText().trim());
+
+      Stage      stage  = (Stage) rememberMeCheckBox.getScene().getWindow();
       // TODO(TE): Write Remember Me Token.
 
       stage.getScene().setRoot(root);
@@ -165,5 +171,9 @@ public class LoginPageController
   {
     statusLabel.setText(sMessage);
     statusLabel.setStyle("-fx-text-fill:" + sColor + ";");
+  }
+
+  public String getUsername(){
+    return usernameField.getText().trim();
   }
 }
