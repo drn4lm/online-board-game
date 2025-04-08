@@ -36,6 +36,13 @@ public class GameStats
     updateOverallStats(gamesPlayed, wins, losses, draws);
   }
 
+  /**
+   * The ypdateTicTacToeStats method updates the game stats for the chess game
+   * @param gamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
+   * @param wins This int takes in the new number of wins and adds it to the overall wins game stat
+   * @param losses This int takes in the new number of losses and adds it to the overall losses game stat
+   * @param draws This int takes in the new number of draws and adds it to the overall draws game stat
+   */
   public void updateChessStats(int gamesPlayed, int wins, int losses, int draws) {
     chessGamesPlayed += gamesPlayed;
     chessWins += wins;
@@ -53,7 +60,7 @@ public class GameStats
   }
 
   // Private method to update overall stats
-  private void updateOverallStats(int gamesPlayed, int wins, int losses, int draws) {
+  public void updateOverallStats(int gamesPlayed, int wins, int losses, int draws) {
     overallGamesPlayed += gamesPlayed;
     overallWins += wins;
     overallLosses += losses;
