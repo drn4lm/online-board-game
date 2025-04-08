@@ -9,6 +9,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
@@ -58,8 +59,14 @@ public class HomepageController
   private VBox currentPage;
 
   @FXML
-  public void initialize() {
+  private Label usernameDisplay;
 
+  @FXML
+  public void initialize() {
+  }
+
+  public void setUsername(String username) {
+    usernameDisplay.setText(username);
   }
 
   @FXML
