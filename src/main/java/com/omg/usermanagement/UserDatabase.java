@@ -133,55 +133,6 @@ public class UserDatabase
     }
   }
 
-  /**
-   * Updates a user's password hash in the database.
-   *
-   * @param updatedUser The user object containing the updated password hash.
-   * @return A Result indicating success or failure of the update operation.
-   */
-  public Result<Void> updatePasswordHash(User updatedUser)
-  {
-    if (updatedUser == null || updatedUser.getPasswordHash() == null)
-    {
-      return Result.failure("Updated user or password hash cannot be null.");
-    }
-    User existingUser = m_UserMap.get(updatedUser.getUsername());
-    if (existingUser == null)
-    {
-      return Result.failure("User not found.");
-    }
-
-    if (!updatedUser.getPasswordHash().equals(existingUser.getPasswordHash()))
-    {
-      existingUser.setPassword(updatedUser.getPasswordHash());
-    }
-    return Result.success();
-  }
-
-  /**
-   * Updates a user's email in the database.
-   *
-   * @param updatedUser The user object containing the updated email address.
-   * @return A Result indicating success or failure of the update operation.
-   */
-  public Result<Void> updateEmail(User updatedUser)
-  {
-    if (updatedUser == null || updatedUser.getEmail() == null)
-    {
-      return Result.failure("Updated user or email cannot be null.");
-    }
-    User existingUser = m_UserMap.get(updatedUser.getUsername());
-    if (existingUser == null)
-    {
-      return Result.failure("User not found.");
-    }
-
-    if (!updatedUser.getEmail().equals(existingUser.getEmail()))
-    {
-      existingUser.setEmail(updatedUser.getEmail());
-    }
-    return Result.success();
-  }
 
   /**
    * Deletes a user from the database.
