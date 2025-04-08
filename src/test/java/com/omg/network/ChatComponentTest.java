@@ -176,4 +176,17 @@ public class ChatComponentTest {
     assertEquals("Hi there!", log.get(0).getMessage());
   }
 
+  @Test
+  void testUpdateChatMessage_SingleMessage() {
+    List<List<String>> messages = List.of(
+        List.of("Dana", "Just one message"));
+    Map<String, Object> content = Map.of("messages", messages);
+    Result<Void> result = m_ChatComponent.updateChatMessage(content);
+    assertTrue(result.succeeded());
+    List<ChatMessageTemp> log = m_ChatComponent.getMessageLog();
+    assertEquals(1, log.size());
+    assertEquals("Dana", log.get(0).getUsername());
+    assertEquals("Just one message", log.get(0).getMessage());
+  }
+
 }
