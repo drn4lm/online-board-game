@@ -19,13 +19,13 @@ public class PublicProfile
 {
   private final Optional<String>             m_Name;
   private final String                       m_sUsername;
-  private final RegionEnum                   m_Region;
-  private final Map<String, PublicGameStats> m_GameStatsMap;
-  private final Set<String>                  m_FriendUsernames;
+  private final RegionEnum             m_Region;
+  private final Map<String, GameStats> m_GameStatsMap;
+  private final Set<String>            m_FriendUsernames;
   private final String                       m_sProfileIcon;
   private final Instant                      m_JoinTime;
 
-  private PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime)
+  private PublicProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, GameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime)
   {
     m_Name            = name;
     m_sUsername       = sUsername;
@@ -36,7 +36,7 @@ public class PublicProfile
     m_JoinTime        = joinTime;
   }
 
-  protected static Result<PublicProfile> newProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime)
+  protected static Result<PublicProfile> newProfile(Optional<String> name, String sUsername, RegionEnum region, Map<String, GameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime)
   {
     var profile = new PublicProfile(name, sUsername, region, gameStatsMap, friendUsernames, sProfileIcon, joinTime);
 
@@ -106,7 +106,7 @@ public class PublicProfile
    * 
    * @param sGame "chess" "tictactoe" or "connectfour"
    */
-  public Result<PublicGameStats> findGameStats(String sGame)
+  public Result<GameStats> findGameStats(String sGame)
   {
     if (m_GameStatsMap.containsKey(sGame))
     {
