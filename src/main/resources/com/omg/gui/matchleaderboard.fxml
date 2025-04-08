@@ -13,19 +13,22 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox spacing="20.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.MatchLeaderboardController">
+<VBox spacing="20.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.MatchLeaderboardController">
   <padding>
     <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
   </padding>
   <children>
     <!-- Title Section -->
-    <Label styleClass="leaderboard-title" text="Match Leaderboard" />
+    <Label styleClass="leaderboard-title" text="Match Leaderboard">
+         <font>
+            <Font size="22.0" />
+         </font></Label>
 
     <!-- Match Summary Section -->
     <GridPane hgap="10" prefHeight="130.0" prefWidth="282.0" vgap="10">
          <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="20.0" styleClass="winner-section" stylesheets="@../../../../../Desktop/winner.css" GridPane.columnIndex="3" GridPane.hgrow="ALWAYS" GridPane.rowIndex="2">
             <children>
-               <VBox prefHeight="102.0" prefWidth="250.0" styleClass="winner-name">
+               <VBox prefHeight="102.0" prefWidth="252.0" styleClass="winner-name">
                   <children>
                      <Label fx:id="winnerName" styleClass="winner-name" text="Brian Harman" />
                      <Label fx:id="winnerLocation" text="Unitied States of America" />
