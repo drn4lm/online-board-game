@@ -104,13 +104,36 @@ public class GameStats
    */
   public int getOverallDraws() { return overallDraws; }
 
-  // Getters for TicTacToe stats
+
+  /**
+   * This method gets the tictactoe games played stats
+   * @return an int of the overall tictactoe games played
+   */
   public int getTicTacToeGamesPlayed() { return ticTacToeGamesPlayed; }
+
+  /**
+   * This method gets the tictactoe wins stats
+   * @return an int of the overall tictactoe wins
+   */
   public int getTicTacToeWins() { return ticTacToeWins; }
+
+  /**
+   * This method gets the tictactoe losses stats
+   * @return an int of the overall tictactoe losses
+   */
   public int getTicTacToeLosses() { return ticTacToeLosses; }
+
+  /**
+   * This method gets the tictactoe draws stats
+   * @return an int of the overall tictactoe draws
+   */
   public int getTicTacToeDraws() { return ticTacToeDraws; }
 
-  // Getters for Chess stats
+
+  /**
+   * This method gets the chess games played stats
+   * @return an int
+   */
   public int getChessGamesPlayed() { return chessGamesPlayed; }
   public int getChessWins() { return chessWins; }
   public int getChessLosses() { return chessLosses; }
