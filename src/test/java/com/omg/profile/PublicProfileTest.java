@@ -19,14 +19,14 @@ public class PublicProfileTest
   @Test
   public void testGameStatsMapConstraints()
   {
-    var emptyGameStats           = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);
-    var gameStatsMapWithFakeGame = new HashMap<String, PublicGameStats>();
+    var emptyGameStats           = new GameStats(0, 0, 0, 0, 0, 0, 0);
+    var gameStatsMapWithFakeGame = new HashMap<String, GameStats>();
     gameStatsMapWithFakeGame.put("backgammon", emptyGameStats);
     gameStatsMapWithFakeGame.put("chess", emptyGameStats);
     gameStatsMapWithFakeGame.put("tictactoe", emptyGameStats);
     gameStatsMapWithFakeGame.put("connectfour", emptyGameStats);
 
-    var gameStatsMapWithMissingGame = new HashMap<String, PublicGameStats>();
+    var gameStatsMapWithMissingGame = new HashMap<String, GameStats>();
     gameStatsMapWithMissingGame.put("chess", emptyGameStats);
     gameStatsMapWithMissingGame.put("tictactoe", emptyGameStats);
 
@@ -46,10 +46,10 @@ public class PublicProfileTest
   @Test
   public void testValidProfileCreation()
   {
-    var emptyGameStats = new PublicGameStats(100, 60, 30, 10, 0.6, 25.5, 15);
+    var emptyGameStats = new GameStats(100, 60, 30, 10, 0.6, 25.5, 15);
 
     // Simulate player stats and ensure all required games have valid stats
-    var gameStatsMap = new HashMap<String, PublicGameStats>();
+    var gameStatsMap = new HashMap<String, GameStats>();
     gameStatsMap.put("chess", emptyGameStats);
     gameStatsMap.put("tictactoe", emptyGameStats);
     gameStatsMap.put("connectfour", emptyGameStats); // All required games provided
@@ -67,8 +67,8 @@ public class PublicProfileTest
   @Test
   public void testMissingGameStats()
   {
-    var emptyGameStats = new PublicGameStats(100, 60, 30, 10, 0.6, 25.5, 15);
-    var gameStatsMap   = new HashMap<String, PublicGameStats>();             // Missing chess stats
+    var emptyGameStats = new GameStats(100, 60, 30, 10, 0.6, 25.5, 15);
+    var gameStatsMap   = new HashMap<String, GameStats>();             // Missing chess stats
     gameStatsMap.put("connectfour", emptyGameStats);
     gameStatsMap.put("tictactoe", emptyGameStats);
 
@@ -86,9 +86,9 @@ public class PublicProfileTest
   @Test
   public void testFindGameStatsForValidChessGame()
   {
-    var gameStats      = new PublicGameStats(20, 10, 5, 5, 0.5, 15.2, 3);
-    var emptyGameStats = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);
-    var gameStatsMap   = new HashMap<String, PublicGameStats>();
+    var gameStats      = new GameStats(20, 10, 5, 5, 0.5, 15.2, 3);
+    var emptyGameStats = new GameStats(0, 0, 0, 0, 0, 0, 0);
+    var gameStatsMap   = new HashMap<String, GameStats>();
     gameStatsMap.put("chess", gameStats);
     gameStatsMap.put("tictactoe", emptyGameStats);
     gameStatsMap.put("connectfour", emptyGameStats);
@@ -102,7 +102,7 @@ public class PublicProfileTest
 
     var statsResult = profile.findGameStats("chess");
     assertTrue(statsResult.succeeded(), "Finding game stats for a valid game should be successful");
-    PublicGameStats stats = statsResult.getValue().get();
+    GameStats stats = statsResult.getValue().get();
     assertNotNull(stats, "Game stats should not be null for a valid game");
     assertTrue(stats.getGamesPlayed() == 20, "Games played should match input");
     assertTrue(stats.getWins() == 10, "Wins should match input");
@@ -116,9 +116,9 @@ public class PublicProfileTest
   @Test
   public void testFindGameStatsGameDoesNotExistFailure()
   {
-    var gameStats      = new PublicGameStats(23, 30, 4, 3, 0.5, 13.2, 5);
-    var emptyGameStats = new PublicGameStats(0, 0, 0, 0, 0, 0, 0);
-    var gameStatsMap   = new HashMap<String, PublicGameStats>();
+    var gameStats      = new GameStats(23, 30, 4, 3, 0.5, 13.2, 5);
+    var emptyGameStats = new GameStats(0, 0, 0, 0, 0, 0, 0);
+    var gameStatsMap   = new HashMap<String, GameStats>();
     gameStatsMap.put("chess", gameStats);
     gameStatsMap.put("tictactoe", emptyGameStats);
     gameStatsMap.put("connectfour", emptyGameStats);
@@ -138,8 +138,8 @@ public class PublicProfileTest
   @Test
   public void testFindGameStatsGameStatsNotRecordedFailure()
   {
-    var gameStats    = new PublicGameStats(50, 6, 8, 36, 0.5, 20, 6);
-    var gameStatsMap = new HashMap<String, PublicGameStats>();
+    var gameStats    = new GameStats(50, 6, 8, 36, 0.5, 20, 6);
+    var gameStatsMap = new HashMap<String, GameStats>();
     // Missing "tictactoe" stats intentionally.
     gameStatsMap.put("chess", gameStats);
     gameStatsMap.put("connectfour", gameStats);
@@ -186,8 +186,8 @@ public class PublicProfileTest
   @Test
   public void testProfileCreationWithDefaultIcon()
   {
-    var gameStats = new PublicGameStats(10, 5, 2, 3, 0.5, 20, 7);
-    var gameStatsMap = new HashMap<String, PublicGameStats>();
+    var gameStats = new GameStats(10, 5, 2, 3, 0.5, 20, 7);
+    var gameStatsMap = new HashMap<String, GameStats>();
     gameStatsMap.put("chess", gameStats);
     gameStatsMap.put("tictactoe", gameStats);
     gameStatsMap.put("connectfour", gameStats);

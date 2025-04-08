@@ -5,7 +5,7 @@ package com.omg.profile;
  * 
  * @version 1.0.0
  */
-public class PublicGameStats
+public class GameStats
 {
   private final int    m_iGamesPlayed;
   private final int    m_iWins;
@@ -15,7 +15,7 @@ public class PublicGameStats
   private final double m_dAverageMovesPerGame;
   private final int    m_iBestWinStreak;
 
-  protected PublicGameStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double dWinRate, double dAverageMovesPerGame, int iBestWinStreak)
+  protected GameStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double dWinRate, double dAverageMovesPerGame, int iBestWinStreak)
   {
     this.m_iGamesPlayed         = iGamesPlayed;
     this.m_iWins                = iWins;
