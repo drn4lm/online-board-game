@@ -1,10 +1,10 @@
 package com.omg.games.components;
 
-public class ChatMessage {
+public class ChatMessageTemp {
     private String m_sUsername;
     private String m_sMessage;
 
-    public ChatMessage(String sUsername, String sMessage) {
+    public ChatMessageTemp(String sUsername, String sMessage) {
         this.m_sUsername = sUsername;
         this.m_sMessage = sMessage;
     }
