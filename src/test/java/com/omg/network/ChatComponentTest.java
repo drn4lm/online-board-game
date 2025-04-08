@@ -1,5 +1,6 @@
 package com.omg.network;
 
+import com.omg.games.components.ChatFlag;
 import com.omg.games.components.ChatMessage;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -14,7 +15,7 @@ public class ChatComponentTest {
     private ChatComponent chatComponent; //create an instance of ChatComponent class
 
     public ChatComponentTest(GameFramework mockGameFramework) {
-        super(mockGameFramework);
+        super();
 
     }   
     @BeforeEach
