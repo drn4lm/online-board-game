@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import com.omg.network.GameClient;
 import com.omg.network.HandlerComponent;
@@ -89,6 +90,15 @@ public class ProfileService
 
     map.put("securityquestions", securityQuestions);
     map.put("securityanswers", securityAnswers);
+
+    List<String> friendUsernames = new ArrayList<>();
+
+    for (var friend : user.getFriendUsernames())
+    {
+      friendUsernames.add(friend);
+    }
+
+    map.put("friendusernames", friendUsernames);
 
     // Pack the gamestats into a map.
     map.put("gamestats", packGameStats(user.getGameStats()).getValue().get());
@@ -178,6 +188,10 @@ public class ProfileService
     {
       return Result.failure("No gamestats field provided.");
     }
+    if (!map.containsKey("friendusernams"))
+    {
+      return Result.failure("No friend usernames field provided");
+    }
 
     String       sUsername         = (String) map.get("username");
     String       sPassword         = (String) map.get("password");
@@ -189,9 +203,10 @@ public class ProfileService
     String           sName = (String) map.get("name");
     Optional<String> name  = Optional.ofNullable(sName);
     // Convert long (epoch millis) to Instant
-    long    joinTimeLong = ((Number) map.get("jointime")).longValue();
-    Instant joinTime     = Instant.ofEpochMilli(joinTimeLong);
-    String  sProfileIcon = (String) map.get("profileicon");
+    long         joinTimeLong    = ((Number) map.get("jointime")).longValue();
+    Instant      joinTime        = Instant.ofEpochMilli(joinTimeLong);
+    String       sProfileIcon    = (String) map.get("profileicon");
+    List<String> friendUsernames = (List<String>) map.get("friendusernames");
 
     if (securityQuestions.size() != securityAnswers.size())
     {
@@ -202,6 +217,11 @@ public class ProfileService
     for (int i = 0; i < securityQuestions.size(); ++i)
     {
       user.addSecurityQA(securityQuestions.get(i), securityAnswers.get(i));
+    }
+
+    for (var friend : friendUsernames)
+    {
+      user.befriend(friend);
     }
 
     // Parse gamestats.
