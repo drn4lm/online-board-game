@@ -19,14 +19,6 @@ public class ChatComponentTest {
   private GameFramework mockGameFramework;
   private GameClient mockGameClient;
   private ChatComponent chatComponent; //create an instance of ChatComponent class
-
-  public ChatComponentTest(GameFramework mockGameFramework) {
-    super();
-    chatComponent = new ChatComponent(mockGameFramework);
-  }
-
-  private ChatComponentTest chatComponentTest;
-
   @BeforeEach
   void setup() {
     mockGameClient = new GameClient("localhost", 12345);
@@ -38,7 +30,7 @@ public class ChatComponentTest {
 
       }
     };
-    chatComponentTest = new ChatComponentTest(mockGameFramework);
+    chatComponent = new ChatComponent(mockGameFramework);
   }
 
     @Test
