@@ -60,7 +60,7 @@ public class ChatComponentTest {
       assertEquals(ChatFlag.NONE, ChatComponent.checkFlag(chatComponent.getMessageLog().getLast()), "message should not be flagged as spam");
 
       //wait 5 seconds to avoid triggering frequency spam
-      Thread.sleep(5000);
+      Thread.sleep(10000);
       //message with character "i" repeating more than 6 times in a row
       message = "hiiiiiiiiiiiiiiii";
       chatComponent.logMessage(username, message);
