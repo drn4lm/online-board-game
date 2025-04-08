@@ -1,5 +1,6 @@
 package com.omg.games;
 
+import com.omg.gameframework.GameTimer;
 import com.omg.games.tictactoe.GameState;
 import com.omg.games.tictactoe.Player;
 import com.omg.games.tictactoe.TicTacToeGame;
@@ -16,10 +17,32 @@ public class TicTacToeGamesTest {
   private TicTacToeGame game;
   private Player initialPlayer;
 
+  // Class to run startGame on timer end
+  private class startGameInstance implements Runnable
+  {
+    // Override run function of Runnable interface
+    @Override
+    public void run()
+    {
+      try
+      {
+        game.startGame();
+      }
+      catch (InterruptedException e) {
+        throw new RuntimeException(e);
+      }
+    }
+  }
+
   @BeforeEach
-  public void Set_Up() {
+  public void Set_Up() throws InterruptedException
+  {
     game = new TicTacToeGame(1,"1", 2, "2", 20);
     initialPlayer = game.getCurrentPlayer();
+    // Start game
+    GameTimer gameTimer = new GameTimer(1);
+    gameTimer.start(new startGameInstance());
+    Thread.sleep(2000);
   }
 
   @Test
