@@ -63,7 +63,7 @@ public class ProfileService
   }
 
   /**
-   * Packs a User into a Map containing only primitive types and Strings.
+   * Packs a User into a Map.
    */
   public static Result<Map<String, Object>> packUserMap(User user)
   {
@@ -138,7 +138,7 @@ public class ProfileService
   }
 
   /**
-   * Parses a User from a Map containing only primitive types and Strings.
+   * Parses a User from a Map.
    * 
    * @param map                the map to parse.
    * @param bCheckIfUserExists whether to check if the user exists in the
@@ -242,8 +242,7 @@ public class ProfileService
   }
 
   /**
-   * Parses a GameStats object from a Map containing only primitive types and
-   * Strings.
+   * Parses a GameStats object from a Map.
    */
   public static Result<GameStats> parseGameStats(Map<String, Object> gm)
   {
