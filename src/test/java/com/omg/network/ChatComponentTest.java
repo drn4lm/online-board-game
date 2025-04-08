@@ -2,6 +2,7 @@ package com.omg.network;
 
 import com.omg.gameframework.GameFramework;
 import com.omg.games.components.ChatComponent;
+import com.omg.games.components.ChatMessageTemp;
 import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.*;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -18,16 +20,14 @@ import java.util.concurrent.CompletableFuture;
 import static org.junit.jupiter.api.Assertions.*;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class ChatComponentTest
-{
+public class ChatComponentTest {
   private GameServerIntegrationTest m_GameServerIntegrationTest;
   private GameFramework m_GameFramework;
   private GameClient m_GameClient;
   private ChatComponent m_ChatComponent;
   // Capturing System.out output for assertions
   private ByteArrayOutputStream outputStream;
-  private PrintStream           originalOut = System.out;
-
+  private PrintStream originalOut = System.out;
 
   @BeforeAll
   public void setupFramework() throws InterruptedException {
@@ -67,6 +67,7 @@ public class ChatComponentTest
     originalOut = System.out;
     System.setOut(new PrintStream(outputStream));
   }
+
   @Test
   void testSendingMessages() throws InterruptedException {
     // Set up dummy user
@@ -85,8 +86,8 @@ public class ChatComponentTest
     String output = outputStream.toString().trim();
 
     assertTrue(
-      output.toLowerCase().contains("chat") || output.contains(messageData),
-      "Expected chat-related output. Got: [" + output + "]");
+        output.toLowerCase().contains("chat") || output.contains(messageData),
+        "Expected chat-related output. Got: [" + output + "]");
   }
 
   @Test
@@ -142,34 +143,56 @@ public class ChatComponentTest
     assertEquals(expected, ChatComponent.replaceWord(message, bannedWords));
   }
 
- /*
-
-  //Testing for receiving invalid json
   @Test
-  void testReceiveMessage_InvalidJson() throws InterruptedException {
-    String invalidJsonMessage = "{ invalid json message }"; //defining an invalid json string to pass
-    m_ChatComponent.receiveMessage(invalidJsonMessage); //calling recieve function on invalid json string
-    Thread.sleep(500); //time given to consideer buffering
-    String output = outputStream.toString().trim(); 
-    assertTrue(    // Confirming a JSON parse error was logged
-        output.contains("JSON parse error:") || output.contains("Error processing received message:"),
-        "Expected an error log for malformed JSON."
-    );
+  void testUpdateChatMessage_ValidMessages() {
+    List<List<String>> messages = List.of(
+        List.of("User1", "Hello!"),
+        List.of("User2", "How are you?"));
+    Map<String, Object> content = Map.of("messages", messages);
+
+    Result<Void> result = m_ChatComponent.updateChatMessage(content);
+
+    assertTrue(result.succeeded());
+    List<ChatMessageTemp> log = m_ChatComponent.getMessageLog();
+    assertEquals(2, log.size());
+    assertEquals("User1", log.get(0).getUsername());
+    assertEquals("Hello!", log.get(0).getMessage());
   }
-  //Testing for null inputs 
-  @Test
-  void testReceiveMessage_NullJson() throws InterruptedException {
-    m_ChatComponent.receiveMessage(null); //passing a null vaue in receive function
-    Thread.sleep(500);
-    String output = outputStream.toString().trim(); //converting the output into string 
-    assertTrue(
-        output.contains("Error processing received message:") ||output.contains("JSON parse error:"),
-        "Expected error log for null JSON input."
-    );
-  } 
 
-*/
-
-
+  /*
+   * 
+   * //Testing for receiving invalid json
+   * 
+   * @Test
+   * void testReceiveMessage_InvalidJson() throws InterruptedException {
+   * String invalidJsonMessage = "{ invalid json message }"; //defining an invalid
+   * json string to pass
+   * m_ChatComponent.receiveMessage(invalidJsonMessage); //calling recieve
+   * function on invalid json string
+   * Thread.sleep(500); //time given to consideer buffering
+   * String output = outputStream.toString().trim();
+   * assertTrue( // Confirming a JSON parse error was logged
+   * output.contains("JSON parse error:") ||
+   * output.contains("Error processing received message:"),
+   * "Expected an error log for malformed JSON."
+   * );
+   * }
+   * //Testing for null inputs
+   * 
+   * @Test
+   * void testReceiveMessage_NullJson() throws InterruptedException {
+   * m_ChatComponent.receiveMessage(null); //passing a null vaue in receive
+   * function
+   * Thread.sleep(500);
+   * String output = outputStream.toString().trim(); //converting the output into
+   * string
+   * assertTrue(
+   * output.contains("Error processing received message:")
+   * ||output.contains("JSON parse error:"),
+   * "Expected error log for null JSON input."
+   * );
+   * }
+   * 
+   */
 
 }
