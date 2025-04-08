@@ -37,7 +37,7 @@ public class GameStats
   }
 
   /**
-   * The ypdateTicTacToeStats method updates the game stats for the chess game
+   * The ypdateChessStats method updates the game stats for the chess game
    * @param gamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
    * @param wins This int takes in the new number of wins and adds it to the overall wins game stat
    * @param losses This int takes in the new number of losses and adds it to the overall losses game stat
@@ -51,6 +51,13 @@ public class GameStats
     updateOverallStats(gamesPlayed, wins, losses, draws);
   }
 
+  /**
+   * The ypdateConnect4Stats method updates the game stats for the connect 4 game
+   * @param gamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
+   * @param wins This int takes in the new number of wins and adds it to the overall wins game stat
+   * @param losses This int takes in the new number of losses and adds it to the overall losses game stat
+   * @param draws This int takes in the new number of draws and adds it to the overall draws game stat
+   */
   public void updateConnect4Stats(int gamesPlayed, int wins, int losses, int draws) {
     connect4GamesPlayed += gamesPlayed;
     connect4Wins += wins;
@@ -59,7 +66,13 @@ public class GameStats
     updateOverallStats(gamesPlayed, wins, losses, draws);
   }
 
-  // Private method to update overall stats
+  /**
+   * The ypdateOverallStats method updates the game stats for all the games
+   * @param gamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
+   * @param wins This int takes in the new number of wins and adds it to the overall wins game stat
+   * @param losses This int takes in the new number of losses and adds it to the overall losses game stat
+   * @param draws This int takes in the new number of draws and adds it to the overall draws game stat
+   */
   public void updateOverallStats(int gamesPlayed, int wins, int losses, int draws) {
     overallGamesPlayed += gamesPlayed;
     overallWins += wins;
