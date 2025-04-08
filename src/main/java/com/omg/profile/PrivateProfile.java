@@ -25,7 +25,7 @@ public class PrivateProfile
     m_sEmail        = sEmail;
   }
 
-  static protected Result<PrivateProfile> newProfile(Optional<String> name, String sUsername, String sEmail, RegionEnum region, Map<String, PublicGameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime)
+  static protected Result<PrivateProfile> newProfile(Optional<String> name, String sUsername, String sEmail, RegionEnum region, Map<String, GameStats> gameStatsMap, Set<String> friendUsernames, String sProfileIcon, Instant joinTime)
   {
     var publicProfileResult = PublicProfile.newProfile(name, sUsername, region, gameStatsMap, friendUsernames, sProfileIcon, joinTime);
     if (publicProfileResult.failed())
