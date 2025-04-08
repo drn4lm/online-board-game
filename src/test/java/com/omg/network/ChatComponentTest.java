@@ -1,6 +1,5 @@
 package com.omg.network;
 
-import com.omg.games.components.ChatFlag;
 import com.omg.games.components.ChatMessage;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -87,4 +86,40 @@ public class ChatComponentTest {
 
     }
 
+
+    @Test
+    public void testDecidePunishmentFirstFlagDoesNotMute() {
+      ChatMessage message = new ChatMessage("player1", "First offense");
+      chatComponent.decidePunishment(message);
+
+      assertFalse(chatComponent.isMuted("player 1"),
+                  "User should not be muted on first flag — only a warning is given.");
+    }
+
+    @Test
+    public void testDecidePunishmentSecondFlagMutesFor3Minutes() {
+      ChatMessage message = new ChatMessage("player 1", "Offense 2");
+      chatComponent.decidePunishment(message); // 1st flag (warning)
+      chatComponent.decidePunishment(message); // 2nd flag (3-minute mute)
+
+      assertTrue(chatComponent.isMuted("player 1"),
+                 "User should be muted on second flag.");
+    }
+
+    @Test
+    public void testIsMutedReturnsFalseWhenNotMuted() {
+      assertFalse(chatComponent.isMuted("goodPlayer"),
+                  "User with no flags should not be muted.");
+    }
+
+    @Test
+    public void testIsMutedReturnsTrueImmediatelyAfterMute() {
+      ChatMessage message = new ChatMessage("badPlayer", "Spam here");
+      // simulate multiple offenses
+      for (int i = 0; i < 4; i++) {
+        chatComponent.decidePunishment(message);
+      }
+      assertTrue(chatComponent.isMuted("badPlayer"),
+                 "User should be muted after repeated offenses.");
+    }
 }
