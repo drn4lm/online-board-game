@@ -237,17 +237,21 @@ public class TicTacToeGame
         countDownLatch.countDown();
       }
     }
-    // If there was not a win, check if there is a draw
-    if(getGameState() == GameState.IN_PROGRESS) {
+    // No win
+    else if(getGameState() == GameState.IN_PROGRESS) {
+      // If there was not a win, check if there is a draw
       if (getBoard().isFull()){
         // Set the game state to reflect that a draw was reached
         setGameState(GameState.DRAW);
         // Allow startGame to finish
         countDownLatch.countDown();
       }
+      // Switch players if game is continuing
+      else{
+        // Switch to the other player
+        switchPlayer();
+      }
     }
-    // Switch to the other player
-    switchPlayer();
     // Marker was successfully placed
     return true;
   }
