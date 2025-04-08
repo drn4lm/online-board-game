@@ -9,16 +9,26 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.omg.gameframework.GameFramework;
 import com.omg.games.components.ChatComponent;
+
+import org.junit.jupiter.params.ParameterizedTest;
+
 import java.util.List;
 
 public class ChatComponentTest {
-    private ChatComponent chatComponent; //create an instance of ChatComponent class
 
-    public ChatComponentTest(GameFramework mockGameFramework) {
-        super();
+  private ChatComponentTest chatComponentTest;
+  private ChatComponent chatComponent; //create an instance of ChatComponent class
 
-    }   
-    @BeforeEach
+  public ChatComponentTest(GameFramework mockGameFramework) {
+    super();
+    chatComponent = new ChatComponent(mockGameFramework);
+  }
+
+  @BeforeEach
+  void setup() {
+      chatComponentTest = new ChatComponentTest(null);
+  }
+
     @Test
     public void testReceiveMessage() {
         // Assume you have a JSON message that gets parsed
