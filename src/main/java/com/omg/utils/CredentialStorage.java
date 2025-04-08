@@ -7,8 +7,7 @@ import java.util.Properties;
  * Utility class for storing and retrieving user credentials locally.
  * Uses AES encryption with a fixed key and random IV for secure credential storage.
  */
-public class CredentialStorage
-{
+public class CredentialStorage {
   private static final String CREDENTIALS_FILE = "user_credentials.properties";
   private static final String USERNAME_KEY     = "username";
   private static final String PASSWORD_KEY     = "password";
@@ -20,17 +19,13 @@ public class CredentialStorage
    * @param username The username to save
    * @param password The password to save
    */
-  public static void saveCredentials(String username, String password)
-  {
-    try
-    {
+  public static void saveCredentials(String username, String password) {
+    try {
       Properties props = new Properties();
-      try (OutputStream output = new FileOutputStream(CREDENTIALS_FILE))
-      {
+      try (OutputStream output = new FileOutputStream(CREDENTIALS_FILE)) {
         props.store(output, "User credentials");
       }
-    } catch (Exception e)
-    {
+    } catch (Exception e) {
       e.printStackTrace();
     }
   }
@@ -40,26 +35,20 @@ public class CredentialStorage
    *
    * @return A String array containing [username, password] or null if no credentials exist
    */
-  public static String[] getSavedCredentials()
-  {
+  public static String[] getSavedCredentials() {
     Properties props = new Properties();
-    try (InputStream input = new FileInputStream(CREDENTIALS_FILE))
-    {
+    try (InputStream input = new FileInputStream(CREDENTIALS_FILE)) {
       props.load(input);
-    } catch (Exception e)
-    {
-    }
-    return null;
+    } catch (Exception e) {
+    } return null;
   }
 
   /**
    * Clears any saved credentials
    */
-  public static void clearCredentials()
-  {
+  public static void clearCredentials() {
     File file = new File(CREDENTIALS_FILE);
-    if (file.exists())
-    {
+    if (file.exists()) {
       file.delete();
     }
   }
