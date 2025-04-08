@@ -6,7 +6,7 @@ import java.util.Random;
 
 import java.util.concurrent.CountDownLatch;
 
-class ConnectFourGame {
+public class ConnectFourGame {
 
   private ConnectFourBoard connectFourBoard; // The board that the game is being played on
   private GameStatus gameStatus; // The current status of the game

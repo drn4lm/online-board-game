@@ -2,7 +2,7 @@ package com.omg.games.connectfour;
 
 import com.omg.gameframework.GameTimer;
 
-class Player {
+public class Player {
 
   final private Integer playerID; // Integer ID number of the player
   final private String  playerName; // Username of the player
