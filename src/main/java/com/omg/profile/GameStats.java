@@ -24,160 +24,160 @@ public class GameStats
   /**
    * The ypdateTicTacToeStats method updates the game stats for the tictactoe game
    * @param iGamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
-   * @param iwins This int takes in the new number of wins and adds it to the overall wins game stat
-   * @param ilosses This int takes in the new number of losses and adds it to the overall losses game stat
-   * @param idraws This int takes in the new number of draws and adds it to the overall draws game stat
+   * @param iWins This int takes in the new number of wins and adds it to the overall wins game stat
+   * @param iLosses This int takes in the new number of losses and adds it to the overall losses game stat
+   * @param iDraws This int takes in the new number of draws and adds it to the overall draws game stat
    */
-  public void updateTicTacToeStats(int iGamesPlayed, int iwins, int ilosses, int idraws) {
+  public void updateTicTacToeStats(int iGamesPlayed, int iWins, int iLosses, int iDraws) {
     m_ticTacToeGamesPlayed += iGamesPlayed;
-    m_ticTacToeWins += iwins;
-    m_ticTacToeLosses += ilosses;
-    m_ticTacToeDraws += idraws;
-    updateOverallStats(iGamesPlayed, iwins, ilosses, idraws);
+    m_ticTacToeWins += iWins;
+    m_ticTacToeLosses += iLosses;
+    m_ticTacToeDraws += iDraws;
+    updateOverallStats(iGamesPlayed, iWins, iLosses, iDraws);
   }
 
   /**
    * The ypdateChessStats method updates the game stats for the chess game
-   * @param gamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
-   * @param wins This int takes in the new number of wins and adds it to the overall wins game stat
-   * @param losses This int takes in the new number of losses and adds it to the overall losses game stat
-   * @param draws This int takes in the new number of draws and adds it to the overall draws game stat
+   * @param iGamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
+   * @param iWins This int takes in the new number of wins and adds it to the overall wins game stat
+   * @param iLosses This int takes in the new number of losses and adds it to the overall losses game stat
+   * @param iDraws This int takes in the new number of draws and adds it to the overall draws game stat
    */
-  public void updateChessStats(int gamesPlayed, int wins, int losses, int draws) {
-    m_chessGamesPlayed += gamesPlayed;
-    m_chessWins += wins;
-    m_chessLosses += losses;
-    m_chessDraws += draws;
-    updateOverallStats(gamesPlayed, wins, losses, draws);
+  public void updateChessStats(int iGamesPlayed, int iWins, int iLosses, int iDraws) {
+    m_chessGamesPlayed += iGamesPlayed;
+    m_chessWins += iWins;
+    m_chessLosses += iLosses;
+    m_chessDraws += iDraws;
+    updateOverallStats(iGamesPlayed, iWins, iLosses, iDraws);
   }
 
   /**
    * The ypdateConnect4Stats method updates the game stats for the connect 4 game
-   * @param gamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
-   * @param wins This int takes in the new number of wins and adds it to the overall wins game stat
-   * @param losses This int takes in the new number of losses and adds it to the overall losses game stat
-   * @param draws This int takes in the new number of draws and adds it to the overall draws game stat
+   * @param iGamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
+   * @param iWins This int takes in the new number of wins and adds it to the overall wins game stat
+   * @param iLosses This int takes in the new number of losses and adds it to the overall losses game stat
+   * @param iDraws This int takes in the new number of draws and adds it to the overall draws game stat
    */
-  public void updateConnect4Stats(int gamesPlayed, int wins, int losses, int draws) {
-    m_connect4GamesPlayed += gamesPlayed;
-    m_connect4Wins += wins;
-    m_connect4Losses += losses;
-    m_connect4Draws += draws;
-    updateOverallStats(gamesPlayed, wins, losses, draws);
+  public void updateConnect4Stats(int iGamesPlayed, int iWins, int iLosses, int iDraws) {
+    m_connect4GamesPlayed += iGamesPlayed;
+    m_connect4Wins += iWins;
+    m_connect4Losses += iLosses;
+    m_connect4Draws += iDraws;
+    updateOverallStats(iGamesPlayed, iWins, iLosses, iDraws);
   }
 
   /**
    * The ypdateOverallStats method updates the game stats for all the games
-   * @param gamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
-   * @param wins This int takes in the new number of wins and adds it to the overall wins game stat
-   * @param losses This int takes in the new number of losses and adds it to the overall losses game stat
-   * @param draws This int takes in the new number of draws and adds it to the overall draws game stat
+   * @param iGamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
+   * @param iWins This int takes in the new number of wins and adds it to the overall wins game stat
+   * @param iLosses This int takes in the new number of losses and adds it to the overall losses game stat
+   * @param iDraws This int takes in the new number of draws and adds it to the overall draws game stat
    */
-  public void updateOverallStats(int gamesPlayed, int wins, int losses, int draws) {
-    m_overallGamesPlayed += gamesPlayed;
-    m_overallWins += wins;
-    m_overallLosses += losses;
-    m_overallDraws += draws;
+  public void updateOverallStats(int iGamesPlayed, int iWins, int iLosses, int iDraws) {
+    m_overallGamesPlayed += iGamesPlayed;
+    m_overallWins += iWins;
+    m_overallLosses += iLosses;
+    m_overallDraws += iDraws;
   }
 
   /**
    * This method gets the overall games played stats
    * @return an int of the overall games played
    */
-  public int getM_overallGamesPlayed() { return m_overallGamesPlayed; }
+  public int getOverallGamesPlayed() { return m_overallGamesPlayed; }
 
   /**
    * This method gets the overall wins stats
    * @return an int of the overall wins
    */
-  public int getM_overallWins() { return m_overallWins; }
+  public int getOverallWins() { return m_overallWins; }
 
   /**
    * This method gets the overall losses stats
    * @return an int of the overall losses
    */
-  public int getM_overallLosses() { return m_overallLosses; }
+  public int getOverallLosses() { return m_overallLosses; }
 
   /**
    * This method gets the overall draws stats
    * @return an int of the overall draws
    */
-  public int getM_overallDraws() { return m_overallDraws; }
+  public int getOverallDraws() { return m_overallDraws; }
 
 
   /**
    * This method gets the tictactoe games played stats
    * @return an int of the overall tictactoe games played
    */
-  public int getM_ticTacToeGamesPlayed() { return m_ticTacToeGamesPlayed; }
+  public int getTicTacToeGamesPlayed() { return m_ticTacToeGamesPlayed; }
 
   /**
    * This method gets the tictactoe wins stats
    * @return an int of the overall tictactoe wins
    */
-  public int getM_ticTacToeWins() { return m_ticTacToeWins; }
+  public int getTicTacToeWins() { return m_ticTacToeWins; }
 
   /**
    * This method gets the tictactoe losses stats
    * @return an int of the overall tictactoe losses
    */
-  public int getM_ticTacToeLosses() { return m_ticTacToeLosses; }
+  public int getTicTacToeLosses() { return m_ticTacToeLosses; }
 
   /**
    * This method gets the tictactoe draws stats
    * @return an int of the overall tictactoe draws
    */
-  public int getM_ticTacToeDraws() { return m_ticTacToeDraws; }
+  public int getTicTacToeDraws() { return m_ticTacToeDraws; }
 
 
   /**
    * This method gets the chess games played stats
    * @return an int of the overall chess games played
    */
-  public int getM_chessGamesPlayed() { return m_chessGamesPlayed; }
+  public int getChessGamesPlayed() { return m_chessGamesPlayed; }
 
   /**
    * This method gets the chess wins stats
    * @return an int of the overall chess wins
    */
-  public int getM_chessWins() { return m_chessWins; }
+  public int getChessWins() { return m_chessWins; }
 
   /**
    * This method gets the chess losses stats
    * @return an int of the overall chess losses
    */
-  public int getM_chessLosses() { return m_chessLosses; }
+  public int getChessLosses() { return m_chessLosses; }
 
   /**
    * This method gets the chess draws stats
    * @return an int of the overall chess draws
    */
-  public int getM_chessDraws() { return m_chessDraws; }
+  public int getChessDraws() { return m_chessDraws; }
 
 
   /**
    * This method gets the connect4 games played
    * @return an int of the overall connect4 games played
    */
-  public int getM_connect4GamesPlayed() { return m_connect4GamesPlayed; }
+  public int getConnect4GamesPlayed() { return m_connect4GamesPlayed; }
 
   /**
    * This method gets the connect4 wins stats
    * @return an int of the overall connect4 wins
    */
-  public int getM_connect4Wins() { return m_connect4Wins; }
+  public int getConnect4Wins() { return m_connect4Wins; }
 
   /**
    * This method gets the connect4 losses stats
    * @return an int of the overall connect4 losses
    */
-  public int getM_connect4Losses() { return m_connect4Losses; }
+  public int getConnect4Losses() { return m_connect4Losses; }
 
   /**
    * This method gets the connect4 draws stats
    * @return an int of the overall connect4 draws
    */
-  public int getM_connect4Draws() { return m_connect4Draws; }
+  public int getConnect4Draws() { return m_connect4Draws; }
 
   /*
   private final int    m_iGamesPlayed;
