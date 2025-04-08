@@ -2,6 +2,9 @@ package com.omg.network;
 
 import com.omg.gameframework.GameFramework;
 import com.omg.games.components.ChatComponent;
+import com.omg.profile.User;
+import com.omg.serviceprovider.ServiceProvider;
+import com.omg.serviceprovider.UserService;
 import com.omg.types.Result;
 import org.junit.jupiter.api.*;
 
@@ -38,7 +41,7 @@ public class ChatComponentTest
     m_GameFramework = new GameFramework(m_GameClient) {
       @Override
       public void initializeGame() {
-        ChatComponent m_ChatComponent = new ChatComponent(this);
+        m_ChatComponent = new ChatComponent(this);
         addGameComponent(m_ChatComponent);
       }
     };
@@ -64,7 +67,30 @@ public class ChatComponentTest
     originalOut = System.out;
     System.setOut(new PrintStream(outputStream));
   }
-/*
+  @Test
+  void testSendingMessages() throws InterruptedException {
+    // Set up dummy user
+    User dummyUser = new User("testUser", "hashed_pw", "salt", "test@example.com");
+    UserService userService = ServiceProvider.getInstance().getService(UserService.class);
+    userService.setUser(dummyUser);
+
+    // Send chat message
+    String messageData = "this message sends normally";
+    m_ChatComponent.sendChatMessage(messageData);
+
+    // Wait for the async response to complete
+    Thread.sleep(500);
+
+    // Get console output
+    String output = outputStream.toString().trim();
+
+    assertTrue(
+      output.toLowerCase().contains("chat") || output.contains(messageData),
+      "Expected chat-related output. Got: [" + output + "]");
+  }
+
+
+ /*
   @Test
   void testSendingMessages() throws InterruptedException
   {
