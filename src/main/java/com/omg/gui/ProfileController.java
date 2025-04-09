@@ -27,14 +27,6 @@ public class ProfileController
   @FXML private Label     playerLevel;
   @FXML private Label     playerXP;
 
-  @FXML private Label     total_games_played;
-  @FXML private Label     total_wins;
-  @FXML private Label     total_draws;
-  @FXML private Label     total_losses;
-  @FXML private Label     total_best_win_streak;
-  @FXML private Label     total_avg_moves_per_game;
-  @FXML private Label     total_win_rate;
-
   @FXML private Label     chess_games_played;
   @FXML private Label     chess_wins;
   @FXML private Label     chess_draws;
