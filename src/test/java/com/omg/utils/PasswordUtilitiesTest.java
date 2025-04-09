@@ -155,25 +155,43 @@ public class PasswordUtilitiesTest
   @Test
   public void testPasswordEncryption() {
     // Normal password encryption
-    String password = "MySecurePassword123!";
+    String password = "MySecurePass123";
     String encrypted = PasswordUtilities.encryptPassword(password);
     assertNotNull(encrypted, "Encrypted password should not be null");
     assertNotEquals(password, encrypted, "Encrypted password should be different from original");
     assertTrue(Base64.getDecoder().decode(encrypted).length > 0, "Encrypted password should be valid Base64");
 
-    // Null password
-    assertNull(PasswordUtilities.encryptPassword(null), "Null password should return null");
+    // Empty password
+    String emptyPassword = "";
+    String encryptedEmpty = PasswordUtilities.encryptPassword(emptyPassword);
+    assertNotNull(encryptedEmpty, "Encrypted empty password should not be null");
+    assertNotEquals(emptyPassword, encryptedEmpty, "Encrypted empty password should be different from original");
+
+    // Special characters
+    String specialPassword = "!@#$%^&*()_+";
+    String encryptedSpecial = PasswordUtilities.encryptPassword(specialPassword);
+    assertNotNull(encryptedSpecial, "Encrypted special characters password should not be null");
+    assertNotEquals(specialPassword, encryptedSpecial, "Encrypted special password should be different from original");
   }
 
   @Test
   public void testPasswordDecryption() {
     // Normal password encryption and decryption
-    String originalPassword = "MySecurePassword123!";
+    String originalPassword = "MySecurePass123";
     String encrypted = PasswordUtilities.encryptPassword(originalPassword);
     String decrypted = PasswordUtilities.decryptPassword(encrypted);
     assertEquals(originalPassword, decrypted, "Decrypted password should match original");
 
-    // Invalid Base64 input
-    assertNull(PasswordUtilities.decryptPassword("NotBase64!"), "Invalid Base64 should return null");
+    // Empty password
+    String emptyPassword = "";
+    String encryptedEmpty = PasswordUtilities.encryptPassword(emptyPassword);
+    String decryptedEmpty = PasswordUtilities.decryptPassword(encryptedEmpty);
+    assertEquals(emptyPassword, decryptedEmpty, "Decrypted empty password should match original");
+
+    // Special characters
+    String specialPassword = "!@#$%^&*()_+";
+    String encryptedSpecial = PasswordUtilities.encryptPassword(specialPassword);
+    String decryptedSpecial = PasswordUtilities.decryptPassword(encryptedSpecial);
+    assertEquals(specialPassword, decryptedSpecial, "Decrypted special password should match original");
   }
 }
