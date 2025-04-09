@@ -5,6 +5,8 @@ import java.util.Random;
 public class ProfileIcon
 {
   public static final String[] defaultIcons = {
+    "assets/images/temp profile picture.png",
+    "assets/images/profile picture penguin.png",
     "assets/images/profile_picture_crocodile.png",
     "assets/images/profile_picture_dog.png",
     "assets/images/profile_picture_giraffe.png",
