@@ -30,6 +30,11 @@ public class MatchLeaderboard extends Application {
       stage.setScene(scene);
       stage.show();
 
+      // Add some test data
+      controller.addTestPlayer();
+      controller.updateLeaderboard("Player 2", 150, "30 40 40 40", 750, 2);
+      controller.updateLeaderboard("Player 3", 90, "20 20 25 25", 400, 3);
+
     } catch (Exception e) {
       System.out.println("Error loading Match Leaderboard: ");
       e.printStackTrace();
