@@ -14,10 +14,10 @@
    <children>
       <VBox spacing="24.0" AnchorPane.bottomAnchor="24.0" AnchorPane.leftAnchor="24.0" AnchorPane.rightAnchor="24.0" AnchorPane.topAnchor="24.0">
          <children>
-            <HBox spacing="8.0">
+            <HBox alignment="CENTER_LEFT" spacing="8.0">
                <children>
-                  <TextField fx:id="searchBar" promptText="Search by Username" style="-fx-background-color: -fx-bg-primary;" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="searchButton" mnemonicParsing="false" onAction="#search" text="Search" />
+                  <TextField fx:id="searchBar" prefHeight="25.0" prefWidth="491.0" promptText="Search by Username" style="-fx-background-color: -fx-bg-primary;" styleClass="regular-body-xsmall" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="searchButton" mnemonicParsing="false" onAction="#search" style="-fx-background-color: -fx-blue-60; -fx-text-fill: white;" styleClass="semibold-body-xsmall" text="Search" />
                </children>
             </HBox>
             <HBox alignment="CENTER_LEFT" spacing="4.0">
