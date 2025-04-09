@@ -25,7 +25,6 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.HashMap;
 import java.time.LocalDateTime;
 
@@ -122,12 +121,12 @@ public class ChatComponent extends AbstractGameComponent
     Map<String, Object> messageContent = Map.of("username", user.get().getUsername(), "chatmessage", sChatMessage, "roomid", "someval");
 
     getGameFramework().sendMessageWithTypeToServer(messageContent, "[Chat-Message]", TransmitMode.RELIABLE).thenAccept(response ->
-    {
-      if (response.containsKey("success") && !response.get("status").equals("success"))
-      {
-        Log.error("Failed to send message content.");
-      }
-    });
+                                                                                                                       {
+                                                                                                                         if (response.containsKey("success") && !response.get("status").equals("success"))
+                                                                                                                         {
+                                                                                                                           Log.error("Failed to send message content.");
+                                                                                                                         }
+                                                                                                                       });
   }
 
   /**
@@ -142,187 +141,6 @@ public class ChatComponent extends AbstractGameComponent
     for (var chatMessage : chatMessages)
     {
       m_MessageLog.add(new ChatMessage(chatMessage.get(0), chatMessage.get(1)));
-  /**
-   * Filters chat messages to prevent inappropriate content from being sent as chat messages
-   * @param message
-   * @return a String that is the filtered message, or the regular message if it didnt have any bad words
-   */
-  public String filterMessage(ChatMessage message) {
-    Set<String> bannedWords = new HashSet<>();
-    readFile("src/main/resources/bad-words.txt", bannedWords);
-    for (String word : bannedWords) {
-      if (message.getMessage().toLowerCase().contains(word)) { //if the message has a bad word, filter it out
-        message.setM_sFlag(ChatFlag.INAPPROPRIATE);
-        return replaceWord(message.getMessage(), bannedWords);
-      }
-    }
-    return message.getMessage(); //otherwise return the message
-  }
-
-  /**
-   * Tests message and character frequency to prevent spam from being sent as chat messages
-   *
-   * @param chatMessage
-   * @return a String that is the filtered message, or the regular message if it wasn't spam
-   */
-  public String detectSpam(ChatMessage chatMessage) {
-    ChatMessage prevMessage = getMessageLog().get(getMessageLog().size() - 2); //Finds previous chat message sent
-
-    chatMessage.setM_sFlag(checkFrequency(chatMessage.getM_sTimestamp(), prevMessage.getM_sTimestamp()));
-    if (chatMessage.getM_sFlag() == ChatFlag.SPAM){ //Timeout user if spam is detected
-
-      return chatMessage.getMessage();
-    }
-
-    String newMsg = checkCharRepetitions(chatMessage); //update message to potential filtered message
-
-    chatMessage.setM_sMessage(newMsg);
-    newMsg = checkSubStrRepetitions(chatMessage);
-    chatMessage.setM_sMessage(newMsg);
-
-    return newMsg;
-  }
-
-  /**
-   * Checks if a user is sending consecutive messages less than 4 seconds apart, which constitutes spam
-   *
-   * @param m1 current message being handled
-   * @param m2 previous message sent, according to the message log
-   * @return   the flag "SPAM" or "NONE" depending on whether the user is spamming
-   */
-  public static ChatFlag checkFrequency(LocalDateTime m1, LocalDateTime m2)
-    {
-      //Checks if user is sending messages less than 4 seconds apart
-      long timeBetween = Duration.between(m2, m1).toSeconds();
-      if (timeBetween < 4)
-      {
-        return ChatFlag.SPAM;
-      }
-      return ChatFlag.NONE;
-    }
-
-  private Map<String, Integer> FlagCounter = new HashMap<>();
-  private Map<String, LocalDateTime> muteList = new HashMap<>();
-  /**
-   * Handles Punishment based on User's flag count
-   * Warning on first flag, timeout on subsequent flags
-   *
-   * @param message
-   */
-  public void decidePunishment (ChatMessage message) {
-    String username = message.getUsername();
-    int flagcount = FlagCounter.getOrDefault(username, 0) + 1;
-    FlagCounter.put(username, flagcount);
-
-    if (flagcount == 1) {
-      Log.info(username + " has been warning for bad chat behaviour");
-    } else if (flagcount > 1) {
-      Duration muteDuration = calculateMuteDuration(flagcount);
-      LocalDateTime muteUntil = LocalDateTime.now().plus(muteDuration);
-      muteList.put(username, muteUntil);
-      Log.info(username + " has been muted for " + formatDuration(muteDuration) + ".");
-    }
-  }
-
-  /**
-   * Checks if a player is muted
-   *
-   * @param username
-   */
-  public boolean isMuted(String username) {
-    if (!muteList.containsKey(username)) return false;
-    return LocalDateTime.now().isBefore(muteList.get(username));
-  }
-
-  /**
-   * Determines how long a user should be mutes
-   *
-   * @param flagcount
-   * @return Duration of Mute
-   */
-  private Duration calculateMuteDuration(int flagcount) {
-    switch (flagcount) {
-      case 2: return Duration.ofMinutes(3);
-      case 3: return Duration.ofMinutes(15);
-      case 4: return Duration.ofMinutes(30);
-      case 5: return Duration.ofHours(1);
-      case 6: return Duration.ofHours(3);
-      default: return Duration.ofHours((long)Math.pow(2,flagcount - 4));
-    }
-  }
-
-  /**
-   * Formats durations for logging
-   *
-   * @param duration
-   * @return proper format
-   */
-  private String formatDuration(Duration duration) {
-    long hours = duration.toHours();
-    long minutes = duration.toMinutesPart();
-    return (hours > 0 ? hours + "h " : "") + minutes + "m ";
-  }
-
-  /**
-   * Checks for characters repeated more than six times in a row, and replaces them with two characters.
-   * Changes ChatMessage flag to SPAM if detected.
-   * e.g. "LMAOOOOOOOO" -> "LMAOO"
-   *
-   * @param m1 message being handled
-   * @return   potentially modified message
-   */
-  public static String checkCharRepetitions(ChatMessage m1) {
-    String message = m1.getMessage();
-    int repeatCounter;
-    for (int i = 0; i < message.length(); i++) {
-      repeatCounter = 1;
-
-      for (int j = i + 1; j < message.length(); j++) {
-        if (message.charAt(i) != message.charAt(j)) {
-          break;
-        }
-        repeatCounter++;
-      }
-
-      if (repeatCounter > 4) {
-        message = message.substring(0, i + 2) + message.substring(i + repeatCounter);
-        m1.setM_sFlag(ChatFlag.SPAM);
-        break;
-      }
-    }
-
-    return message;
-  }
-
-  /**
-   * Checks for strings made up solely of repeating substrings. Replaces them with one instance of the substring.
-   * Changes ChatMessage flag to SPAM if detected.
-   * e.g. "hellohellohellohellohello" -> "hello"
-   *
-   * @param message
-   * @return
-   */
-  public static String checkSubStrRepetitions (ChatMessage message) {
-    String m1 = message.getMessage();
-    int len = m1.length();
-
-    for(int i = 1; i <= len / 2; i++) {
-      if(len % i == 0) {
-        String rep = m1.substring(0, i);
-        StringBuilder possiblem1 = new StringBuilder();
-
-        for (int j = 0; j < len / i; j++) {
-          possiblem1.append(rep);
-        }
-
-        if (possiblem1.toString().equals(m1)) {
-          message.setM_sFlag(ChatFlag.SPAM);
-          return rep;
-        }
-      }
-    }
-    return m1;
-  }
 
       ++m_uiMessageCursor;
     }
@@ -336,7 +154,7 @@ public class ChatComponent extends AbstractGameComponent
    *
    * @param sMessageContent The message to be filtered.
    * @return The filtered message with bad words replaced, or the original message
-   *         if no bad words are found.
+   * if no bad words are found.
    */
   public static String filterChatMessage(String sMessageContent)
   {
@@ -382,53 +200,196 @@ public class ChatComponent extends AbstractGameComponent
     }
     return Result.success();
   }
-}
-
-/**
- * Represents a chat message with the sender's username and message content.
- *
- * @version 1.0.0
- */
-class ChatMessage
-{
-  private String m_sUsername;
-  private String m_sMessage;
 
   /**
-   * Constructor to initialize a ChatMessage.
+   * Tests message and character frequency to prevent spam from being sent as chat messages
    *
-   * @param sUsername The username of the message sender.
-   * @param sMessage  The content of the message.
+   * @param chatMessage
+   * @return a String that is the filtered message, or the regular message if it wasn't spam
    */
-  public ChatMessage(String sUsername, String sMessage)
+  public String detectSpam(ChatMessage chatMessage)
   {
-    m_sUsername = sUsername;
-    m_sMessage  = sMessage;
-  }
+    ChatMessage prevMessage = this.getMessageLog().get(getMessageLog().size() - 2); //Finds previous chat message sent
 
-  /**
-   * Gets the username of the message sender.
-   *
-   * @return The sender's username.
-   */
-  public String getUsername()
-  {
-    return m_sUsername;
+    chatMessage.setM_sFlag(checkFrequency(chatMessage.getM_sTimestamp(), prevMessage.getM_sTimestamp()));
+    if (chatMessage.getM_sFlag() == ChatFlag.SPAM)
+    { //Timeout user if spam is detected
+
+      return chatMessage.getMessage();
+    }
+
+    String newMsg = checkCharRepetitions(chatMessage); //update message to potential filtered message
+
+    chatMessage.setM_sMessage(newMsg);
+    newMsg = checkSubStrRepetitions(chatMessage);
+    chatMessage.setM_sMessage(newMsg);
+
+    return newMsg;
   }
 
   /**
-   * Gets the content of the chat message.
+   * Checks if a user is sending consecutive messages less than 4 seconds apart, which constitutes spam
    *
-   * @return The message content.
+   * @param m1 current message being handled
+   * @param m2 previous message sent, according to the message log
+   * @return the flag "SPAM" or "NONE" depending on whether the user is spamming
    */
-  public String getMessage()
+  public static ChatFlag checkFrequency(LocalDateTime m1, LocalDateTime m2)
   {
-    return m_sMessage;
+    //Checks if user is sending messages less than 4 seconds apart
+    long timeBetween = Duration.between(m2, m1).toSeconds();
+    if (timeBetween < 4)
+    {
+      return ChatFlag.SPAM;
+    }
+    return ChatFlag.NONE;
   }
 
-  @Override
-  public String toString()
+  private Map<String, Integer>       FlagCounter = new HashMap<>();
+  private Map<String, LocalDateTime> muteList    = new HashMap<>();
+
+  /**
+   * Handles Punishment based on User's flag count
+   * Warning on first flag, timeout on subsequent flags
+   *
+   * @param message
+   */
+  public void decidePunishment(ChatMessage message)
   {
-    return String.format("%s: %s", m_sUsername, m_sMessage);
+    String username  = message.getUsername();
+    int    flagcount = FlagCounter.getOrDefault(username, 0) + 1;
+    FlagCounter.put(username, flagcount);
+
+    if (flagcount == 1)
+    {
+      Log.info(username + " has been warning for bad chat behaviour");
+    } else if (flagcount > 1)
+    {
+      Duration      muteDuration = calculateMuteDuration(flagcount);
+      LocalDateTime muteUntil    = LocalDateTime.now().plus(muteDuration);
+      muteList.put(username, muteUntil);
+      Log.info(username + " has been muted for " + formatDuration(muteDuration) + ".");
+    }
   }
+
+  /**
+   * Checks if a player is muted
+   *
+   * @param username
+   */
+  public boolean isMuted(String username)
+  {
+    if (!muteList.containsKey(username)) return false;
+    return LocalDateTime.now().isBefore(muteList.get(username));
+  }
+
+  /**
+   * Determines how long a user should be mutes
+   *
+   * @param flagcount
+   * @return Duration of Mute
+   */
+  private Duration calculateMuteDuration(int flagcount)
+  {
+    switch (flagcount)
+    {
+      case 2:
+        return Duration.ofMinutes(3);
+      case 3:
+        return Duration.ofMinutes(15);
+      case 4:
+        return Duration.ofMinutes(30);
+      case 5:
+        return Duration.ofHours(1);
+      case 6:
+        return Duration.ofHours(3);
+      default:
+        return Duration.ofHours((long) Math.pow(2, flagcount - 4));
+    }
+  }
+
+  /**
+   * Formats durations for logging
+   *
+   * @param duration
+   * @return proper format
+   */
+  private String formatDuration(Duration duration)
+  {
+    long hours   = duration.toHours();
+    long minutes = duration.toMinutesPart();
+    return (hours > 0 ? hours + "h " : "") + minutes + "m ";
+  }
+
+  /**
+   * Checks for characters repeated more than six times in a row, and replaces them with two characters.
+   * Changes ChatMessage flag to SPAM if detected.
+   * e.g. "LMAOOOOOOOO" -> "LMAOO"
+   *
+   * @param m1 message being handled
+   * @return potentially modified message
+   */
+  public static String checkCharRepetitions(ChatMessage m1)
+  {
+    String message = m1.getMessage();
+    int    repeatCounter;
+    for (int i = 0; i < message.length(); i++)
+    {
+      repeatCounter = 1;
+
+      for (int j = i + 1; j < message.length(); j++)
+      {
+        if (message.charAt(i) != message.charAt(j))
+        {
+          break;
+        }
+        repeatCounter++;
+      }
+
+      if (repeatCounter > 4)
+      {
+        message = message.substring(0, i + 2) + message.substring(i + repeatCounter);
+        m1.setM_sFlag(ChatFlag.SPAM);
+        break;
+      }
+    }
+
+    return message;
+  }
+
+  /**
+   * Checks for strings made up solely of repeating substrings. Replaces them with one instance of the substring.
+   * Changes ChatMessage flag to SPAM if detected.
+   * e.g. "hellohellohellohellohello" -> "hello"
+   *
+   * @param message
+   * @return
+   */
+  public static String checkSubStrRepetitions(ChatMessage message)
+  {
+    String m1  = message.getMessage();
+    int    len = m1.length();
+
+    for (int i = 1; i <= len / 2; i++)
+    {
+      if (len % i == 0)
+      {
+        String        rep        = m1.substring(0, i);
+        StringBuilder possiblem1 = new StringBuilder();
+
+        for (int j = 0; j < len / i; j++)
+        {
+          possiblem1.append(rep);
+        }
+
+        if (possiblem1.toString().equals(m1))
+        {
+          message.setM_sFlag(ChatFlag.SPAM);
+          return rep;
+        }
+      }
+    }
+    return m1;
+  }
+
 }
