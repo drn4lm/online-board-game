@@ -160,6 +160,9 @@ public class PasswordUtilitiesTest
     assertNotNull(encrypted, "Encrypted password should not be null");
     assertNotEquals(password, encrypted, "Encrypted password should be different from original");
     assertTrue(Base64.getDecoder().decode(encrypted).length > 0, "Encrypted password should be valid Base64");
+
+    // Null password
+    assertNull(PasswordUtilities.encryptPassword(null), "Null password should return null");
   }
 
   @Test
@@ -169,17 +172,7 @@ public class PasswordUtilitiesTest
     String encrypted = PasswordUtilities.encryptPassword(originalPassword);
     String decrypted = PasswordUtilities.decryptPassword(encrypted);
     assertEquals(originalPassword, decrypted, "Decrypted password should match original");
-  }
 
-  @Test
-  public void testEncryptionNull() {
-    // Null password
-    assertNull(PasswordUtilities.encryptPassword(null), "Null password should return null");
-  }
-
-  @Test
-  public void testDecryptionNull()
-  {
     // Invalid Base64 input
     assertNull(PasswordUtilities.decryptPassword("NotBase64!"), "Invalid Base64 should return null");
   }
