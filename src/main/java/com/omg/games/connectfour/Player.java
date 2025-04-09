@@ -69,6 +69,7 @@ class Player {
     }
     else {
       Checker checker = new Checker(getColour());
+      // Put checker in lowest empty cell of selected column of board
       connectFourBoard.findEmptyCellInColumn(column).setChecker(checker);
     }
     return true;

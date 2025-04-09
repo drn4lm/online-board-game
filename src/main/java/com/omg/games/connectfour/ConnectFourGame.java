@@ -236,17 +236,22 @@ class ConnectFourGame {
         countDownLatch.countDown();
       }
     }
-    // If there was not a win, check if there is a draw
-    if(getGameStatus() == GameStatus.IN_PROGRESS) {
+    // No win
+    else if(getGameStatus() == GameStatus.IN_PROGRESS) {
+      // If there was not a win, check if there is a draw
       if (getConnectFourBoard().CheckDraw()){
         // Set the game state to reflect that a draw was reached
         setGameStatus(GameStatus.DRAW);
         // Allow startGame to finish
         countDownLatch.countDown();
       }
+      // Switch to other player if game is continuing
+      else{
+        // Switch to the other player
+        switchPlayer();
+      }
     }
-    // Switch to the other player
-    switchPlayer();
+
     // Checker was placed into the selected column
     return true;
   }
