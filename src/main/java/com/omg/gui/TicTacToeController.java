@@ -20,18 +20,22 @@ public class TicTacToeController {
   private static Image oImage; // The image of the O symbol
 
   private String[][] ticTacToeBoardState = new String[3][3]; // The board storing the state of the game even through displayBoardRefresh()
-  @FXML
-  private Text statusText; // The text displaying the turn of the current player or game ending status
-  @FXML
-  GridPane ticTacToeBoardGrid;  // Gridpane that houses the ticTacToeBoard buttons
+
+  // The text displaying the turn of the current player or game ending status
+  @FXML private Text statusText;
+
+  // Gridpane that houses the ticTacToeBoard buttons
+  @FXML private GridPane ticTacToeGrid;
+
+  @FXML private Text playerXName, playerOName; // The names of the players
+
+  @FXML private TextField playerXNameField, playerONameField; // The TextField that the player names will be visible in
+
   @FXML
   private Button[][] ticTacToeBoardButtons = new Button[3][3]; // 2D array of buttons to represent tic tac toe cells
 
-  @FXML private Text playerXName, playerOName; // The names of the players
-  @FXML private TextField playerXNameField, playerONameField; // The TextField that the player names will be visible in
-
   /**
-   * Initialize the tic tac toe controller
+   * Initialize the tictactoe controller
    */
   @FXML
   public void initialize() {
@@ -40,7 +44,7 @@ public class TicTacToeController {
     for (int row = 0; row < 3; row++) {
       for (int col = 0; col < 3; col++) {
         String buttonId = String.format("cell%d%d", row, col);
-        Button button = (Button) ticTacToeBoardGrid.lookup("#" + buttonId);
+        Button button = (Button) ticTacToeGrid.lookup("#" + buttonId);
         if (button != null) {
           ticTacToeBoardButtons[row][col] = button;
           button.setOnAction(this::handleCellClick);
