@@ -81,7 +81,7 @@ public class UserDatabaseSerializerTest
     // Create a temporary file to serialize the database.
     File         outFile             = new File(m_TemporaryDirectory, "serializationTest.json");
     Result<Void> serializationResult = UserDatabaseSerializer.serializeUserDatabase(outFile);
-    assertTrue(serializationResult.succeeded(), "Serialization failed: " + serializationResult.getErrorMessage());
+    assertTrue(serializationResult.succeeded(), "Serialization failed: " + (serializationResult.succeeded() ? "" : serializationResult.getErrorMessage()));
     assertTrue(outFile.exists(), "Output file does not exist.");
     assertTrue(outFile.length() > 0, "Output file is empty.");
 
@@ -110,7 +110,7 @@ public class UserDatabaseSerializerTest
     try (FileWriter writer = new FileWriter(inFile))
     {
       // Construct a JSON string matching the expected structure.
-      String sJsonLine = "{\"username\":\"user1\", " + "\"password\":\"pass1\", " + "\"salt\":\"salt1\", " + "\"email\":\"user1@example.com\", " + "\"securityquestions\":[], " + "\"securityanswers\":[]}";
+      String sJsonLine = "{\"password\":\"nhxdMiNBJ9KXsZvfYidfhiCYKJbQKyw7jlWLkXfQMhM=\",\"profileicon\":\"assets\\/images\\/profile_picture_wolf.png\",\"salt\":\"RVqeyiVWf4eZdWCyNmPC5Q==\",\"jointime\":1744177894399,\"securityanswers\":[\"te\",\"te\",\"te\"],\"name\":null,\"securityquestions\":[\"What is your mother's maiden name?\",\"What was the name of your first pet?\",\"What country did you live in as a child?\"],\"gamestats\":{\"c4Draws\":0,\"chessDraws\":0,\"chessBestWinStreak\":0,\"tttGamesPlayed\":0,\"tttBestWinStreak\":0,\"c4BestWinStreak\":0,\"chessLosses\":0,\"c4GamesPlayed\":0,\"chessGamesPlayed\":0,\"chessWins\":0,\"c4Losses\":0,\"tttLosses\":0,\"tttWins\":0,\"tttDraws\":0,\"c4Wins\":0},\"email\":\"theoe\",\"status\":\"succeeded\",\"username\":\"theoe\",\"friendusernames\":[]}";
       writer.write(sJsonLine);
       writer.write(System.lineSeparator());
     }
@@ -119,11 +119,11 @@ public class UserDatabaseSerializerTest
     clearUserDatabase();
 
     Result<Void> deserializationResult = UserDatabaseSerializer.deserializeUserDatabase(inFile);
-    assertTrue(deserializationResult.succeeded(), "Deserialization failed: " + deserializationResult.getErrorMessage());
+    assertTrue(deserializationResult.succeeded(), "Deserialization failed: " + (deserializationResult.succeeded() ? "" : deserializationResult.getErrorMessage()));
 
     // Verify that the deserialized user exists.
-    Result<User> findResult = UserDatabase.getInstance().findByUsername("user1");
-    assertTrue(findResult.succeeded(), "User 'user1' not found after deserialization.");
+    Result<User> findResult = UserDatabase.getInstance().findByUsername("theoe");
+    assertTrue(findResult.succeeded(), "User 'theoe' not found after deserialization.");
   }
 
   @Test
