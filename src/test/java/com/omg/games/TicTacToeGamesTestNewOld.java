@@ -3,7 +3,7 @@ package com.omg.games;
 import com.omg.gameframework.GameTimer;
 import com.omg.games.tictactoe.GameState;
 import com.omg.games.tictactoe.Player;
-import com.omg.games.tictactoe.TicTacToeGame;
+import com.omg.games.tictactoe.TicTacToeGameNew;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,9 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class TicTacToeGamesTest {
-  private TicTacToeGame game;
-  private Player initialPlayer;
+public class TicTacToeGamesTestNewOld {
+  private TicTacToeGameNew game;
+  private Player           initialPlayer;
 
   // Class to run startGame on timer end
   private class startGameInstance implements Runnable
@@ -37,7 +37,7 @@ public class TicTacToeGamesTest {
   @BeforeEach
   public void Set_Up() throws InterruptedException
   {
-    game = new TicTacToeGame(1,"1", 2, "2", 20);
+    game = new TicTacToeGameNew(1, "1", 2, "2", 20);
     initialPlayer = game.getCurrentPlayer();
     // Start game
     GameTimer gameTimer = new GameTimer(1);

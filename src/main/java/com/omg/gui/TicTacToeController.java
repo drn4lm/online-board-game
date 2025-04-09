@@ -1,5 +1,6 @@
 package com.omg.gui;
 
+import com.omg.games.tictactoe.TicTacToeGameOld;
 import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
@@ -7,21 +8,15 @@ import com.omg.serviceprovider.UserService;
 import com.omg.types.Result;
 
 import com.omg.usermanagement.ProfileService;
-import com.omg.usermanagement.UserDatabase;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
-import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
-import java.util.Random;
 
 public class TicTacToeController {
 
@@ -35,13 +30,16 @@ public class TicTacToeController {
   private User playerX;
   private User playerO;
 
-  private String[][] ticTacToeBoardState = new String[3][3]; // The board storing the state of the game even through displayBoardRefresh()
+  private TicTacToeGameOld game;
+  private String[][]       ticTacToeBoardState = new String[3][3]; // The board storing the state of the game even through displayBoardRefresh()
 
   @FXML private Text statusText;
 
   @FXML private GridPane ticTacToeGrid;
 
   @FXML private Text playerXName, playerOName;
+
+  @FXML private Text playerXScore, playerOScore;
 
   @FXML private Button[][] ticTacToeBoardButtons = new Button[3][3];
 
@@ -93,6 +91,12 @@ public class TicTacToeController {
     updateTurnStatus();
   }
 
+  @FXML
+  private void resetGame() {
+    game = new TicTacToeGameOld(); // Reset the game and scores
+    updateScores();
+  }
+
   /**
    * Handle the event that a cell is clicked by the player
    * @param event - the click of a button
@@ -126,6 +130,7 @@ public class TicTacToeController {
       clicked.setGraphic(getSymbol(currentPlayer));
       // Put move into board state which is preserved on refresh
       ticTacToeBoardState[row][col] = getText(currentPlayer);
+//      boolean gameWon = game.makeMove(row, col);
 //      refreshBoardDisplay();
 
       boolean xForfeit = false;
@@ -145,7 +150,7 @@ public class TicTacToeController {
 
       // Display status message based on the outcome of the game
       if (gameWon) {
-        statusText.setText(" Wins!");
+        statusText.setText(currentPlayer.getUsername() + " Wins!");
         disableBoard();
       } else if (gameDraw) {
         statusText.setText("It's a Draw!");
@@ -210,6 +215,12 @@ public class TicTacToeController {
     imageView.setFitHeight(48);
     return imageView;
   }
+
+  private void updateScores() {
+    playerXScore.setText(String.valueOf(game.getScoreX()));
+    playerOScore.setText(String.valueOf(game.getScoreO()));
+  }
+
 
   /**
    *
