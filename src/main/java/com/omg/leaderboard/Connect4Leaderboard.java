@@ -1,13 +1,5 @@
 package com.omg.leaderboard;
 
-import com.omg.gameframework.GameFramework;
-import com.omg.games.components.LeaderboardComponent;
-import com.omg.profile.PublicGameStats;
-import com.omg.profile.PublicProfile;
-import com.omg.profile.User;
-import com.omg.types.Result;
-import com.omg.usermanagement.UserDatabase;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -15,26 +7,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.omg.profile.GameStats;
+import com.omg.profile.User;
+import com.omg.types.Result;
+import com.omg.usermanagement.UserDatabase;
+
 /**
  * Leaderboard component for the Connect Four game.
  * Tracks and displays player rankings based on their game statistics.
  *
  * @version 1.0.0
  */
-public class Connect4Leaderboard extends LeaderboardComponent {
+public class Connect4Leaderboard {
   private final Result<Collection<User>> m_UsersResult = UserDatabase.getInstance().getAllUsers();
-  private final ArrayList<PublicGameStats> m_Rankings = new ArrayList<>();
-  private final Map<String, PublicGameStats> m_PlayerStats = new HashMap<>();
-  private final String m_GameType = "connectfour";
-
-  /**
-   * Constructs a new Connect4Leaderboard with the specified game framework.
-   *
-   * @param gameFramework The game framework this leaderboard belongs to.
-   */
-  public Connect4Leaderboard(GameFramework gameFramework) {
-    super(gameFramework);
-  }
+  private final ArrayList<User> m_Rankings = new ArrayList<>();
+  private final Map<String, User> m_PlayerMap = new HashMap<>();
 
   /**
    * Adds all players from the UserDatabase to the leaderboard.
@@ -44,16 +31,11 @@ public class Connect4Leaderboard extends LeaderboardComponent {
     m_UsersResult.getValue().ifPresent(users -> {
       for (User user : users) {
         String username = user.getUsername();
-        PublicProfile profile = PublicProfile.retrieve(username);
-        Result<PublicGameStats> stats = profile.findGameStats(m_GameType);
-
-        stats.getValue().ifPresent(gameStats -> {
-          if (!m_Rankings.contains(gameStats)) {
-            m_Rankings.add(gameStats);
-            m_PlayerStats.put(username, gameStats);
-            updateRankings();
-          }
-        });
+        if (!m_PlayerMap.containsKey(username)) {
+          m_Rankings.add(user);
+          m_PlayerMap.put(username, user);
+          updateRankings();
+        }
       }
     });
   }
@@ -63,75 +45,142 @@ public class Connect4Leaderboard extends LeaderboardComponent {
    * Sorts players by games played, wins, losses, draws, win streak, win rate, and average moves per game.
    */
   public void updateRankings() {
-    m_Rankings.sort(Comparator.comparingInt(PublicGameStats::getGamesPlayed).reversed());
-    m_Rankings.sort(Comparator.comparingInt(PublicGameStats::getWins).reversed());
-    m_Rankings.sort(Comparator.comparingInt(PublicGameStats::getLosses));
-    m_Rankings.sort(Comparator.comparingInt(PublicGameStats::getDraws));
-    m_Rankings.sort(Comparator.comparingInt(PublicGameStats::getBestWinStreak).reversed());
-    m_Rankings.sort(Comparator.comparingDouble(PublicGameStats::getWinRate).reversed());
-    m_Rankings.sort(Comparator.comparingDouble(PublicGameStats::getAverageMovesPerGame).reversed());
+    m_Rankings.sort(Comparator.comparingInt((User user) -> user.getGameStats().getConnect4GamesPlayed()).reversed());
+    m_Rankings.sort(Comparator.comparingInt((User user) -> user.getGameStats().getConnect4Wins()).reversed());
+    m_Rankings.sort(Comparator.comparingInt((User user) -> user.getGameStats().getConnect4Losses()));
+    m_Rankings.sort(Comparator.comparingInt((User user) -> user.getGameStats().getConnect4Draws()).reversed());
+    m_Rankings.sort(Comparator.comparingInt((User user) -> user.getGameStats().getConnect4BestWinStreak()).reversed());
+    m_Rankings.sort(Comparator.comparingDouble((User user) -> user.getGameStats().calculateConnect4WinRate()).reversed());
   }
 
   /**
-   * Finds the username associated with the given game stats.
-   *
-   * @param stats The game stats to find the username for.
-   * @return The username associated with the stats, or "Unknown" if not found.
-   */
-  private String findUsernameByStats(PublicGameStats stats) {
-    for (Map.Entry<String, PublicGameStats> entry : m_PlayerStats.entrySet()) {
-      if (entry.getValue() == stats) {
-        return entry.getKey();
-      }
-    }
-    return "Unknown";
-  }
-
-  /**
-   * Looks up a player's stats by their username.
+   * Looks up a player by their username.
    *
    * @param username The username of the player to look up.
-   * @return The player's game stats, or null if not found.
+   * @return The player, or null if not found.
    */
-  public PublicGameStats playerLookUp(String username) {
-    return m_PlayerStats.getOrDefault(username, null);
-  }
-
-  /**
-   * Updates a player's stats after a game.
-   *
-   * @param username The username of the player.
-   * @param won Whether the player won the game.
-   */
-  public void updatePlayerStats(String username, boolean won) {
-    PublicGameStats stats = m_PlayerStats.get(username);
-    if (stats != null) {
-      // This is a placeholder for the actual implementation
-      // For now, we'll just update our local copy and refresh from the database
-
-      // Refresh the stats from the database
-      PublicProfile profile = PublicProfile.retrieve(username);
-      Result<PublicGameStats> updatedStats = profile.findGameStats(m_GameType);
-
-      updatedStats.getValue().ifPresent(newStats -> {
-        m_Rankings.remove(stats);
-        m_Rankings.add(newStats);
-        m_PlayerStats.put(username, newStats);
-        updateRankings();
-      });
-    }
+  public User playerLookUp(String username) {
+    return m_PlayerMap.getOrDefault(username, null);
   }
 
   /**
    * Gets the current rankings.
    *
-   * @return A list of game stats sorted by ranking.
+   * @return A list of users sorted by ranking.
    */
-  public List<PublicGameStats> getRankings() {
+  public List<User> getRankings() {
     return new ArrayList<>(m_Rankings);
   }
 
-  @Override
+  /**
+   * Gets the game stats for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The player's game stats, or null if not found.
+   */
+  public GameStats getPlayerStats(String username) {
+    User user = playerLookUp(username);
+    if (user != null) {
+      return user.getGameStats();
+    } else {
+      return null;
+    }
+  }
+
+  /**
+   * Gets the games played for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of games played, or 0 if not found.
+   */
+  public int getGamesPlayed(String username) {
+    GameStats stats = getPlayerStats(username);
+    if (stats != null) {
+      return stats.getConnect4GamesPlayed();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the wins for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of wins, or 0 if not found.
+   */
+  public int getWins(String username) {
+    GameStats stats = getPlayerStats(username);
+    if (stats != null) {
+      return stats.getConnect4Wins();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the losses for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of losses, or 0 if not found.
+   */
+  public int getLosses(String username) {
+    GameStats stats = getPlayerStats(username);
+    if (stats != null) {
+      return stats.getConnect4Losses();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the draws for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of draws, or 0 if not found.
+   */
+  public int getDraws(String username) {
+    GameStats stats = getPlayerStats(username);
+    if (stats != null) {
+      return stats.getConnect4Draws();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the win rate for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The win rate, or 0 if not found.
+   */
+  public double getWinRate(String username) {
+    GameStats stats = getPlayerStats(username);
+    if (stats != null) {
+      return stats.calculateConnect4WinRate();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the best win streak for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The best win streak, or 0 if not found.
+   */
+  public int getBestWinStreak(String username) {
+    GameStats stats = getPlayerStats(username);
+    if (stats != null) {
+      return stats.getConnect4BestWinStreak();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Updates the leaderboard data.
+   * This method can be called periodically to refresh the leaderboard.
+   */
   public void update() {
     // Refresh the leaderboard data periodically
     addPlayers();
