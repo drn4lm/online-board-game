@@ -2,7 +2,6 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
@@ -13,6 +12,9 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.paint.Color?>
+<?import javafx.scene.paint.LinearGradient?>
+<?import javafx.scene.paint.Stop?>
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
@@ -22,34 +24,18 @@
       <VBox>
          <children>
              <!-- Player Name Input Area -->
-           <VBox alignment="TOP_CENTER" spacing="15">
+           <VBox alignment="TOP_CENTER" spacing="16">
                <AnchorPane>
                   <children>
-                 <TextField fx:id="playerONameField" layoutX="9.0" layoutY="168.0" promptText="Player O" />
-                 <TextField fx:id="playerXNameField" layoutX="9.0" layoutY="117.0" promptText="Player X" />
+                 <TextField fx:id="playerONameField" layoutX="9.0" layoutY="168.0" onAction="#setPlayerOName" promptText="Player O" />
+                 <TextField fx:id="playerXNameField" layoutX="9.0" layoutY="117.0" onAction="#setPlayerXName" promptText="Player X" />
                   </children>
                </AnchorPane>
-             <HBox alignment="CENTER" spacing="10">
-               <VBox alignment="CENTER_LEFT" spacing="5" />
-               <VBox alignment="CENTER_LEFT" spacing="5" />
-             </HBox>
            </VBox>
-            <VBox>
-               <children>
-               <Label fx:id="playerOScore" styleClass="score-box" text="Player O: 0" />
-              <Label text="Player O Name:" textFill="WHITE" />
-               </children>
-            </VBox>
-         <Label fx:id="playerXScore" styleClass="score-box" text="Player X: 0" />
-            <VBox>
-               <children>
-              <Label text="Player X Name:" textFill="WHITE" />
-               </children>
-            </VBox>
          </children>
       </VBox>
 
-       <!-- Player 1 -->
+       <!-- Player X -->
        <HBox alignment="CENTER" prefHeight="500" prefWidth="1000" spacing="60">
          <VBox alignment="CENTER">
             <children>
@@ -62,13 +48,13 @@
                               <children>
                                  <ImageView fx:id="opponentProfilePictureScoreBoard1" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
-                                       <Image url="@assets/images/temp%20profile%20picture.png" />
+                                       <Image url="@assets/images/profile_picture_panda.png" />
                                     </image>
                                  </ImageView>
                                  <VBox alignment="CENTER" spacing="4.0">
                                     <children>
                                        <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="regular-body-small" text="Player X" />
-                                       <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
+                                       <Text fx:id="playerXName" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
                                     </children>
                                  </VBox>
                                  <ImageView fx:id="opponentSymbol1" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
@@ -76,7 +62,7 @@
                                        <Image url="@assets/images/x_image.png" />
                                     </image>
                                  </ImageView>
-                                 <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
+                                 <Text fx:id="playerXScore" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
                                     <font>
                                        <Font name="Century Gothic" size="64.0" />
                                     </font>
@@ -93,59 +79,109 @@
             </children>
          </VBox>
 
-           <VBox alignment="CENTER" spacing="15">
-
-               <!-- Turn Message -->
-               <VBox>
+           <VBox alignment="CENTER" spacing="48.0">
+            <StackPane>
                <children>
-                <Text fx:id="statusText" styleClass="semibold-body-xlarge" text="Player X's Turn" />
-               </children>
-               </VBox>
-            <StackPane style="-fx-background-radius: 12; -fx-border-radius: 12;">
-               <VBox.margin>
-                  <Insets />
-               </VBox.margin>
-               <children>
-                  <Rectangle arcHeight="24.0" arcWidth="24.0" blendMode="HARD_LIGHT" height="336.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" style="-fx-fill: -fx-bg-secondary;" width="336.0" />
-                  <VBox>
+                  <Rectangle arcHeight="8.0" arcWidth="8.0" blendMode="HARD_LIGHT" height="42.664" strokeType="INSIDE" strokeWidth="2.0" style="-fx-fill: -fx-bg-secondary;" width="336.0">
+                     <stroke>
+                        <LinearGradient endX="1.0" endY="1.0" startX="0.33753943518509244">
+                           <stops>
+                              <Stop>
+                                 <color>
+                                    <Color green="0.6000000238418579" blue="0.6000000238418579" />
+                                 </color>
+                              </Stop>
+                              <Stop offset="0.006711409395973154">
+                                 <color>
+                                    <Color green="0.6000000238418579" blue="0.6000000238418579" />
+                                 </color>
+                              </Stop>
+                              <Stop offset="1.0">
+                                 <color>
+                                    <Color red="1.0" green="0.10196078568696976" blue="0.5490196347236633" />
+                                 </color>
+                              </Stop>
+                           </stops>
+                        </LinearGradient>
+                     </stroke>
+                  </Rectangle>
+                  <HBox alignment="CENTER">
                      <children>
-                         <GridPane fx:id="board" alignment="CENTER" hgap="12.0" vgap="12.0">
-                             <Button fx:id="cell00" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                             <Button fx:id="cell01" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                             <Button fx:id="cell02" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="0" />
-                             <Button fx:id="cell10" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                             <Button fx:id="cell11" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                             <Button fx:id="cell12" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-                             <Button fx:id="cell20" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                             <Button fx:id="cell21" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                             <Button fx:id="cell22" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="2" />
-                             <columnConstraints>
-                                 <ColumnConstraints />
-                                 <ColumnConstraints />
-                                 <ColumnConstraints />
-                             </columnConstraints>
-                             <rowConstraints>
-                                 <RowConstraints />
-                                 <RowConstraints />
-                                 <RowConstraints />
-                             </rowConstraints>
-                         </GridPane>
+                      <Text fx:id="statusText" styleClass="semibold-body-xlarge" text="Player X's Turn" />
                      </children>
                      <padding>
-                        <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+                        <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
                      </padding>
-                  </VBox>
+                  </HBox>
                </children>
             </StackPane>
-
-               <!-- Action Buttons -->
-               <HBox alignment="CENTER" spacing="10">
-            <Button fx:id="newGameButton" onAction="#startNewGame" styleClass="primary_button-content" text="New Game" visible="false" />
-            <Button fx:id="resetButton" onAction="#resetGame" styleClass="primary_button-content" text="Reset Game" />
-               </HBox>
+            <VBox spacing="16.0">
+               <children>
+      
+                 <!-- Game Board -->
+                   <StackPane style="-fx-background-radius: 12; -fx-border-radius: 12;">
+                     <children>
+                        <Rectangle arcHeight="24.0" arcWidth="24.0" blendMode="HARD_LIGHT" height="336.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" style="-fx-fill: -fx-bg-secondary;" width="336.0" />
+                        <VBox>
+                           <children>
+                               <GridPane fx:id="board" alignment="CENTER" hgap="12.0" vgap="12.0">
+                                   <Button fx:id="cell00" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                   <Button fx:id="cell01" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                                   <Button fx:id="cell02" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                                   <Button fx:id="cell10" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                   <Button fx:id="cell11" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                   <Button fx:id="cell12" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                   <Button fx:id="cell20" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                   <Button fx:id="cell21" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                   <Button fx:id="cell22" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="88.0" prefWidth="88.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                                   <columnConstraints>
+                                       <ColumnConstraints />
+                                       <ColumnConstraints />
+                                       <ColumnConstraints />
+                                   </columnConstraints>
+                                   <rowConstraints>
+                                       <RowConstraints />
+                                       <RowConstraints />
+                                       <RowConstraints />
+                                   </rowConstraints>
+                               </GridPane>
+                           </children>
+                           <padding>
+                              <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+                           </padding>
+                        </VBox>
+                     </children>
+                  </StackPane>
+      
+                           <!-- Action Buttons -->
+                     <HBox alignment="BOTTOM_RIGHT" spacing="10">
+<!--                  <Button style="-fx-background-color: -fx-grey-100" styleClass="primary_button-content" text="New Game" visible="false" />-->
+                       <StackPane prefHeight="36.0">
+                         <children>
+                           <Rectangle fx:id="newGameButtonShadow" height="12.0" style="-fx-fill: #121212" styleClass="shadow" translateY="14.0" width="104.0" />
+                           <Button fx:id="newGameButton" layoutX="28.0" layoutY="10.0" mnemonicParsing="false" onAction="#startNewGame" prefWidth="104.0" style="-fx-background-color: -fx-grey-100" styleClass="primary_button_small, primary_button-content" text="New Game" textFill="WHITE" visible="false">
+                             <font>
+                               <Font name="Century Gothic Bold" size="12.0" />
+                             </font>
+                           </Button>
+                         </children>
+                       </StackPane>
+                       <StackPane prefHeight="36.0">
+                         <children>
+                           <Rectangle height="12.0" styleClass="shadow" translateY="14.0" width="104.0" />
+                           <Button fx:id="resetButton" layoutX="28.0" layoutY="10.0" mnemonicParsing="false" onAction="#resetGame" styleClass="primary_button_small, primary_button-content" text="Reset Game" textFill="WHITE">
+                             <font>
+                               <Font name="Century Gothic Bold" size="12.0" />
+                             </font>
+                           </Button>
+                         </children>
+                       </StackPane>
+                     </HBox>
+               </children>
+            </VBox>
            </VBox>
 
-           <!-- Player 2 -->
+           <!-- Player O -->
            <VBox alignment="CENTER" layoutX="145.0" layoutY="10.0">
             <children>
                <VBox layoutX="10.0" layoutY="237.0">
@@ -162,14 +198,14 @@
                                  <VBox alignment="CENTER" spacing="4.0">
                                     <children>
                                        <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="regular-body-small" text="Player O" />
-                                       <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
+                                       <Text fx:id="playerOName" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
                                     </children>
                                  </VBox>
                                  <ImageView fx:id="opponentSymbol" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
                                        <Image url="@assets/images/o_image.png" />
                                     </image></ImageView>
-                                 <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
+                                 <Text fx:id="playerOScore" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
                                     <font>
                                        <Font name="Century Gothic" size="64.0" />
                                     </font></Text>
