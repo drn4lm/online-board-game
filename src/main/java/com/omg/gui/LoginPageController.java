@@ -92,6 +92,7 @@ public class LoginPageController
     }
 
     User user = ServiceProvider.getInstance().getService(UserService.class).getUser().orElse(null);
+
     if (user != null)
     {
       // Save or clear credentials based on Remember Me checkbox
@@ -120,8 +121,6 @@ public class LoginPageController
       Parent     root   = loader.load();
 
       HomepageController homepageController = loader.getController();
-      homepageController.initialize(usernameField.getText().trim());
-//      homepageController.setUsername(usernameField.getText().trim());
 
       Stage      stage  = (Stage) rememberMeCheckBox.getScene().getWindow();
       // TODO(TE): Write Remember Me Token.
