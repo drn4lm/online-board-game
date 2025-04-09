@@ -212,4 +212,88 @@ public class ChatComponentTest
     assertEquals("Hello 😊!", log.get(0).getMessage());
   }
 
+  @Test
+  public void testDetectSpam() throws InterruptedException
+  {
+    // Generic username
+    String username = "dog123";
+
+    //send two messages from the same user 2 seconds apart, anything sent less than 4 seconds apart counts as spam
+    String message = "hey!";
+    m_ChatComponent.logMessage(username, message);
+    Thread.sleep(2000);
+    m_ChatComponent.logMessage(username, message);
+
+    //checks to see the message was flagged as spam but stays unchanged
+    assertEquals("hey!", m_ChatComponent.detectSpam(m_ChatComponent.getMessageLog().getLast()), "the message should remain unchanged");
+    assertEquals(ChatFlag.SPAM, m_ChatComponent.getMessageLog().getLast().getM_sFlag(), "should be flagged as spam due to frequency");
+
+    //wait 5 seconds to avoid triggering frequency spam
+    Thread.sleep(5000);
+    m_ChatComponent.logMessage(username, message);
+    Thread.sleep(5000);
+    m_ChatComponent.logMessage(username, message);
+
+    //ensures that there is not a false positive, and message remains unflagged
+    assertEquals("hey!", m_ChatComponent.detectSpam(m_ChatComponent.getMessageLog().getLast()), "the message should remain unchanged");
+    assertEquals(ChatFlag.NONE, m_ChatComponent.getMessageLog().getLast().getM_sFlag(), "message should not be flagged as spam");
+
+    //wait 5 seconds to avoid triggering frequency spam
+    Thread.sleep(10000);
+    //message with character "i" repeating more than 6 times in a row
+    message = "hiiiiiiiiiiiiiiii";
+    m_ChatComponent.logMessage(username, message);
+
+    //checks to make sure message is shortened to "hii" and is flagged as spam
+    assertEquals("hii", m_ChatComponent.detectSpam(m_ChatComponent.getMessageLog().getLast()), "should shorten to two of the repeated characters");
+    assertEquals(ChatFlag.SPAM, m_ChatComponent.getMessageLog().getLast().getM_sFlag(), "should be flagged as spam due to character repetitions");
+
+    //wait 5 seconds to avoid triggering frequency spam
+    Thread.sleep(5000);
+    //message made entirely of the substring "hey" repeated
+    message = "heyheyheyheyheyheyheyhey";
+    m_ChatComponent.logMessage(username, message);
+    //checks to make sure the message is shortened to one iteration of "hey" and is flagged as spam
+    assertEquals("hey", m_ChatComponent.detectSpam(m_ChatComponent.getMessageLog().getLast()), "should shorten to one iteration of the repeating substring");
+    assertEquals(ChatFlag.SPAM, m_ChatComponent.getMessageLog().getLast().getM_sFlag(), "should be flagged as spam due to substring repetitions");
+
+  }
+
+
+  @Test
+  public void testDecidePunishmentFirstFlagDoesNotMute() {
+    ChatMessage message = new ChatMessage("player1", "First offense");
+    m_ChatComponent.decidePunishment(message);
+
+    assertFalse(m_ChatComponent.isMuted("player 1"),
+                "User should not be muted on first flag — only a warning is given.");
+  }
+
+  @Test
+  public void testDecidePunishmentSecondFlagMutesFor3Minutes() {
+    ChatMessage message = new ChatMessage("player 1", "Offense 2");
+    m_ChatComponent.decidePunishment(message); // 1st flag (warning)
+    m_ChatComponent.decidePunishment(message); // 2nd flag (3-minute mute)
+
+    assertTrue(m_ChatComponent.isMuted("player 1"),
+               "User should be muted on second flag.");
+  }
+
+  @Test
+  public void testIsMutedReturnsFalseWhenNotMuted() {
+    assertFalse(m_ChatComponent.isMuted("goodPlayer"),
+                "User with no flags should not be muted.");
+  }
+
+  @Test
+  public void testIsMutedReturnsTrueImmediatelyAfterMute() {
+    ChatMessage message = new ChatMessage("badPlayer", "Spam here");
+    // simulate multiple offenses
+    for (int i = 0; i < 4; i++) {
+      m_ChatComponent.decidePunishment(message);
+    }
+    assertTrue(m_ChatComponent.isMuted("badPlayer"),
+               "User should be muted after repeated offenses.");
+  }
+
 }
