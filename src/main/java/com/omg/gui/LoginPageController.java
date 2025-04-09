@@ -95,12 +95,16 @@ public class LoginPageController
       Parent     root   = loader.load();
       Stage      stage  = (Stage) rememberMeCheckBox.getScene().getWindow();
 
+      // This is to prevent the main interface from having its sidebars get "pushed" out of view.
+      stage.setMinWidth(1528);
+      stage.setMinHeight(960);
+
       // TODO(TE): Write Remember Me Token.
 
       stage.getScene().setRoot(root);
       if (!stage.isMaximized())
       {
-        stage.sizeToScene();
+        //stage.sizeToScene();
       }
     } catch (IOException e)
     {

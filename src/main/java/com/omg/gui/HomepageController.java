@@ -12,13 +12,14 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.transform.Scale;
 import javafx.stage.Stage;
 import java.io.IOException;
 import java.util.Optional;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.input.MouseEvent;
-
+import javafx.application.Platform;
 
 
 import com.omg.log.Log;
@@ -55,9 +56,18 @@ public class HomepageController
   @FXML
   private VBox currentPage;
 
+  private double initialWidth = -1;
+
+  private double initialHeight = -1;
+
   @FXML
   public void initialize() {
+    Scale scale = new Scale(1, 1); // Scale 150%
+    mainPane.getTransforms().add(scale);
 
+    Platform.runLater(() -> {
+      switchToHomePage();
+    });
   }
 
   @FXML
@@ -167,8 +177,13 @@ public class HomepageController
     }
   }
 
+  // This method is overloaded because it is also called outside the click homepage button.
   @FXML
   void switchToHomePage(MouseEvent event) {
+    switchToHomePage();
+  }
+
+  private void switchToHomePage() {
     try {
       // Load the new VBox from the FXML file.
       FXMLLoader loader  = new FXMLLoader(getClass().getResource("Mainpage.fxml"));
@@ -180,7 +195,6 @@ public class HomepageController
       mainPane.setCenter(newPage);
 
       currentPage = newPage;
-
     } catch (IOException e) {
       e.printStackTrace();
     }
