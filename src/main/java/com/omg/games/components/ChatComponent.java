@@ -39,8 +39,8 @@ public class ChatComponent extends AbstractGameComponent
    * Stores a log of chat messages along with the usernames of their senders. Each
    * entry in the log contains the sender's username and their message.
    */
-  private List<ChatMessageTemp> m_MessageLog;
-  private int                   m_uiMessageCursor;
+  private List<ChatMessage> m_MessageLog;
+  private int               m_uiMessageCursor;
 
   private static Set<String> s_BannedWords = new CopyOnWriteArraySet<>();
 
@@ -75,7 +75,7 @@ public class ChatComponent extends AbstractGameComponent
    */
   public void logMessage(String sUsername, String sMessage)
   {
-    m_MessageLog.add(new ChatMessageTemp(sUsername, sMessage));
+    m_MessageLog.add(new ChatMessage(sUsername, sMessage));
   }
 
   /**
@@ -83,7 +83,7 @@ public class ChatComponent extends AbstractGameComponent
    *
    * @return List of all logged chat messages.
    */
-  public List<ChatMessageTemp> getMessageLog()
+  public List<ChatMessage> getMessageLog()
   {
     return new ArrayList<>(m_MessageLog); // Return a (shallow?) copy for data integrity.
   }
@@ -137,7 +137,7 @@ public class ChatComponent extends AbstractGameComponent
 
     for (var chatMessage : chatMessages)
     {
-      m_MessageLog.add(new ChatMessageTemp(chatMessage.get(0), chatMessage.get(1)));
+      m_MessageLog.add(new ChatMessage(chatMessage.get(0), chatMessage.get(1)));
 
       ++m_uiMessageCursor;
     }
