@@ -1,6 +1,5 @@
 package com.omg.gui;
 
-import com.omg.games.tictactoe.TicTacToeGameOld;
 import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
@@ -30,7 +29,6 @@ public class TicTacToeController {
   private User playerX;
   private User playerO;
 
-  private TicTacToeGameOld game;
   private String[][]       ticTacToeBoardState = new String[3][3]; // The board storing the state of the game even through displayBoardRefresh()
 
   @FXML private Text statusText;
@@ -91,12 +89,6 @@ public class TicTacToeController {
     updateTurnStatus();
   }
 
-  @FXML
-  private void resetGame() {
-    game = new TicTacToeGameOld(); // Reset the game and scores
-    updateScores();
-  }
-
   /**
    * Handle the event that a cell is clicked by the player
    * @param event - the click of a button
@@ -125,13 +117,13 @@ public class TicTacToeController {
 
     // Check that cell is empty
     if (row != -1 && col != -1 && clicked.getText().isEmpty() && clicked.getGraphic() == null) {
-      // Set cell to player symbol
-      clicked.setText(getText(currentPlayer));
-      clicked.setGraphic(getSymbol(currentPlayer));
-      // Put move into board state which is preserved on refresh
-      ticTacToeBoardState[row][col] = getText(currentPlayer);
-//      boolean gameWon = game.makeMove(row, col);
-//      refreshBoardDisplay();
+        // Set cell to player symbol
+        clicked.setText(getText(currentPlayer));
+        clicked.setGraphic(getSymbol(currentPlayer));
+        // Put move into board state which is preserved on refresh
+        ticTacToeBoardState[row][col] = getText(currentPlayer);
+        refreshBoardDisplay();
+
 
       boolean xForfeit = false;
       boolean oForfeit = false;
@@ -214,11 +206,6 @@ public class TicTacToeController {
     imageView.setFitWidth(48);
     imageView.setFitHeight(48);
     return imageView;
-  }
-
-  private void updateScores() {
-    playerXScore.setText(String.valueOf(game.getScoreX()));
-    playerOScore.setText(String.valueOf(game.getScoreO()));
   }
 
 
