@@ -6,8 +6,10 @@ import com.omg.profile.User;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.List;
 
 public class ChessLeaderboard {
+  private List<User> rankings = new ArrayList<>();  // List of ranked users
   /**
    * Updates the rankings by sorting players based on ELO in descending order.
    */
@@ -17,48 +19,35 @@ public class ChessLeaderboard {
   }
 
   /**
-   * Displays the chess leaderboard with player ELO and basic stats.
+   * Displays the chess leaderboard with player stats.
    */
-  @Override
   public void displayLeaderboard() {
-    Log.info("\n=== Chess Leaderboard ===");
-    Log.info("Rank | Player Name | ELO | Wins | Losses | Win Rate");
+    System.out.println("\n=== Chess Leaderboard ===");
+    System.out.println("Rank | Username     | ELO  | Wins | Losses | Level | Win Rate");
 
-    List<Player> leaderboard = generateLeaderboard();
+    List<User> leaderboard = generateLeaderboard();
     int rank = 1;
-    for (Player player : leaderboard) {
-      double winRate = getWinRate(player) * 100;
-      Log.info(String.format("%4d | %11s | %4d | %4d | %6d | %.1f%%",
-              rank++, player.getName(), player.getELO(), player.getWins(), player.getLosses(), winRate));
-    }
-  }
+    for (User user : leaderboard) {
+      GameStats stats = user.getGameStats();
+      double winRate = stats.getChessWinRate() * 100;
 
-  /**
-   * Looks up a player by name.
-   */
-  @Override
-  public void playerLookUp() {
-    Player foundPlayer = null;
-    for (Player player : rankings) {
-      if (player.getName().equalsIgnoreCase(playerName)) {
-        foundPlayer = player;
-        break;
-      }
+      System.out.printf("%4d | %-12s | %4d | %4d | %6d | %5d | %.1f%%\n",
+                        rank++,
+                        user.getUsername(),
+                        calculateELO(user),
+                        stats.getChessWins(),
+                        stats.getChessLosses(),
+                        user.calculateLevel(),
+                        winRate);
     }
-    // Optionally display or return the player info
   }
 
   /**
    * Helper to generate a leaderboard list sorted by ELO.
    */
-  private List<Player> generateLeaderboard() {
+  private List<User> generateLeaderboard() {
     updateRankings();
     return rankings;
-  }
-
-  @Override
-  public int getELO(Player player) {
-    return player.ELO;
   }
 
   private int calculateELO(User user) {
@@ -80,16 +69,6 @@ public class ChessLeaderboard {
     elo = elo - (losses * 10); // penalize for losses
     elo = elo + (bestStreak * 2); // Add points for win streaks
 
-    // Bonus points added for win rate above 60%
-//    if (winRate > 0.6) {
-//      elo += (int)((winRate - 0.6) * 100 * 2); // up to +80 bonus points if win rate is 100% or 1
-//    }
-//    // Bonus/penalty based on average move efficiency, i found the info on average number of moves online. it was about 30 to 40 moves.
-//    if (avgMoves < 35) { // could be changed if we think that our version of chess might need a higher average number of moves to win.
-//      elo += 20; // Very efficient player
-//    } else if (avgMoves > 65) {
-//      elo -= 10; // Possibly struggling to finish games, hence penalized.
-//    }
     return elo;
   }
 }
