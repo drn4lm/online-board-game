@@ -5,14 +5,19 @@ import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import com.omg.log.Log;
-import com.omg.profile.PublicGameStats;
-import com.omg.profile.PublicProfile;
+import com.omg.profile.GameStats;
 import com.omg.profile.User;
 import com.omg.types.Result;
 import com.omg.types.Types;
 
 public class ChessMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
 {
+  // Chess requires exactly 2 players per room.
+  private final int m_uiPlayersNeeded = 2;
+  // Maximum ELO difference allowed for matching
+  private final int MAX_ELO_DIFFERENCE = 200;
+  // Default ELO rating for new players
+  private final int DEFAULT_ELO = 1000;
 
   @Override
   public void processQueue(ConcurrentLinkedQueue<User> matchmakingQueue, MatchmakingManager matchmakingManager, int iDefaultCapacity)
@@ -27,8 +32,6 @@ public class ChessMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
     }
 
     // Try to find the best matches based on ELO
-    // Chess requires exactly 2 players per room.
-    int m_uiPlayersNeeded = 2;
     while (availablePlayers.size() >= m_uiPlayersNeeded) {
       User player1 = availablePlayers.removeFirst();
       User player2 = findBestMatch(availablePlayers, player1);
@@ -75,7 +78,7 @@ public class ChessMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
       }
 
       // Create a room with a name that identifies it as a Chess room.
-      Result<Room> roomResult = matchmakingManager.createRoom("ChessRoom - " + System.currentTimeMillis(), m_uiPlayersNeeded);
+      Result<Room> roomResult = matchmakingManager.createRoom("ChessRoom-" + System.currentTimeMillis(), m_uiPlayersNeeded);
       if (roomResult.succeeded())
       {
         Room room = roomResult.getValue().get();
@@ -96,28 +99,21 @@ public class ChessMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
    * @return The player's ELO rating, or DEFAULT_ELO if not found
    */
   protected int getPlayerRating(User player) {
-    // Default ELO rating for new players
-    int DEFAULT_ELO = 1000;
     try {
-      // Get the player's public profile
-      PublicProfile profile = PublicProfile.retrieve(player.getUsername());
+      // Get the player's game stats
+      GameStats stats = player.getGameStats();
+      int gamesPlayed = stats.getChessGamesPlayed();
+      int wins = stats.getChessWins();
+      int losses = stats.getChessLosses();
       
-      // Get their chess game stats
-      Result<PublicGameStats> statsResult = profile.findGameStats("chess");
-      if (statsResult.succeeded()) {
-        PublicGameStats stats = statsResult.getValue().get();
-        
-        // Calculate ELO based on win rate and games played
-        // This is a simplified calculation - you might want to use a more sophisticated formula
-        double winRate = stats.getWinRate();
-        int gamesPlayed = stats.getGamesPlayed();
-        
-        // Adjust the rating based on win rate and experience
-        int ratingAdjustment = (int)((winRate - 0.5) * 400); // Adjust by up to ±200 based on win rate
-        int experienceBonus = Math.min(gamesPlayed / 10, 100); // Bonus for experience, up to +100
-        
-        return DEFAULT_ELO + ratingAdjustment + experienceBonus;
-      }
+      // Calculate win rate
+      double winRate = gamesPlayed > 0 ? (double)wins / gamesPlayed : 0.5;
+      
+      // Adjust the rating based on win rate and experience
+      int ratingAdjustment = (int)((winRate - 0.5) * 400); // Adjust by up to ±200 based on win rate
+      int experienceBonus = Math.min(gamesPlayed / 10, 100); // Bonus for experience, up to +100
+      
+      return DEFAULT_ELO + ratingAdjustment + experienceBonus;
     } catch (Exception e) {
       Log.error("Failed to retrieve player rating for " + player.getUsername() + ": " + e.getMessage());
     }
@@ -134,22 +130,21 @@ public class ChessMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
    */
   protected User findBestMatch(List<User> players, User currentPlayer)
   {
-    int  currentRating = getPlayerRating(currentPlayer);
-    User bestMatch     = null;
-    // Maximum ELO difference allowed for matching
-    int smallestDiff = 200;
+    int currentRating = getPlayerRating(currentPlayer);
+    User bestMatch = null;
+    int smallestDiff = MAX_ELO_DIFFERENCE;
 
     for (User potentialMatch : players)
     {
       if (potentialMatch == currentPlayer) continue;
 
       int matchRating = getPlayerRating(potentialMatch);
-      int ratingDiff  = Math.abs(currentRating - matchRating);
+      int ratingDiff = Math.abs(currentRating - matchRating);
 
       if (ratingDiff < smallestDiff)
       {
         smallestDiff = ratingDiff;
-        bestMatch    = potentialMatch;
+        bestMatch = potentialMatch;
       }
     }
 

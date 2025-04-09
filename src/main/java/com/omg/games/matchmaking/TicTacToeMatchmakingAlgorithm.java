@@ -5,18 +5,13 @@ import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import com.omg.log.Log;
-import com.omg.profile.PublicGameStats;
-import com.omg.profile.PublicProfile;
+import com.omg.profile.GameStats;
 import com.omg.profile.User;
 import com.omg.types.Result;
 import com.omg.types.Types;
 
 public class TicTacToeMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
 {
-  // TicTacToe requires exactly 2 players per room.
-  private final int m_uiPlayersNeeded = 2;
-  // Maximum win/loss ratio difference allowed for matching
-  private final double MAX_RATIO_DIFFERENCE = 0.5;
 
   @Override
   public void processQueue(ConcurrentLinkedQueue<User> matchmakingQueue, MatchmakingManager matchmakingManager, int iDefaultCapacity)
@@ -31,6 +26,8 @@ public class TicTacToeMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
     }
 
     // Try to find the best matches based on win/loss ratio
+    // TicTacToe requires exactly 2 players per room.
+    int m_uiPlayersNeeded = 2;
     while (availablePlayers.size() >= m_uiPlayersNeeded) {
       User player1 = availablePlayers.removeFirst();
       User player2 = findBestMatch(availablePlayers, player1);
@@ -99,25 +96,17 @@ public class TicTacToeMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
    */
   protected double getPlayerWinLossRatio(User player) {
     try {
-      // Get the player's public profile
-      PublicProfile profile = PublicProfile.retrieve(player.getUsername());
+      // Get the player's game stats
+      GameStats stats = player.getGameStats();
+      int wins = stats.getTicTacToeWins();
+      int losses = stats.getTicTacToeLosses();
       
-      // Get their TicTacToe game stats
-      Result<PublicGameStats> statsResult = profile.findGameStats("tictactoe");
-      if (statsResult.succeeded()) {
-        PublicGameStats stats = statsResult.getValue().get();
-        
-        // Calculate win/loss ratio
-        int wins = stats.getWins();
-        int losses = stats.getLosses();
-        
-        // Avoid division by zero
-        if (losses == 0) {
-          return wins > 0 ? 1.0 : 0.5;
-        }
-        
-        return (double)wins / losses;
+      // Avoid division by zero
+      if (losses == 0) {
+        return wins > 0 ? 1.0 : 0.5;
       }
+      
+      return (double)wins / losses;
     } catch (Exception e) {
       Log.error("Failed to retrieve player stats for " + player.getUsername() + ": " + e.getMessage());
     }
@@ -136,7 +125,7 @@ public class TicTacToeMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
   {
     double currentRatio = getPlayerWinLossRatio(currentPlayer);
     User bestMatch = null;
-    double smallestDiff = MAX_RATIO_DIFFERENCE;
+    double smallestDiff = 0.5;    // Maximum win/loss ratio difference allowed for matching
 
     for (User potentialMatch : players)
     {
@@ -151,7 +140,6 @@ public class TicTacToeMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
         bestMatch = potentialMatch;
       }
     }
-
     return bestMatch;
   }
 }
