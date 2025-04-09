@@ -132,7 +132,7 @@ public class UserDatabaseSerializer
   }
 
   // Scheduler to run the periodic background task.
-  private static final ScheduledExecutorService s_Scheduler = Executors.newSingleThreadScheduledExecutor();
+  private static ScheduledExecutorService s_Scheduler = Executors.newSingleThreadScheduledExecutor();
 
   /**
    * Returns a new output file based on a rotating file naming convention.
@@ -227,6 +227,11 @@ public class UserDatabaseSerializer
       }
     };
 
+    if (s_Scheduler.isShutdown() || s_Scheduler.isTerminated())
+    {
+      // Recreate the scheduler if terminated.
+      s_Scheduler = Executors.newSingleThreadScheduledExecutor();
+    }
     // Schedule the task to run at fixed intervals.
     s_Scheduler.scheduleAtFixedRate(serializerTask, uiInitialDelay, uiPeriod, unit);
   }
