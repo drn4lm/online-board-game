@@ -56,9 +56,9 @@ public class HomepageController
   @FXML
   private VBox currentPage;
 
-  private double initialWidth = -1;
+  private double initialWidth = 1528;
 
-  private double initialHeight = -1;
+  private double initialHeight = 960;
 
   @FXML
   public void initialize() {
@@ -190,6 +190,9 @@ public class HomepageController
       VBox newPage = loader.load();
 
       MainpageController mainpageController = loader.getController();
+
+      mainpageController.setInitialWidth(initialWidth);
+      mainpageController.setInitialHeight(initialHeight);
       mainpageController.setBorderPane(mainPane);
 
       mainPane.setCenter(newPage);

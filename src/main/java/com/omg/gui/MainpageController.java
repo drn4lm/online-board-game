@@ -136,14 +136,6 @@ public class MainpageController {
   public void setBorderPane(BorderPane pane) {
     this.mainPane = pane;
 
-
-    mainPane.layoutBoundsProperty().addListener((obs, oldBounds, newBounds) -> {
-      if (initialWidth == -1 && initialHeight == -1) {
-        initialWidth = newBounds.getWidth();
-        initialHeight = newBounds.getHeight();
-      }
-    });
-
     // Listen to size changes
     mainPane.widthProperty().addListener((obs, oldWidth, newWidth) -> updateBlur());
     mainPane.heightProperty().addListener((obs, oldHeight, newHeight) -> updateBlur());
@@ -151,7 +143,7 @@ public class MainpageController {
     // Set initial effect
     pageImage.setEffect(blurEffect);
 
-
+    updateBlur();
   }
 
   private void updateBlur() {
