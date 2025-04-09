@@ -2,16 +2,16 @@ package com.omg.gui;
 
 import com.omg.profile.User;
 
+import com.omg.serviceprovider.ServiceProvider;
+import com.omg.serviceprovider.UserService;
 import com.omg.types.Result;
 import com.omg.usermanagement.ProfileService;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
@@ -73,15 +73,11 @@ public class HomepageController
   private ImageView profileIcon;
 
   @FXML
-  public void initialize(String username) {
-    Result<User> user = ProfileService.findByUsername(username);
-    usernameDisplay.setText(user.getValue().get().getUsername());
-    profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getValue().get().getProfileIcon()))));
-
-  }
-
-  public void setUsername(String username) {
-    usernameDisplay.setText(username);
+  public void initialize() {
+    UserService userService = ServiceProvider.getInstance().getService(UserService.class);
+    User user = userService.getUser().orElse(null);
+    usernameDisplay.setText(user.getUsername());
+    profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
   }
 
   @FXML
