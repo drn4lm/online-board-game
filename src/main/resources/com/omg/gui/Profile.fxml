@@ -3,7 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollBar?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
@@ -81,108 +81,111 @@
                         <Insets left="8.0" right="8.0" />
                      </padding>
                      <children>
-                        <VBox layoutX="8.0" layoutY="24.0" spacing="24.0" AnchorPane.bottomAnchor="24.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="8.0" AnchorPane.topAnchor="24.0">
-                           <children>
-                              <HBox alignment="CENTER" spacing="24.0">
+                        <ScrollPane hbarPolicy="NEVER" layoutX="8.0" layoutY="24.0" AnchorPane.bottomAnchor="24.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="8.0" AnchorPane.topAnchor="24.0">
+                           <content>
+                              <VBox spacing="24.0">
                                  <children>
-                                    <HBox>
+                                    <HBox alignment="CENTER" spacing="24.0">
                                        <children>
-                                          <VBox prefHeight="264.0" prefWidth="100.0" styleClass="stats-box-games-played">
+                                          <HBox>
                                              <children>
-                                                <ImageView fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
-                                                   <image>
-                                                      <Image url="@assets/images/game circles.png" />
-                                                   </image>
-                                                </ImageView>
-                                                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="205.0" prefWidth="200.0">
+                                                <VBox prefHeight="264.0" prefWidth="100.0" styleClass="stats-box-games-played">
                                                    <children>
-                                                      <Label fx:id="chess_games_played" styleClass="semibold-title" text="5" textFill="WHITE" />
-                                                      <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Games Played" />
+                                                      <ImageView fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+                                                         <image>
+                                                            <Image url="@assets/images/game circles.png" />
+                                                         </image>
+                                                      </ImageView>
+                                                      <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="205.0" prefWidth="200.0">
+                                                         <children>
+                                                            <Label fx:id="chess_games_played" styleClass="semibold-title" text="5" textFill="WHITE" />
+                                                            <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Games Played" />
+                                                         </children>
+                                                      </VBox>
                                                    </children>
                                                 </VBox>
                                              </children>
+                                             <padding>
+                                                <Insets bottom="4.0" top="4.0" />
+                                             </padding>
+                                          </HBox>
+                                          <VBox alignment="CENTER" layoutX="10.0" layoutY="10.0" prefHeight="309.0" prefWidth="404.0" spacing="24.0">
+                                             <children>
+                                                <HBox maxHeight="1.7976931348623157E308" prefHeight="100.0" prefWidth="200.0" styleClass="stats-box-wdl">
+                                                   <children>
+                                                      <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                                                         <image>
+                                                            <Image url="@assets/images/trophy.png" />
+                                                         </image>
+                                                      </ImageView>
+                                                      <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
+                                                         <children>
+                                                            <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Wins" wrappingWidth="48.0" />
+                                                           <Label fx:id="chess_wins" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
+                                                         </children>
+                                                      </HBox>
+                                                   </children>
+                                                </HBox>
+                                                <HBox layoutX="10.0" layoutY="10.0" prefHeight="100.0" prefWidth="200.0" styleClass="stats-box-wdl">
+                                                   <children>
+                                                      <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                                                         <image>
+                                                            <Image url="@assets/images/balance-scale.png" />
+                                                         </image>
+                                                      </ImageView>
+                                                      <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
+                                                         <children>
+                                                            <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Draws" wrappingWidth="48.0" />
+                                                           <Label fx:id="chess_draws" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
+                                                         </children>
+                                                      </HBox>
+                                                   </children>
+                                                </HBox>
+                                                <HBox layoutX="10.0" layoutY="82.0" prefHeight="100.0" prefWidth="200.0" styleClass="stats-box-wdl">
+                                                   <children>
+                                                      <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
+                                                         <image>
+                                                            <Image url="@assets/images/broken-protection.png" />
+                                                         </image>
+                                                      </ImageView>
+                                                      <HBox alignment="CENTER_LEFT" prefHeight="25.0" prefWidth="200.0" spacing="16.0">
+                                                         <children>
+                                                            <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Losses" wrappingWidth="48.0" />
+                                                           <Label fx:id="chess_losses" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
+                                                         </children>
+                                                      </HBox>
+                                                   </children>
+                                                </HBox>
+                                             </children>
                                           </VBox>
                                        </children>
-                                       <padding>
-                                          <Insets bottom="4.0" top="4.0" />
-                                       </padding>
                                     </HBox>
-                                    <VBox alignment="CENTER" layoutX="10.0" layoutY="10.0" prefHeight="309.0" prefWidth="404.0" spacing="24.0">
+                                    <HBox alignment="CENTER" maxHeight="1.7976931348623157E308" prefHeight="100.0" prefWidth="200.0" spacing="16" styleClass="stats-box-wdl">
                                        <children>
-                                          <HBox maxHeight="1.7976931348623157E308" prefHeight="100.0" prefWidth="200.0" styleClass="stats-box-wdl">
+                                          <VBox alignment="CENTER" spacing="4.0" HBox.hgrow="ALWAYS">
                                              <children>
-                                                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
-                                                   <image>
-                                                      <Image url="@assets/images/trophy.png" />
-                                                   </image>
-                                                </ImageView>
-                                                <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
-                                                   <children>
-                                                      <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Wins" wrappingWidth="48.0" />
-                                                     <Label fx:id="chess_wins" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
-                                                   </children>
-                                                </HBox>
+                                               <Label fx:id="chess_avg_moves_per_game" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
+                                                <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Average Moves Per Game" />
                                              </children>
-                                          </HBox>
-                                          <HBox layoutX="10.0" layoutY="10.0" prefHeight="100.0" prefWidth="200.0" styleClass="stats-box-wdl">
+                                          </VBox>
+                                          <VBox alignment="CENTER" layoutX="374.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
                                              <children>
-                                                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
-                                                   <image>
-                                                      <Image url="@assets/images/balance-scale.png" />
-                                                   </image>
-                                                </ImageView>
-                                                <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
-                                                   <children>
-                                                      <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Draws" wrappingWidth="48.0" />
-                                                     <Label fx:id="chess_draws" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
-                                                   </children>
-                                                </HBox>
+                                               <Label fx:id="chess_win_rate" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
+                                                <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Win Rate" />
                                              </children>
-                                          </HBox>
-                                          <HBox layoutX="10.0" layoutY="82.0" prefHeight="100.0" prefWidth="200.0" styleClass="stats-box-wdl">
+                                          </VBox>
+                                          <VBox alignment="CENTER" layoutX="487.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
                                              <children>
-                                                <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
-                                                   <image>
-                                                      <Image url="@assets/images/broken-protection.png" />
-                                                   </image>
-                                                </ImageView>
-                                                <HBox alignment="CENTER_LEFT" prefHeight="25.0" prefWidth="200.0" spacing="16.0">
-                                                   <children>
-                                                      <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Losses" wrappingWidth="48.0" />
-                                                     <Label fx:id="chess_losses" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
-                                                   </children>
-                                                </HBox>
+                                               <Label fx:id="chess_best_win_streak" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
+                                                <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Best Win Streak" />
                                              </children>
-                                          </HBox>
+                                          </VBox>
                                        </children>
-                                    </VBox>
+                                    </HBox>
                                  </children>
-                              </HBox>
-                              <HBox alignment="CENTER" maxHeight="1.7976931348623157E308" prefHeight="100.0" prefWidth="200.0" spacing="16" styleClass="stats-box-wdl">
-                                 <children>
-                                    <VBox alignment="CENTER" spacing="4.0" HBox.hgrow="ALWAYS">
-                                       <children>
-                                         <Label fx:id="chess_avg_moves_per_game" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
-                                          <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Average Moves Per Game" />
-                                       </children>
-                                    </VBox>
-                                    <VBox alignment="CENTER" layoutX="374.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
-                                       <children>
-                                         <Label fx:id="chess_win_rate" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
-                                          <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Win Rate" />
-                                       </children>
-                                    </VBox>
-                                    <VBox alignment="CENTER" layoutX="487.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
-                                       <children>
-                                         <Label fx:id="chess_best_win_streak" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
-                                          <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Best Win Streak" />
-                                       </children>
-                                    </VBox>
-                                 </children>
-                              </HBox>
-                           </children>
-                        </VBox>
-                        <ScrollBar layoutX="885.0" layoutY="24.0" orientation="VERTICAL" prefWidth="16.0" AnchorPane.bottomAnchor="24.0" AnchorPane.leftAnchor="872.0" AnchorPane.topAnchor="24.0" />
+                              </VBox>
+                           </content>
+                        </ScrollPane>
                      </children>
                   </AnchorPane>
                </content>
