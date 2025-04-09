@@ -55,8 +55,6 @@ public class ChessLeaderboard {
     int losses = stats.getChessLosses();
     int draws = stats.getChessDraws();
     int bestStreak = stats.getChessBestWinStreak();
-    double winRate = stats.getChessWinRate(); //Should be between 0 and 1 as it is a percentage
-    double avgMoves = stats.getChessAverageMovesPerGame();
 
     int baseELO = 1000;
 
