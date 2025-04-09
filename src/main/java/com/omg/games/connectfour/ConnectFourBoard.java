@@ -1,13 +1,13 @@
 package com.omg.games.connectfour;
 
-class ConnectFourBoard {
+public class ConnectFourBoard {
 
   Cell[][] connectFourBoard; // Board that connect four is played on
 
   /**
    * Connector for ConnectFourBoard class
    */
-  ConnectFourBoard(){
+  public ConnectFourBoard(){
     connectFourBoard = new Cell[6][7];
     // Initialize cells and place them inside the board
     for(int row = 0; row < 6; row++){

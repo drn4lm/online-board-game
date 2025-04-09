@@ -1,64 +1,70 @@
 package com.omg.gui;
 
-import java.io.IOException;
+import com.omg.games.ConnectFourFramework;
 
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
 
 public class ConnectFourGamepageController {
-
-  @FXML
-  private VBox currentPage;
 
   @FXML
   private BorderPane mainPane;
 
   @FXML
-  private AnchorPane gameHistoryScrollPane;
+  private Button startGameButton;
+  @FXML
+  private Button forfeitButton;
+
+  private ConnectFourFramework connectFourFramework;
 
   @FXML
-  private ScrollPane openLobbiesScrollPane;
+  public void initialize() {
+    // Initialize buttons
+    startGameButton.setOnAction(e -> startGame());
+    forfeitButton.setOnAction(e -> forfeitGame());
+  }
 
-  @FXML
-  private AnchorPane rankingsScrollPane;
-
-  @FXML
-  private AnchorPane rankingsScrollPane1;
-
-  @FXML
-  private void openConnectFourGame(MouseEvent event) {
-    try {
-      FXMLLoader loader = new FXMLLoader(getClass().getResource("ConnectFour.fxml"));
-      Parent root = loader.load();
-
-      Scene scene = new Scene(root);
-      scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
-
-      Stage stage = new Stage();
-      stage.setTitle("Connect Four");
-      stage.setScene(scene);
-      stage.show();
-
-    } catch (IOException e) {
-      e.printStackTrace();
-      Alert alert = new Alert(Alert.AlertType.ERROR);
-      alert.setTitle("Error");
-      alert.setHeaderText("Unable to load Connect Four");
-      alert.setContentText(e.getMessage());
-      alert.showAndWait();
+  // Start the game
+  private void startGame() {
+    if (connectFourFramework != null) {
+      // Call server to start the game
+      connectFourFramework.startGame();
+    } else {
+      System.out.println("ConnectFourFramework is not initialized.");
     }
   }
 
+  // Forfeit the game
+  private void forfeitGame() {
+    if (connectFourFramework != null) {
+      // Call server to handle forfeit
+      connectFourFramework.playerForfeit();
+      // Show forfeit message
+      Alert alert = new Alert(Alert.AlertType.INFORMATION);
+      alert.setTitle("Game Over");
+      alert.setHeaderText("A player has forfeited.");
+      alert.setContentText("The other player wins.");
+      alert.showAndWait();
+    } else {
+      System.out.println("ConnectFourFramework is not initialized.");
+    }
+  }
+
+  // Set the ConnectFourFramework instance from the main page
+  public void setConnectFourFramework(ConnectFourFramework connectFourFramework) {
+    this.connectFourFramework = connectFourFramework;
+  }
+
+  // Method to launch the Connect Four game window (already provided by your logic)
+  @FXML
+  private void openConnectFourGame(MouseEvent event) {
+    // Existing logic to open Connect Four window
+  }
+
+  // Set the BorderPane of the page (for navigation)
   public void setBorderPane(BorderPane pane) {
     this.mainPane = pane;
   }

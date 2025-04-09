@@ -1,118 +1,62 @@
 package com.omg.gui;
 
-import javafx.application.Platform;
+import com.omg.games.ConnectFourFramework;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
-import javafx.scene.layout.VBox;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.control.Button;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
+
+import com.omg.network.GameClient;
+import com.omg.games.connectfour.ConnectFourGame;
+import com.omg.games.connectfour.ConnectFourBoard;
 
 import java.io.IOException;
 
 public class MainpageController {
 
   @FXML
-  private Button chessGamepageButton;
-
-  @FXML
   private Button connectFourGamepageButton;
-
-  @FXML
-  private VBox gameCardChess;
-
-  @FXML
-  private VBox gameCardConnectFour;
-
-  @FXML
-  private VBox gameCardTictactoe;
-
-  @FXML
-  private Button tictactoeGamepageButton;
-
-  @FXML
-  private BorderPane mainPane;
 
   @FXML
   private VBox currentPage;
 
   @FXML
-  public void initialize() {
-  }
-  @FXML
-  void switchToChessGamepage(MouseEvent event) {
-    try {
-      // Load the new VBox from the FXML file.
-      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ChessGamepage.fxml"));
-      VBox newPage = loader.load();
+  private BorderPane mainPane;
 
-      ChessGamepageController chessGamepageController = loader.getController();
-      chessGamepageController.setBorderPane(mainPane);
+  private ConnectFourFramework connectFourFramework;
+
+  @FXML
+  void initialize() {
+    // Initialize the Connect Four Framework when the button is clicked
+    connectFourGamepageButton.setOnAction(e -> openConnectFourGamepage());
+  }
+
+  // Method to open the Connect Four game page
+  private void openConnectFourGamepage() {
+    try {
+      // Initialize game components
+      ConnectFourBoard connectFourBoard = new ConnectFourBoard();
+      ConnectFourGame connectFourGame = new ConnectFourGame(1, "Player1", 2, "Player2", 60); // Example player IDs and time
+
+      // Initialize GameClient with necessary arguments
+      GameClient gameClient = new GameClient("localhost", 8080); // Pass the host and port parameters here
+
+      // Initialize ConnectFourFramework
+      connectFourFramework = new ConnectFourFramework(gameClient, connectFourGame, connectFourBoard);
+
+      // Load the Connect Four game page
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("ConnectFourGamepage.fxml"));
+      VBox newPage = loader.load();
+      ConnectFourGamepageController controller = loader.getController();
+      controller.setBorderPane(mainPane);
+      controller.setConnectFourFramework(connectFourFramework); // Pass the framework to the controller
 
       mainPane.setCenter(newPage);
-
       currentPage = newPage;
-
     } catch (IOException e) {
       e.printStackTrace();
     }
-  }
-
-  @FXML
-  void switchToTictactoeGamepage(MouseEvent event) {
-    try {
-      // Load the new VBox from the FXML file.
-      FXMLLoader loader  = new FXMLLoader(getClass().getResource("TictactoeGamepage.fxml"));
-      VBox newPage = loader.load();
-
-      TictactoeGamepageController tictactoeGamepageController = loader.getController();
-      tictactoeGamepageController.setBorderPane(mainPane);
-
-      mainPane.setCenter(newPage);
-
-      currentPage = newPage;
-
-    } catch (IOException e) {
-      e.printStackTrace();
-    }
-  }
-
-  @FXML
-  void switchToConnectFourGamepage(MouseEvent event) {
-    try {
-      // Load the new VBox from the FXML file.
-      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ConnectFourGamepage.fxml"));
-      VBox newPage = loader.load();
-
-      ConnectFourGamepageController connectFourGamepageController = loader.getController();
-      connectFourGamepageController.setBorderPane(mainPane);
-
-      mainPane.setCenter(newPage);
-
-      currentPage = newPage;
-
-    } catch (IOException e) {
-      e.printStackTrace();
-    }
-  }
-
-  @FXML
-  void switchToHomePage(MouseEvent event) {
-
-  }
-
-  @FXML
-  void switchToProfilePage(MouseEvent event) {
-
-  }
-
-  @FXML
-  void switchToSettingsPage(MouseEvent event) {
-
-  }
-  public void setBorderPane(BorderPane pane) {
-    this.mainPane = pane;
   }
 }
