@@ -48,11 +48,12 @@ public class MainpageController {
   @FXML
   private ImageView pageImage;
 
-
   private double initialWidth = -1;
+
   private double initialHeight = -1;
 
   private GaussianBlur blurEffect = new GaussianBlur(0);
+
   @FXML
   public void initialize() {
 
@@ -119,18 +120,8 @@ public class MainpageController {
     this.initialWidth = initialWidth;
   }
 
-  public double getInitialWidth()
-  {
-    return initialWidth;
-  }
-
   public void setInitialHeight(double initialHeight) {
     this.initialHeight = initialHeight;
-  }
-
-  public double getInitialHeight()
-  {
-    return initialHeight;
   }
 
   public void setBorderPane(BorderPane pane) {
