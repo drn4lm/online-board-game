@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CountDownLatch;
 
-public class TicTacToeGame
+public class TicTacToeGameNew
 {
 
   private Board board; // The board that the game is being played on
@@ -19,15 +19,15 @@ public class TicTacToeGame
                                                          // before ending the game
 
   /**
-   * Constructor for TicTacToeGame
+   * Constructor for TicTacToeGameNew
    * @param playerOneID - The profile ID of player 1
    * @param playerOneName - The username of player 1
    * @param playerTwoID - The profile ID of player 2
    * @param playerTwoName - The username of player 2
    * @param timeLimitInSeconds - The amount of time each player can use over the course of the game
    */
-  public TicTacToeGame(int playerOneID, String playerOneName, int playerTwoID,
-                         String playerTwoName, int timeLimitInSeconds) {
+  public TicTacToeGameNew(int playerOneID, String playerOneName, int playerTwoID,
+                          String playerTwoName, int timeLimitInSeconds) {
 
     // Initialize random to randomly set player symbol and who starts first
     random = new Random();
