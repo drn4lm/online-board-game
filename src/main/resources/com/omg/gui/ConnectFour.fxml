@@ -59,7 +59,7 @@
                       </VBox>
                       <ImageView fx:id="player1Symbol" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
                         <image>
-                          <Image url="@assets/images/x_image.png" />
+                          <Image url="@assets/images/placeholder.png" />
                         </image>
                       </ImageView>
                       <Text fx:id="player1Score" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
@@ -247,7 +247,7 @@
                       </VBox>
                       <ImageView fx:id="player2Symbol" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
                         <image>
-                          <Image url="@assets/images/o_image.png" />
+                          <Image url="@assets/images/placeholder.png" />
                         </image></ImageView>
                       <Text fx:id="player2Score" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
                         <font>
