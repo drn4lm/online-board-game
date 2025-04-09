@@ -73,7 +73,7 @@
       </HBox>
       <TabPane prefWidth="900.0" style="-fx-padding: 0px 8px 0px 8px" styleClass="profile-summary" tabClosingPolicy="UNAVAILABLE">
          <tabs>
-            <Tab text="All Games">
+            <Tab fx:id="allGamesStats" text="All Games">
                <content>
                   <AnchorPane maxHeight="Infinity" minHeight="0.0" minWidth="0.0">
                      <padding>
