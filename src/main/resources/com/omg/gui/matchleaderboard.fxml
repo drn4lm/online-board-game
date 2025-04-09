@@ -49,7 +49,7 @@
                </Label>
             </children>
          </VBox>
-         <ComboBox prefWidth="150.0" promptText="Time Zone" GridPane.rowIndex="2" />
+         <ComboBox fx:id="timezoneComboBox" prefWidth="150.0" promptText="Region" GridPane.rowIndex="2" />
          <columnConstraints>
             <ColumnConstraints />
             <ColumnConstraints />
