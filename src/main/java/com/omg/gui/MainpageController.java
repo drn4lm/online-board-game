@@ -4,6 +4,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.control.Button;
@@ -39,8 +40,13 @@ public class MainpageController {
   private VBox currentPage;
 
   @FXML
+  private ImageView pageImage;
+
+  @FXML
   public void initialize() {
+
   }
+
   @FXML
   void switchToChessGamepage(MouseEvent event) {
     try {
