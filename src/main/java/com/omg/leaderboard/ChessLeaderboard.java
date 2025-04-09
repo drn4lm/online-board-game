@@ -7,17 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 
-public class ChessLeaderboard
-{
-  public void generateLeaderboard() {
-    ArrayList rankings = new ArrayList<>(playerStats.values());   //Create an Array List that stores the rankings using values from player stats
-    Collections.sort(rankings, new Comparator<PLayer>(){   //Sorts the players using comparator by ranking
-      public int compare(Player x, Player y){      //Compares each players rankings
-        return Integer.compare(x.ELO, y.ELO)     //Assigns integer value to ELO and compares
-      }
-                     }
-                    );
-  }
+public class ChessLeaderboard {
   /**
    * Updates the rankings by sorting players based on ELO in descending order.
    */
@@ -42,6 +32,30 @@ public class ChessLeaderboard
               rank++, player.getName(), player.getELO(), player.getWins(), player.getLosses(), winRate));
     }
   }
+
+  /**
+   * Looks up a player by name.
+   */
+  @Override
+  public void playerLookUp() {
+    Player foundPlayer = null;
+    for (Player player : rankings) {
+      if (player.getName().equalsIgnoreCase(playerName)) {
+        foundPlayer = player;
+        break;
+      }
+    }
+    // Optionally display or return the player info
+  }
+
+  /**
+   * Helper to generate a leaderboard list sorted by ELO.
+   */
+  private List<Player> generateLeaderboard() {
+    updateRankings();
+    return rankings;
+  }
+
   @Override
   public int getELO(Player player) {
     return player.ELO;
