@@ -41,23 +41,6 @@ public class ProfileService
     return Result.failure("Failed to retrieve user by username: " + sUsername);
   }
 
-  public static Result<User> searchByUsername(String sUsername)
-  {
-    Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
-
-    if (gameClient.isPresent())
-    {
-      Map<String, Object> response = gameClient.get().sendMessage(Map.of("username", sUsername), Optional.of("[PROFILE_SEARCH_USERS]"), TransmitMode.RELIABLE).join();
-
-      if ("succeeded".equals(response.get("status")))
-      {
-        return parseUserMap(response, false);
-      }
-    }
-
-    return Result.failure("Failed to retrieve user by username: " + sUsername);
-  }
-
   @MessageHandler("[PROFILE_FIND_USER]")
   private static Result<Void> serverFindByUsername(Map<String, Object> content, Map<String, Object> result)
   {
@@ -72,31 +55,6 @@ public class ProfileService
     result.put("status", "succeeded");
     result.putAll(packUserMap(userResult.getValue().get()).getValue().get());
 
-    return Result.success();
-  }
-
-  @MessageHandler("[PROFILE_SEARCH_USERS]")
-  private static Result<Void> serverSearchByUsername(Map<String, Object> content, Map<String, Object> result)
-  {
-    String             sUsername  = (String) content.get("username");
-    Result<List<User>> userResult = UserDatabase.getInstance().searchByUsername(sUsername);
-    if (userResult.failed())
-    {
-      result.put("status", "failed");
-      return Result.success();
-    }
-
-    List<User> users = userResult.getValue().get();
-    result.put("status", "succeeded");
-
-    List<Map<String, Object>> packedUsers = new ArrayList<>();
-    for (User user : users) {
-      Result<Map<String, Object>> packedUser = packUserMap(user);
-      if(packedUser.succeeded() && packedUser.getValue().isPresent()){
-        packedUsers.add(packedUser.getValue().get());
-      }
-    }
-    result.put("users", packedUsers);
     return Result.success();
   }
 
