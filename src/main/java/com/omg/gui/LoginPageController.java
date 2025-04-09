@@ -5,6 +5,7 @@ import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
 import com.omg.types.Result;
+import com.omg.utils.CredentialStorage;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -50,6 +51,16 @@ public class LoginPageController
     loginButton.setOnAction(_ -> handleLogin());
     signUpLink.setOnAction(_ -> redirectToSignUp());
     forgotPasswordLink.setOnAction(_ -> redirectToForgotPassword());
+    
+    // Try to load saved credentials
+    String[] savedCredentials = CredentialStorage.getSavedCredentials();
+    if (savedCredentials != null) {
+      usernameField.setText(savedCredentials[0]);
+      passwordField.setText(savedCredentials[1]);
+      rememberMeCheckBox.setSelected(true);
+      // Optionally auto-login:
+      // handleLogin();
+    }
   }
 
   /**
@@ -70,12 +81,23 @@ public class LoginPageController
     if (result.failed())
     {
       updateStatusLabel(result.getErrorMessage(), "red");
+      // Clear saved credentials if login fails
+      if (rememberMeCheckBox.isSelected()) {
+        CredentialStorage.clearCredentials();
+      }
       return;
     }
 
     User user = ServiceProvider.getInstance().getService(UserService.class).getUser().orElse(null);
     if (user != null)
     {
+      // Save or clear credentials based on Remember Me checkbox
+      if (rememberMeCheckBox.isSelected()) {
+        CredentialStorage.saveCredentials(sUsername, sPassword);
+      } else {
+        CredentialStorage.clearCredentials();
+      }
+      
       updateStatusLabel("Welcome, " + user.getUsername() + "!", "green");
       redirectToHomepage();
     } else
