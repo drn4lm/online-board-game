@@ -8,7 +8,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.stream.Collectors;
 
 /**
  * UserDatabase class provides functionality to manage users in a thread-safe,
@@ -186,30 +185,45 @@ public class UserDatabase
     return m_UserMap.containsKey(username);
   }
 
+
   /**
-   * Retrieves a list of users that match the query
+   * Retrieves a list of users that match the search string
    *
-   * @param query The username or part of the username to retrieve
+   * @param sSearchString The username or part of the username to be retrieved
    * @return A Result object containing the list of users if matched, or an error message otherwise
    */
-  public Result<List<User>> searchUsers(String query)
+  public Result<List<User>> searchByUsername(String sSearchString)
   {
-    if (query == null || query.isEmpty())
+    if (sSearchString == null || sSearchString.isEmpty())
     {
-      return Result.failure("Query cannot be null or empty.");
+      return Result.failure("Username cannot be null or empty.");
     }
 
-    Result<Collection<User>> allUsers = getAllUsers();
-    String normalizedQuery = normalize(query);
-    List<User> matchedUsers = allUsers.getValue().get().stream()
-      .filter(user -> normalize
-        (user.getUsername()).contains(normalizedQuery)).collect(Collectors.toList());
+    String normalizedSearchString = normalize(sSearchString);
 
-    if (matchedUsers.isEmpty())
-    {
-      return Result.failure("No users found for query: " + query);
+    Result<Collection<User>> allUsers         = getAllUsers();
+    List<User>               matchedUsernames = new ArrayList<>();
+
+    System.out.println("Searching for: " + normalizedSearchString);
+    System.out.println(allUsers.succeeded());
+
+    if (allUsers.succeeded()){
+      for (User user : allUsers.getValue().get()){
+        String username = user.getUsername();
+        String normalizedUsername = normalize(username);
+        System.out.println("Checking: " + normalizedUsername);
+
+        if (normalizedUsername.contains(normalizedSearchString)){
+          User matchedUser = m_UserMap.get(username);
+          matchedUsernames.add(matchedUser);
+          System.out.println("Matched: " + matchedUsernames.size());
+        }
+
+      }
+    } else {
+      return Result.failure("User not found.");
     }
-    return Result.success(matchedUsers);
+    return Result.success(matchedUsernames);
   }
 
   /**
