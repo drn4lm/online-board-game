@@ -5,8 +5,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import com.omg.log.Log;
-import com.omg.profile.PublicGameStats;
-import com.omg.profile.PublicProfile;
+import com.omg.profile.GameStats;
 import com.omg.profile.User;
 import com.omg.types.Result;
 import com.omg.types.Types;
@@ -99,25 +98,17 @@ public class ConnectFourMatchmakingAlgorithm implements IRoomAssignmentAlgorithm
    */
   protected double getPlayerWinLossRatio(User player) {
     try {
-      // Get the player's public profile
-      PublicProfile profile = PublicProfile.retrieve(player.getUsername());
+      // Get the player's game stats
+      GameStats stats = player.getGameStats();
+      int wins = stats.getConnect4Wins();
+      int losses = stats.getConnect4Losses();
       
-      // Get their Connect4 game stats
-      Result<PublicGameStats> statsResult = profile.findGameStats("connectfour");
-      if (statsResult.succeeded()) {
-        PublicGameStats stats = statsResult.getValue().get();
-        
-        // Calculate win/loss ratio
-        int wins = stats.getWins();
-        int losses = stats.getLosses();
-        
-        // Avoid division by zero
-        if (losses == 0) {
-          return wins > 0 ? 1.0 : 0.5;
-        }
-        
-        return (double)wins / losses;
+      // Avoid division by zero
+      if (losses == 0) {
+        return wins > 0 ? 1.0 : 0.5;
       }
+      
+      return (double)wins / losses;
     } catch (Exception e) {
       Log.error("Failed to retrieve player stats for " + player.getUsername() + ": " + e.getMessage());
     }
