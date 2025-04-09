@@ -32,6 +32,13 @@
 }
 
 /* Font */
+.regular-body-small {
+  -fx-font-family: "Segoe UI";
+  -fx-font-size: 14px;
+  -fx-font-style: normal;
+  -fx-font-weight: 400;
+}
+
 .regular-body-medium {
   -fx-font-family: "Segoe UI";
   -fx-font-size: 16px;
@@ -123,6 +130,10 @@
   -fx-background-color: transparent;
 }
 
+.homepage-tabs .text-wrapper:hover {
+  -fx-text-fill: -fx-blue-40;
+}
+
 .homepage-tabs.clicked-true {
   -fx-background-color: #E9EDFA1A;
   -fx-border-color: -fx-blue-10;
@@ -135,6 +146,10 @@
 
 /* Primary Button */
 .primary_button {
+  -fx-background-color: transparent;
+}
+
+.primary_button_small {
   -fx-background-color: transparent;
 }
 
@@ -154,6 +169,10 @@
 
 .primary_button:pressed {
   -fx-translate-y: 6px;
+}
+
+.primary_button_small:pressed {
+  -fx-translate-y: 2px;
 }
 
 /* Game card for homepage */
@@ -414,7 +433,28 @@
   -fx-background-color: transparent;
 }
 
-/* ========== Tic Tac Toe Styles ========== */
+/* Chat Styles */
+/*.list-view {*/
+/*  -fx-background-color: transparent;*/
+/*}*/
+
+/*.list-cell {*/
+/*  -fx-background-color: transparent;*/
+/*}*/
+
+.message-box {
+  -fx-background-color: #17171C;
+  -fx-background-radius: 16px 16px 16px 4px;
+  -fx-padding: 8px 12px 8px 12px;
+  -fx-text-fill: #E3E3E8;
+}
+
+.message-box-opponent {
+  -fx-background-color: #E3E3E8;
+  -fx-background-radius: 16px 16px 4px 16px;
+  -fx-padding: 8px 12px 8px 12px;
+  -fx-text-fill: #17171C;
+}
 
 /* Game Board Buttons */
 #board Button {

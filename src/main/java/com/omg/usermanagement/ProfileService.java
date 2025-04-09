@@ -1,16 +1,20 @@
 package com.omg.usermanagement;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import com.omg.network.GameClient;
 import com.omg.network.HandlerComponent;
 import com.omg.network.MessageHandler;
 import com.omg.network.TransmitMode;
-
+import com.omg.profile.GameStats;
+import com.omg.profile.ProfileIcon;
+import com.omg.profile.Region;
 import com.omg.profile.User;
 import com.omg.serviceprovider.GameClientService;
 import com.omg.serviceprovider.ServiceProvider;
@@ -58,13 +62,22 @@ public class ProfileService
     return Result.success();
   }
 
+  /**
+   * Packs a User into a Map.
+   */
   public static Result<Map<String, Object>> packUserMap(User user)
   {
     Map<String, Object> map = new HashMap<>();
 
     map.put("username", user.getUsername());
     map.put("password", user.getPasswordHash());
+    map.put("salt", user.getPasswordSalt());
     map.put("email", user.getEmail());
+    // Convert Optional<String> to a String (or null if not present)
+    map.put("name", user.getName().orElse(null));
+    // Convert Instant to long (milliseconds since epoch)
+    map.put("jointime", user.getJoinTime().toEpochMilli());
+    map.put("profileicon", user.getProfileIcon());
 
     List<String> securityQuestions = new ArrayList<>();
     List<String> securityAnswers   = new ArrayList<>();
@@ -78,9 +91,60 @@ public class ProfileService
     map.put("securityquestions", securityQuestions);
     map.put("securityanswers", securityAnswers);
 
+    List<String> friendUsernames = new ArrayList<>();
+
+    for (var friend : user.getFriendUsernames())
+    {
+      friendUsernames.add(friend);
+    }
+
+    map.put("friendusernames", friendUsernames);
+
+    // Pack the gamestats into a map.
+    map.put("gamestats", packGameStats(user.getGameStats()).getValue().get());
+
     return Result.success(map);
   }
 
+  /**
+   * Packs a GameStats object into a Map.
+   */
+  public static Result<Map<String, Object>> packGameStats(GameStats stats)
+  {
+    Map<String, Object> gm = new HashMap<>();
+
+    // TicTacToe stats
+    gm.put("tttGamesPlayed", stats.getTicTacToeGamesPlayed());
+    gm.put("tttWins", stats.getTicTacToeWins());
+    gm.put("tttLosses", stats.getTicTacToeLosses());
+    gm.put("tttDraws", stats.getTicTacToeDraws());
+    gm.put("tttBestWinStreak", stats.getTicTacToeBestWinStreak());
+
+    // Chess stats
+    gm.put("chessGamesPlayed", stats.getChessGamesPlayed());
+    gm.put("chessWins", stats.getChessWins());
+    gm.put("chessLosses", stats.getChessLosses());
+    gm.put("chessDraws", stats.getChessDraws());
+    gm.put("chessBestWinStreak", stats.getChessBestWinStreak());
+
+    // Connect4 stats
+    gm.put("c4GamesPlayed", stats.getConnect4GamesPlayed());
+    gm.put("c4Wins", stats.getConnect4Wins());
+    gm.put("c4Losses", stats.getConnect4Losses());
+    gm.put("c4Draws", stats.getConnect4Draws());
+    gm.put("c4BestWinStreak", stats.getConnect4BestWinStreak());
+
+    return Result.success(gm);
+  }
+
+  /**
+   * Parses a User from a Map.
+   * 
+   * @param map                the map to parse.
+   * @param bCheckIfUserExists whether to check if the user exists in the
+   *                           database.
+   * @return a Result containing the parsed User.
+   */
   @SuppressWarnings("unchecked")
   public static Result<User> parseUserMap(Map<String, Object> map, boolean bCheckIfUserExists)
   {
@@ -96,6 +160,10 @@ public class ProfileService
     {
       return Result.failure("No password field provided.");
     }
+    if (!map.containsKey("salt"))
+    {
+      return Result.failure("No password salt field provided.");
+    }
     if (!map.containsKey("email"))
     {
       return Result.failure("No email field provided.");
@@ -108,24 +176,101 @@ public class ProfileService
     {
       return Result.failure("No security answers field provided.");
     }
+    if (!map.containsKey("jointime"))
+    {
+      return Result.failure("No join time field provided.");
+    }
+    if (!map.containsKey("profileicon"))
+    {
+      return Result.failure("No profile icon field provided.");
+    }
+    if (!map.containsKey("gamestats"))
+    {
+      return Result.failure("No gamestats field provided.");
+    }
+    if (!map.containsKey("friendusernames"))
+    {
+      return Result.failure("No friend usernames field provided");
+    }
 
     String       sUsername         = (String) map.get("username");
     String       sPassword         = (String) map.get("password");
+    String       sSalt             = (String) map.get("salt");
     String       sEmail            = (String) map.get("email");
     List<String> securityQuestions = (List<String>) map.get("securityquestions");
     List<String> securityAnswers   = (List<String>) map.get("securityanswers");
+    // Convert name from String to Optional<String>
+    String           sName = (String) map.get("name");
+    Optional<String> name  = Optional.ofNullable(sName);
+    // Convert long (epoch millis) to Instant
+    long         joinTimeLong    = ((Number) map.get("jointime")).longValue();
+    Instant      joinTime        = Instant.ofEpochMilli(joinTimeLong);
+    String       sProfileIcon    = (String) map.get("profileicon");
+    List<String> friendUsernames = (List<String>) map.get("friendusernames");
 
     if (securityQuestions.size() != securityAnswers.size())
     {
       return Result.failure(String.format("There is a mismatch between the number of security questions (%d) and answers (%d) provided.", securityQuestions.size(), securityAnswers.size()));
     }
 
-    User user = new User(sUsername, sPassword, sEmail);
+    User user = new User(sUsername, sPassword, sSalt, sEmail, name, Region.NORTH_AMERICA, joinTime, sProfileIcon);
     for (int i = 0; i < securityQuestions.size(); ++i)
     {
       user.addSecurityQA(securityQuestions.get(i), securityAnswers.get(i));
     }
 
+    for (var friend : friendUsernames)
+    {
+      user.befriend(friend);
+    }
+
+    // Parse gamestats.
+    Map<String, Object> gmMap           = (Map<String, Object>) map.get("gamestats");
+    Result<GameStats>   gameStatsResult = parseGameStats(gmMap);
+    if (gameStatsResult.failed())
+    {
+      return Result.failure("Failed to parse gamestats: " + gameStatsResult.getErrorMessage());
+    }
+    GameStats parsedStats = gameStatsResult.getValue().get();
+    // Update the user's gamestats (since User creates its own GameStats, we update
+    // its fields)
+    user.getGameStats().setTicTacToeStats(parsedStats.getTicTacToeGamesPlayed(), parsedStats.getTicTacToeWins(), parsedStats.getTicTacToeLosses(), parsedStats.getTicTacToeDraws(), parsedStats.getTicTacToeBestWinStreak());
+    user.getGameStats().setChessStats(parsedStats.getChessGamesPlayed(), parsedStats.getChessWins(), parsedStats.getChessLosses(), parsedStats.getChessDraws(), parsedStats.getChessBestWinStreak());
+    user.getGameStats().setConnect4Stats(parsedStats.getConnect4GamesPlayed(), parsedStats.getConnect4Wins(), parsedStats.getConnect4Losses(), parsedStats.getConnect4Draws(), parsedStats.getConnect4BestWinStreak());
+
     return Result.success(user);
+  }
+
+  /**
+   * Parses a GameStats object from a Map.
+   */
+  public static Result<GameStats> parseGameStats(Map<String, Object> gm)
+  {
+    GameStats stats = new GameStats();
+    // Parse TicTacToe stats
+    int tttGamesPlayed   = ((Number) gm.get("tttGamesPlayed")).intValue();
+    int tttWins          = ((Number) gm.get("tttWins")).intValue();
+    int tttLosses        = ((Number) gm.get("tttLosses")).intValue();
+    int tttDraws         = ((Number) gm.get("tttDraws")).intValue();
+    int tttBestWinStreak = ((Number) gm.get("tttBestWinStreak")).intValue();
+    stats.setTicTacToeStats(tttGamesPlayed, tttWins, tttLosses, tttDraws, tttBestWinStreak);
+
+    // Parse Chess stats
+    int chessGamesPlayed   = ((Number) gm.get("chessGamesPlayed")).intValue();
+    int chessWins          = ((Number) gm.get("chessWins")).intValue();
+    int chessLosses        = ((Number) gm.get("chessLosses")).intValue();
+    int chessDraws         = ((Number) gm.get("chessDraws")).intValue();
+    int chessBestWinStreak = ((Number) gm.get("chessBestWinStreak")).intValue();
+    stats.setChessStats(chessGamesPlayed, chessWins, chessLosses, chessDraws, chessBestWinStreak);
+
+    // Parse Connect4 stats
+    int c4GamesPlayed   = ((Number) gm.get("c4GamesPlayed")).intValue();
+    int c4Wins          = ((Number) gm.get("c4Wins")).intValue();
+    int c4Losses        = ((Number) gm.get("c4Losses")).intValue();
+    int c4Draws         = ((Number) gm.get("c4Draws")).intValue();
+    int c4BestWinStreak = ((Number) gm.get("c4BestWinStreak")).intValue();
+    stats.setConnect4Stats(c4GamesPlayed, c4Wins, c4Losses, c4Draws, c4BestWinStreak);
+
+    return Result.success(stats);
   }
 }
