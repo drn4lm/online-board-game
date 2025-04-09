@@ -29,7 +29,6 @@ public class ChessLeaderboard {
     int rank = 1;
     for (User user : leaderboard) {
       GameStats stats = user.getGameStats();
-      double winRate = stats.getChessWinRate() * 100;
 
       System.out.printf("%4d | %-12s | %4d | %4d | %6d | %5d | %.1f%%\n",
                         rank++,
@@ -37,8 +36,7 @@ public class ChessLeaderboard {
                         calculateELO(user),
                         stats.getChessWins(),
                         stats.getChessLosses(),
-                        user.calculateLevel(),
-                        winRate);
+                        user.calculateLevel());
     }
   }
 
