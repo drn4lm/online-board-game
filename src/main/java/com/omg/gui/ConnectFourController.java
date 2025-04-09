@@ -21,7 +21,7 @@ public class ConnectFourController
   @FXML private TextField playerRNameField, playerYNameField;
 
   private int scoreR = 0;
-  private int scoreY = 0;
+  private int scoreB = 0;
 
   @FXML
   public void initialize() {
@@ -42,7 +42,7 @@ public class ConnectFourController
     for (int row = ROWS - 1; row >= 0; row--) {
       if (cells[row][column].getText().isEmpty()) {
         cells[row][column].setText(String.valueOf(currentPlayer));
-        cells[row][column].setStyle("-fx-background-color: " + (currentPlayer == 'R' ? "red" : "yellow"));
+        cells[row][column].setStyle("-fx-background-color: " + (currentPlayer == 'R' ? "red" : "black"));
 
         if (checkWin(row, column)) {
           statusText.setText(getCurrentPlayerName() + " Wins!");
@@ -80,7 +80,7 @@ public class ConnectFourController
   private void resetGame() {
     startNewGame();
     scoreR = 0;
-    scoreY = 0;
+    scoreB = 0;
     updateScores();
   }
 
@@ -89,7 +89,7 @@ public class ConnectFourController
   }
 
   private void togglePlayer() {
-    currentPlayer = (currentPlayer == 'R') ? 'Y' : 'R';
+    currentPlayer = (currentPlayer == 'R') ? 'B' : 'R';
   }
 
   private void disableBoard() {
@@ -156,10 +156,10 @@ public class ConnectFourController
     if (currentPlayer == 'R') {
       scoreR++;
     } else {
-      scoreY++;
+      scoreB++;
     }
     playerRScore.setText(getPlayerRName() + ": " + scoreR);
-    playerYScore.setText(getPlayerYName() + ": " + scoreY);
+    playerYScore.setText(getPlayerYName() + ": " + scoreB);
   }
 
   private String getCurrentPlayerName() {
