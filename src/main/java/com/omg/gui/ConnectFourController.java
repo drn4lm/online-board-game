@@ -1,5 +1,10 @@
 package com.omg.gui;
 
+import com.omg.games.connectfour.Cell;
+import com.omg.games.connectfour.Colour;
+import com.omg.games.connectfour.ConnectFourGame;
+import com.omg.games.connectfour.GameStatus;
+
 import java.util.Objects;
 
 import javafx.event.ActionEvent;
@@ -13,13 +18,11 @@ import javafx.scene.text.Text;
 
 public class ConnectFourController {
 
-  private char currentPlayer = 'R'; // R for Red (Player 1), Y for Yellow (Player 2)
+  private ConnectFourGame game;
   private static final int ROWS = 6;
   private static final int COLS = 7;
-  private boolean gameWon = false;
-  private boolean gameDraw = false;
-  private static Image redImage; // Image for red pieces
-  private static Image blackImage; // Image for yellow pieces
+  private static Image redImage;
+  private static Image blackImage;
 
   @FXML private GridPane board;
   @FXML private Button resetButton;
@@ -36,11 +39,8 @@ public class ConnectFourController {
   @FXML private ImageView player1ProfilePicture;
   @FXML private ImageView player2ProfilePicture;
 
-  @FXML
-  private int        player1Score = 0;
-  @FXML
-  private int        player2Score = 0;
-  private String[][] boardState   = new String[ROWS][COLS]; // Track game state
+  private int player1Score = 0;
+  private int player2Score = 0;
 
   @FXML
   public void initialize() {
@@ -61,52 +61,35 @@ public class ConnectFourController {
     blackImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream(
       "/com/omg/gui/assets/images/black_piece.png")));
 
-    updateStatusText();
-    newGameButton.setVisible(false);
+    startNewGame();
   }
 
   @FXML
   private void handleColumnClick(ActionEvent event) {
-    if (gameWon || gameDraw) return;
-
     Button clickedButton = (Button) event.getSource();
     String buttonId = clickedButton.getId();
 
     // Extract column from button ID (format is "cell{row}{col}")
     int col = Character.getNumericValue(buttonId.charAt(buttonId.length() - 1));
 
-    // Find the first empty row in the selected column
-    for (int row = ROWS - 1; row >= 0; row--) {
-      String buttonIdToCheck = "cell" + row + col;
-      Button cellButton = (Button) board.lookup("#" + buttonIdToCheck);
+    // Make the move in the game logic
+    boolean moveSuccessful = game.playerMove(col);
 
-      if (cellButton != null && cellButton.getGraphic() == null) {
-        // Place the player's piece
-        ImageView piece = getSymbol(currentPlayer);
-        cellButton.setGraphic(piece);
-        boardState[row][col] = String.valueOf(currentPlayer);
+    if (moveSuccessful) {
+      // Update the UI based on the game state
+      refreshBoard();
 
-        if (checkWin(row, col)) {
-          gameWon = true;
-          statusText.setText(getCurrentPlayerName() + " Wins!");
-          disableBoard();
-          newGameButton.setVisible(true);
-          updateScores();
-        } else if (isBoardFull()) {
-          gameDraw = true;
-          statusText.setText("It's a Draw!");
-          newGameButton.setVisible(true);
-        } else {
-          togglePlayer();
-          updateStatusText();
-        }
-        return;
+      // Check game status
+      GameStatus status = game.getGameStatus();
+      if (status != GameStatus.IN_PROGRESS) {
+        handleGameEnd(status);
+      } else {
+        updateStatusText();
       }
     }
   }
 
-  @FXML
-  private void startNewGame() {
+  private void refreshBoard() {
     // Clear all pieces from the board
     for (int row = 0; row < ROWS; row++) {
       for (int col = 0; col < COLS; col++) {
@@ -114,15 +97,76 @@ public class ConnectFourController {
         Button cellButton = (Button) board.lookup("#" + buttonId);
         if (cellButton != null) {
           cellButton.setGraphic(null);
-          cellButton.setDisable(false);
-          boardState[row][col] = null;
         }
       }
     }
 
-    currentPlayer = 'R';
-    gameWon = false;
-    gameDraw = false;
+    // Add pieces based on game board state
+    for (int row = 0; row < ROWS; row++) {
+      for (int col = 0; col < COLS; col++) {
+        Cell cell = game.getConnectFourBoard().getCell(row, col);
+        if (cell != null && cell.getChecker() != null) {
+          String buttonId = "cell" + row + col;
+          Button cellButton = (Button) board.lookup("#" + buttonId);
+          if (cellButton != null) {
+            cellButton.setGraphic(getSymbol(cell.getChecker().getColour()));
+          }
+        }
+      }
+    }
+  }
+
+  private void handleGameEnd(GameStatus status) {
+    disableBoard();
+    newGameButton.setVisible(true);
+
+    switch (status) {
+      case RED_WON:
+        statusText.setText(player1Name.getText() + " Wins!");
+        player1Score++;
+        break;
+      case BLACK_WON:
+        statusText.setText(player2Name.getText() + " Wins!");
+        player2Score++;
+        break;
+      case DRAW:
+        statusText.setText("It's a Draw!");
+        break;
+      case RED_FORFEIT:
+        statusText.setText(player2Name.getText() + " Wins by Forfeit!");
+        player2Score++;
+        break;
+      case BLACK_FORFEIT:
+        statusText.setText(player1Name.getText() + " Wins by Forfeit!");
+        player1Score++;
+        break;
+      case RED_TIME_UP:
+        statusText.setText(player2Name.getText() + " Wins by Timeout!");
+        player2Score++;
+        break;
+      case BLACK_TIME_UP:
+        statusText.setText(player1Name.getText() + " Wins by Timeout!");
+        player1Score++;
+        break;
+    }
+
+    updateScores();
+  }
+
+  @FXML
+  private void startNewGame() {
+    // Initialize new game
+    String player1Name = player1NameField.getText().isEmpty() ? "Player 1" : player1NameField.getText();
+    String player2Name = player2NameField.getText().isEmpty() ? "Player 2" : player2NameField.getText();
+
+    // Using dummy IDs (0) and time limit (300 seconds = 5 minutes)
+    game = new ConnectFourGame(0, player1Name, 0, player2Name, 300);
+
+    // Clear the board
+    refreshBoard();
+
+    // Enable board and update status
+    enableBoard();
     updateStatusText();
     newGameButton.setVisible(false);
   }
@@ -152,11 +196,7 @@ public class ConnectFourController {
   }
 
   private void updateStatusText() {
-    statusText.setText(getCurrentPlayerName() + "'s Turn");
-  }
-
-  private void togglePlayer() {
-    currentPlayer = (currentPlayer == 'R') ? 'B' : 'R';
+    statusText.setText(game.getCurrentPlayer().getPlayerName() + "'s Turn");
   }
 
   private void disableBoard() {
@@ -171,80 +211,39 @@ public class ConnectFourController {
     }
   }
 
-  private boolean isBoardFull() {
+  private void enableBoard() {
     for (int row = 0; row < ROWS; row++) {
       for (int col = 0; col < COLS; col++) {
-        if (boardState[row][col] == null) {
-          return false;
+        String buttonId = "cell" + row + col;
+        Button cellButton = (Button) board.lookup("#" + buttonId);
+        if (cellButton != null) {
+          cellButton.setDisable(false);
         }
       }
     }
-    return true;
-  }
-
-  private boolean checkWin(int row, int col) {
-    // Check horizontal, vertical, and diagonal lines for 4 in a row
-    return checkDirection(row, col, 0, 1) ||  // Horizontal
-           checkDirection(row, col, 1, 0) ||  // Vertical
-           checkDirection(row, col, 1, 1) ||  // Diagonal down-right
-           checkDirection(row, col, 1, -1);   // Diagonal down-left
-  }
-
-  private boolean checkDirection(int row, int col, int rowDir, int colDir) {
-    int count = 1; // Start with the current cell
-
-    // Check in positive direction
-    count += countInDirection(row, col, rowDir, colDir);
-    // Check in negative direction
-    count += countInDirection(row, col, -rowDir, -colDir);
-
-    return count >= 4;
-  }
-
-  private int countInDirection(int row, int col, int rowDir, int colDir) {
-    int count = 0;
-    int r = row + rowDir;
-    int c = col + colDir;
-
-    while (r >= 0 && r < ROWS && c >= 0 && c < COLS &&
-           boardState[r][c] != null &&
-           boardState[r][c].equals(String.valueOf(currentPlayer))) {
-      count++;
-      r += rowDir;
-      c += colDir;
-    }
-
-    return count;
   }
 
   private void updateScores() {
-    if (currentPlayer == 'R') {
-      player1Score++;
-      player1ScoreText.setText(String.valueOf(player1Score));
-    } else {
-      player2Score++;
-      player2ScoreText.setText(String.valueOf(player2Score));
-    }
+    player1ScoreText.setText(String.valueOf(player1Score));
+    player2ScoreText.setText(String.valueOf(player2Score));
   }
 
-  private String getCurrentPlayerName() {
-    return currentPlayer == 'R' ? getPlayer1Name() : getPlayer2Name();
-  }
-
-  private String getPlayer1Name() {
-    return (player1NameField != null && !player1NameField.getText().isEmpty()) ?
-           player1NameField.getText() : "Player 1";
-  }
-
-  private String getPlayer2Name() {
-    return (player2NameField != null && !player2NameField.getText().isEmpty()) ?
-           player2NameField.getText() : "Player 2";
-  }
-
-  private ImageView getSymbol(char player) {
-    ImageView imageView = new ImageView(player == 'R' ? redImage : blackImage);
+  private ImageView getSymbol(Colour colour) {
+    ImageView imageView = new ImageView(colour == Colour.RED ? redImage : blackImage);
     imageView.setFitWidth(48);
     imageView.setFitHeight(48);
     return imageView;
+  }
+
+  @FXML
+  private void player1Forfeit() {
+    game.playerForfeit(game.getPlayers().get(0));
+    handleGameEnd(game.getGameStatus());
+  }
+
+  @FXML
+  private void player2Forfeit() {
+    game.playerForfeit(game.getPlayers().get(1));
+    handleGameEnd(game.getGameStatus());
   }
 }
