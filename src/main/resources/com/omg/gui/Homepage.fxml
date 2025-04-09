@@ -187,7 +187,7 @@
                <children>
                   <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@assets/images/temp profile picture.png" />
+                        <Image url="@assets/images/profile_picture_panda.png" />
                      </image></ImageView>
                   <Label fx:id="usernameDisplay" style="-fx-text-fill: white;" styleClass="semibold-body-medium" text="username" />
                </children>
