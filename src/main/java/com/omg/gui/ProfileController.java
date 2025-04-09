@@ -24,6 +24,8 @@ public class ProfileController
 
   @FXML private ImageView profileIcon;
   @FXML private Label     usernameDisplay;
+  @FXML private Label     playerLevel;
+  @FXML private Label     playerXP;
 
   @FXML private Label     total_games_played;
   @FXML private Label     total_wins;
@@ -75,8 +77,9 @@ public class ProfileController
     User user = userService.getUser().orElse(null);
     usernameDisplay.setText(user.getUsername());
     profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
-    // Level
-    // XP
+    playerLevel.setText("Level " + user.calculateLevel());
+    playerXP.setText(user.getTotalExp() + " XP");
+    // Should images of xp bar be added?
   }
 
   @FXML

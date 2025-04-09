@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollBar?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
@@ -33,13 +34,13 @@
                         <Label fx:id="usernameDisplay" styleClass="semibold-subheading-1" text="username" textFill="WHITE" />
                         <VBox prefHeight="100.0" prefWidth="100.0" spacing="4.0">
                            <children>
-                              <Text fx:id="player_level" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: -fx-grey-20" styleClass="semibold-body-xsmall" text="Level 1: Noob" />
+                             <Label fx:id="playerLevel" style="-fx-text-fill: -fx-grey-20" styleClass="semibold-body-xsmall" text="Level 1" />
                               <ImageView fitHeight="6.0" fitWidth="320.0" pickOnBounds="true" preserveRatio="true" fx:id="xp_bar">
                                  <image>
                                     <Image url="@assets/images/xp bar v1.png" />
                                  </image>
                               </ImageView>
-                              <Text layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: -fx-grey-30" styleClass="semibold-body-tiny" text="300/1200 XP" fx:id="xp_count" />
+                             <Label fx:id="playerXP" layoutX="10.0" layoutY="23.0" style="-fx-text-fill: -fx-grey-30" styleClass="semibold-body-xsmall" text="300/1200 XP" />
                            </children>
                         </VBox>
                      </children>
@@ -293,6 +294,7 @@
                               </HBox>
                            </children>
                         </VBox>
+                        <ScrollBar layoutX="885.0" layoutY="24.0" orientation="VERTICAL" prefWidth="16.0" AnchorPane.bottomAnchor="24.0" AnchorPane.leftAnchor="872.0" AnchorPane.topAnchor="24.0" />
                      </children>
                   </AnchorPane>
                </content>
@@ -523,16 +525,21 @@
             </Tab>
          </tabs>
       </TabPane>
-      <TableView prefHeight="200.0" prefWidth="877.0">
-         <columns>
-            <TableColumn minWidth="148.0" prefWidth="-1.0" text="OPPONENT" />
-            <TableColumn minWidth="148.0" prefWidth="-1.0" text="RESULT" />
-            <TableColumn minWidth="148.0" prefWidth="-1.0" text="AVG. MOVES" />
-            <TableColumn minWidth="148.0" prefWidth="-1.0" text="XP" />
-            <TableColumn minWidth="148.0" prefWidth="-1.0" text="DATE" />
-            <TableColumn minWidth="148.0" prefWidth="-1.0" text="GAME" />
-         </columns>
-      </TableView>
+      <VBox spacing="16.0">
+         <children>
+            <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-large" text="Match History" />
+            <TableView prefHeight="200.0" prefWidth="877.0">
+               <columns>
+                  <TableColumn minWidth="148.0" prefWidth="-1.0" text="OPPONENT" />
+                  <TableColumn minWidth="148.0" prefWidth="-1.0" text="RESULT" />
+                  <TableColumn minWidth="148.0" prefWidth="-1.0" text="AVG. MOVES" />
+                  <TableColumn minWidth="148.0" prefWidth="-1.0" text="XP" />
+                  <TableColumn minWidth="148.0" prefWidth="-1.0" text="DATE" />
+                  <TableColumn minWidth="148.0" prefWidth="-1.0" text="GAME" />
+               </columns>
+            </TableView>
+         </children>
+      </VBox>
    </children>
    <padding>
       <Insets bottom="24.0" left="24.0" right="24.0" top="88.0" />
