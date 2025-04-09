@@ -74,6 +74,11 @@ public class HomepageController
 
   @FXML
   public void initialize() {
+    updateUI();
+  }
+
+  @FXML
+  private void updateUI() {
     UserService userService = ServiceProvider.getInstance().getService(UserService.class);
     User user = userService.getUser().orElse(null);
     usernameDisplay.setText(user.getUsername());
