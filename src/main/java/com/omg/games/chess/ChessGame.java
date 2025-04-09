@@ -135,6 +135,85 @@ public class ChessGame {
     players.add(player);
   }
 
+  public boolean movePiece(Vector2 from, Vector2 to, ChessBoard board) {
+    ChessPiece pieceToMove = board.getPieceAt(from);
+
+    if (pieceToMove == null || pieceToMove.getColor() != currentPlayer.getColor()) {
+      return false; // No piece at the position or wrong player's turn
+    }
+
+    // Validate move based on piece type
+    if (!isValidMove(pieceToMove, from, to, board)) {
+      return false; // Invalid move for that piece
+    }
+
+    // Update the board and piece position
+    board.removePiece(from);  // Removed piece from the original position
+    pieceToMove.setPosition(to); // Set new position for the piece
+    board.setPieceAt(to, pieceToMove); // Place the piece at the new position
+
+    return true; // Move successful
+  }
+
+  private boolean isValidMove(ChessPiece pieceToMove, Vector2 from, Vector2 to, ChessBoard board) {
+    // Validate move based on piece type
+    if (pieceToMove instanceof King) {
+      return isKingValidMove(from, to);
+    } else if (pieceToMove instanceof Queen) {
+      return isQueenValidMove(from, to);
+    } else if (pieceToMove instanceof Knight) {
+      return isKnightValidMove(from, to);
+    } else if (pieceToMove instanceof Bishop) {
+      return isBishopValidMove(from, to);
+    } else if (pieceToMove instanceof Rook) {
+      return isRookValidMove(from, to);
+    }
+    return false; // Add more validations if necessary
+  }
+
+  private boolean isKingValidMove(Vector2 from, Vector2 to) {
+    // The King moves exactly one square in any direction.
+    int deltaX = Math.abs(to.getX() - from.getX());
+    int deltaY = Math.abs(to.getY() - from.getY());
+    return (deltaX <= 1 && deltaY <= 1);
+  }
+
+  private boolean isQueenValidMove(Vector2 from, Vector2 to) {
+    // The Queen can move horizontally, vertically, or diagonally
+    int deltaX = Math.abs(to.getX() - from.getX());
+    int deltaY = Math.abs(to.getY() - from.getY());
+    return (deltaX == 0 || deltaY == 0 || deltaX == deltaY);
+  }
+
+  private boolean isKnightValidMove(Vector2 from, Vector2 to) {
+    // The Knight moves in an "L" shape: 2 squares in one direction, then 1 square perpendicular
+    int deltaX = Math.abs(to.getX() - from.getX());
+    int deltaY = Math.abs(to.getY() - from.getY());
+    return (deltaX == 2 && deltaY == 1) || (deltaX == 1 && deltaY == 2);
+  }
+
+  private boolean isBishopValidMove(Vector2 from, Vector2 to) {
+    // The Bishop moves diagonally
+    int deltaX = Math.abs(to.getX() - from.getX());
+    int deltaY = Math.abs(to.getY() - from.getY());
+    return deltaX == deltaY;
+  }
+
+  private boolean isRookValidMove(Vector2 from, Vector2 to) {
+    // The Rook moves vertically or horizontally
+    int deltaX = Math.abs(to.getX() - from.getX());
+    int deltaY = Math.abs(to.getY() - from.getY());
+    return deltaX == 0 || deltaY == 0;
+  }
+
+  // Remove piece at a given position
+  public void removePiece(Vector2 position) {
+    ChessPiece pieceToRemove = board.getPieceAt(position);
+    if (pieceToRemove != null) {
+      board.removePiece(position);
+    }
+  }
+
   public void switchPlayer() {
     if (getPlayers().get(0) == getCurrentPlayer()) {
       getCurrentPlayer().timer.pause();

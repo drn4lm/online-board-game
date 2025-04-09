@@ -41,6 +41,9 @@ public class ChessBoard
     }
     return null;
   }
+  public void removePiece(Vector2 position) {
+    board[position.getX()][position.getY()] = null; // Remove the piece by setting it to null
+  }
 
   /**
    * Places a piece at the given position on the board.
