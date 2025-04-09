@@ -15,6 +15,7 @@ import com.omg.utils.PasswordUtilities;
 
 import javafx.util.Pair;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -148,7 +149,7 @@ public class AccountService
       return Result.success();
     }
 
-    User                       user       = new User(sUsername, passwordHash.getValue().get(), sPasswordSalt, sEmail);
+    User                       user       = new User(sUsername, passwordHash.getValue().get(), sPasswordSalt, sEmail, Optional.empty(), Region.NORTH_AMERICA, Instant.now(), ProfileIcon.assignDefaultIcon());
     List<Pair<String, String>> securityQA = new ArrayList<>();
     for (int i = 0; i < securityQuestions.size(); ++i)
     {
