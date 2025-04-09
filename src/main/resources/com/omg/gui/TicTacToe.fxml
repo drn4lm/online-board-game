@@ -153,16 +153,16 @@
                            </Button>
                          </children>
                        </StackPane>
-                       <StackPane prefHeight="36.0">
-                         <children>
-                           <Rectangle height="12.0" styleClass="shadow" translateY="14.0" width="104.0" />
-                           <Button fx:id="resetButton" layoutX="28.0" layoutY="10.0" mnemonicParsing="false" styleClass="primary_button_small, primary_button-content" text="Reset Game" textFill="WHITE">
-                             <font>
-                               <Font name="Century Gothic Bold" size="12.0" />
-                             </font>
-                           </Button>
-                         </children>
-                       </StackPane>
+<!--                       <StackPane prefHeight="36.0">-->
+<!--                         <children>-->
+<!--                           <Rectangle height="12.0" styleClass="shadow" translateY="14.0" width="104.0" />-->
+<!--                           <Button fx:id="resetButton" layoutX="28.0" layoutY="10.0" mnemonicParsing="false" styleClass="primary_button_small, primary_button-content" text="Reset Game" textFill="WHITE">-->
+<!--                             <font>-->
+<!--                               <Font name="Century Gothic Bold" size="12.0" />-->
+<!--                             </font>-->
+<!--                           </Button>-->
+<!--                         </children>-->
+<!--                       </StackPane>-->
                      </HBox>
                </children>
             </VBox>

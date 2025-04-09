@@ -15,6 +15,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 
 import java.util.Collection;
@@ -41,8 +42,6 @@ public class TicTacToeController {
   @FXML private GridPane ticTacToeGrid;
 
   @FXML private Text playerXName, playerOName;
-
-  @FXML private TextField playerXNameField, playerONameField;
 
   @FXML private Button[][] ticTacToeBoardButtons = new Button[3][3];
 
@@ -82,6 +81,7 @@ public class TicTacToeController {
         Button button = (Button) ticTacToeGrid.lookup("#" + buttonId);
         if (button != null) {
           ticTacToeBoardButtons[row][col] = button;
+          ticTacToeBoardState[row][col] = "";
           button.setOnAction(this::handleCellClick);
         }
       }
@@ -122,16 +122,23 @@ public class TicTacToeController {
     // Check that cell is empty
     if (row != -1 && col != -1 && clicked.getText().isEmpty() && clicked.getGraphic() == null) {
       // Set cell to player symbol
-      clicked.setText(String.valueOf(currentPlayer));
+      clicked.setText(getText(currentPlayer));
       clicked.setGraphic(getSymbol(currentPlayer));
       // Put move into board state which is preserved on refresh
-      ticTacToeBoardState[row][col] =String.valueOf(currentPlayer);
-      refreshBoardDisplay();
+      ticTacToeBoardState[row][col] = getText(currentPlayer);
+//      refreshBoardDisplay();
 
       boolean xForfeit = false;
       boolean oForfeit = false;
       boolean xTimeUp = false;
       boolean oTimeUp = false;
+
+      // Allows playing locally pending server query implementation
+      if (currentPlayer == playerX) {
+        currentPlayer = playerO;
+      } else if (currentPlayer == playerO) {
+        currentPlayer = playerX;
+      }
 
       //TODO: Query server for opponents moves, place it into ticTacToeStateBoard, then refreshBoardDisplay()
       //TODO: Query server for game status & set corresponding flag
@@ -165,7 +172,7 @@ public class TicTacToeController {
    * Set the statusText of the game to reflect whose move it is
    */
   private void updateTurnStatus() {
-    statusText.setText("Player's Turn");
+    statusText.setText(currentPlayer.getUsername() + "'s Turn");
   }
 
   /**
@@ -192,22 +199,6 @@ public class TicTacToeController {
   }
 
   /**
-   * Get the user that is playerX
-   * @return - user
-   */
-  private User getPlayerX() {
-    return playerX;
-  }
-
-  /**
-   * Get the user that is playerX
-   * @return - user
-   */
-  private User getPlayerO() {
-    return playerO;
-  }
-
-  /**
    * Get the image of the symbol that the player represents
    * @param user - the user
    * @return - the image of the symbol of the player
@@ -218,6 +209,15 @@ public class TicTacToeController {
     imageView.setFitWidth(48);
     imageView.setFitHeight(48);
     return imageView;
+  }
+
+  /**
+   *
+   * @param user - the player
+   * @return the text "X" or "O" that corresponds to the player
+   */
+  private String getText(User user) {
+    return user == playerX ? "X" : "O";
   }
 
   /**
