@@ -30,6 +30,26 @@ public class ConnectFourGamepageController {
 
   @FXML
   private AnchorPane rankingsScrollPane1;
+  
+  private ConnectFourLeaderboardController leaderboardController;
+
+  @FXML
+  void initialize() {
+    loadLeaderboard();
+  }
+
+  private void loadLeaderboard() {
+    try {
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/omg/gui/ConnectFourLeaderboard.fxml"));
+      AnchorPane leaderboardContent = loader.load();
+      leaderboardController = loader.getController();
+
+      rankingsScrollPane.getChildren().add(leaderboardContent);
+      
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
+  }
 
   @FXML
   void openConnectFourGame(MouseEvent event) {

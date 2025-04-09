@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane fx:id="mainContainer" prefHeight="275.0" prefWidth="169.0" styleClass="leaderboard-box" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ConnectFourLeaderboardController">
+   <children>
+      <VBox prefHeight="275.0" prefWidth="169.0" spacing="5.0">
+         <children>
+            <HBox alignment="CENTER_LEFT" spacing="5.0">
+               <children>
+                  <ComboBox fx:id="sortByComboBox" prefWidth="159.0" promptText="Sort by" />
+               </children>
+            </HBox>
+            <TableView fx:id="leaderboardTable" prefHeight="230.0" prefWidth="169.0" styleClass="table-view">
+               <columns>
+                  <TableColumn fx:id="rankColumn" prefWidth="40.0" text="Rank" />
+                  <TableColumn fx:id="usernameColumn" prefWidth="70.0" text="User" />
+                  <TableColumn fx:id="winsColumn" prefWidth="50.0" text="Wins" />
+               </columns>
+            </TableView>
+         </children>
+         <padding>
+            <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+         </padding>
+      </VBox>
+   </children>
+</AnchorPane> 
