@@ -17,20 +17,20 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<VBox fx:id="currentPage" alignment="CENTER" spacing="24.0" style="-fx-background-color: -fx-bg-primary;" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ProfileController">
+<VBox fx:id="currentPage" alignment="CENTER" spacing="24.0" style="-fx-background-color: -fx-bg-primary;" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ProfileController">
    <children>
       <HBox alignment="CENTER" prefWidth="948.0" spacing="152.0" styleClass="profile-summary">
          <children>
             <HBox prefHeight="164.0" spacing="32.0">
                <children>
-                  <ImageView fx:id="profile_picture" fitHeight="164" fitWidth="164" translateY="-72.0">
+                  <ImageView fx:id="profileIcon" fitHeight="164" fitWidth="164" translateY="-72.0">
                      <image>
                         <Image url="@assets/images/profile_picture_panda.png" />
                      </image>
                   </ImageView>
                   <VBox prefHeight="100.0" prefWidth="100.0" spacing="8.0">
                      <children>
-                        <Text fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="username" />
+                        <Label fx:id="usernameDisplay" styleClass="semibold-subheading-1" text="username" textFill="WHITE" />
                         <VBox prefHeight="100.0" prefWidth="100.0" spacing="4.0">
                            <children>
                               <Text fx:id="player_level" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: -fx-grey-20" styleClass="semibold-body-xsmall" text="Level 1: Noob" />
@@ -93,9 +93,9 @@
                                                       <Image url="@assets/images/game circles.png" />
                                                    </image>
                                                 </ImageView>
-                                                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="104.0" prefWidth="53.0">
+                                                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="205.0" prefWidth="200.0">
                                                    <children>
-                                                      <Text fx:id="total_games_played" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-title" text="5" />
+                                                      <Label fx:id="total_games_played" styleClass="semibold-title" text="5" textFill="WHITE" />
                                                       <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Games Played" />
                                                    </children>
                                                 </VBox>
@@ -118,7 +118,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Wins" wrappingWidth="48.0" />
-                                                      <Text fx:id="total_wins" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="3" />
+                                                     <Label fx:id="total_wins" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -133,7 +133,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Draws" wrappingWidth="48.0" />
-                                                      <Text fx:id="total_draws" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="2" />
+                                                     <Label fx:id="total_draws" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -148,7 +148,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="25.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Losses" wrappingWidth="48.0" />
-                                                      <Text fx:id="total_losses" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="0" />
+                                                     <Label fx:id="total_losses" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -161,19 +161,19 @@
                                  <children>
                                     <VBox alignment="CENTER" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="total_avg_moves_per_game" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="total_avg_moves_per_game" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Average Moves Per Game" />
                                        </children>
                                     </VBox>
                                     <VBox alignment="CENTER" layoutX="374.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="total_win_rate" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="total_win_rate" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Win Rate" />
                                        </children>
                                     </VBox>
                                     <VBox alignment="CENTER" layoutX="487.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="total_best_win_streak" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="total_best_win_streak" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Best Win Streak" />
                                        </children>
                                     </VBox>
@@ -205,9 +205,9 @@
                                                       <Image url="@assets/images/game circles.png" />
                                                    </image>
                                                 </ImageView>
-                                                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="104.0" prefWidth="53.0">
+                                                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="205.0" prefWidth="200.0">
                                                    <children>
-                                                      <Text fx:id="chess_games_played" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-title" text="5" />
+                                                      <Label fx:id="chess_games_played" styleClass="semibold-title" text="5" textFill="WHITE" />
                                                       <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Games Played" />
                                                    </children>
                                                 </VBox>
@@ -230,7 +230,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Wins" wrappingWidth="48.0" />
-                                                      <Text fx:id="chess_wins" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="3" />
+                                                     <Label fx:id="chess_wins" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -245,7 +245,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Draws" wrappingWidth="48.0" />
-                                                      <Text fx:id="chess_draws" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="2" />
+                                                     <Label fx:id="chess_draws" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -260,7 +260,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="25.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Losses" wrappingWidth="48.0" />
-                                                      <Text fx:id="chess_losses" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="0" />
+                                                     <Label fx:id="chess_losses" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -273,19 +273,19 @@
                                  <children>
                                     <VBox alignment="CENTER" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="chess_avg_moves_per_game" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="chess_avg_moves_per_game" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Average Moves Per Game" />
                                        </children>
                                     </VBox>
                                     <VBox alignment="CENTER" layoutX="374.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="chess_win_rate" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="chess_win_rate" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Win Rate" />
                                        </children>
                                     </VBox>
                                     <VBox alignment="CENTER" layoutX="487.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="chess_best_win_streak" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="chess_best_win_streak" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Best Win Streak" />
                                        </children>
                                     </VBox>
@@ -317,9 +317,9 @@
                                                       <Image url="@assets/images/game circles.png" />
                                                    </image>
                                                 </ImageView>
-                                                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="104.0" prefWidth="53.0">
+                                                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="205.0" prefWidth="200.0">
                                                    <children>
-                                                      <Text fx:id="connectfour_games_played" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-title" text="5" />
+                                                      <Label fx:id="connectfour_games_played" styleClass="semibold-title" text="5" textFill="WHITE" />
                                                       <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Games Played" />
                                                    </children>
                                                 </VBox>
@@ -342,7 +342,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Wins" wrappingWidth="48.0" />
-                                                      <Text fx:id="connectfour_wins" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="3" />
+                                                     <Label fx:id="connectfour_wins" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -357,7 +357,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Draws" wrappingWidth="48.0" />
-                                                      <Text fx:id="connectfour_draws" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="2" />
+                                                     <Label fx:id="connectfour_draws" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -372,7 +372,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="25.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Losses" wrappingWidth="48.0" />
-                                                      <Text fx:id="connectfour_losses" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="0" />
+                                                     <Label fx:id="connectfour_losses" styleClass="semibold-subheading-3" text="2" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -385,19 +385,19 @@
                                  <children>
                                     <VBox alignment="CENTER" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="connectfour_avg_moves_per_game" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="connectfour_avg_moves_per_game" styleClass="semibold-subheading-3" text="4" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Average Moves Per Game" />
                                        </children>
                                     </VBox>
                                     <VBox alignment="CENTER" layoutX="374.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="connectfour_win_rate" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="connectfour_win_rate" styleClass="semibold-subheading-3" text="4" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Win Rate" />
                                        </children>
                                     </VBox>
                                     <VBox alignment="CENTER" layoutX="487.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="connectfour_best_win_streak" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="connectfour_best_win_streak" styleClass="semibold-subheading-3" text="4" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Best Win Streak" />
                                        </children>
                                     </VBox>
@@ -429,9 +429,9 @@
                                                       <Image url="@assets/images/game circles.png" />
                                                    </image>
                                                 </ImageView>
-                                                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="104.0" prefWidth="53.0">
+                                                <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="205.0" prefWidth="200.0">
                                                    <children>
-                                                      <Text fx:id="tictactoe_games_played" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-title" text="5" />
+                                                      <Label fx:id="ttt_games_played" styleClass="semibold-title" text="5" textFill="WHITE" />
                                                       <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Games Played" />
                                                    </children>
                                                 </VBox>
@@ -454,7 +454,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Wins" wrappingWidth="48.0" />
-                                                      <Text fx:id="tictactoe_wins" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="3" />
+                                                     <Label fx:id="ttt_wins" styleClass="semibold-subheading-3" text="4" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -469,7 +469,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Draws" wrappingWidth="48.0" />
-                                                      <Text fx:id="tictactoe_draws" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="2" />
+                                                     <Label fx:id="ttt_draws" styleClass="semibold-subheading-3" text="4" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -484,7 +484,7 @@
                                                 <HBox alignment="CENTER_LEFT" prefHeight="25.0" prefWidth="200.0" spacing="16.0">
                                                    <children>
                                                       <Text fill="#d0d0d0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Losses" wrappingWidth="48.0" />
-                                                      <Text fx:id="tictactoe_losses" fill="WHITE" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="0" />
+                                                     <Label fx:id="ttt_losses" styleClass="semibold-subheading-3" text="4" textFill="WHITE" />
                                                    </children>
                                                 </HBox>
                                              </children>
@@ -497,19 +497,19 @@
                                  <children>
                                     <VBox alignment="CENTER" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="tictactoe_avg_moves_per_game" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="ttt_avg_moves_per_game" styleClass="semibold-subheading-3" text="4" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Average Moves Per Game" />
                                        </children>
                                     </VBox>
                                     <VBox alignment="CENTER" layoutX="374.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="tictactoe_win_rate" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="ttt_win_rate" styleClass="semibold-subheading-3" text="4" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Win Rate" />
                                        </children>
                                     </VBox>
                                     <VBox alignment="CENTER" layoutX="487.0" layoutY="34.0" spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Text fx:id="tictactoe_best_win_streak" fill="white" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-3" text="5" />
+                                         <Label fx:id="ttt_best_win_streak" styleClass="semibold-subheading-3" text="4" textFill="WHITE" />
                                           <Text fill="#B8B8B8" layoutX="10.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-small" text="Best Win Streak" />
                                        </children>
                                     </VBox>
