@@ -81,15 +81,15 @@ public class ChessLeaderboard {
     elo = elo + (bestStreak * 2); // Add points for win streaks
 
     // Bonus points added for win rate above 60%
-    if (winRate > 0.6) {
-      elo += (int)((winRate - 0.6) * 100 * 2); // up to +80 bonus points if win rate is 100% or 1
-    }
-    // Bonus/penalty based on average move efficiency, i found the info on average number of moves online. it was about 30 to 40 moves.
-    if (avgMoves < 35) { // could be changed if we think that our version of chess might need a higher average number of moves to win.
-      elo += 20; // Very efficient player
-    } else if (avgMoves > 65) {
-      elo -= 10; // Possibly struggling to finish games, hence penalized.
-    }
+//    if (winRate > 0.6) {
+//      elo += (int)((winRate - 0.6) * 100 * 2); // up to +80 bonus points if win rate is 100% or 1
+//    }
+//    // Bonus/penalty based on average move efficiency, i found the info on average number of moves online. it was about 30 to 40 moves.
+//    if (avgMoves < 35) { // could be changed if we think that our version of chess might need a higher average number of moves to win.
+//      elo += 20; // Very efficient player
+//    } else if (avgMoves > 65) {
+//      elo -= 10; // Possibly struggling to finish games, hence penalized.
+//    }
     return elo;
   }
 }
