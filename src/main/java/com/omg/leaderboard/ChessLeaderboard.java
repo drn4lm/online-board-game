@@ -23,14 +23,14 @@ public class ChessLeaderboard {
    */
   public void displayLeaderboard() {
     System.out.println("\n=== Chess Leaderboard ===");
-    System.out.println("Rank | Username     | ELO  | Wins | Losses | Level | Win Rate");
+    System.out.println("Rank | Username     | ELO  | Wins | Losses | Level");
 
     List<User> leaderboard = generateLeaderboard();
     int rank = 1;
     for (User user : leaderboard) {
       GameStats stats = user.getGameStats();
 
-      System.out.printf("%4d | %-12s | %4d | %4d | %6d | %5d | %.1f%%\n",
+      System.out.printf("%4d | %-12s | %4d | %4d | %6d | %5d\n",
                         rank++,
                         user.getUsername(),
                         calculateELO(user),
