@@ -188,7 +188,7 @@ public class ProfileService
     {
       return Result.failure("No gamestats field provided.");
     }
-    if (!map.containsKey("friendusernams"))
+    if (!map.containsKey("friendusernames"))
     {
       return Result.failure("No friend usernames field provided");
     }
