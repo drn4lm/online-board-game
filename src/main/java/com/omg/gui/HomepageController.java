@@ -129,6 +129,8 @@ public class HomepageController
       VBox newPage = loader.load();
 
       ChessGamepageController chessGamepageController = loader.getController();
+      chessGamepageController.setInitialWidth(initialWidth);
+      chessGamepageController.setInitialHeight(initialHeight);
       chessGamepageController.setBorderPane(mainPane);
 
       mainPane.setCenter(newPage);
@@ -148,6 +150,8 @@ public class HomepageController
       VBox newPage = loader.load();
 
       TictactoeGamepageController tictactoeGamepageController = loader.getController();
+      tictactoeGamepageController.setInitialWidth(initialWidth);
+      tictactoeGamepageController.setInitialHeight(initialHeight);
       tictactoeGamepageController.setBorderPane(mainPane);
 
       mainPane.setCenter(newPage);
@@ -166,6 +170,8 @@ public class HomepageController
       VBox newPage = loader.load();
 
       ConnectFourGamepageController connectFourGamepageController = loader.getController();
+      connectFourGamepageController.setInitialWidth(initialWidth);
+      connectFourGamepageController.setInitialHeight(initialHeight);
       connectFourGamepageController.setBorderPane(mainPane);
 
       mainPane.setCenter(newPage);

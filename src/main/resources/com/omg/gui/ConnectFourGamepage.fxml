@@ -16,7 +16,7 @@
    <children>
       <StackPane alignment="TOP_LEFT" VBox.vgrow="ALWAYS">
          <children>
-            <ImageView fitHeight="960.0" fitWidth="1032.0" pickOnBounds="true">
+            <ImageView fx:id="pageImage" fitHeight="960.0" fitWidth="1032.0" pickOnBounds="true">
                <image>
                   <Image url="@assets/images/connectfour_bg.png" />
                </image>
