@@ -1,8 +1,9 @@
 package com.omg.games;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.omg.gameframework.GameTimer;
+import com.omg.games.tictactoe.GameState;
+import com.omg.games.tictactoe.Player;
+import com.omg.games.tictactoe.TicTacToeGame;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,90 +11,98 @@ import org.junit.jupiter.api.Test;
 
 public class TicTacToeGamesTest {
   private TicTacToeGame game;
+  private Player initialPlayer;
 
-  @BeforeEach
-  public void Set_Up() {
-    game = new TicTacToeGame();
+  // Class to run startGame on timer end
+  private class startGameInstance implements Runnable
+  {
+    // Override run function of Runnable interface
+    @Override
+    public void run()
+    {
+      try
+      {
+        game.startGame();
+      }
+      catch (InterruptedException e) {
+        throw new RuntimeException(e);
+      }
+    }
   }
 
-  @Test
-  public void Initial_Player() {
-    assertEquals('X', game.getCurrentPlayer());
+  @BeforeEach
+  public void Set_Up() throws InterruptedException
+  {
+    game = new TicTacToeGame(1,"1", 2, "2", 20);
+    initialPlayer = game.getCurrentPlayer();
+    // Start game
+    GameTimer gameTimer = new GameTimer(1);
+    gameTimer.start(new startGameInstance());
+    Thread.sleep(2000);
   }
 
   @Test
   public void Make_Move_And_Toggle() {
-    game.makeMove(0, 0);
-    assertEquals('O', game.getCurrentPlayer());
+    game.playerMove(0,0);
+    assertNotEquals(initialPlayer, game.getCurrentPlayer());
   }
 
   @Test
   public void Win_Row() {
-    game.makeMove(0, 0); // X
-    game.makeMove(1, 0); // O
-    game.makeMove(0, 1); // X
-    game.makeMove(1, 1); // O
-    boolean win = game.makeMove(0, 2); // X
+    game.playerMove(0,0);
+    game.playerMove(1, 0);
+    game.playerMove(0, 1);
+    game.playerMove(1, 1);
+    boolean win = game.playerMove(0, 2);
     assertTrue(win);
-    assertEquals(1, game.getScoreX());
   }
 
   @Test
   public void Test_Draw() {
-    game.makeMove(0, 0); // X
-    game.makeMove(0, 1); // O
-    game.makeMove(0, 2); // X
-    game.makeMove(1, 1); // O
-    game.makeMove(1, 0); // X
-    game.makeMove(1, 2); // O
-    game.makeMove(2, 1); // X
-    game.makeMove(2, 0); // O
-    game.makeMove(2, 2); // X
-    assertTrue(game.isDraw());
-  }
-
-  @Test
-  public void Reset() {
-    game.makeMove(0, 0);
-    game.resetBoard();
-    assertEquals('X', game.getCurrentPlayer());
-    assertFalse(game.checkWin());
+    game.playerMove(0, 0);
+    game.playerMove(0, 1);
+    game.playerMove(0, 2);
+    game.playerMove(1, 1);
+    game.playerMove(1, 0);
+    game.playerMove(1, 2);
+    game.playerMove(2, 1);
+    game.playerMove(2, 0);
+    game.playerMove(2, 2);
+    assertEquals(GameState.DRAW, game.getGameState());
   }
 
   @Test
   public void Cannot_Overwrite_Cell() {
-    game.makeMove(0, 0);
-    boolean moveAccepted = game.makeMove(0, 0);
+    game.playerMove(0, 0);
+    boolean moveAccepted = game.playerMove(0, 0);
     assertFalse(moveAccepted);
   }
 
   @Test
   public void Win_Column() {
-    game.makeMove(0, 0); // X
-    game.makeMove(0, 1); // O
-    game.makeMove(1, 0); // X
-    game.makeMove(1, 1); // O
-    boolean win = game.makeMove(2, 0); // X
+    game.playerMove(0, 0);
+    game.playerMove(0, 1);
+    game.playerMove(1, 0);
+    game.playerMove(1, 1);
+    boolean win = game.playerMove(2, 0);
     assertTrue(win);
-    assertEquals(1, game.getScoreX());
   }
   @Test
   public void Win_Diagonal() {
-    game.makeMove(0, 0);
-    game.makeMove(0, 1);
-    game.makeMove(1, 1);
-    game.makeMove(0, 2);
-    boolean win = game.makeMove(2, 2);
+    game.playerMove(0, 0);
+    game.playerMove(0, 1);
+    game.playerMove(1, 1);
+    game.playerMove(0, 2);
+    boolean win = game.playerMove(2, 2);
     assertTrue(win);
   }
   @Test
   public void Win_AntiDiagonal() {
-    game.makeMove(0, 2);
-    game.makeMove(0, 1);
-    game.makeMove(1, 1);
-    game.makeMove(1, 0);
-    boolean win = game.makeMove(2, 0);
+    game.playerMove(0, 2);
+    game.playerMove(0, 1);
+    game.playerMove(1, 1);
+    game.playerMove(1, 0);
+    boolean win = game.playerMove(2, 0);
     assertTrue(win);
   }
-
 }
