@@ -1,10 +1,7 @@
 package com.omg.leaderboard;
 
 import com.omg.gameframework.GameFramework;
-import com.omg.games.components.LeaderboardComponent;
 import com.omg.log.Log;
-import com.omg.profile.PublicGameStats;
-import com.omg.profile.PublicProfile;
 import com.omg.profile.User;
 import com.omg.types.Result;
 import com.omg.usermanagement.UserDatabase;
@@ -12,7 +9,6 @@ import com.omg.usermanagement.UserDatabase;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.List;
 
 public class TicTacToeLeaderboard
 {
@@ -50,9 +46,10 @@ public class TicTacToeLeaderboard
    */
   public void updateRankings(String category)
   {
+    // TODO: Figure out how to get rankings to sort
     if (category.equals("gamesPlayed"))
     {
-      rankings.sort(Comparator.comparingInt(user.getTicTacToeGamesPlayed()).reversed());
+      rankings.sort(Comparator.comparingInt(User::getGameStats.getTicTacToeGamesPlayed()).reversed());
     } else if (category.equals("wins"))
     {
       rankings.sort(Comparator.comparingInt(user.getTicTacToeWins()).reversed());
@@ -77,9 +74,12 @@ public class TicTacToeLeaderboard
     int rank = 1;
     for (User user : rankings)
     {
-      double winRate = user.calculateTicTacToeWinRate() * 100;
+      double winRate = user.getGameStats().calculateTicTacToeWinRate() * 100;
       //converts the win rate to percentage for easier readability
-      Log.info(String.format("%4d | %11s | %4d | %6d | %.1f%%", rank++, user.getUsername(), user.getTicTacToeWins(), user.getTicTacToeLosses, user.calculateTicTacToeWinRate));
+      Log.info(String.format("%4d | %11s | %4d | %6d | %.1f%%", rank++, user.getUsername(),
+                             user.getGameStats().getTicTacToeWins(),
+                             user.getGameStats().getTicTacToeLosses(),
+                             user.getGameStats().calculateTicTacToeWinRate()));
     }
   }
 
@@ -117,10 +117,9 @@ public class TicTacToeLeaderboard
     {
       sb.append(i).append(",")
         .append(rankings.get(i).getUsername()).append(",")
-        .append(rankings.get(i).getTicTacToeWins()).append(",")
-        .append(rankings.get(i).getTicTacToeLosses()).append(",")
-        .append(rankings.get(i).getTotalGames()).append(",")
-        .append(rankings.get(i).calculateTicTacToeWinRate() * 100).append("\n");
+        .append(rankings.get(i).getGameStats().getTicTacToeWins()).append(",")
+        .append(rankings.get(i).getGameStats().getTicTacToeLosses()).append(",")
+        .append(rankings.get(i).getGameStats().calculateTicTacToeWinRate() * 100).append("\n");
     }
     return sb.toString();
   }
