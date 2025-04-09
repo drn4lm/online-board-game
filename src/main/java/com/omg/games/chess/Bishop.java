@@ -3,28 +3,19 @@ package com.omg.games.chess;
 public class Bishop extends ChessPiece
 {
 
-  public Bishop(PieceColor color, Vector2 position) {
-    this.type = PieceType.BISHOP;
-    this.color = color;
+  public Bishop(PieceColor color, Vector2 position)
+  {
+    this.type     = PieceType.BISHOP;
+    this.color    = color;
     this.position = position;
   }
 
+  // Check if the movement is strictly 1:1 diagonal.
   @Override
-  public boolean validMove(Direction direction, int steps) {
-    return direction == Direction.DIAGONAL_LEFT || direction == Direction.DIAGONAL_RIGHT;
-  }
-
-  @Override
-  public boolean move(Direction direction, int steps) {
-    if (!validMove(direction, steps)) return false;
-
-    if (direction == Direction.DIAGONAL_LEFT) {
-      position.setX(position.getX() - steps);
-      position.setY(position.getY() + steps);
-    } else if (direction == Direction.DIAGONAL_RIGHT) {
-      position.setX(position.getX() + steps);
-      position.setY(position.getY() + steps);
-    }
-    return true;
+  public boolean validMove(Vector2 position)
+  {
+    int dx = Math.abs(position.getX() - this.position.getX());
+    int dy = Math.abs(position.getY() - this.position.getY());
+    return dx == dy && dx != 0;
   }
 }

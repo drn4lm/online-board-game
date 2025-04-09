@@ -23,10 +23,12 @@ import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class ChessTest {
-  private ChessGame  game;
+public class ChessTest
+{
+  private ChessGame game;
 
-// this is the test cases for the chess game. Hopefully it covers all the bases needed for testingsmall comm
+  // this is the test cases for the chess game. Hopefully it covers all the bases
+  // needed for testingsmall comm
   // Class to run startGame on timer end
   private class startGameInstance implements Runnable
   {
@@ -45,8 +47,9 @@ public class ChessTest {
   }
 
   @BeforeEach
-  public void setup() {
-    game = new ChessGame(1,"1",2,"2",20);
+  public void setup()
+  {
+    game = new ChessGame(1, "1", 2, "2", 20);
   }
 
   @Test
@@ -58,11 +61,11 @@ public class ChessTest {
     Thread.sleep(2000);
     assertEquals(GameStatus.IN_PROGRESS, game.getGameStatus());
     Thread.sleep(20000);
-    if(game.getCurrentPlayer().getColor() == PieceColor.BLACK)
+    if (game.getCurrentPlayer().getColor() == PieceColor.BLACK)
     {
       assertEquals(GameStatus.BLACK_TIME_UP, game.getGameStatus());
-    }
-    else{
+    } else
+    {
       assertEquals(GameStatus.WHITE_TIME_UP, game.getGameStatus());
     }
   }
@@ -78,7 +81,6 @@ public class ChessTest {
     Player second = game.getCurrentPlayer();
     assertNotEquals(first, second);
 
-
   }
 
   @Test
@@ -87,13 +89,12 @@ public class ChessTest {
     GameTimer startGameTimer = new GameTimer(1);
     startGameTimer.start(new startGameInstance());
     Thread.sleep(2000);
-    if(game.getCurrentPlayer().getColor() == PieceColor.WHITE)
+    if (game.getCurrentPlayer().getColor() == PieceColor.WHITE)
     {
       assertEquals(PieceColor.WHITE, game.getCurrentPlayer().getColor());
       game.switchPlayer();
       assertEquals(PieceColor.BLACK, game.getCurrentPlayer().getColor());
-    }
-    else
+    } else
     {
       assertEquals(PieceColor.BLACK, game.getCurrentPlayer().getColor());
       game.switchPlayer();
@@ -107,22 +108,24 @@ public class ChessTest {
     GameTimer startGameTimer = new GameTimer(1);
     startGameTimer.start(new startGameInstance());
     Thread.sleep(2000);
-    Vector2 from = new Vector2(0, 1); // White pawn initial position
-    Vector2 to = new Vector2(0, 3);   // Move two steps forward
+    Vector2 from   = new Vector2(0, 1);                        // White pawn initial position
+    Vector2 to     = new Vector2(0, 3);                        // Move two steps forward
     boolean result = game.movePiece(from, to, game.getBoard());
     assertTrue(result);
   }
 
   @Test
-  public void testInvalidMoveToSameColor() {
-    Vector2 from = new Vector2(0, 1);
-    Vector2 to = new Vector2(0, 0); // Already occupied by white rook
+  public void testInvalidMoveToSameColor()
+  {
+    Vector2 from   = new Vector2(0, 1);
+    Vector2 to     = new Vector2(0, 0);                        // Already occupied by white rook
     boolean result = game.movePiece(from, to, game.getBoard());
     assertFalse(result);
   }
 
   @Test
-  public void testRookValidMove() {
+  public void testRookValidMove()
+  {
     Rook rook = new Rook(PieceColor.WHITE, new Vector2(0, 0));
     assertTrue(rook.validMove(Direction.UP, 3));
     assertTrue(rook.move(Direction.UP, 3));
@@ -130,36 +133,41 @@ public class ChessTest {
   }
 
   @Test
-  public void testBishopInvalidMove() {
+  public void testBishopInvalidMove()
+  {
     Bishop bishop = new Bishop(PieceColor.WHITE, new Vector2(2, 0));
     assertFalse(bishop.validMove(Direction.UP, 2));
   }
 
   @Test
-  public void testQueenMoveDiagonalRight() {
+  public void testQueenMoveDiagonalRight()
+  {
     Queen queen = new Queen(PieceColor.BLACK, new Vector2(3, 7));
-    assertTrue(queen.validMove(Direction.DIAGONAL_RIGHT, 1));
-    queen.move(Direction.DIAGONAL_RIGHT, 1);
+    assertTrue(queen.validMove(Direction.DIAGONAL_UP_RIGHT, 1));
+    queen.move(Direction.DIAGONAL_UP_RIGHT, 1);
     assertEquals(4, queen.getPosition().getX());
     assertEquals(8, queen.getPosition().getY());
   }
 
   @Test
-  public void testKingOnlyOneStep() {
+  public void testKingOnlyOneStep()
+  {
     King king = new King(PieceColor.WHITE, new Vector2(4, 0));
     assertTrue(king.validMove(Direction.RIGHT, 1));
     assertFalse(king.validMove(Direction.RIGHT, 2));
   }
 
   @Test
-  public void testKnightOnlyKnightMove() {
+  public void testKnightOnlyKnightMove()
+  {
     Knight knight = new Knight(PieceColor.WHITE, new Vector2(1, 0));
     assertTrue(knight.validMove(Direction.KNIGHT_MOVE, 1));
     assertFalse(knight.validMove(Direction.UP, 1));
   }
 
   @Test
-  public void testPawnInitialTwoStepMove() {
+  public void testPawnInitialTwoStepMove()
+  {
     Pawn pawn = new Pawn(PieceType.PAWN, PieceColor.WHITE, new Vector2(1, 1));
     assertTrue(pawn.validMove(Direction.UP, 2));
   }
@@ -171,14 +179,15 @@ public class ChessTest {
     startGameTimer.start(new startGameInstance());
     Thread.sleep(2000);
     Player  player = game.getCurrentPlayer();
-    Vector2 from = new Vector2(0, 1);
-    Vector2 to = new Vector2(0, 2);
+    Vector2 from   = new Vector2(0, 1);
+    Vector2 to     = new Vector2(0, 2);
     boolean result = player.makeMove(from, to, game, game.getBoard());
     assertTrue(result);
   }
 
   @Test
-  public void testVector2Position() {
+  public void testVector2Position()
+  {
     Vector2 pos = new Vector2(3, 5);
     assertEquals(3, pos.getX());
     assertEquals(5, pos.getY());
@@ -189,13 +198,15 @@ public class ChessTest {
   }
 
   @Test
-  public void testInvalidRookMove() {
+  public void testInvalidRookMove()
+  {
     Rook rook = new Rook(PieceColor.WHITE, new Vector2(0, 0));
-    assertFalse(rook.validMove(Direction.DIAGONAL_LEFT, 1));
+    assertFalse(rook.validMove(Direction.DIAGONAL_UP_LEFT, 1));
   }
 
   @Test
-  public void testCaptureOpponentPiece() {
+  public void testCaptureOpponentPiece()
+  {
     Vector2 from = new Vector2(0, 1); // White pawn
     Vector2 to   = new Vector2(0, 6); // Black pawn
     game.getOpponent().setPieces(new ArrayList<>());
@@ -206,13 +217,15 @@ public class ChessTest {
   }
 
   @Test
-  public void testKingInCheckFalse() {
+  public void testKingInCheckFalse()
+  {
     boolean inCheck = game.isCheckmate(game.getBoard());
     assertFalse(inCheck);
   }
 
   @Test
-  public void testStalemate() {
+  public void testStalemate()
+  {
     boolean isStalemate = game.isStalemate(game.getBoard());
     assertFalse(isStalemate);
   }

@@ -3,48 +3,19 @@ package com.omg.games.chess;
 public class Queen extends ChessPiece
 {
 
-  public Queen(PieceColor color, Vector2 position) {
-    this.type = PieceType.QUEEN;
-    this.color = color;
+  public Queen(PieceColor color, Vector2 position)
+  {
+    this.type     = PieceType.QUEEN;
+    this.color    = color;
     this.position = position;
   }
 
   @Override
-  public boolean validMove(Direction direction, int steps) {
-    return direction == Direction.UP || direction == Direction.DOWN ||
-           direction == Direction.LEFT || direction == Direction.RIGHT ||
-           direction == Direction.DIAGONAL_LEFT || direction == Direction.DIAGONAL_RIGHT;
-  }
-
-  @Override
-  public boolean move(Direction direction, int steps) {
-    if (!validMove(direction, steps)) {
-      return false;
-    }
-
-    switch (direction) {
-      case UP:
-        position.setY(position.getY() + 1);
-        break;
-      case DOWN:
-        position.setY(position.getY() - 1);
-        break;
-      case LEFT:
-        position.setX(position.getX() - 1);
-        break;
-      case RIGHT:
-        position.setX(position.getX() + 1);
-        break;
-      case DIAGONAL_LEFT:
-        position.setX(position.getX() - 1);
-        position.setY(position.getY() + 1);
-        break;
-      case DIAGONAL_RIGHT:
-        position.setX(position.getX() + 1);
-        position.setY(position.getY() + 1);
-        break;
-    }
-
-    return true;
+  public boolean validMove(Vector2 position)
+  {
+    int dx = Math.abs(position.getX() - this.position.getX());
+    int dy = Math.abs(position.getY() - this.position.getY());
+    // valid if moving like a rook (dx==0 or dy==0) or a bishop (dx==dy and nonzero)
+    return (dx == 0 || dy == 0) || (dx == dy && dx != 0);
   }
 }
