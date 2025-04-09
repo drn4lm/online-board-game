@@ -1,15 +1,21 @@
 package com.omg.gui;
 
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.control.Button;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
+import javafx.scene.effect.GaussianBlur;
+
 
 import java.io.IOException;
 
@@ -42,6 +48,11 @@ public class MainpageController {
   @FXML
   private ImageView pageImage;
 
+
+  private double initialWidth = -1;
+  private double initialHeight = -1;
+
+  private GaussianBlur blurEffect = new GaussianBlur(0);
   @FXML
   public void initialize() {
 
@@ -104,21 +115,58 @@ public class MainpageController {
     }
   }
 
-  @FXML
-  void switchToHomePage(MouseEvent event) {
-
+  public void setInitialWidth(double initialWidth) {
+    this.initialWidth = initialWidth;
   }
 
-  @FXML
-  void switchToProfilePage(MouseEvent event) {
-
+  public double getInitialWidth()
+  {
+    return initialWidth;
   }
 
-  @FXML
-  void switchToSettingsPage(MouseEvent event) {
-
+  public void setInitialHeight(double initialHeight) {
+    this.initialHeight = initialHeight;
   }
+
+  public double getInitialHeight()
+  {
+    return initialHeight;
+  }
+
   public void setBorderPane(BorderPane pane) {
     this.mainPane = pane;
+
+
+    mainPane.layoutBoundsProperty().addListener((obs, oldBounds, newBounds) -> {
+      if (initialWidth == -1 && initialHeight == -1) {
+        initialWidth = newBounds.getWidth();
+        initialHeight = newBounds.getHeight();
+      }
+    });
+
+    // Listen to size changes
+    mainPane.widthProperty().addListener((obs, oldWidth, newWidth) -> updateBlur());
+    mainPane.heightProperty().addListener((obs, oldHeight, newHeight) -> updateBlur());
+
+    // Set initial effect
+    pageImage.setEffect(blurEffect);
+
+
+  }
+
+  private void updateBlur() {
+    if (initialWidth <= 0 || initialHeight <= 0) return;
+
+    double currentWidth = mainPane.getWidth();
+    double currentHeight = mainPane.getHeight();
+
+    if (currentWidth > initialWidth || currentHeight > initialHeight) {
+      double blur = ((currentWidth - initialWidth) + (currentHeight - initialHeight)) / 10;
+
+      double blurRadius = Math.min((blur - 1), 5000);
+      blurEffect.setRadius(blurRadius);
+    } else {
+      blurEffect.setRadius(0);
+    }
   }
 }
