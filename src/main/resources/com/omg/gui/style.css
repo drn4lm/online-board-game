@@ -149,6 +149,10 @@
   -fx-background-color: transparent;
 }
 
+.primary_button_small {
+  -fx-background-color: transparent;
+}
+
 .shadow {
   -fx-fill: -fx-blue-70;
   -fx-arc-width: 8px;
@@ -165,6 +169,10 @@
 
 .primary_button:pressed {
   -fx-translate-y: 6px;
+}
+
+.primary_button_small:pressed {
+  -fx-translate-y: 2px;
 }
 
 /* Game card for homepage */
