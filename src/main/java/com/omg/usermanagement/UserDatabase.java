@@ -3,9 +3,12 @@ package com.omg.usermanagement;
 import com.omg.profile.User;
 import com.omg.types.Result;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.Collectors;
 
 /**
  * UserDatabase class provides functionality to manage users in a thread-safe,
@@ -182,4 +185,40 @@ public class UserDatabase
   {
     return m_UserMap.containsKey(username);
   }
+
+  /**
+   * Retrieves a list of users that match the query
+   *
+   * @param query The username or part of the username to retrieve
+   * @return A Result object containing the list of users if matched, or an error message otherwise
+   */
+  public Result<List<User>> searchUsers(String query)
+  {
+    if (query == null || query.isEmpty())
+    {
+      return Result.failure("Query cannot be null or empty.");
+    }
+
+    Result<Collection<User>> allUsers = getAllUsers();
+    String normalizedQuery = normalize(query);
+    List<User> matchedUsers = allUsers.getValue().get().stream()
+      .filter(user -> normalize
+        (user.getUsername()).contains(normalizedQuery)).collect(Collectors.toList());
+
+    if (matchedUsers.isEmpty())
+    {
+      return Result.failure("No users found for query: " + query);
+    }
+    return Result.success(matchedUsers);
+  }
+
+  /**
+   *
+   * @param input search query to be normalized
+   * @return normalized query
+   */
+  private String normalize(String input) {
+    return input.toLowerCase().replaceAll("[^a-z0-9]", "");
+  }
+
 }
