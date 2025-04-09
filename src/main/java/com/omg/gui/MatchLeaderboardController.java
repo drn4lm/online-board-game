@@ -17,11 +17,7 @@ public class MatchLeaderboardController {
   @FXML private Label round2Score;
   @FXML private Label round3Score;
   @FXML private Label round4Score;
-  @FXML private ComboBox<String> timeZoneCombo;
-  @FXML private Button viewAllRoundsButton;
-  @FXML private Button oddsButton;
   @FXML private TableView<PlayerData> playersTable;
-  @FXML private TableColumn<PlayerData, String> positionColumn;
   @FXML private TableColumn<PlayerData, String> playerColumn;
   @FXML private TableColumn<PlayerData, Integer> totalColumn;
   @FXML private TableColumn<PlayerData, String> roundsColumn;
@@ -30,21 +26,11 @@ public class MatchLeaderboardController {
 
   @FXML
   public void initialize() {
-    setupControls();
     setupTableColumns();
     loadSampleData();
   }
 
-  private void setupControls() {
-    timeZoneCombo.setItems(FXCollections.observableArrayList("MDT", "EDT", "PDT"));
-    timeZoneCombo.setValue("MDT");
-
-    viewAllRoundsButton.setOnAction(e -> handleViewAllRounds());
-    oddsButton.setOnAction(e -> handleOddsToggle());
-  }
-
   private void setupTableColumns() {
-    positionColumn.setCellValueFactory(new PropertyValueFactory<>("position"));
     playerColumn.setCellValueFactory(new PropertyValueFactory<>("playerName"));
     totalColumn.setCellValueFactory(new PropertyValueFactory<>("totalScore"));
     roundsColumn.setCellValueFactory(new PropertyValueFactory<>("rounds"));
@@ -79,15 +65,6 @@ public class MatchLeaderboardController {
         round4Score.setText(rounds[3]);
       }
     }
-  }
-
-  private void handleViewAllRounds() {
-    // Implement view all rounds functionality
-  }
-
-  private void handleOddsToggle() {
-    boolean isOff = oddsButton.getText().equals("Odds Off");
-    oddsButton.setText(isOff ? "Odds On" : "Odds Off");
   }
 
   // PlayerData class

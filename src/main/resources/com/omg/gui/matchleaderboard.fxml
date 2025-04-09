@@ -26,9 +26,9 @@
 
     <!-- Match Summary Section -->
     <GridPane hgap="10" prefHeight="130.0" prefWidth="282.0" vgap="10">
-         <HBox alignment="CENTER_RIGHT" prefHeight="100.0" prefWidth="200.0" spacing="20.0" styleClass="winner-section">
+         <HBox alignment="CENTER_RIGHT" prefHeight="196.0" prefWidth="243.0" spacing="20.0" styleClass="winner-section">
             <children>
-               <VBox prefHeight="102.0" prefWidth="252.0" styleClass="winner-name">
+               <VBox prefHeight="156.0" prefWidth="278.0" styleClass="winner-name">
                   <children>
                      <Label fx:id="winnerName" styleClass="winner-name" text="Brian Harman" />
                      <Label fx:id="winnerLocation" text="Unitied States of America" />
@@ -39,7 +39,7 @@
                   </children>
                </VBox>
             </children></HBox>
-         <VBox prefHeight="102.0" prefWidth="146.0" GridPane.columnIndex="5" GridPane.rowIndex="2">
+         <VBox prefHeight="196.0" prefWidth="243.0" GridPane.columnIndex="5">
             <children>
                <Label fx:id="winnerScore" styleClass="winner-score" text="-9" />
                <Label text="Total" />
@@ -92,7 +92,6 @@
     <!-- Match History Table -->
     <TableView fx:id="playersTable" VBox.vgrow="ALWAYS">
       <columns>
-        <TableColumn fx:id="positionColumn" text="POS" />
         <TableColumn fx:id="playerColumn" text="Player" />
         <TableColumn fx:id="totalColumn" text="Total" />
         <TableColumn fx:id="roundsColumn" text="Rounds" />
