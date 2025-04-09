@@ -4,7 +4,9 @@ import javafx.util.Pair;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,7 +18,7 @@ class UserTest
   @BeforeEach
   void setUp()
   {
-    user = new User("testUser", "hash", "salt", "email");
+    user = new User("testUser", "hash", "salt", "email", Optional.empty(), Region.ASIA, Instant.now(), ProfileIcon.assignDefaultIcon());
   }
 
   @Test
@@ -34,7 +36,7 @@ class UserTest
   @Test
   void settingUsernamePasswordAndEmail()
   {
-    User userWithEmail = new User("TestUser2", "hash2", "salt2", "TestUser2@example.com");
+    User userWithEmail = new User("TestUser2", "hash2", "salt2", "TestUser2@example.com", Optional.empty(), Region.ASIA, Instant.now(), ProfileIcon.assignDefaultIcon());
     assertEquals("TestUser2", userWithEmail.getUsername());
     assertEquals("hash2", userWithEmail.getPasswordHash());
     assertEquals("salt2", userWithEmail.getPasswordSalt());
@@ -103,5 +105,88 @@ class UserTest
     // Check that the entry matches the added values.
     assertEquals("What's your favorite color?", QAList.get(0).getKey());
     assertEquals("Blue", QAList.get(0).getValue());
+  }
+
+  /**
+   * Tests that the calculateLevel method correctly computes the level based on
+   * total experience.
+   */
+  @Test
+  void testCalculateLevel()
+  {
+    // With 0 exp, should be level 1 (base level).
+    user.setTotalExp(0);
+    assertEquals(1, user.calculateLevel());
+
+    // For level 2: with 100 total exp, the calculation should yield level 2.
+    user.setTotalExp(100);
+    assertEquals(2, user.calculateLevel());
+
+    // For level 3: with 300 total exp, the calculation should yield level 3.
+    user.setTotalExp(300);
+    assertEquals(3, user.calculateLevel());
+
+    // For level 4: with 600 total exp, the calculation should yield level 4.
+    user.setTotalExp(600);
+    assertEquals(4, user.calculateLevel());
+  }
+
+  /**
+   * Tests that adding experience updates total experience correctly and handles
+   * overflow.
+   */
+  @Test
+  void testAddExpAndOverflow()
+  {
+    // Add experience within limits.
+    user.setTotalExp(490000);
+    user.addExp(4000);
+    // Expected: new totalExp = 490000 + 4000 = 494000, no overflow.
+    assertEquals(494000, user.getTotalExp());
+
+    // Test setTotalExp overflow behavior directly.
+    // Since MAX_EXP is 495000, setting total exp above that should return overflow.
+    int overflow = user.setTotalExp(500000);
+    // Overflow should be 500000 - 495000 = 5000.
+    assertEquals(5000, overflow);
+    // And total experience should be capped at MAX_EXP.
+    assertEquals(User.MAX_EXP, user.getTotalExp());
+  }
+
+  /**
+   * Tests the friend management methods befriend and unfriend.
+   */
+  @Test
+  void testBefriendAndUnfriend()
+  {
+    // Initially, friend list should be empty.
+    assertTrue(user.getFriendUsernames().isEmpty());
+
+    // Add a friend.
+    assertTrue(user.befriend("friend1"));
+    assertTrue(user.getFriendUsernames().contains("friend1"));
+
+    // Adding the same friend again should return false.
+    assertFalse(user.befriend("friend1"));
+
+    // Add another friend.
+    assertTrue(user.befriend("friend2"));
+    assertEquals(2, user.getFriendUsernames().size());
+
+    // Remove friend1.
+    assertTrue(user.unfriend("friend1"));
+    assertFalse(user.getFriendUsernames().contains("friend1"));
+
+    // Removing a friend not in the list should return false.
+    assertFalse(user.unfriend("nonexistentFriend"));
+  }
+
+  /**
+   * Tests that the GameStats object is not null.
+   */
+  @Test
+  void testGameStatsNotNull()
+  {
+    assertNotNull(user.getGameStats());
   }
 }
