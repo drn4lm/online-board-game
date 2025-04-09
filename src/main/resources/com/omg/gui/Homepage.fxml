@@ -185,7 +185,7 @@
       <children>
             <HBox fx:id="profileBox" alignment="CENTER_LEFT" onMouseClicked="#showProfileDropdown" prefHeight="62.0" prefWidth="248.0" spacing="8.0">
                <children>
-                  <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
+                  <ImageView fx:id="profileIcon" fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
                      <image>
                         <Image url="@assets/images/profile_picture_panda.png" />
                      </image></ImageView>

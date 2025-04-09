@@ -120,7 +120,8 @@ public class LoginPageController
       Parent     root   = loader.load();
 
       HomepageController homepageController = loader.getController();
-      homepageController.setUsername(usernameField.getText().trim());
+      homepageController.initialize(usernameField.getText().trim());
+//      homepageController.setUsername(usernameField.getText().trim());
 
       Stage      stage  = (Stage) rememberMeCheckBox.getScene().getWindow();
       // TODO(TE): Write Remember Me Token.

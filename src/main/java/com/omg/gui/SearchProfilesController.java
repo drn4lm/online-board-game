@@ -24,6 +24,8 @@ public class SearchProfilesController
   @FXML private TextField searchBar;
   @FXML private Button    searchButton;
   @FXML private VBox     searchResults;
+  @FXML private HBox     resultsContainer;
+  @FXML private VBox     profilePreview;
   @FXML private VBox     profileNotFoundBox;
   @FXML private Label    profileNotFoundLabel;
   @FXML private Label    resultsCount;
@@ -73,7 +75,7 @@ public class SearchProfilesController
 
     ImageView userProfileIcon = new ImageView();
     String iconPath = user.getProfileIcon();
-    Image image = new Image(iconPath);
+    Image image = new Image(Objects.requireNonNull(getClass().getResourceAsStream(iconPath)));
     userProfileIcon.setImage(image);
     userProfileIcon.setFitHeight(48);
     userProfileIcon.setFitWidth(48);

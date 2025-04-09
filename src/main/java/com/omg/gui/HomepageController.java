@@ -1,5 +1,10 @@
 package com.omg.gui;
 
+import com.omg.profile.User;
+
+import com.omg.types.Result;
+import com.omg.usermanagement.ProfileService;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -11,12 +16,15 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import java.io.IOException;
+import java.util.Objects;
 import java.util.Optional;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
@@ -62,7 +70,14 @@ public class HomepageController
   private Label usernameDisplay;
 
   @FXML
-  public void initialize() {
+  private ImageView profileIcon;
+
+  @FXML
+  public void initialize(String username) {
+    Result<User> user = ProfileService.findByUsername(username);
+    usernameDisplay.setText(user.getValue().get().getUsername());
+    profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getValue().get().getProfileIcon()))));
+
   }
 
   public void setUsername(String username) {
