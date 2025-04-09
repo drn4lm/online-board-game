@@ -10,15 +10,14 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<VBox fx:id="currentPage" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.MainpageController">
+<VBox fx:id="currentPage" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="960.0" prefWidth="1032.0" style="-fx-background-color: linear-gradient(to bottom right, #45454d, #2c2933);" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.MainpageController">
    <children>
       <StackPane alignment="TOP_LEFT" VBox.vgrow="ALWAYS">
          <children>
-            <ImageView fitHeight="960.0" fitWidth="1032.0" pickOnBounds="true">
+            <ImageView fx:id="pageImage" fitHeight="960.0" fitWidth="1032.0" pickOnBounds="true">
                <image>
                   <Image url="@assets/images/home_bg.png" />
-               </image>
-            </ImageView>
+               </image></ImageView>
             <VBox prefHeight="960.0" prefWidth="960.0" spacing="8.0">
                <children>
                   <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Enjoy Your Favourite Classic Games With Friends" wrappingWidth="648.7044677734375">
