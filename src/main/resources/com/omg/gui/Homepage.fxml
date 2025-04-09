@@ -72,7 +72,7 @@
           <children>
             <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@assets/images/placeholder.png" />
+                        <Image url="@assets/images/chess_icon.png" />
                      </image></ImageView>
             <Button fx:id="chessGamepageButton" alignment="TOP_LEFT" mnemonicParsing="false" prefHeight="55.0" prefWidth="180.0" styleClass="text-wrapper" stylesheets="@style.css" text="Chess" />
           </children>
@@ -81,7 +81,7 @@
           <children>
             <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@assets/images/placeholder.png" />
+                        <Image url="@assets/images/connectfour_icon.png" />
                      </image></ImageView>
             <Button fx:id="connectFourGamepageButton" alignment="TOP_LEFT" mnemonicParsing="false" onMouseClicked="#switchToConnectFourGamepage" prefHeight="66.0" prefWidth="180.0" styleClass="text-wrapper" stylesheets="@style.css" text="Connect Four" />
           </children>
@@ -90,7 +90,7 @@
           <children>
             <ImageView fitHeight="32.0" fitWidth="32.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@assets/images/placeholder.png" />
+                        <Image url="@assets/images/tictactoe_icon.png" />
                      </image></ImageView>
             <Button fx:id="tictactoeGamepageButton" alignment="TOP_LEFT" mnemonicParsing="false" onMouseClicked="#switchToTictactoeGamepage" prefHeight="44.0" prefWidth="189.0" styleClass="text-wrapper" stylesheets="@style.css" text="Tic Tac Toe" />
           </children>
@@ -187,7 +187,7 @@
                <children>
                   <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
                      <image>
-                        <Image url="@assets/images/temp profile picture.png" />
+                        <Image url="@assets/images/profile_picture_panda.png" />
                      </image></ImageView>
                   <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
                </children>
