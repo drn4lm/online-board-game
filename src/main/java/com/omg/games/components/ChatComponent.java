@@ -33,31 +33,35 @@ import java.util.Arrays;
  *
  * @version 1.0.0
  */
-public class ChatComponent extends AbstractGameComponent {
+public class ChatComponent extends AbstractGameComponent
+{
   /**
    * Stores a log of chat messages along with the usernames of their senders. Each
    * entry in the log contains the sender's username and their message.
    */
   private List<ChatMessageTemp> m_MessageLog;
-  private int m_uiMessageCursor;
+  private int                   m_uiMessageCursor;
 
   private static Set<String> s_BannedWords = new CopyOnWriteArraySet<>();
 
   /**
    * Initializes the ChatComponent with an empty message log.
    */
-  public ChatComponent(GameFramework gameFramework) {
+  public ChatComponent(GameFramework gameFramework)
+  {
     super(gameFramework);
 
-    m_MessageLog = new ArrayList<>();
+    m_MessageLog      = new ArrayList<>();
     m_uiMessageCursor = 0;
 
     setUpdateRateMilliseconds(512);
 
-    if (s_BannedWords.isEmpty()) {
+    if (s_BannedWords.isEmpty())
+    {
       Result<Void> result = readBannedWordsFromFile("src/main/resources/bad-words.txt");
 
-      if (result.failed()) {
+      if (result.failed())
+      {
         Log.error(result.getErrorMessage());
       }
     }
@@ -69,7 +73,8 @@ public class ChatComponent extends AbstractGameComponent {
    * @param sUsername The username of the sender.
    * @param sMessage  The content of the chat message.
    */
-  public void logMessage(String sUsername, String sMessage) {
+  public void logMessage(String sUsername, String sMessage)
+  {
     m_MessageLog.add(new ChatMessageTemp(sUsername, sMessage));
   }
 
@@ -78,25 +83,27 @@ public class ChatComponent extends AbstractGameComponent {
    *
    * @return List of all logged chat messages.
    */
-  public List<ChatMessageTemp> getMessageLog() {
+  public List<ChatMessageTemp> getMessageLog()
+  {
     return new ArrayList<>(m_MessageLog); // Return a (shallow?) copy for data integrity.
   }
 
   /*
    * Clears the chat log.
    */
-  public void clearMessageLog() {
+  public void clearMessageLog()
+  {
     m_MessageLog.clear();
   }
 
   @Override
-  public void update() {
+  public void update()
+  {
     // Schedule message to update chat messages.
     {
       Map<String, Object> messageContent = Map.of("roomid", "someval", "cursor", m_uiMessageCursor);
 
-      Types.ignoreUnused(
-          getGameFramework().sendMessageWithTypeToServer(messageContent, "[Chat-Update]", TransmitMode.RELIABLE));
+      Types.ignoreUnused(getGameFramework().sendMessageWithTypeToServer(messageContent, "[Chat-Update]", TransmitMode.RELIABLE));
     }
   }
 
@@ -105,28 +112,31 @@ public class ChatComponent extends AbstractGameComponent {
    *
    * @param sChatMessage The content of the chat message.
    */
-  public void sendChatMessage(String sChatMessage) {
-    Optional<User> user = ServiceProvider.getInstance().getService(UserService.class).getUser();
-    Map<String, Object> messageContent = Map.of("username", user.get().getUsername(), "chatmessage", sChatMessage,
-        "roomid", "someval");
+  public void sendChatMessage(String sChatMessage)
+  {
+    Optional<User>      user           = ServiceProvider.getInstance().getService(UserService.class).getUser();
+    Map<String, Object> messageContent = Map.of("username", user.get().getUsername(), "chatmessage", sChatMessage, "roomid", "someval");
 
-    getGameFramework().sendMessageWithTypeToServer(messageContent, "[Chat-Message]", TransmitMode.RELIABLE)
-        .thenAccept(response -> {
-          if (response.containsKey("success") && !response.get("status").equals("success")) {
-            Log.error("Failed to send message content.");
-          }
-        });
+    getGameFramework().sendMessageWithTypeToServer(messageContent, "[Chat-Message]", TransmitMode.RELIABLE).thenAccept(response ->
+    {
+      if (response.containsKey("success") && !response.get("status").equals("success"))
+      {
+        Log.error("Failed to send message content.");
+      }
+    });
   }
 
   /**
    * Processes incoming messages from the server and logs them in the message log.
    */
   @MessageHandler("[Chat-Update]")
-  public Result<Void> updateChatMessage(Map<String, Object> content) {
+  public Result<Void> updateChatMessage(Map<String, Object> content)
+  {
     @SuppressWarnings("unchecked")
     List<List<String>> chatMessages = (List<List<String>>) content.get("messages");
 
-    for (var chatMessage : chatMessages) {
+    for (var chatMessage : chatMessages)
+    {
       m_MessageLog.add(new ChatMessageTemp(chatMessage.get(0), chatMessage.get(1)));
 
       ++m_uiMessageCursor;
@@ -143,30 +153,28 @@ public class ChatComponent extends AbstractGameComponent {
    * @return The filtered message with bad words replaced, or the original message
    *         if no bad words are found.
    */
-  public static String filterChatMessage(String sMessageContent) {
+  public static String filterChatMessage(String sMessageContent)
+  {
     // Split the message and collect banned words in one pass.
-    Set<String> bannedWordsInMessage = Arrays.stream(sMessageContent.split("\\s+")).map(String::toLowerCase)
-        .filter(s_BannedWords::contains).collect(Collectors.toSet());
+    Set<String> bannedWordsInMessage = Arrays.stream(sMessageContent.split("\\s+")).map(String::toLowerCase).filter(s_BannedWords::contains).collect(Collectors.toSet());
 
     // Check for banned words and replace if necessary.
     return bannedWordsInMessage.isEmpty() ? sMessageContent : replaceWord(sMessageContent, bannedWordsInMessage);
   }
 
-  public static String replaceWord(String sMessage, Set<String> bannedWords) {
+  public static String replaceWord(String sMessage, Set<String> bannedWords)
+  {
     // Build a single regex pattern for all banned words
-    String sRegexPattern = bannedWords.stream().map(Pattern::quote).collect(Collectors.joining("|", "\\b", "\\b")); // Boundary
-                                                                                                                    // match
-                                                                                                                    // for
-                                                                                                                    // whole
-                                                                                                                    // words.
+    String sRegexPattern = bannedWords.stream().map(Pattern::quote).collect(Collectors.joining("|", "\\b", "\\b")); // Boundary match for whole words.
 
     Pattern pattern = Pattern.compile(sRegexPattern, Pattern.CASE_INSENSITIVE);
     Matcher matcher = pattern.matcher(sMessage);
 
     // Use Matcher to dynamically replace words with asterisks.
     StringBuffer sResult = new StringBuffer();
-    while (matcher.find()) {
-      String sWord = matcher.group();
+    while (matcher.find())
+    {
+      String sWord        = matcher.group();
       String sReplacement = "*".repeat(sWord.length());
       matcher.appendReplacement(sResult, sReplacement);
     }
@@ -175,12 +183,16 @@ public class ChatComponent extends AbstractGameComponent {
     return sResult.toString();
   }
 
-  public static Result<Void> readBannedWordsFromFile(String sFilePath) {
-    try (BufferedReader reader = new BufferedReader(new FileReader(sFilePath))) {
+  public static Result<Void> readBannedWordsFromFile(String sFilePath)
+  {
+    try (BufferedReader reader = new BufferedReader(new FileReader(sFilePath)))
+    {
       s_BannedWords.addAll(reader.lines().map(String::trim).toList());
-    } catch (FileNotFoundException e) {
+    } catch (FileNotFoundException e)
+    {
       return Result.failure("File not found: " + e.getMessage());
-    } catch (IOException e) {
+    } catch (IOException e)
+    {
       return Result.failure("I/O error: " + e.getMessage());
     }
     return Result.success();
@@ -192,7 +204,8 @@ public class ChatComponent extends AbstractGameComponent {
  *
  * @version 1.0.0
  */
-class ChatMessage {
+class ChatMessage
+{
   private String m_sUsername;
   private String m_sMessage;
 
@@ -202,9 +215,10 @@ class ChatMessage {
    * @param sUsername The username of the message sender.
    * @param sMessage  The content of the message.
    */
-  public ChatMessage(String sUsername, String sMessage) {
+  public ChatMessage(String sUsername, String sMessage)
+  {
     m_sUsername = sUsername;
-    m_sMessage = sMessage;
+    m_sMessage  = sMessage;
   }
 
   /**
@@ -212,7 +226,8 @@ class ChatMessage {
    *
    * @return The sender's username.
    */
-  public String getUsername() {
+  public String getUsername()
+  {
     return m_sUsername;
   }
 
@@ -221,12 +236,14 @@ class ChatMessage {
    *
    * @return The message content.
    */
-  public String getMessage() {
+  public String getMessage()
+  {
     return m_sMessage;
   }
 
   @Override
-  public String toString() {
+  public String toString()
+  {
     return String.format("%s: %s", m_sUsername, m_sMessage);
   }
 }
