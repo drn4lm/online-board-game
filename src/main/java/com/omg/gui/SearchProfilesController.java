@@ -39,15 +39,13 @@ public class SearchProfilesController
       System.out.println("Search string is empty");
     }
     else {
-      var result = ProfileService.findByUsername(searchString.trim());
+      var result = ProfileService.searchByUsername(searchString.trim());
       if (result.succeeded()) {
-        User user = result.getValue().get();
-        System.out.println("User found: " + user.getUsername());
+          User user = result.getValue().get();
+          System.out.println("User found: " + user.getUsername());
 
-        HBox userProfile = createUserProfileRow(user);
-        searchResults.getChildren().add(userProfile);
-
-
+          HBox userProfile = createUserProfileRow(user);
+          searchResults.getChildren().add(userProfile);
 
       } else {
         profileNotFoundLabel.setText("Sorry, we couldn’t find a player with the username " + searchString + ". Confirm your friend’s username and try again!");
@@ -62,6 +60,41 @@ public class SearchProfilesController
     }
 
   }
+
+
+  // Functional one user search
+//  @FXML
+//  private void search(ActionEvent event){
+//    searchResults.getChildren().clear();
+//    String searchString = searchBar.getText();
+//
+//    if (searchString == null || searchString.trim().isEmpty()) {
+//      System.out.println("Search string is empty");
+//    }
+//    else {
+//      var result = ProfileService.findByUsername(searchString.trim());
+//      if (result.succeeded()) {
+//        User user = result.getValue().get();
+//        System.out.println("User found: " + user.getUsername());
+//
+//        HBox userProfile = createUserProfileRow(user);
+//        searchResults.getChildren().add(userProfile);
+//
+//
+//
+//      } else {
+//        profileNotFoundLabel.setText("Sorry, we couldn’t find a player with the username " + searchString + ". Confirm your friend’s username and try again!");
+//        resultsCount.setText("Profile (0)");
+//        profileNotFoundBox.setVisible(true);
+//        resultsCount.setVisible(true);
+//        searchResults.getChildren().add(profileNotFoundBox);
+//        System.out.println("User not found: " + result.getErrorMessage());
+//
+//        // TODO: Users should not be able to challenge their own profile
+//      }
+//    }
+//
+//  }
 
   private HBox createUserProfileRow(User user) {
 
