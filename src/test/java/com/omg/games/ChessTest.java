@@ -1,7 +1,7 @@
 package com.omg.games;
 
+import com.omg.gameframework.GameTimer;
 import com.omg.games.chess.Bishop;
-import com.omg.games.chess.ChessBoard;
 import com.omg.games.chess.ChessGame;
 
 import com.omg.games.chess.Direction;
@@ -25,48 +25,91 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class ChessTest {
   private ChessGame  game;
-  private ChessBoard board;
-
 
 // this is the test cases for the chess game. Hopefully it covers all the bases needed for testingsmall comm
-
+  // Class to run startGame on timer end
+  private class startGameInstance implements Runnable
+  {
+    // Override run function of Runnable interface
+    @Override
+    public void run()
+    {
+      try
+      {
+        game.startGame();
+      } catch (InterruptedException e)
+      {
+        throw new RuntimeException(e);
+      }
+    }
+  }
 
   @BeforeEach
   public void setup() {
-    game = new ChessGame();
-    game.initializeGame();
-    board = new ChessBoard();
-    board.setBoard();
+    game = new ChessGame(1,"1",2,"2",20);
   }
 
   @Test
-  public void testStartGameStatus() {
-    game.startGame();
+  public void testStartGameStatusAndTimeout() throws InterruptedException
+  {
+    // Set the game to start upon timer expiry
+    GameTimer startGameTimer = new GameTimer(1);
+    startGameTimer.start(new startGameInstance());
+    Thread.sleep(2000);
     assertEquals(GameStatus.IN_PROGRESS, game.getGameStatus());
+    Thread.sleep(20000);
+    if(game.getCurrentPlayer().getColor() == PieceColor.BLACK)
+    {
+      assertEquals(GameStatus.BLACK_TIME_UP, game.getGameStatus());
+    }
+    else{
+      assertEquals(GameStatus.WHITE_TIME_UP, game.getGameStatus());
+    }
   }
 
   @Test
-  public void testSwitchPlayer() {
-    Player first = game.getPlayer();
+  public void testSwitchPlayer() throws InterruptedException
+  {
+    GameTimer startGameTimer = new GameTimer(1);
+    startGameTimer.start(new startGameInstance());
+    Thread.sleep(2000);
+    Player first = game.getCurrentPlayer();
     game.switchPlayer();
-    Player second = game.getPlayer();
+    Player second = game.getCurrentPlayer();
     assertNotEquals(first, second);
+
+
   }
 
   @Test
-  public void testPlayerColors() {
-    game.initializeGame();
-    assertEquals(PieceColor.WHITE, game.getPlayer().getColor());
-    game.switchPlayer();
-    assertEquals(PieceColor.BLACK, game.getPlayer().getColor());
+  public void testPlayerColors() throws InterruptedException
+  {
+    GameTimer startGameTimer = new GameTimer(1);
+    startGameTimer.start(new startGameInstance());
+    Thread.sleep(2000);
+    if(game.getCurrentPlayer().getColor() == PieceColor.WHITE)
+    {
+      assertEquals(PieceColor.WHITE, game.getCurrentPlayer().getColor());
+      game.switchPlayer();
+      assertEquals(PieceColor.BLACK, game.getCurrentPlayer().getColor());
+    }
+    else
+    {
+      assertEquals(PieceColor.BLACK, game.getCurrentPlayer().getColor());
+      game.switchPlayer();
+      assertEquals(PieceColor.WHITE, game.getCurrentPlayer().getColor());
+    }
   }
 
   @Test
-  public void testValidMoveByPawn() {
+  public void testValidMoveByPawn() throws InterruptedException
+  {
+    GameTimer startGameTimer = new GameTimer(1);
+    startGameTimer.start(new startGameInstance());
+    Thread.sleep(2000);
     Vector2 from = new Vector2(0, 1); // White pawn initial position
     Vector2 to = new Vector2(0, 3);   // Move two steps forward
-    game.setPlayer(game.getPlayer());
-    boolean result = game.movePiece(from, to, board);
+    boolean result = game.movePiece(from, to, game.getBoard());
     assertTrue(result);
   }
 
@@ -74,7 +117,7 @@ public class ChessTest {
   public void testInvalidMoveToSameColor() {
     Vector2 from = new Vector2(0, 1);
     Vector2 to = new Vector2(0, 0); // Already occupied by white rook
-    boolean result = game.movePiece(from, to, board);
+    boolean result = game.movePiece(from, to, game.getBoard());
     assertFalse(result);
   }
 
@@ -122,11 +165,15 @@ public class ChessTest {
   }
 
   @Test
-  public void testPlayerMakeMoveThroughGame() {
-    Player  player = game.getPlayer();
+  public void testPlayerMakeMoveThroughGame() throws InterruptedException
+  {
+    GameTimer startGameTimer = new GameTimer(1);
+    startGameTimer.start(new startGameInstance());
+    Thread.sleep(2000);
+    Player  player = game.getCurrentPlayer();
     Vector2 from = new Vector2(0, 1);
     Vector2 to = new Vector2(0, 2);
-    boolean result = player.makeMove(from, to, game, board);
+    boolean result = player.makeMove(from, to, game, game.getBoard());
     assertTrue(result);
   }
 
@@ -151,23 +198,22 @@ public class ChessTest {
   public void testCaptureOpponentPiece() {
     Vector2 from = new Vector2(0, 1); // White pawn
     Vector2 to   = new Vector2(0, 6); // Black pawn
-    game.setPlayer(game.getPlayer()); // White
     game.getOpponent().setPieces(new ArrayList<>());
     game.getOpponent().getPieces().add(new Pawn(PieceType.PAWN, PieceColor.BLACK, new Vector2(0, 6)));
-    board.setPieceAt(new Vector2(0, 6), new Pawn(PieceType.PAWN, PieceColor.BLACK, new Vector2(0, 6)));
-    boolean result = game.movePiece(from, to, board);
+    game.getBoard().setPieceAt(new Vector2(0, 6), new Pawn(PieceType.PAWN, PieceColor.BLACK, new Vector2(0, 6)));
+    boolean result = game.movePiece(from, to, game.getBoard());
     assertFalse(result);
   }
 
   @Test
   public void testKingInCheckFalse() {
-    boolean inCheck = game.isCheckmate(board);
+    boolean inCheck = game.isCheckmate(game.getBoard());
     assertFalse(inCheck);
   }
 
   @Test
   public void testStalemate() {
-    boolean isStalemate = game.isStalemate(board);
+    boolean isStalemate = game.isStalemate(game.getBoard());
     assertFalse(isStalemate);
   }
 }
