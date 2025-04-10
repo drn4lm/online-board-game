@@ -84,6 +84,13 @@ public class ConnectFourLeaderboardController {
         
         // Set the table data
         leaderboardTable.setItems(leaderboardData);
+
+        rankColumn.setReorderable(false);
+        usernameColumn.setReorderable(false);
+        winsColumn.setReorderable(false);
+        rankColumn.setResizable(false);
+        usernameColumn.setResizable(false);
+        winsColumn.setResizable(false);
     }
     
     /**
