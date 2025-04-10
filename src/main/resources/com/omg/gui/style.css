@@ -196,6 +196,10 @@
   -fx-translate-y: 2px;
 }
 
+.text-label:hover {
+  -fx-text-fill: -fx-blue-60;
+}
+
 /* Game card for homepage */
 .game-card {
   -fx-alignment: top-left;
