@@ -113,6 +113,10 @@ public class MatchmakingManager
     m_MatchmakingQueue.offer(user);
   }
 
+  public void removeFromMatchmakingQueue(User user) {
+    m_MatchmakingQueue.remove(user);
+  }
+
   /**
    * Sets a custom room assignment algorithm for processing the matchmaking queue.
    *
