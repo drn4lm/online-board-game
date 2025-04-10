@@ -107,9 +107,9 @@ public class HomepageController
     allTabs = List.of(homeTab, settingsTab, chessTab, connectFourTab, tictactoeTab);
 
     Platform.runLater(() ->
-    {
-      switchToHomePage();
-    });
+                      {
+                        switchToHomePage();
+                      });
 
     updateUI();
   }
@@ -154,25 +154,25 @@ public class HomepageController
     MenuItem    logoutOption    = new MenuItem("Log Out");
 
     profileOption.setOnAction(event ->
-    {
-      try
-      {
-        // Load the new VBox from the FXML file.
-        FXMLLoader loader  = new FXMLLoader(getClass().getResource("Profile.fxml"));
-        VBox       newPage = loader.load();
+                              {
+                                try
+                                {
+                                  // Load the new VBox from the FXML file.
+                                  FXMLLoader loader  = new FXMLLoader(getClass().getResource("Profile.fxml"));
+                                  VBox       newPage = loader.load();
 
-        ProfileController profileController = loader.getController();
-        profileController.setBorderPane(mainPane);
+                                  ProfileController profileController = loader.getController();
+                                  profileController.setBorderPane(mainPane);
 
-        mainPane.setCenter(newPage);
+                                  mainPane.setCenter(newPage);
 
-        currentPage = newPage;
+                                  currentPage = newPage;
 
-      } catch (IOException e)
-      {
-        e.printStackTrace();
-      }
-    });
+                                } catch (IOException e)
+                                {
+                                  e.printStackTrace();
+                                }
+                              });
     logoutOption.setOnAction(this::openLogoutMenu);
     profileDropdown.getItems().addAll(profileOption, logoutOption);
     profileBox.setOnMouseClicked(event -> profileDropdown.show(profileBox, event.getScreenX(), event.getScreenY()));
@@ -340,8 +340,24 @@ public class HomepageController
   }
 
   @FXML
-  void switchToSettingsPage(MouseEvent event)
-  {
+  void switchToSettingsPage(MouseEvent event) {
+    try {
+      // Load the settings page from the FXML file
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("Settings.fxml"));
+      VBox newPage = loader.load();
 
+      // Get the controller and set up the border pane
+      SettingsController settingsController = loader.getController();
+      settingsController.setBorderPane(mainPane);
+
+      // Set the current page to the settings page
+      mainPane.setCenter(newPage);
+      currentPage = newPage;
+
+      // Update the tab styling to show it's selected
+      handleTabClick(settingsTab);
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
   }
 }
