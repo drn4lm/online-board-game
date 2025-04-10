@@ -52,6 +52,12 @@ public class ChessLeaderboard {
     return new ArrayList<>(rankings);
   }
 
+  /**
+   * Calculates ELO for a given user based on chess performance.
+   *
+   * @param user the user whose ELO to calculate.
+   * @return the calculated ELO score.
+   */
   private int calculateELO(User user) {
     GameStats stats = user.getGameStats();
 
