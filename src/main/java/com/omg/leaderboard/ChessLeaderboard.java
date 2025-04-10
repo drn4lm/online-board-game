@@ -33,6 +33,25 @@ public class ChessLeaderboard {
     });
   }
 
+  /**
+   * Looks up a player by username.
+   *
+   * @param username the username to find.
+   * @return the User object, or null if not found.
+   */
+  public User playerLookUp(String username) {
+    return playerMap.getOrDefault(username, null); // Returns the stats and info of the user or null if username dont exist
+  }
+
+  /**
+   * Gets the current leaderboard rankings.
+   *
+   * @return a copy of the ranked user list.
+   */
+  public List<User> getRankings() { //this is just there to be able to get the rankings from the arraylist that we have that holds all the sorted rankings
+    return new ArrayList<>(rankings);
+  }
+
   private int calculateELO(User user) {
     GameStats stats = user.getGameStats();
 
@@ -52,5 +71,4 @@ public class ChessLeaderboard {
 
     return elo;
   }
-
 }
