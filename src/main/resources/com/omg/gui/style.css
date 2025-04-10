@@ -506,22 +506,34 @@
 }
 
 /* Chat Styles */
-/*.list-view {*/
-/*  -fx-background-color: transparent;*/
-/*}*/
+.list-view {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-padding: 0;
+  -fx-border-color: transparent;
+}
 
-/*.list-cell {*/
-/*  -fx-background-color: transparent;*/
-/*}*/
+.list-cell {
+  -fx-background-color: transparent;
+  -fx-border-width: 0;
+  -fx-padding: 4;
+}
 
 .message-box {
+  -fx-padding: 8px 12px 8px 12px;
+  -fx-font-size: 14px;
+  -fx-font-family: "Segoe UI";
+  -fx-fill: white;
+}
+
+.received {
   -fx-background-color: #17171C;
   -fx-background-radius: 16px 16px 16px 4px;
   -fx-padding: 8px 12px 8px 12px;
   -fx-text-fill: #E3E3E8;
 }
 
-.message-box-opponent {
+.sent {
   -fx-background-color: #E3E3E8;
   -fx-background-radius: 16px 16px 4px 16px;
   -fx-padding: 8px 12px 8px 12px;
