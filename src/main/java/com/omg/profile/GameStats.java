@@ -7,295 +7,332 @@ package com.omg.profile;
  */
 public class GameStats
 {
-  private int    m_iOverallGamesPlayed = 0;
-  private int    m_iOverallWins = 0;
-  private int    m_iOverallLosses = 0;
-  private int    m_iOverallDraws = 0;
-  private double m_dOverallWinRate = 0;
-  private double m_dOverallAverageMovesPerGame = 0;
-  private int    m_iOverallBestWinStreak = 0;
-  private int    m_iTicTacToeGamesPlayed = 0, m_iTicTacToeWins = 0, m_iTicTacToeLosses = 0, m_iTicTacToeDraws = 0, m_iTicTacToeBestWinStreak = 0;
-  private double m_dTicTacToeWinRate = 0, m_dTicTacToeAverageMovesPerGame = 0;
-  private int m_iChessGamesPlayed = 0, m_iChessWins = 0, m_iChessLosses = 0, m_iChessDraws = 0, m_iChessBestWinStreak = 0;
-  private double m_dChessWinRate = 0, m_dChessAverageMovesPerGame = 0;
-  private int m_iConnect4GamesPlayed = 0, m_iConnect4Wins = 0, m_iConnect4Losses = 0, m_iConnect4Draws = 0, m_iConnect4BestWinStreak = 0;
-  private double m_dConnect4WinRate = 0, m_dConnect4AverageMovesPerGame = 0;
+  // Hard stats for TicTacToe
+  private int m_iTicTacToeGamesPlayed;
+  private int m_iTicTacToeWins;
+  private int m_iTicTacToeLosses;
+  private int m_iTicTacToeDraws;
+  private int m_iTicTacToeBestWinStreak;
+
+  // Hard stats for Chess
+  private int m_iChessGamesPlayed;
+  private int m_iChessWins;
+  private int m_iChessLosses;
+  private int m_iChessDraws;
+  private int m_iChessBestWinStreak;
+
+  // Hard stats for Connect4
+  private int m_iConnect4GamesPlayed;
+  private int m_iConnect4Wins;
+  private int m_iConnect4Losses;
+  private int m_iConnect4Draws;
+  private int m_iConnect4BestWinStreak;
 
   /**
-   * This GameStats constructor initializes all the stats to zero
-   * Since when a user is first made they don't have any stats
+   * This GameStats constructor initializes all the stats to zero since when a
+   * user is first made they don't have any stats.
    */
   public GameStats()
   {
+    // All fields are initialized to 0 by default.
   }
 
   /**
-   * The ypdateTicTacToeStats method updates the game stats for the tictactoe game
-   *
-   * @param iGamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
-   * @param iWins        This int takes in the new number of wins and adds it to the overall wins game stat
-   * @param iLosses      This int takes in the new number of losses and adds it to the overall losses game stat
-   * @param iDraws       This int takes in the new number of draws and adds it to the overall draws game stat
+   * The updateTicTacToeStats method updates the game stats for the TicTacToe
+   * game.
+   * 
+   * @param iGamesPlayed   The new number of TicTacToe games played.
+   * @param iWins          The new number of TicTacToe wins.
+   * @param iLosses        The new number of TicTacToe losses.
+   * @param iDraws         The new number of TicTacToe draws.
+   * @param iBestWinStreak The new best win streak for TicTacToe.
    */
-  public void updateTicTacToeStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double m_dWinRate, double m_dAverageMovesPerGame, int m_iBestWinStreak)
+  public void setTicTacToeStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, int iBestWinStreak)
   {
-    m_iTicTacToeGamesPlayed         = iGamesPlayed;
-    m_iTicTacToeWins                = iWins;
-    m_iTicTacToeLosses              = iLosses;
-    m_iTicTacToeDraws               = iDraws;
-    m_dTicTacToeWinRate             = m_dWinRate;
-    m_dTicTacToeAverageMovesPerGame = m_dAverageMovesPerGame;
-    m_iTicTacToeBestWinStreak       = m_iBestWinStreak;
-    updateOverallStats();
+    m_iTicTacToeGamesPlayed   = iGamesPlayed;
+    m_iTicTacToeWins          = iWins;
+    m_iTicTacToeLosses        = iLosses;
+    m_iTicTacToeDraws         = iDraws;
+    m_iTicTacToeBestWinStreak = iBestWinStreak;
   }
 
   /**
-   * The ypdateChessStats method updates the game stats for the chess game
-   *
-   * @param iGamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
-   * @param iWins        This int takes in the new number of wins and adds it to the overall wins game stat
-   * @param iLosses      This int takes in the new number of losses and adds it to the overall losses game stat
-   * @param iDraws       This int takes in the new number of draws and adds it to the overall draws game stat
+   * The updateChessStats method updates the game stats for the Chess game.
+   * 
+   * @param iGamesPlayed   The new number of Chess games played.
+   * @param iWins          The new number of Chess wins.
+   * @param iLosses        The new number of Chess losses.
+   * @param iDraws         The new number of Chess draws.
+   * @param iBestWinStreak The new best win streak for Chess.
    */
-  public void updateChessStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double m_dWinRate, double m_dAverageMovesPerGame, int m_iBestWinStreak)
+  public void setChessStats(int iGamesPlayed, int iWins, int iLosses, int iDraws, int iBestWinStreak)
   {
-    m_iChessGamesPlayed         = iGamesPlayed;
-    m_iChessWins                = iWins;
-    m_iChessLosses              = iLosses;
-    m_iChessDraws               = iDraws;
-    m_dChessWinRate             = m_dWinRate;
-    m_dChessAverageMovesPerGame = m_dAverageMovesPerGame;
-    m_iChessBestWinStreak       = m_iBestWinStreak;
-    updateOverallStats();
+    m_iChessGamesPlayed   = iGamesPlayed;
+    m_iChessWins          = iWins;
+    m_iChessLosses        = iLosses;
+    m_iChessDraws         = iDraws;
+    m_iChessBestWinStreak = iBestWinStreak;
   }
 
   /**
-   * The ypdateConnect4Stats method updates the game stats for the connect 4 game
-   *
-   * @param iGamesPlayed This int takes in the new number of games played and adds it to the overall games played game stat
-   * @param iWins        This int takes in the new number of wins and adds it to the overall wins game stat
-   * @param iLosses      This int takes in the new number of losses and adds it to the overall losses game stat
-   * @param iDraws       This int takes in the new number of draws and adds it to the overall draws game stat
+   * The updateConnect4Stats method updates the game stats for the Connect4 game.
+   * 
+   * @param iGamesPlayed   The new number of Connect4 games played.
+   * @param iWins          The new number of Connect4 wins.
+   * @param iLosses        The new number of Connect4 losses.
+   * @param iDraws         The new number of Connect4 draws.
+   * @param iBestWinStreak The new best win streak for Connect4.
    */
-  public void updateConnect4Stats(int iGamesPlayed, int iWins, int iLosses, int iDraws, double m_dWinRate, double m_dAverageMovesPerGame, int m_iBestWinStreak)
+  public void setConnect4Stats(int iGamesPlayed, int iWins, int iLosses, int iDraws, int iBestWinStreak)
   {
-    m_iConnect4GamesPlayed         = iGamesPlayed;
-    m_iConnect4Wins                = iWins;
-    m_iConnect4Losses              = iLosses;
-    m_iConnect4Draws               = iDraws;
-    m_dConnect4WinRate             = m_dWinRate;
-    m_dConnect4AverageMovesPerGame = m_dAverageMovesPerGame;
-    m_iConnect4BestWinStreak       = m_iBestWinStreak;
-    updateOverallStats();
+    m_iConnect4GamesPlayed   = iGamesPlayed;
+    m_iConnect4Wins          = iWins;
+    m_iConnect4Losses        = iLosses;
+    m_iConnect4Draws         = iDraws;
+    m_iConnect4BestWinStreak = iBestWinStreak;
   }
 
   /**
-   * This function updated the overall stats by adding all the game together
+   * Calculates the TicTacToe win rate.
+   * 
+   * @return the TicTacToe win rate as a double.
    */
-  private void updateOverallStats()
+  public double calculateTicTacToeWinRate()
   {
-    m_iOverallGamesPlayed = m_iTicTacToeGamesPlayed + m_iChessGamesPlayed + m_iConnect4GamesPlayed;
-    m_iOverallWins        = m_iTicTacToeWins + m_iChessWins + m_iConnect4Wins;
-    m_iOverallLosses      = m_iTicTacToeLosses + m_iChessLosses + m_iConnect4Losses;
-    m_iOverallDraws       = m_iTicTacToeDraws + m_iChessDraws + m_iConnect4Draws;
-
-    int totalGamesPlayed = m_iOverallGamesPlayed;
-    if (totalGamesPlayed > 0)
-    {
-      m_dOverallWinRate = (
-                            (m_dTicTacToeWinRate * m_iTicTacToeGamesPlayed) +
-                            (m_dChessWinRate * m_iChessGamesPlayed) +
-                            (m_dConnect4WinRate * m_iConnect4GamesPlayed)
-                          ) / totalGamesPlayed;
-    } else
-    {
-      m_dOverallWinRate = 0;
-    }
-
-    if (totalGamesPlayed > 0)
-    {
-      m_dOverallAverageMovesPerGame = (
-                                        (m_dTicTacToeAverageMovesPerGame * m_iTicTacToeGamesPlayed) +
-                                        (m_dChessAverageMovesPerGame * m_iChessGamesPlayed) +
-                                        (m_dConnect4AverageMovesPerGame * m_iConnect4GamesPlayed)
-                                      ) / totalGamesPlayed;
-    } else
-    {
-      m_dOverallAverageMovesPerGame = 0;
-    }
-
-    m_iOverallBestWinStreak = Math.max(Math.max(m_iTicTacToeBestWinStreak, m_iChessBestWinStreak), m_iConnect4BestWinStreak);
-
+    return m_iTicTacToeGamesPlayed > 0 ? (double) m_iTicTacToeWins / m_iTicTacToeGamesPlayed : 0;
   }
 
   /**
-   * This method gets the overall games played stats
-   * @return an int of the overall games played
+   * Calculates the Chess win rate.
+   * 
+   * @return the Chess win rate as a double.
    */
-  public int getOverallGamesPlayed() {return m_iOverallGamesPlayed;}
+  public double calculateChessWinRate()
+  {
+    return m_iChessGamesPlayed > 0 ? (double) m_iChessWins / m_iChessGamesPlayed : 0;
+  }
 
   /**
-   * This method gets the overall wins stats
-   * @return an int of the overall wins
+   * Calculates the Connect4 win rate.
+   * 
+   * @return the Connect4 win rate as a double.
    */
-  public int getOverallWins() {return m_iOverallWins;}
+  public double calculateConnect4WinRate()
+  {
+    return m_iConnect4GamesPlayed > 0 ? (double) m_iConnect4Wins / m_iConnect4GamesPlayed : 0;
+  }
 
   /**
-   * This method gets the overall losses stats
-   * @return an int of the overall losses
+   * Calculates the overall games played by summing up games played across all
+   * game types.
+   * 
+   * @return the overall games played.
    */
-  public int getOverallLosses() {return m_iOverallLosses;}
+  public int calculateOverallGamesPlayed()
+  {
+    return m_iTicTacToeGamesPlayed + m_iChessGamesPlayed + m_iConnect4GamesPlayed;
+  }
 
   /**
-   * This method gets the overall draws stats
-   * @return an int of the overall draws
+   * Calculates the overall wins by summing up wins across all game types.
+   * 
+   * @return the overall wins.
    */
-  public int getOverallDraws() {return m_iOverallDraws;}
+  public int calculateOverallWins()
+  {
+    return m_iTicTacToeWins + m_iChessWins + m_iConnect4Wins;
+  }
 
   /**
-   * This method gets the overall win rate stats
-   * @return a double of the overall win rate
+   * Calculates the overall losses by summing up losses across all game types.
+   * 
+   * @return the overall losses.
    */
-  public double getOverallWinRate() {return m_dOverallWinRate;}
+  public int calculateOverallLosses()
+  {
+    return m_iTicTacToeLosses + m_iChessLosses + m_iConnect4Losses;
+  }
 
   /**
-   * This method gets the overall average moves per game stats
-   * @return a double of the overall average moves per game
+   * Calculates the overall draws by summing up draws across all game types.
+   * 
+   * @return the overall draws.
    */
-  public double getOverallAverageMovesPerGame() {return m_dOverallAverageMovesPerGame;}
+  public int calculateOverallDraws()
+  {
+    return m_iTicTacToeDraws + m_iChessDraws + m_iConnect4Draws;
+  }
 
   /**
-   * This method gets the overall best win streak game stats
-   * @return an int of the overall best win streak
+   * Calculates the overall win rate as the ratio of overall wins to overall games
+   * played.
+   * 
+   * @return the overall win rate.
    */
-  public int getOverallBestWinStreak() {return m_iOverallBestWinStreak;}
-
+  public double calculateOverallWinRate()
+  {
+    int totalGames = calculateOverallGamesPlayed();
+    return totalGames > 0 ? (double) calculateOverallWins() / totalGames : 0;
+  }
 
   /**
-   * This method gets the tictactoe games played stats
-   * @return an int of the overall tictactoe games played
+   * Calculates the overall best win streak by taking the maximum best win streak
+   * among all game types.
+   * 
+   * @return the overall best win streak.
    */
-  public int getTicTacToeGamesPlayed() {return m_iTicTacToeGamesPlayed;}
+  public int calculateOverallBestWinStreak()
+  {
+    return Math.max(Math.max(m_iTicTacToeBestWinStreak, m_iChessBestWinStreak), m_iConnect4BestWinStreak);
+  }
 
   /**
-   * This method gets the tictactoe wins stats
-   * @return an int of the overall tictactoe wins
+   * This method gets the TicTacToe games played stats.
+   * 
+   * @return an int of the overall TicTacToe games played.
    */
-  public int getTicTacToeWins() {return m_iTicTacToeWins;}
+  public int getTicTacToeGamesPlayed()
+  {
+    return m_iTicTacToeGamesPlayed;
+  }
 
   /**
-   * This method gets the tictactoe losses stats
-   * @return an int of the overall tictactoe losses
+   * This method gets the TicTacToe wins stats.
+   * 
+   * @return an int of the overall TicTacToe wins.
    */
-  public int getTicTacToeLosses() {return m_iTicTacToeLosses;}
+  public int getTicTacToeWins()
+  {
+    return m_iTicTacToeWins;
+  }
 
   /**
-   * This method gets the tictactoe draws stats
-   * @return an int of the overall tictactoe draws
+   * This method gets the TicTacToe losses stats.
+   * 
+   * @return an int of the overall TicTacToe losses.
    */
-  public int getTicTacToeDraws() {return m_iTicTacToeDraws;}
+  public int getTicTacToeLosses()
+  {
+    return m_iTicTacToeLosses;
+  }
 
   /**
-   * This method gets the tictactow win rate stats
-   * @return a double of the overall tictactoe win rate
+   * This method gets the TicTacToe draws stats.
+   * 
+   * @return an int of the overall TicTacToe draws.
    */
-  public double getTicTacToeWinRate() {return m_dTicTacToeWinRate;}
+  public int getTicTacToeDraws()
+  {
+    return m_iTicTacToeDraws;
+  }
 
   /**
-   * This method gets the tictactoe average moves per game stats
-   * @return a double of the overall tictactoe average moves per game
+   * This method gets the TicTacToe best win streak stat.
+   * 
+   * @return an int of the overall TicTacToe best win streak.
    */
-  public double getTicTacToeAverageMovesPerGame() {return m_dTicTacToeAverageMovesPerGame;}
+  public int getTicTacToeBestWinStreak()
+  {
+    return m_iTicTacToeBestWinStreak;
+  }
 
   /**
-   * This method gets the tictactoe best win streak game stats
-   * @return an int of the overall tictactoe best win streak
+   * This method gets the Chess games played stats.
+   * 
+   * @return an int of the overall Chess games played.
    */
-  public int getTicTacToeBestWinStreak() {return m_iTicTacToeBestWinStreak;}
-
+  public int getChessGamesPlayed()
+  {
+    return m_iChessGamesPlayed;
+  }
 
   /**
-   * This method gets the chess games played stats
-   * @return an int of the overall chess games played
+   * This method gets the Chess wins stats.
+   * 
+   * @return an int of the overall Chess wins.
    */
-  public int getChessGamesPlayed() {return m_iChessGamesPlayed;}
+  public int getChessWins()
+  {
+    return m_iChessWins;
+  }
 
   /**
-   * This method gets the chess wins stats
-   * @return an int of the overall chess wins
+   * This method gets the Chess losses stats.
+   * 
+   * @return an int of the overall Chess losses.
    */
-  public int getChessWins() {return m_iChessWins;}
+  public int getChessLosses()
+  {
+    return m_iChessLosses;
+  }
 
   /**
-   * This method gets the chess losses stats
-   * @return an int of the overall chess losses
+   * This method gets the Chess draws stats.
+   * 
+   * @return an int of the overall Chess draws.
    */
-  public int getChessLosses() {return m_iChessLosses;}
+  public int getChessDraws()
+  {
+    return m_iChessDraws;
+  }
 
   /**
-   * This method gets the chess draws stats
-   * @return an int of the overall chess draws
+   * This method gets the Chess best win streak stat.
+   * 
+   * @return an int of the overall Chess best win streak.
    */
-  public int getChessDraws() {return m_iChessDraws;}
+  public int getChessBestWinStreak()
+  {
+    return m_iChessBestWinStreak;
+  }
 
   /**
-   * This method gets the chess win rate stats
-   * @return a double of the overall chess win rate
+   * This method gets the Connect4 games played.
+   * 
+   * @return an int of the overall Connect4 games played.
    */
-  public double getChessWinRate() {return m_dChessWinRate;}
+  public int getConnect4GamesPlayed()
+  {
+    return m_iConnect4GamesPlayed;
+  }
 
   /**
-   * This method gets the chess average moves per game stats
-   * @return a double of the overall chess average moves per game
+   * This method gets the Connect4 wins stats.
+   * 
+   * @return an int of the overall Connect4 wins.
    */
-  public double getChessAverageMovesPerGame() {return m_dChessAverageMovesPerGame;}
+  public int getConnect4Wins()
+  {
+    return m_iConnect4Wins;
+  }
 
   /**
-   * This method gets the chess best win streak game stats
-   * @return an int of the overall chess best win streak
+   * This method gets the Connect4 losses stats.
+   * 
+   * @return an int of the overall Connect4 losses.
    */
-  public int getChessBestWinStreak() {return m_iChessBestWinStreak;}
-
-
-  /**
-   * This method gets the connect4 games played
-   * @return an int of the overall connect4 games played
-   */
-  public int getConnect4GamesPlayed() {return m_iConnect4GamesPlayed;}
+  public int getConnect4Losses()
+  {
+    return m_iConnect4Losses;
+  }
 
   /**
-   * This method gets the connect4 wins stats
-   * @return an int of the overall connect4 wins
+   * This method gets the Connect4 draws stats.
+   * 
+   * @return an int of the overall Connect4 draws.
    */
-  public int getConnect4Wins() {return m_iConnect4Wins;}
+  public int getConnect4Draws()
+  {
+    return m_iConnect4Draws;
+  }
 
   /**
-   * This method gets the connect4 losses stats
-   * @return an int of the overall connect4 losses
+   * This method gets the Connect4 best win streak stat.
+   * 
+   * @return an int of the overall Connect4 best win streak.
    */
-  public int getConnect4Losses() {return m_iConnect4Losses;}
-
-  /**
-   * This method gets the connect4 draws stats
-   * @return an int of the overall connect4 draws
-   */
-  public int getConnect4Draws() {return m_iConnect4Draws;}
-
-  /**
-   * This method gets the connect4 win rate stats
-   * @return a double of the overall connect4 win rate
-   */
-  public double getConnect4WinRate() {return m_dConnect4WinRate;}
-
-  /**
-   * This method gets the connect4 average moves per game stats
-   * @return a double of the overall connect4 average moves per game
-   */
-  public double getConnect4AverageMovesPerGame() {return m_dConnect4AverageMovesPerGame;}
-
-  /**
-   * This method gets the connect4 best win streak game stats
-   * @return an int of the overall connect4 best win streak
-   */
-  public int getConnect4BestWinStreak() {return m_iConnect4BestWinStreak;}
+  public int getConnect4BestWinStreak()
+  {
+    return m_iConnect4BestWinStreak;
+  }
 }
