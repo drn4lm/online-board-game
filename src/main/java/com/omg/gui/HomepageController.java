@@ -81,7 +81,7 @@ public class HomepageController
 
   @FXML
   public void initialize() {
-    Scale scale = new Scale(1, 1); // Scale 150%
+    Scale scale = new Scale(1, 1);
     mainPane.getTransforms().add(scale);
 
     allTabs = List.of(homeTab, settingsTab, chessTab, connectFourTab, tictactoeTab);
