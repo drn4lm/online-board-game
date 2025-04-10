@@ -1,7 +1,7 @@
 package com.omg.games.connectfour;
 
 // Enumeration of the possible game states in connect four
-enum GameStatus {
+public enum GameStatus {
     IN_PROGRESS,  // Game is not finished
     RED_WON,      // Red player got 4 in a row
     BLACK_WON,    // Black player got 4 in a row
