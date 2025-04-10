@@ -13,12 +13,7 @@ import java.util.Optional;
 @HandlerComponent
 public class MatchmakingServerHandler
 {
-  /**
-   *
-   * @param content Content of message
-   * @param result Results
-   * @return Result ENUM
-   */
+
   @MessageHandler("[Join-Queue]")
   private static Result<Void> handleJoinQueue(Map<String, Object> content, Map<String, Object> result)
   {
@@ -39,17 +34,12 @@ public class MatchmakingServerHandler
     Optional<User> userOptional = db.findByUsername(sUsername).getValue();
     User sUser                  = userOptional.get();
 
-    //Add user to queue
+
 
     return Result.success();
   }
 
-  /**
-   *
-   * @param content Content of message
-   * @param result Results
-   * @return Result ENUM
-   */
+
   @MessageHandler("[Leave-Queue]")
   private static Result<Void> handleLeaveQueue(Map<String, Object> content, Map<String, Object> result)
   {
