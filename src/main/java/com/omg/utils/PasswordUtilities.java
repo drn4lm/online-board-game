@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
+import javax.crypto.Cipher;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Utility class for password hashing using a custom memory-hard hash function
@@ -161,5 +163,50 @@ public class PasswordUtilities
     if (bytes.length < 4)
       return 0;
     return ByteBuffer.wrap(bytes).getInt();
+  }
+  // AES-128 encryption key
+  private static final String ENCRYPTION_KEY = "EncryptedKey2025";
+  private static final String ALGORITHM = "AES";
+
+  /**
+   * Encrypts a password using AES encryption
+   * @param plainPassword password to encrypt
+   * @return Base64 encoded encrypted password, or null if encryption fails
+   */
+  public static String encryptPassword(String plainPassword) {
+    try {
+      // Create a new encryption key and initialize the encryption cipher
+      SecretKeySpec secretKey = new SecretKeySpec(ENCRYPTION_KEY.getBytes(StandardCharsets.UTF_8), ALGORITHM);
+      Cipher cipher = Cipher.getInstance(ALGORITHM);
+      cipher.init(Cipher.ENCRYPT_MODE, secretKey);
+
+      // Base64 conversion for storage of the encrypted contents
+      byte[] encryptedBytes = cipher.doFinal(plainPassword.getBytes());
+      return Base64.getEncoder().encodeToString(encryptedBytes);
+    } catch (Exception e) {
+      e.printStackTrace();
+      return null;
+    }
+  }
+
+  /**
+   * Decrypts an encrypted password using AES decryption
+   * @param encryptedPassword Base64 encoded encrypted password
+   * @return decrypted password, or null if decryption fails
+   */
+  public static String decryptPassword(String encryptedPassword) {
+    try {
+      // Create same encryption key in encryptPassword() and initialize the decryption cipher
+      SecretKeySpec secretKey = new SecretKeySpec(ENCRYPTION_KEY.getBytes(StandardCharsets.UTF_8), ALGORITHM);
+      Cipher cipher = Cipher.getInstance(ALGORITHM);
+      cipher.init(Cipher.DECRYPT_MODE, secretKey);
+
+      // String conversion from Base64
+      byte[] decryptedBytes = cipher.doFinal(Base64.getDecoder().decode(encryptedPassword));
+      return new String(decryptedBytes);
+    } catch (Exception e) {
+      e.printStackTrace();
+      return null;
+    }
   }
 }

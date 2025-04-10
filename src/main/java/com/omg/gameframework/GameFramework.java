@@ -369,6 +369,19 @@ public abstract class GameFramework
     {
       while (m_bIsRunning.get())
       {
+        if (m_GameComponents.isEmpty())
+        {
+          try
+          {
+            Thread.sleep(1000); // Prevent busy-waiting.
+          } catch (InterruptedException e)
+          {
+            Thread.currentThread().interrupt();
+
+            Log.error("ComponentUpdater interrupted: " + e.getMessage());
+          }
+        }
+
         // Using AtomicBoolean for thread-safe state checking.
         long uiCurrentTime = System.currentTimeMillis();
 
@@ -387,16 +400,6 @@ public abstract class GameFramework
             }
           }
         }
-
-        // Yield time slice. This causes severe delay in time scheduling.
-        // try
-        // {
-        //   Thread.sleep(10); // Prevent busy-waiting.
-        // } catch (InterruptedException e)
-        // {
-        //   Thread.currentThread().interrupt();
-        //   Log.error("ComponentUpdater interrupted: " + e.getMessage());
-        // }
       }
     }
   }

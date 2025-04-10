@@ -5,19 +5,14 @@ import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
 import com.omg.types.Result;
-
-import java.io.IOException;
-
+import com.omg.utils.CredentialStorage;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Hyperlink;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
+
+import java.io.IOException;
 
 /**
  * Controller for the Login Page.
@@ -56,6 +51,16 @@ public class LoginPageController
     loginButton.setOnAction(_ -> handleLogin());
     signUpLink.setOnAction(_ -> redirectToSignUp());
     forgotPasswordLink.setOnAction(_ -> redirectToForgotPassword());
+    
+    // Try to load saved credentials
+    String[] savedCredentials = CredentialStorage.getSavedCredentials();
+    if (savedCredentials != null) {
+      usernameField.setText(savedCredentials[0]);
+      passwordField.setText(savedCredentials[1]);
+      rememberMeCheckBox.setSelected(true);
+      // Optionally auto-login:
+      // handleLogin();
+    }
   }
 
   /**
@@ -76,12 +81,23 @@ public class LoginPageController
     if (result.failed())
     {
       updateStatusLabel(result.getErrorMessage(), "red");
+      // Clear saved credentials if login fails
+      if (rememberMeCheckBox.isSelected()) {
+        CredentialStorage.clearCredentials();
+      }
       return;
     }
 
     User user = ServiceProvider.getInstance().getService(UserService.class).getUser().orElse(null);
     if (user != null)
     {
+      // Save or clear credentials based on Remember Me checkbox
+      if (rememberMeCheckBox.isSelected()) {
+        CredentialStorage.saveCredentials(sUsername, sPassword);
+      } else {
+        CredentialStorage.clearCredentials();
+      }
+      
       updateStatusLabel("Welcome, " + user.getUsername() + "!", "green");
       redirectToHomepage();
     } else
@@ -101,12 +117,16 @@ public class LoginPageController
       Parent     root   = loader.load();
       Stage      stage  = (Stage) rememberMeCheckBox.getScene().getWindow();
 
+      // This is to prevent the main interface from having its sidebars get "pushed" out of view.
+      stage.setMinWidth(1528);
+      stage.setMinHeight(960);
+
       // TODO(TE): Write Remember Me Token.
 
       stage.getScene().setRoot(root);
       if (!stage.isMaximized())
       {
-        stage.sizeToScene();
+        //stage.sizeToScene();
       }
     } catch (IOException e)
     {
