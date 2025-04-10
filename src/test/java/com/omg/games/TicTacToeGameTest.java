@@ -13,9 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class TicTacToeGamesTest {
+public class TicTacToeGameTest
+{
   private TicTacToeGame game;
-  private Player initialPlayer;
+  private Player        initialPlayer;
 
   // Class to run startGame on timer end
   private class startGameInstance implements Runnable
@@ -37,7 +38,7 @@ public class TicTacToeGamesTest {
   @BeforeEach
   public void Set_Up() throws InterruptedException
   {
-    game = new TicTacToeGame(1,"1", 2, "2", 20);
+    game = new TicTacToeGame(1, "1", 2, "2", 20);
     initialPlayer = game.getCurrentPlayer();
     // Start game
     GameTimer gameTimer = new GameTimer(1);
