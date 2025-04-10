@@ -120,6 +120,10 @@ public class LoginPageController
       FXMLLoader loader = new FXMLLoader(HomepageController.class.getResource("Homepage.fxml"));
       Parent     root   = loader.load();
 
+      // This is to prevent the main interface from having its sidebars get "pushed" out of view.
+      stage.setMinWidth(1528);
+      stage.setMinHeight(960);
+
       HomepageController homepageController = loader.getController();
 
       Stage      stage  = (Stage) rememberMeCheckBox.getScene().getWindow();
