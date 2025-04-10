@@ -1,7 +1,6 @@
 package com.omg.leaderboard;
 
-import com.omg.gameframework.GameFramework;
-import com.omg.log.Log;
+import com.omg.profile.GameStats;
 import com.omg.profile.User;
 import com.omg.types.Result;
 import com.omg.usermanagement.UserDatabase;
@@ -9,21 +8,30 @@ import com.omg.usermanagement.UserDatabase;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 
+/**
+ * Class to process data used to display the Tic Tac Toe leaderboard
+ */
 public class TicTacToeLeaderboard
 {
-  // Stores the UserDatabase
-  private final Result<Collection<User>> result   = UserDatabase.getInstance().getAllUsers();
-  // Arraylist to rank players based on sorting criteria
-  protected     ArrayList<User>          rankings = new ArrayList<>();
+  private final Result<Collection<User>> usersResult; // Stores the return of database
+                                                      // query for all users
+  protected     ArrayList<User>   rankings; // Stores the rank of users on the leaderboard
+  private final Map<String, User> usersMap; // Map to store users gotten from database
 
   /**
    * Constructor for the TicTacToeLeaderboard class
-   *
-   * @param gameFramework - Framework that handles server communication
    */
-  public TicTacToeLeaderboard(GameFramework gameFramework)
+  public TicTacToeLeaderboard()
   {
+    // Stores the UserDatabase
+    usersResult = UserDatabase.getInstance().getAllUsers();
+    // Arraylist to rank players based on sorting criteria
+    rankings = new ArrayList<>();
+    // Hashmap to store users
+    usersMap = new HashMap<>();
   }
 
   /**
@@ -31,14 +39,19 @@ public class TicTacToeLeaderboard
    */
   public void addUserToRanking()
   {
-    result.getValue().ifPresent(users ->
-                                {
-                                  for (User user : users)
-                                  {
-                                    // Add users to rankings
-                                    rankings.add(user);
-                                  }
-                                });
+    usersResult.getValue().ifPresent(users -> {
+      // Iterate through users
+      for (User user : users) {
+        String username = user.getUsername();
+        // Check if user is already in rankings
+        if (!usersMap.containsKey(username)) {
+          rankings.add(user);
+          usersMap.put(username, user);
+          // Set ranking to sort by win rate by default
+          updateRankings("winRate");
+        }
+      }
+    });
   }
 
   /**
@@ -46,41 +59,20 @@ public class TicTacToeLeaderboard
    */
   public void updateRankings(String category)
   {
-    // TODO: Figure out how to get rankings to sort
-    if (category.equals("gamesPlayed"))
-    {
-      rankings.sort(Comparator.comparingInt(User::getGameStats.getTicTacToeGamesPlayed()).reversed());
-    } else if (category.equals("wins"))
-    {
-      rankings.sort(Comparator.comparingInt(user.getTicTacToeWins()).reversed());
-    } else if (category.equals("losses"))
-    {
-      rankings.sort(Comparator.comparingInt(user.getTicTacToeLosses()));
-    } else if (category.equals("draws"))
-    {
-      rankings.sort(Comparator.comparingInt(user.getTicTacToeDraws()));
-    } else if (category.equals("bestWinStreak"))
-    {
-      rankings.sort(Comparator.comparingInt(user.getTicTacToeBestWinStreak()).reversed());
-    } else
-    {
-      rankings.sort(Comparator.comparingDouble(user.calculateTicTacToeWinRate()).reversed());
-    }
-  }
-
-  public void displayLeaderboard()
-  {
-    // Placeholder for displaying leaderboard logic
-    int rank = 1;
-    for (User user : rankings)
-    {
-      double winRate = user.getGameStats().calculateTicTacToeWinRate() * 100;
-      //converts the win rate to percentage for easier readability
-      Log.info(String.format("%4d | %11s | %4d | %6d | %.1f%%", rank++, user.getUsername(),
-                             user.getGameStats().getTicTacToeWins(),
-                             user.getGameStats().getTicTacToeLosses(),
-                             user.getGameStats().calculateTicTacToeWinRate()));
-    }
+      switch (category) {
+          case "gamesPlayed" ->
+                  rankings.sort(Comparator.comparingInt((User user) -> user.getGameStats().getTicTacToeGamesPlayed()).reversed());
+          case "wins" ->
+                  rankings.sort(Comparator.comparingInt((User user) -> user.getGameStats().getTicTacToeWins()).reversed());
+          case "losses" ->
+                  rankings.sort(Comparator.comparingInt((User user) -> user.getGameStats().getTicTacToeLosses()));
+          case "draws" ->
+                  rankings.sort(Comparator.comparingInt((User user) -> user.getGameStats().getTicTacToeDraws()));
+          case "bestWinStreak" ->
+                  rankings.sort(Comparator.comparingInt((User user) -> user.getGameStats().getTicTacToeBestWinStreak()).reversed());
+          case "winRate" ->
+                  rankings.sort(Comparator.comparingDouble((User user) -> user.getGameStats().calculateTicTacToeWinRate()).reversed());
+      }
   }
 
   /**
@@ -89,38 +81,155 @@ public class TicTacToeLeaderboard
    * @param username - the username the leaderboard is being searched for
    * @return - the user searched for, or null if no user was found with that name
    */
-  public ArrayList<Object> playerLookUp(String username)
+  public User playerLookUp(String username)
   {
-    ArrayList<Object> userStatsAndRank = null; // Stores user in index 0, rank in index 1
-    for (int i = 0; i < rankings.size(); i++)
-    {
-      // Check if User matches username
-      if (rankings.get(i).getUsername().equals(username))
+    return usersMap.getOrDefault(username, null);
+  }
+
+  /**
+   * Gets the current rankings.
+   *
+   * @return A list of users sorted by ranking.
+   */
+  public ArrayList<User> getRankings() {
+    return new ArrayList<>(rankings);
+  }
+
+  /**
+   * Gets the game stats for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The player's game stats, or null if not found.
+   */
+  public GameStats getPlayerStats(String username) {
+    User user = playerLookUp(username);
+    // Check if user exists
+    if (user != null) {
+      return user.getGameStats();
+    } else {
+      return null;
+    }
+  }
+
+  /**
+   * Function to get the current rank of the player
+   *
+   * @param username - the username of the player
+   * @return - the rank of the player, or null if there is no user with the specified username
+   */
+  public Integer getPlayerRank(String username){
+    User user = playerLookUp(username);
+    // Check if user exists
+    if (user != null){
+      // Iterate through rankings
+      for (int i = 0; i < rankings.size(); i++)
       {
-        // Store user in index 0
-        userStatsAndRank.add(rankings.get(i));
-        // Store user rank in index 1
-        userStatsAndRank.add(i + 1);
-        // Return User
-        return userStatsAndRank;
+        // Check if User matches username
+        if (rankings.get(i).getUsername().equals(username))
+        {
+          // Return user rank
+          return i + 1;
+          // Return User
+        }
       }
     }
     // No user found
     return null;
   }
 
-  private String generateLeaderboardString()
-  {
-    StringBuilder sb = new StringBuilder();
-    // Add all rankings to the string
-    for (int i = 0; i < rankings.size(); i++)
-    {
-      sb.append(i).append(",")
-        .append(rankings.get(i).getUsername()).append(",")
-        .append(rankings.get(i).getGameStats().getTicTacToeWins()).append(",")
-        .append(rankings.get(i).getGameStats().getTicTacToeLosses()).append(",")
-        .append(rankings.get(i).getGameStats().calculateTicTacToeWinRate() * 100).append("\n");
+  /**
+   * Gets the games played for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of games played, or 0 if not found.
+   */
+  public int getGamesPlayed(String username) {
+    GameStats stats = getPlayerStats(username);
+    // Check if user stats could be found
+    if (stats != null) {
+      return stats.getConnect4GamesPlayed();
+    } else {
+      return 0;
     }
-    return sb.toString();
+  }
+
+  /**
+   * Gets the wins for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of wins, or 0 if not found.
+   */
+  public int getWins(String username) {
+    GameStats stats = getPlayerStats(username);
+    // Check if user stats could be found
+    if (stats != null) {
+      return stats.getConnect4Wins();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the losses for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of losses, or 0 if not found.
+   */
+  public int getLosses(String username) {
+    GameStats stats = getPlayerStats(username);
+    // Check if user stats could be found
+    if (stats != null) {
+      return stats.getConnect4Losses();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the draws for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of draws, or 0 if not found.
+   */
+  public int getDraws(String username) {
+    GameStats stats = getPlayerStats(username);
+    // Check if user stats could be found
+    if (stats != null) {
+      return stats.getConnect4Draws();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the win rate for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The win rate, or 0 if not found.
+   */
+  public double getWinRate(String username) {
+    GameStats stats = getPlayerStats(username);
+    // Check if user stats could be found
+    if (stats != null) {
+      return stats.calculateConnect4WinRate();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the best win streak for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The best win streak, or 0 if not found.
+   */
+  public int getBestWinStreak(String username) {
+    GameStats stats = getPlayerStats(username);
+    // Check if user stats could be found
+    if (stats != null) {
+      return stats.getConnect4BestWinStreak();
+    } else {
+      return 0;
+    }
   }
 }
