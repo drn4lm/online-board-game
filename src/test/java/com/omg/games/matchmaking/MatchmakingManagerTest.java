@@ -106,7 +106,7 @@ public class MatchmakingManagerTest
     m_MatchmakingManager.processMatchmakingQueue();
 
     List<Room> listRooms = m_MatchmakingManager.listRooms();
-    assertFalse(listRooms.isEmpty(), "At least one auto-created room should be present");
+    assertFalse(listRooms.isEmpty(), "At least one auto-created room should exist");
     // Verify that the auto-created room has exactly m_uiDefaultCapacity users.
     boolean bFoundAutoRoom = false;
     for (Room room : listRooms)
