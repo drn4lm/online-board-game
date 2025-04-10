@@ -62,6 +62,34 @@ public class User
   }
 
   /**
+   * Constructs a new User with username, password hash, password salt, and email.
+   *
+   * @param sUsername     the username.
+   * @param sPasswordHash the hashed password.
+   * @param sPasswordSalt the password salt.
+   * @param sEmail        the email address.
+   */
+  public User(String sUsername, String sPasswordHash, String sPasswordSalt, String sEmail, Optional<String> name, Region region)
+  {
+    m_sUsername     = sUsername;
+    m_sPasswordHash = sPasswordHash;
+    m_sPasswordSalt = sPasswordSalt;
+    m_sEmail        = sEmail;
+
+    m_Name         = name;
+    m_Region       = region;
+    m_JoinTime     = Instant.now();
+    m_sProfileIcon = ProfileIcon.assignDefaultIcon();
+
+    m_iTotalExp = 0;
+
+    m_FriendUsernames = new HashSet<>();
+    m_GameStats       = new GameStats();
+
+    m_SecurityQuestions = new ArrayList<>();
+  }
+
+  /**
    * Returns the username of the user.
    *
    * @return the username.
