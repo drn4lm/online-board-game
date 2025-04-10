@@ -71,4 +71,11 @@ public class ChessLeaderboard {
 
     return elo;
   }
+
+  /**
+   * Refreshes the leaderboard periodically (e.g., if part of a game framework).
+   */
+  public void update() {
+    addPlayers();
+  }
 }
