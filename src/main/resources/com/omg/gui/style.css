@@ -605,32 +605,95 @@
   -fx-alignment: center;
 }
 
-/*.scroll-pane {*/
-/*    -fx-background-color: #444444;*/
-/*    -fx-border-color: #444444;*/
-/*}*/
+/* Leaderboard Styles */
+.winner-section {
+    -fx-background-color: white;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 4, 0, 0, 2);
+    -fx-background-radius: 8;
+}
 
-/*.scroll-pane .viewport {*/
-/*    -fx-background-color: #444444;*/
-/*}*/
+.player-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
 
-/*.scroll-bar {*/
-/*    -fx-background-color: #444444;*/
-/*}*/
+.player-location {
+    -fx-font-size: 14px;
+    -fx-text-fill: #666666;
+}
 
-/*.scroll-bar .thumb {*/
-/*    -fx-background-color: #666666;*/
-/*}*/
+.winner-score {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
 
-/*.increment-button, .decrement-button {*/
-/*    -fx-background-color: #444444;*/
-/*}*/
+.rounds-container {
+    -fx-padding: 10 0 0 0;
+}
 
-/*.scroll-pane .corner {*/
-/*    -fx-background-color: #444444;*/
-/*}*/
+.round-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #666666;
+}
 
-/* Tic Tac Toe Styles */
+.round-score {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.total-score {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+}
+
+.score-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: #666666;
+    -fx-padding: 8 0 0 0;
+}
+
+.points-value {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.points-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #666666;
+}
+
+.view-button, .odds-button {
+    -fx-background-color: white;
+    -fx-border-color: #cccccc;
+    -fx-border-radius: 15;
+    -fx-background-radius: 15;
+    -fx-padding: 5 15;
+}
+
+/* Table Styles */
+.leaderboard-table {
+    -fx-background-color: white;
+    -fx-border-color: #e0e0e0;
+    -fx-border-width: 1;
+}
+
+.leaderboard-table .column-header {
+    -fx-background-color: #f8f9fa;
+    -fx-padding: 10;
+    -fx-border-color: transparent #e0e0e0 #e0e0e0 transparent;
+    -fx-border-width: 1;
+}
+
+.leaderboard-table .table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #e0e0e0 transparent;
+    -fx-border-width: 1;
+}
+
+.leaderboard-table .table-row-cell:odd {
+    -fx-background-color: #fafafa;
+}
 
 /* Settings Popup Styles */
 .settings-popup {
