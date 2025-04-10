@@ -8,6 +8,8 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.effect.GaussianBlur;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
@@ -34,6 +36,15 @@ public class TictactoeGamepageController {
 
   @FXML
   private AnchorPane rankingsScrollPane1;
+
+  @FXML
+  private ImageView pageImage;
+
+  private double initialWidth = -1;
+
+  private double initialHeight = -1;
+
+  private GaussianBlur blurEffect = new GaussianBlur(0);
 
   @FXML
   private void openTictactoeGame(ActionEvent event) {
@@ -70,5 +81,30 @@ public class TictactoeGamepageController {
 
   public void setBorderPane(BorderPane pane) {
     this.mainPane = pane;
+
+    // Listen to size changes
+    mainPane.widthProperty().addListener((obs, oldWidth, newWidth) -> updateBlur());
+    mainPane.heightProperty().addListener((obs, oldHeight, newHeight) -> updateBlur());
+
+    // Set initial effect
+    pageImage.setEffect(blurEffect);
+
+    updateBlur();
+  }
+
+  private void updateBlur() {
+    if (initialWidth <= 0 || initialHeight <= 0) return;
+
+    double currentWidth = mainPane.getWidth();
+    double currentHeight = mainPane.getHeight();
+
+    if (currentWidth > initialWidth || currentHeight > initialHeight) {
+      double blur = ((currentWidth - initialWidth) + (currentHeight - initialHeight)) / 10;
+
+      double blurRadius = Math.min((blur - 1), 5000);
+      blurEffect.setRadius(blurRadius);
+    } else {
+      blurEffect.setRadius(0);
+    }
   }
 }
