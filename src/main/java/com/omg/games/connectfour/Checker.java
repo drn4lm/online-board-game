@@ -1,6 +1,6 @@
 package com.omg.games.connectfour;
 
-class Checker {
+public class Checker {
 
     final private Colour colour; // The colour of the checker piece (RED or BLACK)
 
@@ -19,7 +19,7 @@ class Checker {
     *
     * @return colour - the colour of the checker
     */
-    protected Colour getColour(){
+  public Colour getColour(){
         return colour;
     }
 }

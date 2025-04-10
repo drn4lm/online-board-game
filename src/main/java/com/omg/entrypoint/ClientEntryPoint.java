@@ -10,10 +10,13 @@ import com.omg.serviceprovider.ServiceProvider;
 import com.omg.types.Result;
 
 import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.event.EventHandler;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 
 public class ClientEntryPoint extends Application
 {
@@ -30,6 +33,16 @@ public class ClientEntryPoint extends Application
     {
       Parent root  = FXMLLoader.load(LoginPageController.class.getResource("LoginPage.fxml"));
       Scene  scene = new Scene(root, s_uiInitialWidth, s_uiInitialHeight);
+
+      primaryStage.setOnCloseRequest(new EventHandler<WindowEvent>()
+      {
+        @Override
+        public void handle(WindowEvent t)
+        {
+          Platform.exit();
+          System.exit(0);
+        }
+      });
 
       primaryStage.setTitle("Online Multiplayer Board Game");
       primaryStage.setScene(scene);

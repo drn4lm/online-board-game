@@ -3,7 +3,9 @@ package com.omg.usermanagement;
 import com.omg.profile.User;
 import com.omg.types.Result;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -17,6 +19,11 @@ public class UserDatabase
   private static final ConcurrentHashMap<String, User> m_UserMap = new ConcurrentHashMap<>();
   private static final ReentrantLock                   m_Lock    = new ReentrantLock();
   private static UserDatabase                          m_Instance;
+
+  // Cache for advanced fuzzy search by username.
+  // The key is the normalized search query; the value is the list of users that
+  // matched.
+  private static final ConcurrentHashMap<String, List<User>> m_SearchCache = new ConcurrentHashMap<>();
 
   /**
    * Private constructor to enforce Singleton pattern.
@@ -86,6 +93,10 @@ public class UserDatabase
         return Result.failure("Username already exists!");
       }
       m_UserMap.put(user.getUsername(), user);
+
+      // Invalidate search cache since data has changed.
+      invalidateSearchCache();
+
       return Result.success();
     } finally
     {
@@ -115,16 +126,17 @@ public class UserDatabase
       {
         return Result.failure("User with the old username not found.");
       }
-
       if (m_UserMap.containsKey(sNewUsername))
       {
         return Result.failure("The new username is already taken.");
       }
-
       // Update the username and hashmap key.
       m_UserMap.remove(sOldUsername);
       existingUser.setUsername(sNewUsername);
       m_UserMap.put(sNewUsername, existingUser);
+
+      // Invalidate search cache since data has changed.
+      invalidateSearchCache();
 
       return Result.success();
     } finally
@@ -132,7 +144,6 @@ public class UserDatabase
       m_Lock.unlock();
     }
   }
-
 
   /**
    * Deletes a user from the database.
@@ -154,6 +165,10 @@ public class UserDatabase
         return Result.failure("User not found.");
       }
       m_UserMap.remove(sUsername);
+
+      // Invalidate search cache since data has changed.
+      invalidateSearchCache();
+
       return Result.success();
     } finally
     {
@@ -181,5 +196,99 @@ public class UserDatabase
   public boolean userExists(String username)
   {
     return m_UserMap.containsKey(username);
+  }
+
+  /**
+   * Retrieves a list of users that fuzzy-match the search query by leveraging the
+   * usernames stored in the map. Instead of using regex, this implementation
+   * checks if every character of the normalized search query appears, in order,
+   * within the normalized username.
+   *
+   * @param sSearchString The search query (username or part of the username).
+   * @return A Result object containing the list of matched users, or an error
+   *         message if the search string is null or empty.
+   */
+  public Result<List<User>> searchByUsername(String sSearchString)
+  {
+    if (sSearchString == null || sSearchString.isEmpty())
+    {
+      return Result.failure("Search string cannot be null or empty.");
+    }
+
+    // Normalize the search query.
+    String sNormalizedSearchString = normalize(sSearchString);
+
+    // Check the cache first.
+    if (m_SearchCache.containsKey(sNormalizedSearchString))
+    {
+      // Return a new list to preserve immutability.
+      return Result.success(new ArrayList<>(m_SearchCache.get(sNormalizedSearchString)));
+    }
+
+    List<User> matchedUsers = new ArrayList<>();
+
+    // Iterate over the keys in the map (usernames) directly.
+    for (String sUsername : m_UserMap.keySet())
+    {
+      // Normalize the current username.
+      String sNormalizedUsername = normalize(sUsername);
+      if (isSubsequenceMatch(sNormalizedUsername, sNormalizedSearchString))
+      {
+        matchedUsers.add(m_UserMap.get(sUsername));
+      }
+    }
+
+    // Cache the result for this normalized query.
+    m_SearchCache.put(sNormalizedSearchString, matchedUsers);
+
+    return Result.success(matchedUsers);
+  }
+
+  /**
+   * Checks whether the normalized search query is a subsequence of the normalized
+   * username.
+   *
+   * For example, the search query "jm" will match "johnmiller" because 'j' and
+   * 'm' appear in order.
+   *
+   * @param sNormalizedUsername The normalized username.
+   * @param sNormalizedQuery    The normalized search query.
+   * @return true if sNormalizedQuery is a subsequence of sNormalizedUsername;
+   *         false otherwise.
+   */
+  private boolean isSubsequenceMatch(String sNormalizedUsername, String sNormalizedQuery)
+  {
+    int i = 0, j = 0;
+    while (i < sNormalizedUsername.length() && j < sNormalizedQuery.length())
+    {
+      if (sNormalizedUsername.charAt(i) == sNormalizedQuery.charAt(j))
+      {
+        ++j;
+      }
+      ++i;
+    }
+    return j == sNormalizedQuery.length();
+  }
+
+  /**
+   * Normalizes a string by converting it to lowercase and removing all
+   * non-alphanumeric characters.
+   *
+   * @param sInput The input string.
+   * @return The normalized string.
+   */
+  private String normalize(String sInput)
+  {
+    return sInput.toLowerCase().replaceAll("[^a-z0-9]", "");
+  }
+
+  /**
+   * Clears the search cache. This method is called whenever the underlying user
+   * database is modified (adding, updating, or deleting a user) to ensure that
+   * subsequent searches reflect the current data.
+   */
+  private void invalidateSearchCache()
+  {
+    m_SearchCache.clear();
   }
 }
