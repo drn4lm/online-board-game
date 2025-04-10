@@ -35,7 +35,7 @@
   <VBox styleClass="settings-section" spacing="12">
     <Label text="Security Settings" styleClass="section-title"/>
 
-    <!-- Password Change -->
+
     <VBox spacing="8">
       <Label text="Change Password" styleClass="subsection-title"/>
       <GridPane vgap="8" hgap="12">
