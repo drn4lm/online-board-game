@@ -20,10 +20,9 @@ public class ChessGame {
   private Random random;
   private CountDownLatch countDownLatch = new CountDownLatch(1);
 
-  public ChessGame(int playerOneID, String playerOneName, int playerTwoID,
-                   String playerTwoName, int timeLimitInSeconds) {
+  // Constructor to initialize players and set up the board
+  public ChessGame(int playerOneID, String playerOneName, int playerTwoID, String playerTwoName, int timeLimitInSeconds) {
     random = new Random();
-
     players = new ArrayList<>();
 
     if (random.nextBoolean()) {
@@ -31,25 +30,27 @@ public class ChessGame {
       addPlayerToPlayers(player1);
       player2 = new Player(playerTwoID, playerTwoName, PieceColor.BLACK, timeLimitInSeconds);
       addPlayerToPlayers(player2);
-      setCurrentPlayer(players.get(1));
+      setCurrentPlayer(players.get(1)); // Black player starts
     } else {
       player1 = new Player(playerOneID, playerOneName, PieceColor.BLACK, timeLimitInSeconds);
       addPlayerToPlayers(player1);
       player2 = new Player(playerTwoID, playerTwoName, PieceColor.WHITE, timeLimitInSeconds);
       addPlayerToPlayers(player2);
-      setCurrentPlayer(players.get(0));
+      setCurrentPlayer(players.get(0)); // White player starts
     }
 
     player1.setPieces(new ArrayList<>());
     player2.setPieces(new ArrayList<>());
-
     board = new ChessBoard();
     board.setBoard();
 
     setupPawns();
     setupOtherPieces();
   }
-
+  private List<Player> getPlayers() {
+    return players;
+  }
+  // Setup pawns on the board
   private void setupPawns() {
     ChessPiece[] whitePawns = new ChessPiece[8];
     ChessPiece[] blackPawns = new ChessPiece[8];
@@ -71,6 +72,7 @@ public class ChessGame {
     }
   }
 
+  // Setup other pieces (Rooks, Knights, etc.)
   private void setupOtherPieces() {
     ChessPiece[] whitePieces = {
       new Rook(PieceColor.WHITE, new Vector2(0, 0)),
@@ -107,133 +109,32 @@ public class ChessGame {
     }
   }
 
-  public GameStatus getGameStatus() {
-    return gameStatus;
-  }
-
+  // Set game status
   private void setGameStatus(GameStatus gameStatus) {
     this.gameStatus = gameStatus;
   }
 
-  public ChessBoard getBoard() {
-    return board;
+  // Get current game status
+  public GameStatus getGameStatus() {
+    return gameStatus;
   }
 
+  // Get the current player
   public Player getCurrentPlayer() {
     return currentPlayer;
   }
 
+  // Set the current player
   private void setCurrentPlayer(Player currentPlayer) {
     this.currentPlayer = currentPlayer;
   }
 
-  private List<Player> getPlayers() {
-    return players;
-  }
-
+  // Add a player to the list of players
   private void addPlayerToPlayers(Player player) {
     players.add(player);
   }
 
-  public boolean movePiece(Vector2 from, Vector2 to, ChessBoard board) {
-    ChessPiece pieceToMove = board.getPieceAt(from);
-
-    if (pieceToMove == null || pieceToMove.getColor() != currentPlayer.getColor()) {
-      return false; // No piece at the position or wrong player's turn
-    }
-
-    // Validate move based on piece type
-    if (!isValidMove(pieceToMove, from, to, board)) {
-      return false; // Invalid move for that piece
-    }
-
-    // Update the board and piece position
-    board.removePiece(from);  // Removed piece from the original position
-    pieceToMove.setPosition(to); // Set new position for the piece
-    board.setPieceAt(to, pieceToMove); // Place the piece at the new position
-
-    return true; // Move successful
-  }
-
-  private boolean isValidMove(ChessPiece pieceToMove, Vector2 from, Vector2 to, ChessBoard board) {
-    // Validate move based on piece type
-    if (pieceToMove instanceof King) {
-      return isKingValidMove(from, to);
-    } else if (pieceToMove instanceof Queen) {
-      return isQueenValidMove(from, to);
-    } else if (pieceToMove instanceof Knight) {
-      return isKnightValidMove(from, to);
-    } else if (pieceToMove instanceof Bishop) {
-      return isBishopValidMove(from, to);
-    } else if (pieceToMove instanceof Rook) {
-      return isRookValidMove(from, to);
-    }
-    return false; // Add more validations if necessary
-  }
-
-  private boolean isKingValidMove(Vector2 from, Vector2 to) {
-    // The King moves exactly one square in any direction.
-    int deltaX = Math.abs(to.getX() - from.getX());
-    int deltaY = Math.abs(to.getY() - from.getY());
-    return (deltaX <= 1 && deltaY <= 1);
-  }
-
-  private boolean isQueenValidMove(Vector2 from, Vector2 to) {
-    // The Queen can move horizontally, vertically, or diagonally
-    int deltaX = Math.abs(to.getX() - from.getX());
-    int deltaY = Math.abs(to.getY() - from.getY());
-    return (deltaX == 0 || deltaY == 0 || deltaX == deltaY);
-  }
-
-  private boolean isKnightValidMove(Vector2 from, Vector2 to) {
-    // The Knight moves in an "L" shape: 2 squares in one direction, then 1 square perpendicular
-    int deltaX = Math.abs(to.getX() - from.getX());
-    int deltaY = Math.abs(to.getY() - from.getY());
-    return (deltaX == 2 && deltaY == 1) || (deltaX == 1 && deltaY == 2);
-  }
-
-  private boolean isBishopValidMove(Vector2 from, Vector2 to) {
-    // The Bishop moves diagonally
-    int deltaX = Math.abs(to.getX() - from.getX());
-    int deltaY = Math.abs(to.getY() - from.getY());
-    return deltaX == deltaY;
-  }
-
-  private boolean isRookValidMove(Vector2 from, Vector2 to) {
-    // The Rook moves vertically or horizontally
-    int deltaX = Math.abs(to.getX() - from.getX());
-    int deltaY = Math.abs(to.getY() - from.getY());
-    return deltaX == 0 || deltaY == 0;
-  }
-
-  // Remove piece at a given position
-  public void removePiece(Vector2 position) {
-    ChessPiece pieceToRemove = board.getPieceAt(position);
-    if (pieceToRemove != null) {
-      board.removePiece(position);
-    }
-  }
-
-  public void switchPlayer() {
-    if (getPlayers().get(0) == getCurrentPlayer()) {
-      getCurrentPlayer().timer.pause();
-      setCurrentPlayer(getPlayers().get(1));
-      getCurrentPlayer().timer.start(new PlayerTimeUp());
-      secondPlayerStarted = true;
-    } else {
-      getCurrentPlayer().timer.pause();
-      setCurrentPlayer(getPlayers().get(0));
-      getCurrentPlayer().timer.start(new PlayerTimeUp());
-    }
-  }
-
-  @MessageHandler("CHESS_START")
-  public Result<Void> startGame() {
-    setGameStatus(GameStatus.IN_PROGRESS);
-    getCurrentPlayer().timer.start(new PlayerTimeUp());
-    return Result.success();
-  }
-
+  // Handle a player's move
   @MessageHandler("CHESS_MOVE")
   public Result<Void> handleMove(Vector2 from, Vector2 to) {
     boolean moveSuccess = currentPlayer.makeMove(from, to, this, board);
@@ -248,13 +149,22 @@ public class ChessGame {
     }
   }
 
-  @MessageHandler("CHESS_FORFEIT")
-  public Result<Void> handleForfeit() {
-    setGameStatus(currentPlayer.forfeitGame());
-    countDownLatch.countDown();
-    return Result.success();
+  // Switch player turn
+  // Switch player turn
+  private void switchPlayer() {
+    if (getPlayers().get(0) == getCurrentPlayer()) {
+      getCurrentPlayer().timer.pause();
+      setCurrentPlayer(getPlayers().get(1));
+      getCurrentPlayer().timer.start(new PlayerTimeUp());
+    } else {
+      getCurrentPlayer().timer.pause();
+      setCurrentPlayer(getPlayers().get(0));
+      getCurrentPlayer().timer.start(new PlayerTimeUp());
+    }
   }
 
+
+  // Check if the game is over (checkmate, stalemate, etc.)
   private void checkGameEndConditions() {
     if (isCheckmate()) {
       setGameStatus(currentPlayer.getColor() == PieceColor.BLACK ? GameStatus.WHITE_CHECKMATE : GameStatus.BLACK_CHECKMATE);
@@ -263,16 +173,19 @@ public class ChessGame {
     }
   }
 
+  // Check for checkmate
   private boolean isCheckmate() {
     // Implement checkmate logic
     return false;
   }
 
+  // Check for stalemate
   private boolean isStalemate() {
     // Implement stalemate logic
     return false;
   }
 
+  // Handle player's time up
   private class PlayerTimeUp implements Runnable {
     @Override
     public void run() {
@@ -281,9 +194,18 @@ public class ChessGame {
     }
   }
 
+  // Start the game loop
   public GameStatus startGameLoop() throws InterruptedException {
     countDownLatch.await();
     getCurrentPlayer().timer.stop();
     return gameStatus;
+  }
+
+  // Forfeit game
+  @MessageHandler("CHESS_FORFEIT")
+  public Result<Void> handleForfeit() {
+    setGameStatus(currentPlayer.forfeitGame());
+    countDownLatch.countDown();
+    return Result.success();
   }
 }

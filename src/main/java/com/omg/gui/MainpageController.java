@@ -66,7 +66,6 @@ public class MainpageController {
     }
   }
 
-  // Set the BorderPane for the main page
   public void setBorderPane(BorderPane mainPane) {
     this.mainPane = mainPane;  // Set the passed BorderPane to the instance variable
   }
