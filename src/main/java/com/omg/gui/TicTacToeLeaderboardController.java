@@ -10,10 +10,19 @@ import com.omg.types.Result;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.stage.Window;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -122,5 +131,24 @@ public class TicTacToeLeaderboardController extends AbstractLeaderboardControlle
     int draws = user.getGameStats().getTicTacToeDraws();
     int totalGames = wins + losses + draws;
     return totalGames > 0 ? (double) wins / totalGames * 100 : 0;
+  }
+
+  @FXML
+  private void backToGamePage(ActionEvent event) {
+    try {
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("TictactoeGamepage.fxml"));
+      Parent root = loader.load();
+      Scene scene = new Scene(root);
+      Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+      stage.setScene(scene);
+      stage.show();
+    } catch (IOException e) {
+      e.printStackTrace();
+      Alert alert = new Alert(Alert.AlertType.ERROR);
+      alert.setTitle("Error");
+      alert.setHeaderText("Unable to return to game page");
+      alert.setContentText(e.getMessage());
+      alert.showAndWait();
+    }
   }
 }

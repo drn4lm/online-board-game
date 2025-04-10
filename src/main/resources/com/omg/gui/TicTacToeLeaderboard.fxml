@@ -33,6 +33,7 @@
       <children>
         <Button fx:id="refreshButton" mnemonicParsing="false" onAction="#refreshLeaderboard" styleClass="primary_button" text="Refresh" />
         <Button fx:id="queueButton" mnemonicParsing="false" onAction="#joinQueue" styleClass="primary_button" text="Join Queue" />
+        <Button fx:id="backButton" mnemonicParsing="false" onAction="#backToGamePage" styleClass="primary_button" text="Back to Game" />
       </children>
     </HBox>
   </children>
