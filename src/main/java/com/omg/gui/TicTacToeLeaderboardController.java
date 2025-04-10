@@ -19,8 +19,6 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
-import javafx.stage.Window;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -136,7 +134,7 @@ public class TicTacToeLeaderboardController extends AbstractLeaderboardControlle
   @FXML
   private void backToGamePage(ActionEvent event) {
     try {
-      FXMLLoader loader = new FXMLLoader(getClass().getResource("TictactoeGamepage.fxml"));
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("Homepage.fxml"));
       Parent root = loader.load();
       Scene scene = new Scene(root);
       Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
@@ -146,7 +144,7 @@ public class TicTacToeLeaderboardController extends AbstractLeaderboardControlle
       e.printStackTrace();
       Alert alert = new Alert(Alert.AlertType.ERROR);
       alert.setTitle("Error");
-      alert.setHeaderText("Unable to return to game page");
+      alert.setHeaderText("Unable to return to home page");
       alert.setContentText(e.getMessage());
       alert.showAndWait();
     }
