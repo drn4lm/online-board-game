@@ -43,14 +43,51 @@ public class Pawn extends ChessPiece
 
   public boolean validMove(Vector2 position)
   {
-    int dx = Math.abs(this.position.getX() - position.getX());
-    int dy = Math.abs(this.position.getY() - position.getY());
-    return true;
+    int dx = position.getX() - this.position.getX();
+    int dy = position.getY() - this.position.getY();
+
+    if (getColor() == PieceColor.WHITE)
+    {
+      // Normal forward move: one step
+      if (dx == 0 && dy == 1)
+        return true;
+      // Two-step move from starting rank
+      if (dx == 0 && dy == 2 && !hasMoved)
+        return true;
+      // Diagonal capture (or en passant): move one step diagonally
+      if (Math.abs(dx) == 1 && dy == 1)
+        return true;
+    } else
+    { // PieceColor.BLACK; black moves downward
+      if (dx == 0 && dy == -1)
+        return true;
+      if (dx == 0 && dy == -2 && !hasMoved)
+        return true;
+      if (Math.abs(dx) == 1 && dy == -1)
+        return true;
+    }
+    return false;
   }
 
   @Override
   public Result<Void> move(Vector2 position)
   {
+    if (!validMove(position))
+      return Result.failure("not a valid move");
 
+    // Determine if the pawn moved two spaces (for en passant eligibility)
+    int dy = position.getY() - this.position.getY();
+    if (Math.abs(dy) == 2)
+      enPassantable = true;
+    else
+      enPassantable = false;
+
+    // Update pawn's position
+    this.position.set(position);
+    hasMoved = true;
+    // Clear any en passant candidate
+    googleEnPassant = Optional.empty();
+
+    return Result.success();
   }
 }
