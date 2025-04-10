@@ -1,0 +1,87 @@
+package com.omg.leaderboard;
+
+import com.omg.profile.GameStats;
+import com.omg.profile.User;
+import com.omg.usermanagement.UserDatabase;
+import com.omg.types.Result;
+import java.util.*;
+
+public class ChessLeaderboard {
+  private List<User> rankings = new ArrayList<>();  // List of ranked users
+  private final Map<String, User> playerMap = new HashMap<>();
+  /**
+   * Updates the rankings by sorting players based on ELO in descending order.
+   */
+  public void updateRankings() {
+    rankings.sort(Comparator.comparingInt(this::calculateELO).reversed());
+  }
+
+  /**
+   * Loads all users from the UserDatabase and adds them to the leaderboard.
+   */
+  public void addPlayers() {
+    Result<Collection<User>> result = UserDatabase.getInstance().getAllUsers();
+    result.getValue().ifPresent(users -> {
+      for (User user : users) {
+        String username = user.getUsername();
+        if (!playerMap.containsKey(username)) {
+          rankings.add(user);
+          playerMap.put(username, user);
+        }
+      }
+      updateRankings();
+    });
+  }
+
+  /**
+   * Looks up a player by username.
+   *
+   * @param username the username to find.
+   * @return the User object, or null if not found.
+   */
+  public User playerLookUp(String username) {
+    return playerMap.getOrDefault(username, null); // Returns the stats and info of the user or null if username dont exist
+  }
+
+  /**
+   * Gets the current leaderboard rankings.
+   *
+   * @return a copy of the ranked user list.
+   */
+  public List<User> getRankings() { //this is just there to be able to get the rankings from the arraylist that we have that holds all the sorted rankings
+    return new ArrayList<>(rankings);
+  }
+
+  /**
+   * Calculates ELO for a given user based on chess performance.
+   *
+   * @param user the user whose ELO to calculate.
+   * @return the calculated ELO score.
+   */
+  private int calculateELO(User user) {
+    GameStats stats = user.getGameStats();
+
+    int wins = stats.getChessWins();
+    int losses = stats.getChessLosses();
+    int draws = stats.getChessDraws();
+    int bestStreak = stats.getChessBestWinStreak();
+
+    int baseELO = 1000;
+
+    //Core performance-based ELO logic:
+    int elo = baseELO;
+    elo = elo + (wins * 15); // Add points for wins
+    elo = elo + (draws * 5); // Add points for draws
+    elo = elo - (losses * 10); // penalize for losses
+    elo = elo + (bestStreak * 2); // Add points for win streaks
+
+    return elo;
+  }
+
+  /**
+   * Refreshes the leaderboard periodically (e.g., if part of a game framework).
+   */
+  public void update() {
+    addPlayers();
+  }
+}
