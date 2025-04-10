@@ -1,8 +1,15 @@
 package com.omg.gui;
 
+import com.omg.profile.User;
+import com.omg.serviceprovider.ServiceProvider;
+import com.omg.serviceprovider.UserService;
+
+import com.omg.types.Result;
+
+import com.omg.usermanagement.ProfileService;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
@@ -13,40 +20,70 @@ import java.util.Objects;
 public class TicTacToeController {
 
   //TODO: Get the player who is starting first and their symbol from the server
-  private char currentPlayer = 'X'; // The player whose turn it is currently
+  private User currentPlayer;
   private boolean gameWon = false;  // Boolean denoting whether the game has been won by a player with 3 in a row
   private boolean gameDraw = false; // Boolean denoting whether the game has ended in a draw
-  private static Image xImage; // The image of the X symbol
-  private static Image oImage; // The image of the O symbol
 
-  private String[][] ticTacToeBoardState = new String[3][3]; // The board storing the state of the game even through displayBoardRefresh()
-  @FXML
-  private Text statusText; // The text displaying the turn of the current player or game ending status
-  @FXML
-  GridPane ticTacToeBoardGrid;  // Gridpane that houses the ticTacToeBoard buttons
-  @FXML
-  private Button[][] ticTacToeBoardButtons = new Button[3][3]; // 2D array of buttons to represent tic tac toe cells
+  private static Image xImage;
+  private static Image oImage;
+  private User playerX;
+  private User playerO;
 
-  @FXML private Text playerXName, playerOName; // The names of the players
-  @FXML private TextField playerXNameField, playerONameField; // The TextField that the player names will be visible in
+  private String[][]       ticTacToeBoardState = new String[3][3]; // The board storing the state of the game even through displayBoardRefresh()
+
+  @FXML private Text statusText;
+
+  @FXML private GridPane ticTacToeGrid;
+
+  @FXML private Text playerXName, playerOName;
+
+  @FXML private Text playerXScore, playerOScore;
+
+  @FXML private Button[][] ticTacToeBoardButtons = new Button[3][3];
 
   /**
-   * Initialize the tic tac toe controller
+   * Initialize the tictactoe controller
    */
   @FXML
   public void initialize() {
+
+    // Assign players
+    UserService userService = ServiceProvider.getInstance().getService(UserService.class);
+    User        currentUser        = userService.getUser().orElse(null);
+    User        otherUser = getOtherUser();
+
+    boolean isPlayerX = Math.random() > 0.5;
+
+    if (isPlayerX) {
+      playerX = currentUser;
+      playerO = otherUser;
+      playerXName.setText(Objects.requireNonNull(playerX).getUsername());
+      playerOName.setText(Objects.requireNonNull(playerO).getUsername());
+    } else {
+      playerX = otherUser;
+      playerO = currentUser;
+      playerXName.setText(Objects.requireNonNull(playerX).getUsername());
+      playerOName.setText(Objects.requireNonNull(playerO).getUsername());
+    }
+
+    currentPlayer = playerX;
+    System.out.println(playerX.getUsername() + " is X");
+    System.out.println(playerO.getUsername() + " is O");
 
     // Initialize the board
     for (int row = 0; row < 3; row++) {
       for (int col = 0; col < 3; col++) {
         String buttonId = String.format("cell%d%d", row, col);
-        Button button = (Button) ticTacToeBoardGrid.lookup("#" + buttonId);
+        Button button = (Button) ticTacToeGrid.lookup("#" + buttonId);
         if (button != null) {
           ticTacToeBoardButtons[row][col] = button;
+          ticTacToeBoardState[row][col] = "";
           button.setOnAction(this::handleCellClick);
         }
       }
     }
+
+    // Load images
     xImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/com/omg/gui/assets/images/x_image.png")));
     oImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/com/omg/gui/assets/images/o_image.png")));
     updateTurnStatus();
@@ -80,12 +117,12 @@ public class TicTacToeController {
 
     // Check that cell is empty
     if (row != -1 && col != -1 && clicked.getText().isEmpty() && clicked.getGraphic() == null) {
-      // Set cell to player symbol
-      clicked.setText(String.valueOf(currentPlayer));
-      clicked.setGraphic(getSymbol(currentPlayer));
-      // Put move into board state which is preserved on refresh
-      ticTacToeBoardState[row][col] =String.valueOf(currentPlayer);
-      refreshBoardDisplay();
+        // Set cell to player symbol
+        clicked.setText(getText(currentPlayer));
+        clicked.setGraphic(getSymbol(currentPlayer));
+        // Put move into board state which is preserved on refresh
+        ticTacToeBoardState[row][col] = getText(currentPlayer);
+        refreshBoardDisplay();
 
 
       boolean xForfeit = false;
@@ -93,27 +130,19 @@ public class TicTacToeController {
       boolean xTimeUp = false;
       boolean oTimeUp = false;
 
+      // Allows playing locally pending server query implementation
+      if (currentPlayer == playerX) {
+        currentPlayer = playerO;
+      } else if (currentPlayer == playerO) {
+        currentPlayer = playerX;
+      }
+
       //TODO: Query server for opponents moves, place it into ticTacToeStateBoard, then refreshBoardDisplay()
       //TODO: Query server for game status & set corresponding flag
-      /*
-      if () {
-        gameWon = true;
-      } else if () {
-        gameDraw = true;
-      } else if () {
-        xForfeit = true;
-      } else if () {
-        oForfeit = true;
-      } else if () {
-        xTimeUp = true;
-      } else if () {
-        oTimeUp = true;
-      }
-      */
 
       // Display status message based on the outcome of the game
       if (gameWon) {
-        statusText.setText(getCurrentPlayerName() + " Wins!");
+        statusText.setText(currentPlayer.getUsername() + " Wins!");
         disableBoard();
       } else if (gameDraw) {
         statusText.setText("It's a Draw!");
@@ -140,7 +169,7 @@ public class TicTacToeController {
    * Set the statusText of the game to reflect whose move it is
    */
   private void updateTurnStatus() {
-    statusText.setText("Player " + (currentPlayer == 'X' ? playerXName : playerOName) + "'s Turn");
+    statusText.setText(currentPlayer.getUsername() + "'s Turn");
   }
 
   /**
@@ -167,57 +196,37 @@ public class TicTacToeController {
   }
 
   /**
-   * Get the name of the current player
-   * @return - the name of the current player
-   */
-  @FXML
-  private String getCurrentPlayerName() {
-    return currentPlayer == 'X' ? getPlayerXName() : getPlayerOName();
-  }
-
-  /**
-   * Get the name of player whose symbol is X
-   * @return the name of the player whose symbol is X
-   */
-  private String getPlayerXName() {
-    return (playerXNameField != null && !playerXNameField.getText().isEmpty()) ? playerXNameField.getText() : "Player X";
-  }
-
-  /**
-   * Get the name of the player whose symbol is O
-   * @return the name of the player whose symbol is O
-   */
-  private String getPlayerOName() {
-    return (playerONameField != null && !playerONameField.getText().isEmpty()) ? playerONameField.getText() : "Player O";
-  }
-
-  /**
-   * Set the name of the player whose symbol is O
-   */
-  @FXML
-  private void setPlayerXName() {
-    playerXName.setText(playerXNameField.getText());
-  }
-
-  /**
-   * Set the name of the player whose symbol is O
-   */
-  @FXML
-  private void setPlayerOName() {
-    playerOName.setText(playerONameField.getText());
-  }
-
-  /**
-   * Get the image of the symbol that is
-   * @param player - the symbol of the player (X or O)
+   * Get the image of the symbol that the player represents
+   * @param user - the user
    * @return - the image of the symbol of the player
    */
   @FXML
-  private ImageView getSymbol(char player) {
-    ImageView imageView = new ImageView(player == 'X' ? xImage : oImage);
+  private ImageView getSymbol(User user) {
+    ImageView imageView = new ImageView(user == playerX ? xImage : oImage);
     imageView.setFitWidth(48);
     imageView.setFitHeight(48);
     return imageView;
+  }
+
+
+  /**
+   *
+   * @param user - the player
+   * @return the text "X" or "O" that corresponds to the player
+   */
+  private String getText(User user) {
+    return user == playerX ? "X" : "O";
+  }
+
+  /**
+   * Temporary method to retrieve a fixed user from the database
+   *
+   * @return user with username - justaplayer (create an account for this user)
+   */
+  public User getOtherUser() {
+    Result<User> userResult = ProfileService.findByUsername("justaplayer");
+
+    return userResult.getValue().get();
   }
 
 }
