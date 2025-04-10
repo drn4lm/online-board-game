@@ -46,6 +46,16 @@ public class TictactoeGamepageController {
 
   private GaussianBlur blurEffect = new GaussianBlur(0);
 
+  public void setInitialWidth(double width) {
+    this.initialWidth = width;
+    updateBlur();
+  }
+
+  public void setInitialHeight(double height) {
+    this.initialHeight = height;
+    updateBlur();
+  }
+
   @FXML
   private void openTictactoeGame(ActionEvent event) {
     try {
