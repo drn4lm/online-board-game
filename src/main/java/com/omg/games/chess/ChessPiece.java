@@ -97,16 +97,4 @@ public abstract class ChessPiece
     this.position.set(position);
     return Result.success();
   }
-
-  /**
-   * Determines if this piece can capture the target piece.
-   * 
-   * @param target the piece to capture
-   * @return true if the target can be captured (not null and different color),
-   *         false otherwise
-   */
-  public boolean canCapture(ChessPiece target)
-  {
-    return target != null && target.getColor() != this.color;
-  }
 }
