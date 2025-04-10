@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class UserDatabaseTest {
 
-  private UserDatabase db;
+  private com.omg.usermanagement.UserDatabase db;
 
   private User createDummyUser(String username) {
     return new User(
@@ -27,5 +27,20 @@ class UserDatabaseTest {
       "defaultIcon.png"
     );
   }
+  @BeforeEach
+  void setUp() {
+    db = com.omg.usermanagement.UserDatabase.getInstance();
 
+    // Clear all users before each test
+    db.getAllUsers().getValue().ifPresent(users -> users.forEach(user -> db.deleteUser(user.getUsername())));
+  }
+
+  @Test
+  void testSaveUserSuccess() {
+    User user = createDummyUser("john_doe");
+    Result<Void> result = db.saveUser(user);
+    assertTrue(result.succeeded());
+    assertTrue(db.userExists("john_doe"));
+  }
 }
+
