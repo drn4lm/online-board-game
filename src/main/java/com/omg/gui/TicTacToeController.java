@@ -1,14 +1,22 @@
 package com.omg.gui;
 
+import com.omg.games.TicTacToeFramework;
+import com.omg.log.Log;
+
+import com.omg.network.MessageHandler;
+import javafx.application.Platform;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 
 public class TicTacToeController {
 
   private char currentPlayer = 'X';
+  private TicTacToeFramework framework;
 
   @FXML private Button cell00, cell01, cell02;
   @FXML private Button cell10, cell11, cell12;
@@ -21,6 +29,10 @@ public class TicTacToeController {
   private Button[][] cells;
   private int scoreX = 0;
   private int scoreO = 0;
+
+  public void setFramework(TicTacToeFramework framework) {
+    this.framework = framework;
+  }
 
   @FXML
   public void initialize() {
@@ -36,7 +48,19 @@ public class TicTacToeController {
   private void handleCellClick(javafx.event.ActionEvent event) {
     Button clicked = (Button) event.getSource();
     if (clicked.getText().isEmpty()) {
+
+      Integer row = GridPane.getRowIndex(clicked);
+      Integer col = GridPane.getColumnIndex(clicked);
+      if (row == null) row = 0;
+      if (col == null) col = 0;
+
+      // Send the move to the server
+      if (framework != null) {
+        framework.sendMove(row, col, currentPlayer);
+      }
+
       clicked.setText(String.valueOf(currentPlayer));
+
       if (checkWin()) {
         statusText.setText(getCurrentPlayerName() + " Wins!");
         disableBoard();
@@ -130,5 +154,42 @@ public class TicTacToeController {
   private String getPlayerOName() {
     return (playerONameField != null && !playerONameField.getText().isEmpty()) ? playerONameField.getText() : "Player O";
   }
+  @MessageHandler("TICTACTOE_UPDATE")
+  public void onMoveUpdate(String message) {
+    String[] parts = message.split("\\|");
+
+    if (parts.length < 4) {
+      Log.warn("Invalid move update message received: " + message);
+      return;
+    }
+
+    try {
+      int row = Integer.parseInt(parts[1]);
+      int col = Integer.parseInt(parts[2]);
+      String symbol = parts[3];
+      String status = (parts.length > 4) ? parts[4] : "VALID_MOVE";
+
+      if (!"VALID_MOVE".equalsIgnoreCase(status)) {
+        Log.warn("Server rejected move at [" + row + "," + col + "]: " + status);
+        return;
+      }
+
+      Log.info("Move applied: " + symbol + " at [" + row + "," + col + "]");
+      updateCell(row, col, symbol); // Update GUI board
+
+      if (parts.length > 5) {
+        String gameState = parts[5];
+        Log.info("Game state update from server: " + gameState);
+        // Optionally reflect win/draw in UI
+      }
+
+    } catch (NumberFormatException e) {
+      Log.error("Failed to parse move update: " + message);
+    }
+  }
+  private void updateCell(int row, int col, String symbol) {
+    Platform.runLater(() -> cells[row][col].setText(symbol));
+  }
 }
+
 

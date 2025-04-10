@@ -117,6 +117,10 @@ public class TicTacToeFramework extends GameFramework {
     sendForfeitMessageToServer(m_CurrentPlayer);
   }
 
+  public void sendMove(int row, int col, char symbol) {
+    String message = "TICTACTOE_MOVE|" + row + "|" + col + "|" + symbol;
+    getGameClient().sendMessage(message, Optional.of("TICTACTOE_MOVE"), TransmitMode.RELIABLE);
+  }
 
   public Player getCurrentPlayer() {
     return m_CurrentPlayer;
