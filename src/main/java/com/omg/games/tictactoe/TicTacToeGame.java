@@ -27,7 +27,7 @@ public class TicTacToeGame
    * @param timeLimitInSeconds - The amount of time each player can use over the course of the game
    */
   public TicTacToeGame(int playerOneID, String playerOneName, int playerTwoID,
-                         String playerTwoName, int timeLimitInSeconds) {
+                       String playerTwoName, int timeLimitInSeconds) {
 
     // Initialize random to randomly set player symbol and who starts first
     random = new Random();
