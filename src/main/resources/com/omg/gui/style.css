@@ -279,6 +279,35 @@
   -fx-border-color: -fx-blue-60;
 }
 
+.input-field {
+  -fx-background-color: -fx-bg-primary;
+  -fx-background-radius: 2px;
+  -fx-border-radius: 2px;
+  -fx-padding: 4px;
+  -fx-border-color: -fx-grey-40;
+  -fx-text-fill: -fx-grey-10;
+}
+
+.input-field:focused {
+  -fx-border-color: -fx-blue-60;
+}
+
+.profile-icon {
+  -fx-padding: 4;
+  -fx-border-width: 2;
+  -fx-border-color: transparent;
+}
+
+.profile-icon-selected {
+  -fx-padding: 4;
+  -fx-border-width: 2;
+  -fx-background-radius: 100px;
+  -fx-border-radius: 100px;
+  -fx-background-color: transparent;
+  -fx-border-color: -fx-blue-60;
+}
+
+
 .context-menu {
   -fx-background-color: -fx-bg-primary;
   -fx-border-radius: 4px;
@@ -497,19 +526,6 @@
   -fx-background-radius: 16px 16px 4px 16px;
   -fx-padding: 8px 12px 8px 12px;
   -fx-text-fill: #17171C;
-}
-
-.input-field {
-  -fx-background-color: -fx-bg-primary;
-  -fx-background-radius: 2px;
-  -fx-border-radius: 2px;
-  -fx-padding: 4px;
-  -fx-border-color: -fx-grey-40;
-  -fx-text-fill: -fx-grey-10;
-}
-
-.input-field:focused {
-  -fx-border-color: -fx-blue-60;
 }
 
 /* Game Board Buttons */
