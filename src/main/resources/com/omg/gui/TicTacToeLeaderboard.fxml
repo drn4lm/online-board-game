@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<VBox fx:id="leaderboardContainer" spacing="16.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.TicTacToeLeaderboardController">
+  <padding>
+    <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+  </padding>
+
+  <children>
+    <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Tic Tac Toe Leaderboard">
+      <font>
+        <Font name="Century Gothic Bold" size="32.0" />
+      </font>
+    </Text>
+
+    <TableView fx:id="leaderboardTable" prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: -fx-bg-secondary;">
+      <columns>
+        <TableColumn fx:id="rankColumn" prefWidth="75.0" text="Rank" />
+        <TableColumn fx:id="playerColumn" prefWidth="200.0" text="Player" />
+        <TableColumn fx:id="winsColumn" prefWidth="100.0" text="Wins" />
+        <TableColumn fx:id="lossesColumn" prefWidth="100.0" text="Losses" />
+        <TableColumn fx:id="drawsColumn" prefWidth="100.0" text="Draws" />
+        <TableColumn fx:id="winRateColumn" prefWidth="100.0" text="Win Rate" />
+      </columns>
+    </TableView>
+
+    <HBox alignment="CENTER_RIGHT" spacing="8.0">
+      <children>
+        <Button fx:id="refreshButton" mnemonicParsing="false" onAction="#refreshLeaderboard" styleClass="primary_button" text="Refresh" />
+        <Button fx:id="queueButton" mnemonicParsing="false" onAction="#joinQueue" styleClass="primary_button" text="Join Queue" />
+      </children>
+    </HBox>
+  </children>
+</VBox>
