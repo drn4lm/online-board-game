@@ -1,11 +1,13 @@
 package com.omg.games.serverhandlers;
 
 import com.omg.games.matchmaking.MatchmakingManager;
+import com.omg.games.matchmaking.Room;
 import com.omg.network.HandlerComponent;
 import com.omg.network.MessageHandler;
 import com.omg.profile.User;
 import com.omg.types.Result;
 import com.omg.usermanagement.UserDatabase;
+import com.omg.serviceprovider.MatchmakingService;
 
 import java.util.Map;
 import java.util.Optional;
@@ -13,6 +15,7 @@ import java.util.Optional;
 @HandlerComponent
 public class MatchmakingServerHandler
 {
+  private static final MatchmakingService m_MatchmakingService = MatchmakingService.getInstance();
 
   @MessageHandler("[Join-Queue]")
   private static Result<Void> handleJoinQueue(Map<String, Object> content, Map<String, Object> result)
@@ -27,18 +30,38 @@ public class MatchmakingServerHandler
       result.put("message", "No skill level provided.");
       return Result.success();
     }
+    if (!content.containsKey("gameType")) {
+      result.put("status", "failed");
+      result.put("message", "No game type provided.");
+      return Result.success();
+    }
 
-    String sUsername            = (String)content.get("username");
-    int sSkillLevel             = (int)content.get("skillLevel");
-    UserDatabase db             = UserDatabase.getInstance();
+    String sUsername = (String)content.get("username");
+    int sSkillLevel = (int)content.get("skillLevel");
+    String sGameType = (String)content.get("gameType");
+    UserDatabase db = UserDatabase.getInstance();
     Optional<User> userOptional = db.findByUsername(sUsername).getValue();
-    User sUser                  = userOptional.get();
+    
+    if (!userOptional.isPresent()) {
+      result.put("status", "failed");
+      result.put("message", "User not found.");
+      return Result.success();
+    }
 
+    User user = userOptional.get();
+    MatchmakingManager manager = getMatchmakingManager(sGameType);
+    
+    if (manager == null) {
+      result.put("status", "failed");
+      result.put("message", "Invalid game type specified.");
+      return Result.success();
+    }
 
-
+    manager.addToMatchmakingQueue(user);
+    result.put("status", "success");
+    result.put("message", "Added to matchmaking queue.");
     return Result.success();
   }
-
 
   @MessageHandler("[Leave-Queue]")
   private static Result<Void> handleLeaveQueue(Map<String, Object> content, Map<String, Object> result)
@@ -48,10 +71,16 @@ public class MatchmakingServerHandler
       result.put("message", "No username provided.");
       return Result.success();
     }
+    if (!content.containsKey("gameType")) {
+      result.put("status", "failed");
+      result.put("message", "No game type provided.");
+      return Result.success();
+    }
 
-    String sUsername = (String) content.get("username");
-    UserDatabase   db     = UserDatabase.getInstance();
-    Optional<User> userOptional   = db.findByUsername(sUsername).getValue();
+    String sUsername = (String)content.get("username");
+    String sGameType = (String)content.get("gameType");
+    UserDatabase db = UserDatabase.getInstance();
+    Optional<User> userOptional = db.findByUsername(sUsername).getValue();
 
     if (!userOptional.isPresent()) {
       result.put("status", "failed");
@@ -60,12 +89,230 @@ public class MatchmakingServerHandler
     }
 
     User user = userOptional.get();
+    MatchmakingManager manager = getMatchmakingManager(sGameType);
+    
+    if (manager == null) {
+      result.put("status", "failed");
+      result.put("message", "Invalid game type specified.");
+      return Result.success();
+    }
 
+    manager.removeFromMatchmakingQueue(user);
+    result.put("status", "success");
+    result.put("message", "Removed from matchmaking queue.");
     return Result.success();
   }
 
-//@MessageHandler("[Create-Room]")
+  @MessageHandler("[Create-Room]")
+  private static Result<Void> handleCreateRoom(Map<String, Object> content, Map<String, Object> result)
+  {
+    // Validate required parameters
+    if (!content.containsKey("username")) {
+      result.put("status", "failed");
+      result.put("message", "No username provided.");
+      return Result.success();
+    }
+    if (!content.containsKey("gameType")) {
+      result.put("status", "failed");
+      result.put("message", "No game type provided.");
+      return Result.success();
+    }
+    if (!content.containsKey("roomName")) {
+      result.put("status", "failed");
+      result.put("message", "No room name provided.");
+      return Result.success();
+    }
 
-    //TODO @MessageHandler
+    String sUsername = (String)content.get("username");
+    String sGameType = (String)content.get("gameType");
+    String sRoomName = (String)content.get("roomName");
+    
+    // Get optional capacity parameter, default to 2 if not specified
+    int uiCapacity = 2;
+    if (content.containsKey("capacity")) {
+      uiCapacity = (int)content.get("capacity");
+      if (uiCapacity < 2) {
+        result.put("status", "failed");
+        result.put("message", "Room capacity must be at least 2.");
+        return Result.success();
+      }
+    }
 
+    // Get user from database
+    UserDatabase db = UserDatabase.getInstance();
+    Optional<User> userOptional = db.findByUsername(sUsername).getValue();
+    if (!userOptional.isPresent()) {
+      result.put("status", "failed");
+      result.put("message", "User not found.");
+      return Result.success();
+    }
+
+    // Get matchmaking manager
+    MatchmakingManager manager = getMatchmakingManager(sGameType);
+    if (manager == null) {
+      result.put("status", "failed");
+      result.put("message", "Invalid game type specified.");
+      return Result.success();
+    }
+
+    // Create the room
+    Result<Room> roomResult = manager.createRoom(sRoomName, uiCapacity);
+    if (roomResult.failed()) {
+      result.put("status", "failed");
+      result.put("message", roomResult.getErrorMessage());
+      return Result.success();
+    }
+
+    // Add the creator to the room
+    Room room = roomResult.getValue().get();
+    Result<Void> addResult = manager.joinRoom(room.getRoomId(), userOptional.get());
+    if (addResult.failed()) {
+      result.put("status", "failed");
+      result.put("message", addResult.getErrorMessage());
+      return Result.success();
+    }
+
+    // Return success with room details
+    result.put("status", "success");
+    result.put("message", "Room created successfully.");
+    result.put("roomId", room.getRoomId());
+    result.put("roomName", room.getRoomName());
+    result.put("capacity", room.getCapacity());
+    return Result.success();
+  }
+
+  @MessageHandler("[Join-Room]")
+  private static Result<Void> handleJoinRoom(Map<String, Object> content, Map<String, Object> result)
+  {
+    // Validate required parameters
+    if (!content.containsKey("username")) {
+      result.put("status", "failed");
+      result.put("message", "No username provided.");
+      return Result.success();
+    }
+    if (!content.containsKey("gameType")) {
+      result.put("status", "failed");
+      result.put("message", "No game type provided.");
+      return Result.success();
+    }
+    if (!content.containsKey("roomId")) {
+      result.put("status", "failed");
+      result.put("message", "No room ID provided.");
+      return Result.success();
+    }
+
+    String sUsername = (String)content.get("username");
+    String sGameType = (String)content.get("gameType");
+    String sRoomId = (String)content.get("roomId");
+
+    // Get user from database
+    UserDatabase db = UserDatabase.getInstance();
+    Optional<User> userOptional = db.findByUsername(sUsername).getValue();
+    if (!userOptional.isPresent()) {
+      result.put("status", "failed");
+      result.put("message", "User not found.");
+      return Result.success();
+    }
+
+    // Get appropriate matchmaking manager
+    MatchmakingManager manager = getMatchmakingManager(sGameType);
+    if (manager == null) {
+      result.put("status", "failed");
+      result.put("message", "Invalid game type specified.");
+      return Result.success();
+    }
+
+    // Join the room
+    Result<Void> joinResult = manager.joinRoom(sRoomId, userOptional.get());
+    if (joinResult.failed()) {
+      result.put("status", "failed");
+      result.put("message", joinResult.getErrorMessage());
+      return Result.success();
+    }
+
+    // Get room details for response
+    Room room = manager.getRoom(sRoomId);
+    if (room == null) {
+      result.put("status", "failed");
+      result.put("message", "Room not found.");
+      return Result.success();
+    }
+
+    // Return success with room details
+    result.put("status", "success");
+    result.put("message", "Joined room successfully.");
+    result.put("roomId", room.getRoomId());
+    result.put("roomName", room.getRoomName());
+    result.put("capacity", room.getCapacity());
+    result.put("currentPlayers", room.getUsers().size());
+    return Result.success();
+  }
+
+  @MessageHandler("[Leave-Room]")
+  private static Result<Void> handleLeaveRoom(Map<String, Object> content, Map<String, Object> result)
+  {
+    // Validate required parameters
+    if (!content.containsKey("username")) {
+      result.put("status", "failed");
+      result.put("message", "No username provided.");
+      return Result.success();
+    }
+    if (!content.containsKey("gameType")) {
+      result.put("status", "failed");
+      result.put("message", "No game type provided.");
+      return Result.success();
+    }
+    if (!content.containsKey("roomId")) {
+      result.put("status", "failed");
+      result.put("message", "No room ID provided.");
+      return Result.success();
+    }
+
+    String sUsername = (String)content.get("username");
+    String sGameType = (String)content.get("gameType");
+    String sRoomId = (String)content.get("roomId");
+
+    // Get user from database
+    UserDatabase db = UserDatabase.getInstance();
+    Optional<User> userOptional = db.findByUsername(sUsername).getValue();
+    if (!userOptional.isPresent()) {
+      result.put("status", "failed");
+      result.put("message", "User not found.");
+      return Result.success();
+    }
+
+    // Get appropriate matchmaking manager
+    MatchmakingManager manager = getMatchmakingManager(sGameType);
+    if (manager == null) {
+      result.put("status", "failed");
+      result.put("message", "Invalid game type specified.");
+      return Result.success();
+    }
+
+    // Leave the room
+    Result<Void> leaveResult = manager.leaveRoom(sRoomId, userOptional.get());
+    if (leaveResult.failed()) {
+      result.put("status", "failed");
+      result.put("message", leaveResult.getErrorMessage());
+      return Result.success();
+    }
+
+    // Return success
+    result.put("status", "success");
+    result.put("message", "Left room successfully.");
+    return Result.success();
+  }
+
+  private static MatchmakingManager getMatchmakingManager(String gameType) {
+    switch (gameType.toLowerCase()) {
+      case "chess":
+        return m_MatchmakingService.getChessManager();
+      case "connect4":
+        return m_MatchmakingService.getConnect4Manager();
+      case "tictactoe":
+        return m_MatchmakingService.getTicTacToeManager();
+      default:
+        return null;
+    }
+  }
 }
