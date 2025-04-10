@@ -36,7 +36,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.input.MouseEvent;
 import javafx.application.Platform;
 
-
 import com.omg.log.Log;
 
 public class HomepageController
@@ -85,10 +84,10 @@ public class HomepageController
 
   @FXML
   private VBox currentPage;
-  
+
   @FXML
   private Label usernameDisplay;
-  
+
   @FXML
   private ImageView profileIcon;
 
@@ -96,59 +95,71 @@ public class HomepageController
 
   private double initialHeight = 960;
 
+  @FXML
   private List<HBox> allTabs;
 
   @FXML
-  public void initialize() {
+  public void initialize()
+  {
     Scale scale = new Scale(1, 1);
     mainPane.getTransforms().add(scale);
 
     allTabs = List.of(homeTab, settingsTab, chessTab, connectFourTab, tictactoeTab);
 
-    Platform.runLater(() -> {
+    Platform.runLater(() ->
+    {
       switchToHomePage();
     });
 
-	updateUI();
+    updateUI();
   }
 
-  private void handleTabClick(HBox clickedTab) {
-    for (HBox tab : allTabs) {
+  private void handleTabClick(HBox clickedTab)
+  {
+    for (HBox tab : allTabs)
+    {
       setTabClicked(tab, tab == clickedTab);
     }
   }
 
-  private void setTabClicked(HBox tab, boolean clicked) {
+  private void setTabClicked(HBox tab, boolean clicked)
+  {
     ObservableList<String> styleClasses = tab.getStyleClass();
 
     styleClasses.removeAll("clicked-true", "clicked-false");
 
-    if (clicked) {
+    if (clicked)
+    {
       styleClasses.add("clicked-true");
-    } else {
+    } else
+    {
       styleClasses.add("clicked-false");
     }
   }
-  
+
   @FXML
-  private void updateUI() {
+  private void updateUI()
+  {
     UserService userService = ServiceProvider.getInstance().getService(UserService.class);
-    User user = userService.getUser().orElse(null);
+    User        user        = userService.getUser().orElse(null);
     usernameDisplay.setText(user.getUsername());
     profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
   }
-    
+
   @FXML
-  public void showProfileDropdown() {
+  public void showProfileDropdown()
+  {
     ContextMenu profileDropdown = new ContextMenu();
     MenuItem    profileOption   = new MenuItem("Profile");
     MenuItem    logoutOption    = new MenuItem("Log Out");
 
-    profileOption.setOnAction(event -> {
-      try {
+    profileOption.setOnAction(event ->
+    {
+      try
+      {
         // Load the new VBox from the FXML file.
         FXMLLoader loader  = new FXMLLoader(getClass().getResource("Profile.fxml"));
-        VBox newPage = loader.load();
+        VBox       newPage = loader.load();
 
         ProfileController profileController = loader.getController();
         profileController.setBorderPane(mainPane);
@@ -157,7 +168,8 @@ public class HomepageController
 
         currentPage = newPage;
 
-      } catch (IOException e) {
+      } catch (IOException e)
+      {
         e.printStackTrace();
       }
     });
@@ -181,20 +193,25 @@ public class HomepageController
     alert.showAndWait();
 
     Optional<ButtonType> result = alert.showAndWait();
-    if (result.isPresent() && result.get() == logoutButton){
+    if (result.isPresent() && result.get() == logoutButton)
+    {
       actionLogOut();
     }
   }
 
-  private void actionLogOut(){
+  private void actionLogOut()
+  {
     // TODO: leads to login page
   }
+
   @FXML
-  void switchToChessGamepage(MouseEvent event) {
-    try {
+  void switchToChessGamepage(MouseEvent event)
+  {
+    try
+    {
       // Load the new VBox from the FXML file.
       FXMLLoader loader  = new FXMLLoader(getClass().getResource("ChessGamepage.fxml"));
-      VBox newPage = loader.load();
+      VBox       newPage = loader.load();
 
       ChessGamepageController chessGamepageController = loader.getController();
       chessGamepageController.setInitialWidth(initialWidth);
@@ -206,17 +223,20 @@ public class HomepageController
       currentPage = newPage;
 
       handleTabClick(chessTab);
-    } catch (IOException e) {
+    } catch (IOException e)
+    {
       e.printStackTrace();
     }
   }
 
   @FXML
-  void switchToTictactoeGamepage(MouseEvent event) {
-    try {
+  void switchToTictactoeGamepage(MouseEvent event)
+  {
+    try
+    {
       // Load the new VBox from the FXML file.
       FXMLLoader loader  = new FXMLLoader(getClass().getResource("TictactoeGamepage.fxml"));
-      VBox newPage = loader.load();
+      VBox       newPage = loader.load();
 
       TictactoeGamepageController tictactoeGamepageController = loader.getController();
       tictactoeGamepageController.setInitialWidth(initialWidth);
@@ -228,16 +248,20 @@ public class HomepageController
       currentPage = newPage;
 
       handleTabClick(tictactoeTab);
-    } catch (IOException e) {
+    } catch (IOException e)
+    {
       e.printStackTrace();
     }
   }
+
   @FXML
-  void switchToConnectFourGamepage(MouseEvent event) {
-    try {
+  void switchToConnectFourGamepage(MouseEvent event)
+  {
+    try
+    {
       // Load the new VBox from the FXML file.
       FXMLLoader loader  = new FXMLLoader(getClass().getResource("ConnectFourGamepage.fxml"));
-      VBox newPage = loader.load();
+      VBox       newPage = loader.load();
 
       ConnectFourGamepageController connectFourGamepageController = loader.getController();
       connectFourGamepageController.setInitialWidth(initialWidth);
@@ -249,22 +273,27 @@ public class HomepageController
       currentPage = newPage;
 
       handleTabClick(connectFourTab);
-    } catch (IOException e) {
+    } catch (IOException e)
+    {
       e.printStackTrace();
     }
   }
 
-  // This method is overloaded because it is also called outside the click homepage button.
+  // This method is overloaded because it is also called outside the click
+  // homepage button.
   @FXML
-  void switchToHomePage(MouseEvent event) {
+  void switchToHomePage(MouseEvent event)
+  {
     switchToHomePage();
   }
 
-  private void switchToHomePage() {
-    try {
+  private void switchToHomePage()
+  {
+    try
+    {
       // Load the new VBox from the FXML file.
       FXMLLoader loader  = new FXMLLoader(getClass().getResource("Mainpage.fxml"));
-      VBox newPage = loader.load();
+      VBox       newPage = loader.load();
 
       MainpageController mainpageController = loader.getController();
 
@@ -277,14 +306,17 @@ public class HomepageController
       currentPage = newPage;
 
       handleTabClick(homeTab);
-    } catch (IOException e) {
+    } catch (IOException e)
+    {
       e.printStackTrace();
     }
   }
 
   @FXML
-  private void openSearchProfilesPopUp(ActionEvent event) {
-    try {
+  private void openSearchProfilesPopUp(ActionEvent event)
+  {
+    try
+    {
       FXMLLoader loader = new FXMLLoader(getClass().getResource("SearchProfiles.fxml"));
       AnchorPane popUp  = loader.load();
 
@@ -298,7 +330,8 @@ public class HomepageController
       stage.initModality(Modality.WINDOW_MODAL);
       stage.show();
 
-    } catch (IOException e) {
+    } catch (IOException e)
+    {
       e.printStackTrace();
       Alert alert = new Alert(Alert.AlertType.ERROR);
       alert.setTitle("Error");
@@ -308,10 +341,9 @@ public class HomepageController
     }
   }
 
-
   @FXML
-  void switchToSettingsPage(MouseEvent event) {
+  void switchToSettingsPage(MouseEvent event)
+  {
 
   }
 }
-
