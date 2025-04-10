@@ -146,11 +146,11 @@ public class TicTacToeLeaderboard
   public int getGamesPlayed(String username) {
     GameStats stats = getPlayerStats(username);
     // Check if user stats could be found
-    if (stats != null) {
+    if (stats != null)
+    {
       return stats.getConnect4GamesPlayed();
-    } else {
-      return 0;
     }
+      return 0;
   }
 
   /**
@@ -162,11 +162,12 @@ public class TicTacToeLeaderboard
   public int getWins(String username) {
     GameStats stats = getPlayerStats(username);
     // Check if user stats could be found
-    if (stats != null) {
+    if (stats != null)
+    {
       return stats.getConnect4Wins();
-    } else {
-      return 0;
     }
+      return 0;
+
   }
 
   /**
@@ -178,11 +179,11 @@ public class TicTacToeLeaderboard
   public int getLosses(String username) {
     GameStats stats = getPlayerStats(username);
     // Check if user stats could be found
-    if (stats != null) {
+    if (stats != null)
+    {
       return stats.getConnect4Losses();
-    } else {
-      return 0;
     }
+      return 0;
   }
 
   /**
@@ -194,11 +195,11 @@ public class TicTacToeLeaderboard
   public int getDraws(String username) {
     GameStats stats = getPlayerStats(username);
     // Check if user stats could be found
-    if (stats != null) {
+    if (stats != null)
+    {
       return stats.getConnect4Draws();
-    } else {
-      return 0;
     }
+      return 0;
   }
 
   /**
@@ -210,11 +211,11 @@ public class TicTacToeLeaderboard
   public double getWinRate(String username) {
     GameStats stats = getPlayerStats(username);
     // Check if user stats could be found
-    if (stats != null) {
+    if (stats != null)
+    {
       return stats.calculateConnect4WinRate();
-    } else {
-      return 0;
     }
+      return 0;
   }
 
   /**
@@ -226,10 +227,10 @@ public class TicTacToeLeaderboard
   public int getBestWinStreak(String username) {
     GameStats stats = getPlayerStats(username);
     // Check if user stats could be found
-    if (stats != null) {
+    if (stats != null)
+    {
       return stats.getConnect4BestWinStreak();
-    } else {
-      return 0;
     }
+      return 0;
   }
 }
