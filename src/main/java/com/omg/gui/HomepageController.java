@@ -1,5 +1,6 @@
 package com.omg.gui;
 
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -15,6 +16,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.transform.Scale;
 import javafx.stage.Stage;
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
@@ -28,6 +30,21 @@ public class HomepageController
 {
   @FXML
   private HBox profileBox;
+
+  @FXML
+  private HBox homeTab;
+
+  @FXML
+  private HBox settingsTab;
+
+  @FXML
+  private HBox chessTab;
+
+  @FXML
+  private HBox connectFourTab;
+
+  @FXML
+  private HBox tictactoeTab;
 
   @FXML
   private VBox mainContentArea;
@@ -60,16 +77,37 @@ public class HomepageController
 
   private double initialHeight = 960;
 
+  private List<HBox> allTabs;
+
   @FXML
   public void initialize() {
     Scale scale = new Scale(1, 1); // Scale 150%
     mainPane.getTransforms().add(scale);
+
+    allTabs = List.of(homeTab, settingsTab, chessTab, connectFourTab, tictactoeTab);
 
     Platform.runLater(() -> {
       switchToHomePage();
     });
   }
 
+  private void handleTabClick(HBox clickedTab) {
+    for (HBox tab : allTabs) {
+      setTabClicked(tab, tab == clickedTab);
+    }
+  }
+
+  private void setTabClicked(HBox tab, boolean clicked) {
+    ObservableList<String> styleClasses = tab.getStyleClass();
+
+    styleClasses.removeAll("clicked-true", "clicked-false");
+
+    if (clicked) {
+      styleClasses.add("clicked-true");
+    } else {
+      styleClasses.add("clicked-false");
+    }
+  }
   @FXML
   public void showProfileDropdown() {
     ContextMenu profileDropdown = new ContextMenu();
@@ -137,6 +175,7 @@ public class HomepageController
 
       currentPage = newPage;
 
+      handleTabClick(chessTab);
     } catch (IOException e) {
       e.printStackTrace();
     }
@@ -158,6 +197,7 @@ public class HomepageController
 
       currentPage = newPage;
 
+      handleTabClick(tictactoeTab);
     } catch (IOException e) {
       e.printStackTrace();
     }
@@ -178,6 +218,7 @@ public class HomepageController
 
       currentPage = newPage;
 
+      handleTabClick(connectFourTab);
     } catch (IOException e) {
       e.printStackTrace();
     }
@@ -204,6 +245,8 @@ public class HomepageController
       mainPane.setCenter(newPage);
 
       currentPage = newPage;
+
+      handleTabClick(homeTab);
     } catch (IOException e) {
       e.printStackTrace();
     }
