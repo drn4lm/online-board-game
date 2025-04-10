@@ -2,50 +2,35 @@ package com.omg.leaderboard;
 
 import com.omg.profile.GameStats;
 import com.omg.profile.User;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import com.omg.usermanagement.UserDatabase;
+import com.omg.types.Result;
+import java.util.*;
 
 public class ChessLeaderboard {
   private List<User> rankings = new ArrayList<>();  // List of ranked users
+  private final Map<String, User> playerMap = new HashMap<>();
   /**
    * Updates the rankings by sorting players based on ELO in descending order.
    */
-  @Override
   public void updateRankings() {
-    rankings.sort(Comparator.comparingInt(Player::getELO).reversed());
+    rankings.sort(Comparator.comparingInt(this::calculateELO).reversed());
   }
 
   /**
-   * Displays the chess leaderboard with player stats.
+   * Loads all users from the UserDatabase and adds them to the leaderboard.
    */
-  public void displayLeaderboard() {
-    System.out.println("\n=== Chess Leaderboard ===");
-    System.out.println("Rank | Username     | ELO  | Wins | Losses | Level");
-
-    List<User> leaderboard = generateLeaderboard();
-    int rank = 1;
-    for (User user : leaderboard) {
-      GameStats stats = user.getGameStats();
-
-      System.out.printf("%4d | %-12s | %4d | %4d | %6d | %5d\n",
-                        rank++,
-                        user.getUsername(),
-                        calculateELO(user),
-                        stats.getChessWins(),
-                        stats.getChessLosses(),
-                        user.calculateLevel());
-    }
-  }
-
-  /**
-   * Helper to generate a leaderboard list sorted by ELO.
-   */
-  private List<User> generateLeaderboard() {
-    updateRankings();
-    return rankings;
+  public void addPlayers() {
+    Result<Collection<User>> result = UserDatabase.getInstance().getAllUsers();
+    result.getValue().ifPresent(users -> {
+      for (User user : users) {
+        String username = user.getUsername();
+        if (!playerMap.containsKey(username)) {
+          rankings.add(user);
+          playerMap.put(username, user);
+        }
+      }
+      updateRankings();
+    });
   }
 
   private int calculateELO(User user) {
@@ -67,4 +52,5 @@ public class ChessLeaderboard {
 
     return elo;
   }
+
 }
