@@ -1,5 +1,6 @@
 package com.omg.games.components;
 
+import static org.junit.jupiter.api.Assertions.*;
 import com.omg.gameframework.GameFramework;
 import com.omg.network.GameClient;
 import com.omg.network.GameServerIntegrationTest;
@@ -8,11 +9,14 @@ import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
 import com.omg.types.Result;
-
-import org.junit.jupiter.api.*;
-
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -20,22 +24,17 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class ChatComponentTest
-{
+public class ChatComponentTest {
   private GameServerIntegrationTest m_GameServerIntegrationTest;
-  private GameFramework             m_GameFramework;
-  private GameClient                m_GameClient;
-  private ChatComponent             m_ChatComponent;
-  // Capturing System.out output for assertions
+  private GameFramework m_GameFramework;
+  private GameClient m_GameClient;
+  private ChatComponent m_ChatComponent;
   private ByteArrayOutputStream outputStream;
-  private PrintStream           originalOut = System.out;
+  private PrintStream originalOut = System.out;
 
   @BeforeAll
-  public void setupFramework() throws InterruptedException
-  {
+  public void setupFramework() throws InterruptedException {
     m_GameServerIntegrationTest = new GameServerIntegrationTest();
     m_GameServerIntegrationTest.setupServer();
 
@@ -43,11 +42,9 @@ public class ChatComponentTest
     Result<Void> connectionResult = m_GameClient.connect();
     assertTrue(connectionResult.succeeded(), "Client should connect successfully.");
 
-    m_GameFramework = new GameFramework(m_GameClient)
-    {
+    m_GameFramework = new GameFramework(m_GameClient) {
       @Override
-      public void initializeGame()
-      {
+      public void initializeGame() {
         m_ChatComponent = new ChatComponent(this);
         addGameComponent(m_ChatComponent);
       }
@@ -55,10 +52,8 @@ public class ChatComponentTest
   }
 
   @AfterAll
-  public void tearDownFramework() throws InterruptedException
-  {
-    if (m_GameClient != null)
-    {
+  public void tearDownFramework() throws InterruptedException {
+    if (m_GameClient != null) {
       Result<Void> disconnectResult = m_GameClient.disconnect();
       assertTrue(disconnectResult.succeeded(), "Client should disconnect successfully.");
     }
@@ -66,16 +61,73 @@ public class ChatComponentTest
   }
 
   @BeforeEach
-  public void clearAllGameComponents()
-  {
+  public void clearAllGameComponents() {
     m_ChatComponent.clearMessageLog();
+    // Clear all rooms except global
+    Set<String> rooms = new HashSet<>(m_ChatComponent.getAllRooms());
+    rooms.stream()
+      .filter(room -> !room.equals("global"))
+      .forEach(room -> m_ChatComponent.deleteRoom(room));
 
-    // Redirect System.out to capture console output
     outputStream = new ByteArrayOutputStream();
-    originalOut  = System.out;
+    originalOut = System.out;
     System.setOut(new PrintStream(outputStream));
   }
 
+  private User createTestUser(String username) {
+    return new User(
+      username,
+      "hashed_pw",
+      "salt",
+      username + "@example.com",
+      Optional.of(username),
+      Region.NORTH_AMERICA,
+      Instant.now(),
+      "default_icon"
+    );
+  }
+  @Test
+  void testInitialRoomState() {
+    Set<String> rooms = m_ChatComponent.getAllRooms();
+    assertEquals(1, rooms.size());
+    assertTrue(rooms.contains("global"));
+    assertEquals("global", m_ChatComponent.getCurrentRoom());
+  }
+
+  @Test
+  void testCreateRoom_Success() {
+    Result<Void> result = m_ChatComponent.createRoom("testRoom");
+    assertTrue(result.succeeded());
+    assertEquals(2, m_ChatComponent.getAllRooms().size());
+    assertTrue(m_ChatComponent.getAllRooms().contains("testRoom"));
+  }
+
+  @Test
+  void testJoinRoom_Success() {
+    m_ChatComponent.createRoom("testRoom");
+    User testUser = createTestUser("testUser");
+    Result<Void> result = m_ChatComponent.joinRoom("testRoom", testUser);
+
+    assertTrue(result.succeeded());
+    assertEquals("testRoom", m_ChatComponent.getCurrentRoom());
+    assertTrue(m_ChatComponent.getRoomParticipants("testRoom").contains(testUser));
+  }
+
+  @Test
+  void testMultipleUsersInRoom() {
+    m_ChatComponent.createRoom("testRoom");
+
+    User user1 = createTestUser("user1");
+    User user2 = createTestUser("user2");
+
+    m_ChatComponent.joinRoom("testRoom", user1);
+    m_ChatComponent.joinRoom("testRoom", user2);
+
+    Set<User> participants = m_ChatComponent.getRoomParticipants("testRoom");
+    assertEquals(2, participants.size());
+    assertTrue(participants.contains(user1));
+    assertTrue(participants.contains(user2));
+  }
   @Test
   void testSendingMessages() throws InterruptedException
   {

@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -42,7 +43,12 @@ public class ChatComponent extends AbstractGameComponent
   private int m_uiMessageCursor;
 
   /** Set of banned words loaded from a resource file. */
-  private static final Set<String> s_BannedWords = new CopyOnWriteArraySet<>();
+  private static final Set<String>            s_BannedWords = new CopyOnWriteArraySet<>();
+  /** Map of active chat rooms with their participants. */
+  private              Map<String, Set<User>> m_Rooms       = new ConcurrentHashMap<>();
+
+  /** Current room the user is in. */
+  private String m_sCurrentRoom = "global";
 
   /**
    * Constructs a ChatComponent instance.
@@ -54,6 +60,11 @@ public class ChatComponent extends AbstractGameComponent
     super(gameFramework);
     m_MessageLog      = new ArrayList<>();
     m_uiMessageCursor = 0;
+    m_Rooms = new ConcurrentHashMap<>();
+
+    // Initialize the global room
+    m_Rooms.put("global", new CopyOnWriteArraySet<>());
+    m_sCurrentRoom = "global";
 
     setUpdateRateMilliseconds(1024);
 
@@ -67,6 +78,156 @@ public class ChatComponent extends AbstractGameComponent
       }
     }
   }
+  /**
+   * Creates a new chat room.
+   *
+   * @param sRoomName the name of the room to create
+   * @return Result indicating success or failure
+   */
+  public Result<Void> createRoom(String sRoomName)
+  {
+    if (m_Rooms.containsKey(sRoomName))
+    {
+      return Result.failure("Room already exists");
+    }
+
+    m_Rooms.put(sRoomName, new CopyOnWriteArraySet<>());
+    return Result.success();
+  }
+
+  /**
+   * Deletes an existing chat room.
+   *
+   * @param sRoomName the name of the room to delete
+   * @return Result indicating success or failure
+   */
+  public Result<Void> deleteRoom(String sRoomName)
+  {
+    if (sRoomName.equals("global"))
+    {
+      return Result.failure("Cannot delete global room");
+    }
+
+    if (!m_Rooms.containsKey(sRoomName))
+    {
+      return Result.failure("Room does not exist");
+    }
+
+    // Move all users to global room before deletion
+    Set<User> users = m_Rooms.get(sRoomName);
+    users.forEach(user -> joinRoom("global", user));
+
+    m_Rooms.remove(sRoomName);
+    return Result.success();
+  }
+
+  /**
+   * Joins a user to a specific room.
+   *
+   * @param sRoomName the name of the room to join
+   * @param user the user joining the room
+   * @return Result indicating success or failure
+   */
+  public Result<Void> joinRoom(String sRoomName, User user)
+  {
+    if (!m_Rooms.containsKey(sRoomName))
+    {
+      return Result.failure("Room does not exist");
+    }
+
+    // Leave current room first
+    leaveCurrentRoom(user);
+
+    // Add to new room
+    m_Rooms.get(sRoomName).add(user);
+    m_sCurrentRoom = sRoomName;
+    return Result.success();
+  }
+
+  /**
+   * Removes a user from their current room.
+   *
+   * @param user the user to remove
+   * @return Result indicating success or failure
+   */
+  public Result<Void> leaveCurrentRoom(User user)
+  {
+    for (Set<User> roomUsers : m_Rooms.values())
+    {
+      if (roomUsers.remove(user))
+      {
+        return Result.success();
+      }
+    }
+    return Result.failure("User was not in any room");
+  }
+
+  /**
+   * Gets the list of participants in a room.
+   *
+   * @param sRoomName the name of the room
+   * @return Set of users in the room or empty set if room doesn't exist
+   */
+  public Set<User> getRoomParticipants(String sRoomName)
+  {
+    return m_Rooms.getOrDefault(sRoomName, new CopyOnWriteArraySet<>());
+  }
+
+  /**
+   * Gets the current room of the user.
+   *
+   * @return the current room name
+   */
+  public String getCurrentRoom()
+  {
+    return m_sCurrentRoom;
+  }
+
+  /**
+   * Gets all available rooms.
+   *
+   * @return Set of room names
+   */
+  public Set<String> getAllRooms()
+  {
+    return m_Rooms.keySet();
+  }
+
+  /**
+   * Sends a chat message to the current room.
+   *
+   * @param sChatMessageText the text of the chat message to send
+   */
+  public void sendChatMessage(String sChatMessageText)
+  {
+    Optional<User> optUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
+    if (optUser.isEmpty())
+    {
+      Log.error("User not found.");
+      return;
+    }
+
+    User        user        = optUser.get();
+    ChatMessage chatMessage = new ChatMessage(user.getUsername(), sChatMessageText);
+
+    // Invoke spam resolution (side-effect on the message if needed)
+    Types.ignoreUnused(resolveSpam(chatMessage));
+
+    Map<String, Object> mMapMessageContent = Map.of(
+      "username", user.getUsername(),
+      "chatmessage", chatMessage.getMessage(),
+      "roomid", m_sCurrentRoom
+                                                   );
+
+    getGameFramework().sendMessageWithTypeToServer(mMapMessageContent, "[Chat-Message]", TransmitMode.RELIABLE).thenAccept(response ->
+                                                                                                                           {
+                                                                                                                             if (response.containsKey("success") && !response.get("status").equals("success"))
+                                                                                                                             {
+                                                                                                                               Log.error("Failed to send message content.");
+                                                                                                                             }
+                                                                                                                           });
+  }
+
 
   /**
    * Logs a chat message.
@@ -109,36 +270,6 @@ public class ChatComponent extends AbstractGameComponent
     Types.ignoreUnused(getGameFramework().sendMessageWithTypeToServer(mMapMessageContent, "[Chat-Update]", TransmitMode.RELIABLE));
   }
 
-  /**
-   * Sends a chat message to the server.
-   *
-   * @param sChatMessageText the text of the chat message to send
-   */
-  public void sendChatMessage(String sChatMessageText)
-  {
-    Optional<User> optUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
-    if (optUser.isEmpty())
-    {
-      Log.error("User not found.");
-      return;
-    }
-
-    User        user        = optUser.get();
-    ChatMessage chatMessage = new ChatMessage(user.getUsername(), sChatMessageText);
-
-    // Invoke spam resolution (side-effect on the message if needed)
-    Types.ignoreUnused(resolveSpam(chatMessage));
-
-    Map<String, Object> mMapMessageContent = Map.of("username", user.getUsername(), "chatmessage", chatMessage.getMessage(), "roomid", "someval");
-
-    getGameFramework().sendMessageWithTypeToServer(mMapMessageContent, "[Chat-Message]", TransmitMode.RELIABLE).thenAccept(response ->
-    {
-      if (response.containsKey("success") && !response.get("status").equals("success"))
-      {
-        Log.error("Failed to send message content.");
-      }
-    });
-  }
 
   /**
    * Handles a server update for chat messages.
