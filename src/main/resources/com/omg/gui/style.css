@@ -499,6 +499,19 @@
   -fx-text-fill: #17171C;
 }
 
+.input-field {
+  -fx-background-color: -fx-bg-primary;
+  -fx-background-radius: 2px;
+  -fx-border-radius: 2px;
+  -fx-padding: 4px;
+  -fx-border-color: -fx-grey-40;
+  -fx-text-fill: -fx-grey-10;
+}
+
+.input-field:focused {
+  -fx-border-color: -fx-blue-60;
+}
+
 /* Game Board Buttons */
 #board Button {
   -fx-background-color: -fx-grey-10;
