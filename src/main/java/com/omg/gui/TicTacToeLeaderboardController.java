@@ -16,6 +16,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.event.ActionEvent;
@@ -35,6 +36,11 @@ public class TicTacToeLeaderboardController extends AbstractLeaderboardControlle
   @FXML private TableColumn<PlayerStats, Integer> lossesColumn;
   @FXML private TableColumn<PlayerStats, Integer> drawsColumn;
   @FXML private TableColumn<PlayerStats, String> winRateColumn;
+  @FXML
+  private BorderPane mainPane;
+
+  @FXML
+  private VBox currentPage;
   @FXML private Button refreshButton;
   @FXML private Button queueButton;
 
@@ -134,19 +140,23 @@ public class TicTacToeLeaderboardController extends AbstractLeaderboardControlle
   @FXML
   private void backToGamePage(ActionEvent event) {
     try {
-      FXMLLoader loader = new FXMLLoader(getClass().getResource("Homepage.fxml"));
-      Parent root = loader.load();
-      Scene scene = new Scene(root);
-      Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-      stage.setScene(scene);
-      stage.show();
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("TictactoeGamepage.fxml"));
+      VBox newPage = loader.load();
+
+      TictactoeGamepageController tictactoeGamepageController = loader.getController();
+      tictactoeGamepageController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
     } catch (IOException e) {
       e.printStackTrace();
-      Alert alert = new Alert(Alert.AlertType.ERROR);
-      alert.setTitle("Error");
-      alert.setHeaderText("Unable to return to home page");
-      alert.setContentText(e.getMessage());
-      alert.showAndWait();
     }
+  }
+
+  public void setBorderPane(BorderPane pane) {
+    this.mainPane = pane;
   }
 }
