@@ -9,6 +9,8 @@ import com.omg.network.GameServer;
 import com.omg.types.Result;
 import com.omg.usermanagement.UserDatabaseSerializer;
 
+import javafx.application.Platform;
+
 public class ServerEntryPoint
 {
   public static void serverMain(String[] args)
@@ -64,6 +66,8 @@ public class ServerEntryPoint
     UserDatabaseSerializer.startPeriodicSerializationRotating(backupDirectory, "userdatabase", ".json", uiRetentionMillis, uiInitialDelay, uiPeriod, TimeUnit.SECONDS);
 
     GameServer gameServer = new GameServer(Integer.parseInt(args[1]));
+
+    Platform.startup(() -> {});
 
     gameServer.registerAnnotatedHandlersRaw("com.omg");
 
