@@ -2,6 +2,11 @@ package com.omg.profile;
 
 import java.util.Random;
 
+/**
+ * Publicly available profile icons associated with a profile.
+ *
+ * @version 1.0.0
+ */
 public class ProfileIcon
 {
   public static final String[] defaultIcons = {
@@ -18,6 +23,10 @@ public class ProfileIcon
     "assets/images/profile_picture_wolf.png",
   };
 
+  /**
+   * This function picks a random icon from the default icon array
+   * @return a string with the source icon image
+   */
   public static String assignDefaultIcon(){
     Random randomIcon = new Random();
     int    icon       = randomIcon.nextInt(defaultIcons.length);
