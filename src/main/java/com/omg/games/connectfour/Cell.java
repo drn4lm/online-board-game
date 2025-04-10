@@ -1,6 +1,6 @@
 package com.omg.games.connectfour;
 
-class Cell
+public class Cell
 {
     private Checker checker; // The checker that is stored in the cell
 
@@ -14,7 +14,7 @@ class Cell
     *
     * @return checker - the checker stored in the cell of the board
     */
-    protected Checker getChecker(){
+    public Checker getChecker(){
         return checker;
     }
 

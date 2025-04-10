@@ -42,6 +42,9 @@ public class LoginPageController
   @FXML
   private Label statusLabel;
 
+  @FXML
+  private HomepageController homepageController;
+
   /**
    * Initializes the login page and sets up event handlers.
    */
@@ -51,10 +54,11 @@ public class LoginPageController
     loginButton.setOnAction(_ -> handleLogin());
     signUpLink.setOnAction(_ -> redirectToSignUp());
     forgotPasswordLink.setOnAction(_ -> redirectToForgotPassword());
-    
+
     // Try to load saved credentials
     String[] savedCredentials = CredentialStorage.getSavedCredentials();
-    if (savedCredentials != null) {
+    if (savedCredentials != null)
+    {
       usernameField.setText(savedCredentials[0]);
       passwordField.setText(savedCredentials[1]);
       rememberMeCheckBox.setSelected(true);
@@ -82,22 +86,26 @@ public class LoginPageController
     {
       updateStatusLabel(result.getErrorMessage(), "red");
       // Clear saved credentials if login fails
-      if (rememberMeCheckBox.isSelected()) {
+      if (rememberMeCheckBox.isSelected())
+      {
         CredentialStorage.clearCredentials();
       }
       return;
     }
 
     User user = ServiceProvider.getInstance().getService(UserService.class).getUser().orElse(null);
+
     if (user != null)
     {
       // Save or clear credentials based on Remember Me checkbox
-      if (rememberMeCheckBox.isSelected()) {
+      if (rememberMeCheckBox.isSelected())
+      {
         CredentialStorage.saveCredentials(sUsername, sPassword);
-      } else {
+      } else
+      {
         CredentialStorage.clearCredentials();
       }
-      
+
       updateStatusLabel("Welcome, " + user.getUsername() + "!", "green");
       redirectToHomepage();
     } else
@@ -117,16 +125,15 @@ public class LoginPageController
       Parent     root   = loader.load();
       Stage      stage  = (Stage) rememberMeCheckBox.getScene().getWindow();
 
-      // This is to prevent the main interface from having its sidebars get "pushed" out of view.
+      // This is to prevent the main interface from having its sidebars get "pushed"
+      // out of view.
       stage.setMinWidth(1528);
       stage.setMinHeight(960);
-
-      // TODO(TE): Write Remember Me Token.
 
       stage.getScene().setRoot(root);
       if (!stage.isMaximized())
       {
-        //stage.sizeToScene();
+        stage.sizeToScene();
       }
     } catch (IOException e)
     {
@@ -191,5 +198,10 @@ public class LoginPageController
   {
     statusLabel.setText(sMessage);
     statusLabel.setStyle("-fx-text-fill:" + sColor + ";");
+  }
+
+  public String getUsername()
+  {
+    return usernameField.getText().trim();
   }
 }
