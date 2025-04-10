@@ -2,7 +2,7 @@ package com.omg.games.connectfour;
 
 import com.omg.gameframework.GameTimer;
 
-class Player {
+public class Player {
 
   final private Integer playerID; // Integer ID number of the player
   final private String  playerName; // Username of the player
@@ -17,7 +17,7 @@ class Player {
    * @param colour - Colour of the player
    * @param timeLimitInSeconds - the amount of time that the player has to make all of their moves
    */
-  protected Player(int playerID, String playerName, Colour colour, int timeLimitInSeconds){
+  public Player(int playerID, String playerName, Colour colour, int timeLimitInSeconds){
     this.playerID = playerID;
     this.playerName = playerName;
     this.colour = colour;
@@ -39,7 +39,7 @@ class Player {
    *
    * @return playerName - the username of the player
    */
-  protected String getPlayerName()
+  public String getPlayerName()
   {
     return playerName;
   }
