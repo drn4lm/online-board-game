@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CountDownLatch;
 
+import com.omg.types.Result;
+
 /**
  * ChessGame is a class consisting of the chess game with two players and the
  * current game status.
@@ -248,15 +250,15 @@ public class ChessGame
    * @param from  - vector of the original position of the piece
    * @param to    - vector of the new position of the piece
    * @param board - the game board being played on
-   * @return - true if the piece move was successful, false otherwise
+   * @return a result containing whether the move was successful
    */
-  public boolean movePiece(Vector2 from, Vector2 to, ChessBoard board)
+  public Result<Void> movePiece(Vector2 from, Vector2 to, ChessBoard board)
   {
     // Find the piece belonging to the current player at the source position.
     ChessPiece movingPiece = null;
     for (ChessPiece piece : getCurrentPlayer().getPieces())
     {
-      if (piece.getPosition().getX() == from.getX() && piece.getPosition().getY() == from.getY())
+      if (piece.getPosition().equals(from))
       {
         movingPiece = piece;
         break;
@@ -265,56 +267,31 @@ public class ChessGame
     if (movingPiece == null)
     {
       // No piece at source position belongs to current player.
-      return false;
+      return Result.failure("no piece at source position belongs to current player");
     }
 
     // Save the original position for rollback.
     Vector2 originalPosition = new Vector2(movingPiece.getPosition().getX(), movingPiece.getPosition().getY());
-    boolean validFound       = false;
 
-    // Try all possible directions and steps (1 to 7) to see if any valid move lands
-    // at 'to'.
-    for (Direction direction : Direction.values())
+    var moveResult = movingPiece.move(to);
+    if (moveResult.failed())
     {
-      for (int step = 1; step <= 7; step++)
-      {
-        if (movingPiece.validMove(direction, step))
-        {
-          // Simulate the move.
-          movingPiece.move(direction, step);
-          if (movingPiece.getPosition().getX() == to.getX() && movingPiece.getPosition().getY() == to.getY())
-          {
-            // Ensure the move does not leave the king in check.
-            if (!isKingInCheck(currentPlayer, board))
-            {
-              validFound = true;
-              break;
-            }
-          }
-          // Revert if move is invalid.
-          movingPiece.setPosition(originalPosition);
-        }
-      }
-      if (validFound)
-      {
-        break;
-      }
+      return Result.failure("piece move logic failure: " + moveResult.getErrorMessage());
     }
-
-    if (!validFound)
+    if (isKingInCheck(currentPlayer, board))
     {
-      return false;
+      movingPiece.getPosition().set(originalPosition);
+      return Result.failure("king cannot stay in check after move");
     }
 
     // Check if the destination is occupied.
     ChessPiece target = board.getPieceAt(to);
     if (target != null)
     {
-      // Prevent capturing your own piece.
-      if (target.getColor() == movingPiece.getColor())
+      if (movingPiece.getColor() == target.getColor())
       {
-        movingPiece.setPosition(originalPosition);
-        return false;
+        movingPiece.getPosition().set(originalPosition);
+        return Result.failure("cannot capture same color piece");
       }
       // Capture the opponent's piece.
       getOpponent().removePiece(target);
@@ -346,7 +323,7 @@ public class ChessGame
       switchPlayer();
     }
 
-    return true;
+    return Result.success();
   }
 
   /**
