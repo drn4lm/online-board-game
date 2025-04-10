@@ -43,6 +43,15 @@ public class ChessLeaderboard {
     return playerMap.getOrDefault(username, null); // Returns the stats and info of the user or null if username dont exist
   }
 
+  /**
+   * Gets the current leaderboard rankings.
+   *
+   * @return a copy of the ranked user list.
+   */
+  public List<User> getRankings() { //this is just there to be able to get the rankings from the arraylist that we have that holds all the sorted rankings
+    return new ArrayList<>(rankings);
+  }
+
   private int calculateELO(User user) {
     GameStats stats = user.getGameStats();
 
