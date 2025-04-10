@@ -736,6 +736,7 @@
     -fx-background-color: -fx-bg-primary;
     -fx-background-radius: 8px;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0, 0, 0);
+    -fx-max-height: 800px;
 }
 
 .settings-header {
@@ -751,8 +752,9 @@
 .settings-section {
     -fx-background-color: -fx-bg-secondary;
     -fx-background-radius: 8px;
-    -fx-padding: 20px;
+    -fx-padding: 16px;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 5, 0, 0, 0);
+    -fx-max-width: 800px;
 }
 
 .section-title {
@@ -916,14 +918,17 @@
 }
 
 .action-buttons {
-    -fx-padding: 16 0 0 0;
-    -fx-margin-top: 16;
+    -fx-padding: 0;
     -fx-alignment: center-right;
+    -fx-spacing: 16px;
+    -fx-min-height: 50px;
 }
 
 .action-buttons .button {
-    -fx-min-width: 100;
-    -fx-padding: 8 16;
+    -fx-min-height: 36px;
+    -fx-padding: 8px 16px;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
 }
 
 .primary-button {
@@ -931,7 +936,7 @@
     -fx-text-fill: -fx-white;
     -fx-font-family: "Segoe UI Semibold";
     -fx-font-size: 14px;
-    -fx-padding: 8px 16px;
+    -fx-padding: 8px 24px;
     -fx-background-radius: 4px;
     -fx-cursor: hand;
 }
@@ -946,7 +951,7 @@
     -fx-text-fill: -fx-grey-30;
     -fx-font-family: "Segoe UI Semibold";
     -fx-font-size: 14px;
-    -fx-padding: 8px 16px;
+    -fx-padding: 8px 24px;
     -fx-background-radius: 4px;
     -fx-border-color: -fx-grey-80;
     -fx-border-width: 1px;

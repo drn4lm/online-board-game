@@ -41,10 +41,10 @@
       <GridPane vgap="8" hgap="12">
         <Label text="Current Password:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
         <PasswordField fx:id="currentPasswordField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-        
+
         <Label text="New Password:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
         <PasswordField fx:id="newPasswordField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-        
+
         <Label text="Confirm Password:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
         <PasswordField fx:id="confirmPasswordField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
       </GridPane>
@@ -59,7 +59,7 @@
         <ComboBox fx:id="securityQuestion1Combo" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
         <Label text="Answer:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
         <TextField fx:id="securityAnswer1Field" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-        
+
         <Label text="Question 2:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
         <ComboBox fx:id="securityQuestion2Combo" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
         <Label text="Answer:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
@@ -70,9 +70,12 @@
   </VBox>
 
   <!-- Action Buttons -->
-  <HBox spacing="12" alignment="CENTER_RIGHT" styleClass="action-buttons">
-    <Button fx:id="cancelButton" text="Cancel" onAction="#cancel_changes" styleClass="secondary-button"/>
-    <Button fx:id="saveButton" text="Save Changes" onAction="#save_settings" styleClass="primary-button"/>
+  <HBox spacing="16" alignment="CENTER_RIGHT" styleClass="action-buttons">
+    <VBox.margin>
+      <Insets top="8" bottom="8"/>
+    </VBox.margin>
+    <Button fx:id="cancelButton" text="Cancel" onAction="#cancel_changes" styleClass="secondary-button" minWidth="100" prefWidth="120"/>
+    <Button fx:id="saveButton" text="Save Changes" onAction="#save_settings" styleClass="primary-button" minWidth="120" prefWidth="140"/>
   </HBox>
 
 </VBox>

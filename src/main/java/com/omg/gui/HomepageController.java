@@ -344,6 +344,23 @@ public class HomepageController
   @FXML
   void switchToSettingsPage(MouseEvent event)
   {
+    try
+    {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("Settings.fxml"));
+      VBox       newPage = loader.load();
 
+      SettingsController settingsController = loader.getController();
+      settingsController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+      handleTabClick(settingsTab);
+    } catch (IOException e)
+    {
+      e.printStackTrace();
+    }
   }
 }
