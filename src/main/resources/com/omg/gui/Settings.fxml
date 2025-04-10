@@ -34,25 +34,43 @@
     </GridPane>
   </VBox>
 
-  <!-- Notification Settings Section -->
+  <!-- Security Settings Section -->
   <VBox styleClass="settings-section" spacing="16">
-    <Label text="Notification Settings" styleClass="section-title"/>
+    <Label text="Security Settings" styleClass="section-title"/>
 
-    <VBox spacing="12">
-      <CheckBox fx:id="emailNotificationsCheck" text="Email Notifications"/>
-      <CheckBox fx:id="gameInvitesCheck" text="Game Invites"/>
-      <CheckBox fx:id="friendRequestsCheck" text="Friend Requests"/>
-    </VBox>
-  </VBox>
+    <VBox spacing="16">
+      <!-- Password Change -->
+      <VBox spacing="8">
+        <Label text="Change Password" styleClass="subsection-title"/>
+        <GridPane vgap="8" hgap="16">
+          <Label text="Current Password:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+          <PasswordField fx:id="currentPasswordField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+          
+          <Label text="New Password:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+          <PasswordField fx:id="newPasswordField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+          
+          <Label text="Confirm Password:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+          <PasswordField fx:id="confirmPasswordField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        </GridPane>
+        <Button fx:id="changePasswordButton" text="Change Password" onAction="#change_password" styleClass="primary-button"/>
+      </VBox>
 
-  <!-- Privacy Settings Section -->
-  <VBox styleClass="settings-section" spacing="16">
-    <Label text="Privacy Settings" styleClass="section-title"/>
-
-    <VBox spacing="12">
-      <CheckBox fx:id="profileVisibilityCheck" text="Public Profile"/>
-      <CheckBox fx:id="showOnlineStatusCheck" text="Show Online Status"/>
-      <CheckBox fx:id="showGameHistoryCheck" text="Show Game History"/>
+      <!-- Security Questions -->
+      <VBox spacing="8">
+        <Label text="Security Questions" styleClass="subsection-title"/>
+        <GridPane vgap="8" hgap="16">
+          <Label text="Question 1:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+          <ComboBox fx:id="securityQuestion1Combo" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+          <Label text="Answer:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+          <TextField fx:id="securityAnswer1Field" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+          
+          <Label text="Question 2:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+          <ComboBox fx:id="securityQuestion2Combo" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+          <Label text="Answer:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+          <TextField fx:id="securityAnswer2Field" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        </GridPane>
+        <Button fx:id="updateSecurityQuestionsButton" text="Update Security Questions" onAction="#update_security_questions" styleClass="primary-button"/>
+      </VBox>
     </VBox>
   </VBox>
 
