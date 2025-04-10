@@ -1,6 +1,6 @@
 package com.omg.games.connectfour;
 
-class ConnectFourBoard {
+public class ConnectFourBoard {
 
   Cell[][] connectFourBoard; // Board that connect four is played on
 
@@ -44,7 +44,7 @@ class ConnectFourBoard {
    *
    * @return connectFourBoard - the board that connect four is played on
    */
-  protected Cell getCell(int row, int column) {
+  public Cell getCell(int row, int column) {
     return getConnectFourBoard()[row][column];
   }
 

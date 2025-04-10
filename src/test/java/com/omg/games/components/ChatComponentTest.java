@@ -13,6 +13,7 @@ import org.junit.jupiter.api.*;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -67,9 +68,7 @@ public class ChatComponentTest
   @BeforeEach
   public void clearAllGameComponents()
   {
-    m_GameFramework.clearAllGameComponents();
-    m_ChatComponent = new ChatComponent(m_GameFramework);
-    m_GameFramework.addGameComponent(m_ChatComponent);
+    m_ChatComponent.clearMessageLog();
 
     // Redirect System.out to capture console output
     outputStream = new ByteArrayOutputStream();
@@ -215,4 +214,92 @@ public class ChatComponentTest
     assertEquals("Hello 😊!", log.get(0).getMessage());
   }
 
+  @Test
+  void testCheckFrequency_NoSpam()
+  {
+    LocalDateTime firstMessageTime  = LocalDateTime.now();
+    LocalDateTime secondMessageTime = firstMessageTime.plusSeconds(2);
+
+    assertEquals(MessageFlag.NONE, ChatComponent.checkFrequency(secondMessageTime, firstMessageTime));
+  }
+
+  @Test
+  void testCheckFrequency_Spam()
+  {
+    LocalDateTime firstMessageTime  = LocalDateTime.now();
+    LocalDateTime secondMessageTime = firstMessageTime.plusNanos(500 * 1_000_000); // Convert milliseconds to nanoseconds
+
+    assertEquals(MessageFlag.SPAM, ChatComponent.checkFrequency(secondMessageTime, firstMessageTime));
+  }
+
+  @Test
+  void testResolveCharacterRepetitions_NoSpam()
+  {
+    ChatMessage message = new ChatMessage("user", "Hello there!");
+
+    assertFalse(ChatComponent.resolveCharacterRepetitions(message));
+    assertEquals(MessageFlag.NONE, message.getMessageFlag());
+  }
+
+  @Test
+  void testResolveCharacterRepetitions_Spam()
+  {
+    ChatMessage message = new ChatMessage("user", "Hiiiiiii there!");
+
+    assertTrue(ChatComponent.resolveCharacterRepetitions(message));
+    assertEquals(MessageFlag.SPAM, message.getMessageFlag());
+    assertEquals("Hii there!", message.getMessage());
+  }
+
+  @Test
+  void testResolveSubstringRepetitions_NoSpam()
+  {
+    ChatMessage message = new ChatMessage("user", "Hello there!");
+
+    assertFalse(ChatComponent.resolveSubstringRepetitions(message));
+    assertEquals(MessageFlag.NONE, message.getMessageFlag());
+  }
+
+  @Test
+  void testResolveSubstringRepetitions_Spam()
+  {
+    ChatMessage message = new ChatMessage("user", "abcabcabcabc");
+
+    assertTrue(ChatComponent.resolveSubstringRepetitions(message));
+    assertEquals(MessageFlag.SPAM, message.getMessageFlag());
+    assertEquals("abc", message.getMessage());
+  }
+
+  @Test
+  void testResolveSpam_NoSpam()
+  {
+    m_ChatComponent.logMessage("user1", "Hello there!");
+
+    try
+    {
+      Thread.sleep(1024);
+    } catch (InterruptedException e)
+    {
+      e.printStackTrace();
+    } // Avoid frequency detection.
+
+    m_ChatComponent.logMessage("user2", "How are you?");
+
+    ChatMessage message2 = m_ChatComponent.getMessageLog().get(1);
+
+    assertFalse(m_ChatComponent.resolveSpam(message2));
+    assertEquals(MessageFlag.NONE, message2.getMessageFlag());
+  }
+
+  @Test
+  void testResolveSpam_Spam()
+  {
+    ChatMessage message2 = new ChatMessage("user2", "Hey!");
+
+    m_ChatComponent.logMessage("user1", "Hey!");
+    m_ChatComponent.logMessage("user2", "Hey!");
+
+    assertTrue(m_ChatComponent.resolveSpam(message2));
+    assertEquals(MessageFlag.SPAM, message2.getMessageFlag());
+  }
 }
