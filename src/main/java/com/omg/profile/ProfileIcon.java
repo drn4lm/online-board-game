@@ -12,6 +12,7 @@ public class ProfileIcon
     "assets/images/profile_picture_giraffe.png",
     "assets/images/profile_picture_lion.png",
     "assets/images/profile_picture_panda.png",
+    "assets/images/profile_picture_panda_2.png",
     "assets/images/profile_picture_penguin.png",
     "assets/images/profile_picture_tiger.png",
     "assets/images/profile_picture_wolf.png",
