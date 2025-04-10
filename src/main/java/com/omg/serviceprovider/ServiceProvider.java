@@ -30,6 +30,8 @@ public class ServiceProvider
     // Automatically register known services.
     registerService(GameClientService.class, GameClientService.getInstance());
     registerService(UserService.class, UserService.getInstance());
+    registerService(MatchmakingService.class, MatchmakingService.getInstance());
+    registerService(MatchHistoryService.class, MatchHistoryService.getInstance());
   }
 
   /**
