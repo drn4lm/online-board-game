@@ -51,7 +51,7 @@ public class SettingsController {
   public void initialize() {
     userDatabase = UserDatabase.getInstance();
     
-    // Initialize security question comboboxes.
+    // Initialize security question comboboxes
     securityQuestion1Combo.setItems(FXCollections.observableArrayList(securityQuestions));
     securityQuestion2Combo.setItems(FXCollections.observableArrayList(securityQuestions));
     

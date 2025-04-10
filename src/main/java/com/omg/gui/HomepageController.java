@@ -354,7 +354,7 @@ public class HomepageController
       mainPane.setCenter(newPage);
       currentPage = newPage;
 
-      // Update the tab styling to show it's selected
+      // Update the tab styling to show it's selected.
       handleTabClick(settingsTab);
     } catch (IOException e) {
       e.printStackTrace();

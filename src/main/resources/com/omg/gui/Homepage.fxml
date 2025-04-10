@@ -195,7 +195,7 @@
       </VBox>
   </center>
 
-  <!-- Right sidebar -->
+  <!-- Right sidebar. -->
   <right>
     <VBox maxWidth="-Infinity" minHeight="620.0" minWidth="240.0" prefHeight="960.0" prefWidth="247.0" style="-fx-background-color: linear-gradient(to bottom right, #45454d, #2c2933);" styleClass="sidebar" stylesheets="@style.css" BorderPane.alignment="CENTER">
       <children>
