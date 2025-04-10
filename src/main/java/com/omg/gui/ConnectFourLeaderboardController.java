@@ -39,7 +39,7 @@ public class ConnectFourLeaderboardController {
     private TableColumn<LeaderboardEntry, String> usernameColumn;
 
     @FXML
-    private TableColumn<LeaderboardEntry, Integer> winsColumn;
+    private TableColumn<LeaderboardEntry, String> statColumn;
 
     private Connect4Leaderboard leaderboard;
     private ObservableList<LeaderboardEntry> leaderboardData = FXCollections.observableArrayList();
@@ -60,7 +60,8 @@ public class ConnectFourLeaderboardController {
         sortByComboBox.getSelectionModel().select("Wins");
         
         // Set up table columns
-        setupTableColumns();
+        String sortBy = sortByComboBox.getValue();
+        setupTableColumns(sortBy);
         
         // Set initial column labels for "Wins" sorting
         updateColumnLabels("Wins");
@@ -76,21 +77,21 @@ public class ConnectFourLeaderboardController {
         refreshLeaderboard();
     }
     
-    private void setupTableColumns() {
-        // Configure cell factories for better display in the smaller space
+    private void setupTableColumns(String sortBy) {
+        // Configure cell factories
         rankColumn.setCellValueFactory(new PropertyValueFactory<>("rank"));
         usernameColumn.setCellValueFactory(new PropertyValueFactory<>("username"));
-        winsColumn.setCellValueFactory(new PropertyValueFactory<>("wins"));
-        
+        statColumn.setCellValueFactory(new PropertyValueFactory<>(sortBy));
+
         // Set the table data
         leaderboardTable.setItems(leaderboardData);
 
         rankColumn.setReorderable(false);
         usernameColumn.setReorderable(false);
-        winsColumn.setReorderable(false);
+        statColumn.setReorderable(false);
         rankColumn.setResizable(false);
         usernameColumn.setResizable(false);
-        winsColumn.setResizable(false);
+        statColumn.setResizable(false);
     }
     
     /**
@@ -135,25 +136,31 @@ public class ConnectFourLeaderboardController {
         
         // Update column labels based on selected sorting criteria
         updateColumnLabels(sortBy);
-        
+
         switch (sortBy) {
             case "Games Played":
                 leaderboardData.sort(Comparator.comparingInt(LeaderboardEntry::getGamesPlayed).reversed());
+                setupTableColumns("gamesPlayed");
                 break;
             case "Wins":
                 leaderboardData.sort(Comparator.comparingInt(LeaderboardEntry::getWins).reversed());
+                setupTableColumns("wins");
                 break;
             case "Losses":
                 leaderboardData.sort(Comparator.comparingInt(LeaderboardEntry::getLosses));
+                setupTableColumns("losses");
                 break;
             case "Draws":
                 leaderboardData.sort(Comparator.comparingInt(LeaderboardEntry::getDraws).reversed());
+                setupTableColumns("draws");
                 break;
             case "Win Rate":
                 leaderboardData.sort(Comparator.comparingDouble(LeaderboardEntry::getWinRate).reversed());
+                setupTableColumns("winRate");
                 break;
             case "Best Win Streak":
                 leaderboardData.sort(Comparator.comparingInt(LeaderboardEntry::getWinStreak).reversed());
+                setupTableColumns("winStreak");
                 break;
         }
         
@@ -171,22 +178,22 @@ public class ConnectFourLeaderboardController {
     private void updateColumnLabels(String sortBy) {
         switch (sortBy) {
             case "Games Played":
-                winsColumn.setText("Games Played");
+                statColumn.setText("Games Played");
                 break;
             case "Wins":
-                winsColumn.setText("Wins");
+                statColumn.setText("Wins");
                 break;
             case "Losses":
-                winsColumn.setText("Losses");
+                statColumn.setText("Losses");
                 break;
             case "Draws":
-                winsColumn.setText("Draws");
+                statColumn.setText("Draws");
                 break;
             case "Win Rate":
-                winsColumn.setText("Win Rate");
+                statColumn.setText("Win Rate");
                 break;
             case "Best Win Streak":
-                winsColumn.setText("Win Streak");
+                statColumn.setText("Win Streak");
                 break;
         }
     }

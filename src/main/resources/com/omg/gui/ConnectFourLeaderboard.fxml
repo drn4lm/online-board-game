@@ -20,7 +20,7 @@
                <columns>
                   <TableColumn fx:id="rankColumn" prefWidth="40.0" text="Rank" />
                   <TableColumn fx:id="usernameColumn" prefWidth="40.0" text="User" />
-                  <TableColumn fx:id="winsColumn" prefWidth="70.0" text="Wins" />
+                  <TableColumn fx:id="statColumn" prefWidth="70.0" text="Wins" />
                </columns>
             </TableView>
          </children>
