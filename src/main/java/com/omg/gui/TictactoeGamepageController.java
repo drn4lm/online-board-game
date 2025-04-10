@@ -68,12 +68,17 @@ public class TictactoeGamepageController {
   @FXML
   private void openLeaderboard(ActionEvent event) {
     try {
-      FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToeLeaderboard.fxml"));
-      Parent root = loader.load();
-      Scene scene = new Scene(root);
-      Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-      stage.setScene(scene);
-      stage.show();
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("TicTacToeLeaderboard.fxml"));
+      VBox newPage = loader.load();
+
+      TicTacToeLeaderboardController tictactoeLeaderboardController = loader.getController();
+      tictactoeLeaderboardController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
     } catch (IOException e) {
       e.printStackTrace();
     }
