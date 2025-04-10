@@ -90,5 +90,61 @@ class UserDatabaseTest {
     assertTrue(result.failed());
     assertEquals("User with the old username not found.", result.getErrorMessage());
   }
+
+  @Test
+  void testUpdateUsernameAlreadyTaken() {
+    db.saveUser(createDummyUser("dave"));
+    db.saveUser(createDummyUser("dave2"));
+
+    Result<Void> result = db.updateUsername("dave", "dave2");
+
+    assertTrue(result.failed());
+    assertEquals("The new username is already taken.", result.getErrorMessage());
+  }
+
+  @Test
+  void testDeleteUserSuccess() {
+    User user = createDummyUser("erin");
+    db.saveUser(user);
+
+    Result<Void> result = db.deleteUser("erin");
+
+    assertTrue(result.succeeded());
+    assertFalse(db.userExists("erin"));
+  }
+
+  @Test
+  void testDeleteUserNotFound() {
+    Result<Void> result = db.deleteUser("nobody");
+    assertTrue(result.failed());
+    assertEquals("User not found.", result.getErrorMessage());
+  }
+
+  @Test
+  void testGetAllUsers() {
+    db.saveUser(createDummyUser("user1"));
+    db.saveUser(createDummyUser("user2"));
+
+    Result<Collection<User>> result = db.getAllUsers();
+
+    assertTrue(result.succeeded());
+    assertEquals(2, result.getValue().get().size());
+  }
+
+  @Test
+  void testUserExists() {
+    db.saveUser(createDummyUser("zack"));
+    assertTrue(db.userExists("zack"));
+    assertFalse(db.userExists("zoe"));
+  }
 }
+
+
+
+
+
+
+
+
+
 
