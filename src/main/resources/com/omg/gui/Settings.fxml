@@ -14,21 +14,13 @@
   </padding>
 
   <VBox styleClass="settings-header" spacing="8">
-    <Label text="Settings" styleClass="settings-title">
-      <font>
-        <Font name="System Bold" size="24.0"/>
-      </font>
-    </Label>
+    <Label text="Settings" styleClass="settings-title"/>
     <Separator/>
   </VBox>
 
   <!-- Profile Settings Section -->
   <VBox styleClass="settings-section" spacing="16">
-    <Label text="Profile Settings" styleClass="section-title">
-      <font>
-        <Font name="System Bold" size="18.0"/>
-      </font>
-    </Label>
+    <Label text="Profile Settings" styleClass="section-title"/>
 
     <GridPane vgap="16" hgap="16">
       <Label text="Username:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
@@ -44,11 +36,7 @@
 
   <!-- Notification Settings Section -->
   <VBox styleClass="settings-section" spacing="16">
-    <Label text="Notification Settings" styleClass="section-title">
-      <font>
-        <Font name="System Bold" size="18.0"/>
-      </font>
-    </Label>
+    <Label text="Notification Settings" styleClass="section-title"/>
 
     <VBox spacing="12">
       <CheckBox fx:id="emailNotificationsCheck" text="Email Notifications"/>
@@ -59,11 +47,7 @@
 
   <!-- Privacy Settings Section -->
   <VBox styleClass="settings-section" spacing="16">
-    <Label text="Privacy Settings" styleClass="section-title">
-      <font>
-        <Font name="System Bold" size="18.0"/>
-      </font>
-    </Label>
+    <Label text="Privacy Settings" styleClass="section-title"/>
 
     <VBox spacing="12">
       <CheckBox fx:id="profileVisibilityCheck" text="Public Profile"/>
