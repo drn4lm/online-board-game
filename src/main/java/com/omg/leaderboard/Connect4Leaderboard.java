@@ -30,10 +30,10 @@ public class Connect4Leaderboard {
   public void addPlayers() {
     m_UsersResult.getValue().ifPresent(users -> {
       for (User user : users) {
-        String username = user.getUsername();
-        if (!m_PlayerMap.containsKey(username)) {
+        String sUsername = user.getUsername();
+        if (!m_PlayerMap.containsKey(sUsername)) {
           m_Rankings.add(user);
-          m_PlayerMap.put(username, user);
+          m_PlayerMap.put(sUsername, user);
           updateRankings();
         }
       }
@@ -54,16 +54,6 @@ public class Connect4Leaderboard {
   }
 
   /**
-   * Looks up a player by their username.
-   *
-   * @param username The username of the player to look up.
-   * @return The player, or null if not found.
-   */
-  public User playerLookUp(String username) {
-    return m_PlayerMap.getOrDefault(username, null);
-  }
-
-  /**
    * Gets the current rankings.
    *
    * @return A list of users sorted by ranking.
@@ -75,11 +65,11 @@ public class Connect4Leaderboard {
   /**
    * Gets the game stats for a specific user.
    *
-   * @param username The username of the player.
+   * @param sUsername The username of the player.
    * @return The player's game stats, or null if not found.
    */
-  public GameStats getPlayerStats(String username) {
-    User user = playerLookUp(username);
+  public GameStats getPlayerStats(String sUsername) {
+    User user = m_PlayerMap.getOrDefault(sUsername, null);
     if (user != null) {
       return user.getGameStats();
     } else {
@@ -90,11 +80,11 @@ public class Connect4Leaderboard {
   /**
    * Gets the games played for a specific user.
    *
-   * @param username The username of the player.
+   * @param sUsername The username of the player.
    * @return The number of games played, or 0 if not found.
    */
-  public int getGamesPlayed(String username) {
-    GameStats stats = getPlayerStats(username);
+  public int getGamesPlayed(String sUsername) {
+    GameStats stats = getPlayerStats(sUsername);
     if (stats != null) {
       return stats.getConnect4GamesPlayed();
     } else {
@@ -105,11 +95,11 @@ public class Connect4Leaderboard {
   /**
    * Gets the wins for a specific user.
    *
-   * @param username The username of the player.
+   * @param sUsername The username of the player.
    * @return The number of wins, or 0 if not found.
    */
-  public int getWins(String username) {
-    GameStats stats = getPlayerStats(username);
+  public int getWins(String sUsername) {
+    GameStats stats = getPlayerStats(sUsername);
     if (stats != null) {
       return stats.getConnect4Wins();
     } else {
@@ -120,11 +110,11 @@ public class Connect4Leaderboard {
   /**
    * Gets the losses for a specific user.
    *
-   * @param username The username of the player.
+   * @param sUsername The username of the player.
    * @return The number of losses, or 0 if not found.
    */
-  public int getLosses(String username) {
-    GameStats stats = getPlayerStats(username);
+  public int getLosses(String sUsername) {
+    GameStats stats = getPlayerStats(sUsername);
     if (stats != null) {
       return stats.getConnect4Losses();
     } else {
@@ -135,11 +125,11 @@ public class Connect4Leaderboard {
   /**
    * Gets the draws for a specific user.
    *
-   * @param username The username of the player.
+   * @param sUsername The username of the player.
    * @return The number of draws, or 0 if not found.
    */
-  public int getDraws(String username) {
-    GameStats stats = getPlayerStats(username);
+  public int getDraws(String sUsername) {
+    GameStats stats = getPlayerStats(sUsername);
     if (stats != null) {
       return stats.getConnect4Draws();
     } else {
@@ -150,11 +140,11 @@ public class Connect4Leaderboard {
   /**
    * Gets the win rate for a specific user.
    *
-   * @param username The username of the player.
+   * @param sUsername The username of the player.
    * @return The win rate, or 0 if not found.
    */
-  public double getWinRate(String username) {
-    GameStats stats = getPlayerStats(username);
+  public double getWinRate(String sUsername) {
+    GameStats stats = getPlayerStats(sUsername);
     if (stats != null) {
       return stats.calculateConnect4WinRate();
     } else {
@@ -165,11 +155,11 @@ public class Connect4Leaderboard {
   /**
    * Gets the best win streak for a specific user.
    *
-   * @param username The username of the player.
+   * @param sUsername The username of the player.
    * @return The best win streak, or 0 if not found.
    */
-  public int getBestWinStreak(String username) {
-    GameStats stats = getPlayerStats(username);
+  public int getBestWinStreak(String sUsername) {
+    GameStats stats = getPlayerStats(sUsername);
     if (stats != null) {
       return stats.getConnect4BestWinStreak();
     } else {
