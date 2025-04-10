@@ -235,12 +235,10 @@ public class HomepageController
     try
     {
       // Load the new VBox from the FXML file.
-      FXMLLoader loader  = new FXMLLoader(getClass().getResource("TictactoeGamepage.fxml"));
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("TictactoeGamepage.fxml"));
       VBox       newPage = loader.load();
 
       TictactoeGamepageController tictactoeGamepageController = loader.getController();
-      tictactoeGamepageController.setInitialWidth(initialWidth);
-      tictactoeGamepageController.setInitialHeight(initialHeight);
       tictactoeGamepageController.setBorderPane(mainPane);
 
       mainPane.setCenter(newPage);
