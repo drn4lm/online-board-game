@@ -37,7 +37,7 @@ class RoomTest
     assertTrue(result.succeeded(), "User should be added successfully");
 
     List<User> listUsers = m_Room.getUsers();
-    assertEquals(1, listUsers.size(), "Room should contain one user");
+    assertEquals(1, listUsers.size(), "Room should contain exactly one user");
     assertTrue(listUsers.contains(m_User1), "Room should contain the added user");
   }
 
