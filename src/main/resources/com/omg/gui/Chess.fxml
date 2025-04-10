@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
+
+<VBox alignment="CENTER" spacing="20" style="-fx-background-color: #2E2E38;" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ChessController">
+  <padding>
+    <Insets top="20" right="20" bottom="20" left="20"/>
+  </padding>
+
+  <Text fx:id="currentTurnText" styleClass="semibold-body-xlarge" text="Player White's Turn" style="-fx-text-fill: white; -fx-font-size: 24px;" />
+
+  <GridPane fx:id="chessBoardGrid" alignment="CENTER" hgap="2" vgap="2" style="-fx-background-color: #2E2E38;">
+    <columnConstraints>
+      <ColumnConstraints percentWidth="12.5" />
+      <ColumnConstraints percentWidth="12.5" />
+      <ColumnConstraints percentWidth="12.5" />
+      <ColumnConstraints percentWidth="12.5" />
+      <ColumnConstraints percentWidth="12.5" />
+      <ColumnConstraints percentWidth="12.5" />
+      <ColumnConstraints percentWidth="12.5" />
+      <ColumnConstraints percentWidth="12.5" />
+    </columnConstraints>
+
+    <rowConstraints>
+      <RowConstraints percentHeight="12.5" />
+      <RowConstraints percentHeight="12.5" />
+      <RowConstraints percentHeight="12.5" />
+      <RowConstraints percentHeight="12.5" />
+      <RowConstraints percentHeight="12.5" />
+      <RowConstraints percentHeight="12.5" />
+      <RowConstraints percentHeight="12.5" />
+      <RowConstraints percentHeight="12.5" />
+    </rowConstraints>
+
+    <Button fx:id="cell00" prefWidth="60" prefHeight="60" GridPane.rowIndex="0" GridPane.columnIndex="0" onAction="#handleButtonClick"/>
+    <Button fx:id="cell01" prefWidth="60" prefHeight="60" GridPane.rowIndex="0" GridPane.columnIndex="1" onAction="#handleButtonClick"/>
+    <Button fx:id="cell02" prefWidth="60" prefHeight="60" GridPane.rowIndex="0" GridPane.columnIndex="2" onAction="#handleButtonClick"/>
+    <Button fx:id="cell03" prefWidth="60" prefHeight="60" GridPane.rowIndex="0" GridPane.columnIndex="3" onAction="#handleButtonClick"/>
+    <Button fx:id="cell04" prefWidth="60" prefHeight="60" GridPane.rowIndex="0" GridPane.columnIndex="4" onAction="#handleButtonClick"/>
+    <Button fx:id="cell05" prefWidth="60" prefHeight="60" GridPane.rowIndex="0" GridPane.columnIndex="5" onAction="#handleButtonClick"/>
+    <Button fx:id="cell06" prefWidth="60" prefHeight="60" GridPane.rowIndex="0" GridPane.columnIndex="6" onAction="#handleButtonClick"/>
+    <Button fx:id="cell07" prefWidth="60" prefHeight="60" GridPane.rowIndex="0" GridPane.columnIndex="7" onAction="#handleButtonClick"/>
+
+    <Button fx:id="cell10" prefWidth="60" prefHeight="60" GridPane.rowIndex="1" GridPane.columnIndex="0" onAction="#handleButtonClick"/>
+    <Button fx:id="cell11" prefWidth="60" prefHeight="60" GridPane.rowIndex="1" GridPane.columnIndex="1" onAction="#handleButtonClick"/>
+    <Button fx:id="cell12" prefWidth="60" prefHeight="60" GridPane.rowIndex="1" GridPane.columnIndex="2" onAction="#handleButtonClick"/>
+    <Button fx:id="cell13" prefWidth="60" prefHeight="60" GridPane.rowIndex="1" GridPane.columnIndex="3" onAction="#handleButtonClick"/>
+    <Button fx:id="cell14" prefWidth="60" prefHeight="60" GridPane.rowIndex="1" GridPane.columnIndex="4" onAction="#handleButtonClick"/>
+    <Button fx:id="cell15" prefWidth="60" prefHeight="60" GridPane.rowIndex="1" GridPane.columnIndex="5" onAction="#handleButtonClick"/>
+    <Button fx:id="cell16" prefWidth="60" prefHeight="60" GridPane.rowIndex="1" GridPane.columnIndex="6" onAction="#handleButtonClick"/>
+    <Button fx:id="cell17" prefWidth="60" prefHeight="60" GridPane.rowIndex="1" GridPane.columnIndex="7" onAction="#handleButtonClick"/>
+
+    <Button fx:id="cell20" prefWidth="60" prefHeight="60" GridPane.rowIndex="2" GridPane.columnIndex="0" onAction="#handleButtonClick"/>
+    <Button fx:id="cell21" prefWidth="60" prefHeight="60" GridPane.rowIndex="2" GridPane.columnIndex="1" onAction="#handleButtonClick"/>
+    <Button fx:id="cell22" prefWidth="60" prefHeight="60" GridPane.rowIndex="2" GridPane.columnIndex="2" onAction="#handleButtonClick"/>
+    <Button fx:id="cell23" prefWidth="60" prefHeight="60" GridPane.rowIndex="2" GridPane.columnIndex="3" onAction="#handleButtonClick"/>
+    <Button fx:id="cell24" prefWidth="60" prefHeight="60" GridPane.rowIndex="2" GridPane.columnIndex="4" onAction="#handleButtonClick"/>
+    <Button fx:id="cell25" prefWidth="60" prefHeight="60" GridPane.rowIndex="2" GridPane.columnIndex="5" onAction="#handleButtonClick"/>
+    <Button fx:id="cell26" prefWidth="60" prefHeight="60" GridPane.rowIndex="2" GridPane.columnIndex="6" onAction="#handleButtonClick"/>
+    <Button fx:id="cell27" prefWidth="60" prefHeight="60" GridPane.rowIndex="2" GridPane.columnIndex="7" onAction="#handleButtonClick"/>
+
+    <Button fx:id="cell30" prefWidth="60" prefHeight="60" GridPane.rowIndex="3" GridPane.columnIndex="0" onAction="#handleButtonClick"/>
+    <Button fx:id="cell31" prefWidth="60" prefHeight="60" GridPane.rowIndex="3" GridPane.columnIndex="1" onAction="#handleButtonClick"/>
+    <Button fx:id="cell32" prefWidth="60" prefHeight="60" GridPane.rowIndex="3" GridPane.columnIndex="2" onAction="#handleButtonClick"/>
+    <Button fx:id="cell33" prefWidth="60" prefHeight="60" GridPane.rowIndex="3" GridPane.columnIndex="3" onAction="#handleButtonClick"/>
+    <Button fx:id="cell34" prefWidth="60" prefHeight="60" GridPane.rowIndex="3" GridPane.columnIndex="4" onAction="#handleButtonClick"/>
+    <Button fx:id="cell35" prefWidth="60" prefHeight="60" GridPane.rowIndex="3" GridPane.columnIndex="5" onAction="#handleButtonClick"/>
+    <Button fx:id="cell36" prefWidth="60" prefHeight="60" GridPane.rowIndex="3" GridPane.columnIndex="6" onAction="#handleButtonClick"/>
+    <Button fx:id="cell37" prefWidth="60" prefHeight="60" GridPane.rowIndex="3" GridPane.columnIndex="7" onAction="#handleButtonClick"/>
+
+    <Button fx:id="cell40" prefWidth="60" prefHeight="60" GridPane.rowIndex="4" GridPane.columnIndex="0" onAction="#handleButtonClick"/>
+    <Button fx:id="cell41" prefWidth="60" prefHeight="60" GridPane.rowIndex="4" GridPane.columnIndex="1" onAction="#handleButtonClick"/>
+    <Button fx:id="cell42" prefWidth="60" prefHeight="60" GridPane.rowIndex="4" GridPane.columnIndex="2" onAction="#handleButtonClick"/>
+    <Button fx:id="cell43" prefWidth="60" prefHeight="60" GridPane.rowIndex="4" GridPane.columnIndex="3" onAction="#handleButtonClick"/>
+    <Button fx:id="cell44" prefWidth="60" prefHeight="60" GridPane.rowIndex="4" GridPane.columnIndex="4" onAction="#handleButtonClick"/>
+    <Button fx:id="cell45" prefWidth="60" prefHeight="60" GridPane.rowIndex="4" GridPane.columnIndex="5" onAction="#handleButtonClick"/>
+    <Button fx:id="cell46" prefWidth="60" prefHeight="60" GridPane.rowIndex="4" GridPane.columnIndex="6" onAction="#handleButtonClick"/>
+    <Button fx:id="cell47" prefWidth="60" prefHeight="60" GridPane.rowIndex="4" GridPane.columnIndex="7" onAction="#handleButtonClick"/>
+
+    <Button fx:id="cell50" prefWidth="60" prefHeight="60" GridPane.rowIndex="5" GridPane.columnIndex="0" onAction="#handleButtonClick"/>
+    <Button fx:id="cell51" prefWidth="60" prefHeight="60" GridPane.rowIndex="5" GridPane.columnIndex="1" onAction="#handleButtonClick"/>
+    <Button fx:id="cell52" prefWidth="60" prefHeight="60" GridPane.rowIndex="5" GridPane.columnIndex="2" onAction="#handleButtonClick"/>
+    <Button fx:id="cell53" prefWidth="60" prefHeight="60" GridPane.rowIndex="5" GridPane.columnIndex="3" onAction="#handleButtonClick"/>
+    <Button fx:id="cell54" prefWidth="60" prefHeight="60" GridPane.rowIndex="5" GridPane.columnIndex="4" onAction="#handleButtonClick"/>
+    <Button fx:id="cell55" prefWidth="60" prefHeight="60" GridPane.rowIndex="5" GridPane.columnIndex="5" onAction="#handleButtonClick"/>
+    <Button fx:id="cell56" prefWidth="60" prefHeight="60" GridPane.rowIndex="5" GridPane.columnIndex="6" onAction="#handleButtonClick"/>
+    <Button fx:id="cell57" prefWidth="60" prefHeight="60" GridPane.rowIndex="5" GridPane.columnIndex="7" onAction="#handleButtonClick"/>
+
+    <Button fx:id="cell60" prefWidth="60" prefHeight="60" GridPane.rowIndex="6" GridPane.columnIndex="0" onAction="#handleButtonClick"/>
+    <Button fx:id="cell61" prefWidth="60" prefHeight="60" GridPane.rowIndex="6" GridPane.columnIndex="1" onAction="#handleButtonClick"/>
+    <Button fx:id="cell62" prefWidth="60" prefHeight="60" GridPane.rowIndex="6" GridPane.columnIndex="2" onAction="#handleButtonClick"/>
+    <Button fx:id="cell63" prefWidth="60" prefHeight="60" GridPane.rowIndex="6" GridPane.columnIndex="3" onAction="#handleButtonClick"/>
+    <Button fx:id="cell64" prefWidth="60" prefHeight="60" GridPane.rowIndex="6" GridPane.columnIndex="4" onAction="#handleButtonClick"/>
+    <Button fx:id="cell65" prefWidth="60" prefHeight="60" GridPane.rowIndex="6" GridPane.columnIndex="5" onAction="#handleButtonClick"/>
+    <Button fx:id="cell66" prefWidth="60" prefHeight="60" GridPane.rowIndex="6" GridPane.columnIndex="6" onAction="#handleButtonClick"/>
+    <Button fx:id="cell67" prefWidth="60" prefHeight="60" GridPane.rowIndex="6" GridPane.columnIndex="7" onAction="#handleButtonClick"/>
+
+    <Button fx:id="cell70" prefWidth="60" prefHeight="60" GridPane.rowIndex="7" GridPane.columnIndex="0" onAction="#handleButtonClick"/>
+    <Button fx:id="cell71" prefWidth="60" prefHeight="60" GridPane.rowIndex="7" GridPane.columnIndex="1" onAction="#handleButtonClick"/>
+    <Button fx:id="cell72" prefWidth="60" prefHeight="60" GridPane.rowIndex="7" GridPane.columnIndex="2" onAction="#handleButtonClick"/>
+    <Button fx:id="cell73" prefWidth="60" prefHeight="60" GridPane.rowIndex="7" GridPane.columnIndex="3" onAction="#handleButtonClick"/>
+    <Button fx:id="cell74" prefWidth="60" prefHeight="60" GridPane.rowIndex="7" GridPane.columnIndex="4" onAction="#handleButtonClick"/>
+    <Button fx:id="cell75" prefWidth="60" prefHeight="60" GridPane.rowIndex="7" GridPane.columnIndex="5" onAction="#handleButtonClick"/>
+    <Button fx:id="cell76" prefWidth="60" prefHeight="60" GridPane.rowIndex="7" GridPane.columnIndex="6" onAction="#handleButtonClick"/>
+    <Button fx:id="cell77" prefWidth="60" prefHeight="60" GridPane.rowIndex="7" GridPane.columnIndex="7" onAction="#handleButtonClick"/>
+  </GridPane>
+</VBox>
