@@ -101,7 +101,7 @@ public abstract class AbstractGameComponent
    */
   public void setGameFramework(GameFramework gameFramework)
   {
-    this.m_GameFramework = gameFramework;
+    m_GameFramework = gameFramework;
   }
 
   /**
@@ -121,7 +121,7 @@ public abstract class AbstractGameComponent
    */
   public void setUpdateRateMilliseconds(int uiUpdateRateMilliseconds)
   {
-    this.m_uiUpdateRateMilliseconds = uiUpdateRateMilliseconds;
+    m_uiUpdateRateMilliseconds = uiUpdateRateMilliseconds;
   }
 
   /**
@@ -131,6 +131,9 @@ public abstract class AbstractGameComponent
    */
   public void registerMessageHandlers()
   {
+    if (m_GameFramework == null || m_GameFramework.getGameClient() == null)
+      return;
+
     Class<?> clazz = this.getClass();
     for (Method method : clazz.getDeclaredMethods())
     {
