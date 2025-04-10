@@ -18,7 +18,7 @@
     <Separator/>
   </VBox>
 
-  <!-- Profile Settings Section -->
+  <!-- Profile Settings Section .-->
   <VBox styleClass="settings-section" spacing="12">
     <Label text="Profile Settings" styleClass="section-title"/>
 
