@@ -73,33 +73,33 @@ public class GameClient
   private void startReadLoop()
   {
     m_ReadThread = new Thread(() ->
-    {
-      try
-      {
-        while (m_bIsRunning)
-        {
-          if (m_ReadSelector.select(100) > 0)
-          {
-            Set<SelectionKey>      selectedKeys = m_ReadSelector.selectedKeys();
-            Iterator<SelectionKey> iter         = selectedKeys.iterator();
+                              {
+                                try
+                                {
+                                  while (m_bIsRunning)
+                                  {
+                                    if (m_ReadSelector.select(100) > 0)
+                                    {
+                                      Set<SelectionKey>      selectedKeys = m_ReadSelector.selectedKeys();
+                                      Iterator<SelectionKey> iter         = selectedKeys.iterator();
 
-            while (iter.hasNext())
-            {
-              SelectionKey key = iter.next();
-              iter.remove();
+                                      while (iter.hasNext())
+                                      {
+                                        SelectionKey key = iter.next();
+                                        iter.remove();
 
-              if (key.isReadable())
-              {
-                readFromChannel();
-              }
-            }
-          }
-        }
-      } catch (IOException e)
-      {
-        Log.error("Read loop encountered an error: " + e.getMessage());
-      }
-    });
+                                        if (key.isReadable())
+                                        {
+                                          readFromChannel();
+                                        }
+                                      }
+                                    }
+                                  }
+                                } catch (IOException e)
+                                {
+                                  Log.error("Read loop encountered an error: " + e.getMessage());
+                                }
+                              });
     m_ReadThread.start();
   }
 
@@ -241,18 +241,18 @@ public class GameClient
 
         // Retry logic
         Executors.newSingleThreadScheduledExecutor().scheduleWithFixedDelay(() ->
-        {
-          if (m_PendingResponses.containsKey(sMessageId))
-          {
-            try
-            {
-              m_ClientChannel.write(buffer.duplicate()); // Resend message.
-            } catch (IOException e)
-            {
-              future.completeExceptionally(e);
-            }
-          }
-        }, 0, 1, TimeUnit.SECONDS);
+                                                                            {
+                                                                              if (m_PendingResponses.containsKey(sMessageId))
+                                                                              {
+                                                                                try
+                                                                                {
+                                                                                  m_ClientChannel.write(buffer.duplicate()); // Resend message.
+                                                                                } catch (IOException e)
+                                                                                {
+                                                                                  future.completeExceptionally(e);
+                                                                                }
+                                                                              }
+                                                                            }, 0, 1, TimeUnit.SECONDS);
       } else
       {
         // For UNRELIABLE, send only once without tracking or retries.
