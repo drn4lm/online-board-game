@@ -25,35 +25,24 @@ public class ProfileController
   @FXML private ImageView profileIcon;
   @FXML private Label     usernameDisplay;
   @FXML private Label     playerLevel;
-  @FXML private Label     playerXP;
 
   @FXML private Label     chess_games_played;
   @FXML private Label     chess_wins;
   @FXML private Label     chess_draws;
   @FXML private Label     chess_losses;
   @FXML private Label     chess_best_win_streak;
-  @FXML private Label     chess_avg_moves_per_game;
-  @FXML private Label     chess_win_rate;
 
   @FXML private Label     connectfour_games_played;
   @FXML private Label     connectfour_wins;
   @FXML private Label     connectfour_draws;
   @FXML private Label     connectfour_losses;
   @FXML private Label     connectfour_best_win_streak;
-  @FXML private Label     connectfour_avg_moves_per_game;
-  @FXML private Label     connectfour_win_rate;
 
   @FXML private Label     ttt_games_played;
   @FXML private Label     ttt_wins;
   @FXML private Label     ttt_draws;
   @FXML private Label     ttt_losses;
   @FXML private Label     ttt_best_win_streak;
-  @FXML private Label     ttt_avg_moves_per_game;
-  @FXML private Label     ttt_win_rate;
-
-  // Avg moves per game and win rate are not yet tracked in the GameStats, no total stats too
-
-
 
   @FXML
   public void initialize() {
@@ -70,8 +59,7 @@ public class ProfileController
     usernameDisplay.setText(user.getUsername());
     profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
     playerLevel.setText("Level " + user.calculateLevel());
-    playerXP.setText(user.getTotalExp() + " XP");
-    // Should images of xp bar be added?
+//    playerXP.setText(user.getTotalExp() + " XP");
   }
 
   @FXML
