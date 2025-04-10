@@ -4,8 +4,11 @@ import com.omg.profile.User;
 import com.omg.types.Result;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.omg.profile.Region;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,9 +24,9 @@ class RoomTest
   {
     // Create a Room with capacity 2.
     m_Room  = new Room("Room-1", "TestRoom", 2);
-    m_User1 = new User("alice", "hash1", "salt1", "alice@example.com");
-    m_User2 = new User("bob", "hash2", "salt2", "bob@example.com");
-    m_User3 = new User("charlie", "hash3", "salt3", "charlie@example.com");
+    m_User1 = new User("alice", "hash1", "salt1", "alice@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
+    m_User2 = new User("bob", "hash2", "salt2", "bob@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
+    m_User3 = new User("charlie", "hash3", "salt3", "charlie@example.com",Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
   }
 
   @Test

@@ -1,11 +1,14 @@
 package com.omg.games.matchmaking;
 
+import com.omg.profile.Region;
 import com.omg.profile.User;
 import com.omg.types.Result;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -44,7 +47,7 @@ public class MatchmakingManagerTest
     assertTrue(result.succeeded());
 
     Room         room       = result.getValue().get();
-    User         user       = new User("ivy", "hash", "salt", "ivy@example.com");
+    User         user       = new User("ivy", "hash", "salt", "ivy@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
     Result<Void> joinResult = m_MatchmakingManager.joinRoom(room.getRoomId(), user);
     assertTrue(joinResult.succeeded(), "User should join the room successfully");
     assertTrue(room.getUsers().contains(user), "Room should contain the joined user");
@@ -54,7 +57,7 @@ public class MatchmakingManagerTest
   void testJoinRoomNonexistent()
   {
     // Attempt to join a room that does not exist.
-    User         user       = new User("john", "hash", "salt", "john@example.com");
+    User         user       = new User("john", "hash", "salt", "john@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
     Result<Void> joinResult = m_MatchmakingManager.joinRoom("NonexistentRoom", user);
     assertFalse(joinResult.succeeded(), "Joining a non-existent room should fail");
     assertTrue(joinResult.getErrorMessage().contains("does not exist"));
@@ -68,7 +71,7 @@ public class MatchmakingManagerTest
     assertTrue(result.succeeded());
 
     Room room = result.getValue().get();
-    User user = new User("mike", "hash", "salt", "mike@example.com");
+    User user = new User("mike", "hash", "salt", "mike@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
     m_MatchmakingManager.joinRoom(room.getRoomId(), user);
     Result<Void> leaveResult = m_MatchmakingManager.leaveRoom(room.getRoomId(), user);
     assertTrue(leaveResult.succeeded(), "User should leave the room successfully");
@@ -80,7 +83,7 @@ public class MatchmakingManagerTest
   void testLeaveRoomNonexistent()
   {
     // Attempt to leave a room that does not exist.
-    User         user        = new User("nancy", "hash", "salt", "nancy@example.com");
+    User         user        = new User("nancy", "hash", "salt", "nancy@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
     Result<Void> leaveResult = m_MatchmakingManager.leaveRoom("NonexistentRoom", user);
     assertFalse(leaveResult.succeeded(), "Leaving a non-existent room should fail");
     assertTrue(leaveResult.getErrorMessage().contains("does not exist"));
@@ -90,10 +93,10 @@ public class MatchmakingManagerTest
   void testProcessMatchmakingQueueCreatesAutoRoom()
   {
     // Enqueue exactly m_uiDefaultCapacity users.
-    User user1 = new User("alice", "hash1", "salt1", "alice@example.com");
-    User user2 = new User("bob", "hash2", "salt2", "bob@example.com");
-    User user3 = new User("charlie", "hash3", "salt3", "charlie@example.com");
-    User user4 = new User("diana", "hash4", "salt4", "diana@example.com");
+    User user1 = new User("alice", "hash1", "salt1", "alice@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
+    User user2 = new User("bob", "hash2", "salt2", "bob@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
+    User user3 = new User("charlie", "hash3", "salt3", "charlie@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
+    User user4 = new User("diana", "hash4", "salt4", "diana@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name");
 
     m_MatchmakingManager.addToMatchmakingQueue(user1);
     m_MatchmakingManager.addToMatchmakingQueue(user2);
@@ -125,7 +128,7 @@ public class MatchmakingManagerTest
     int uiTotalUsers    = uiRoomsToCreate * m_uiDefaultCapacity;
     for (int i = 1; i <= uiTotalUsers; ++i)
     {
-      User user = new User("user" + i, "hash" + i, "salt" + i, "user" + i + "@example.com");
+      User user = new User("user" + i, "hash" + i, "salt" + i, "user" + i + "@example.com", Optional.empty(), Region.NORTH_AMERICA, Instant.MIN, "name" + i);
       m_MatchmakingManager.addToMatchmakingQueue(user);
     }
 
