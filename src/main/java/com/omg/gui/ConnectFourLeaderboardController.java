@@ -108,10 +108,10 @@ public class ConnectFourLeaderboardController {
             LeaderboardEntry entry = new LeaderboardEntry(
                 i + 1,
                 username,
+                leaderboard.getGamesPlayed(username),
                 leaderboard.getWins(username),
                 leaderboard.getLosses(username),
                 leaderboard.getDraws(username),
-                leaderboard.getGamesPlayed(username),
                 leaderboard.getWinRate(username),
                 leaderboard.getBestWinStreak(username)
             );
@@ -197,13 +197,16 @@ public class ConnectFourLeaderboardController {
         private double winRate;
         private int winStreak;
         
-        public LeaderboardEntry(int rank, String username, int wins, int losses) {
+        public LeaderboardEntry(int rank, String username, int gamesPlayed, int wins, int losses, 
+                               int draws, double winRate, int winStreak) {
             this.rank = rank;
             this.username = username;
             this.gamesPlayed = gamesPlayed;
             this.wins = wins;
             this.losses = losses;
             this.draws = draws;
+            this.winRate = winRate;
+            this.winStreak = winStreak;
         }
         
         // Getters and setters

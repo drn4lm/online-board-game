@@ -20,8 +20,8 @@
             <TableView fx:id="leaderboardTable" prefHeight="230.0" prefWidth="169.0" styleClass="table-view">
                <columns>
                   <TableColumn fx:id="rankColumn" prefWidth="40.0" text="Rank" />
-                  <TableColumn fx:id="usernameColumn" prefWidth="70.0" text="User" />
-                  <TableColumn fx:id="winsColumn" prefWidth="50.0" text="Wins" />
+                  <TableColumn fx:id="usernameColumn" prefWidth="40.0" text="User" />
+                  <TableColumn fx:id="winsColumn" prefWidth="90.0" text="Wins" />
                </columns>
             </TableView>
          </children>
