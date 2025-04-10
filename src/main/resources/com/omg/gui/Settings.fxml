@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.text.*?>
+
+<VBox fx:id="settingsPage" spacing="20" stylesheets="@style.css"
+  xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+  fx:controller="com.omg.gui.SettingsController">
+
+  <padding>
+    <Insets top="32" right="32" bottom="32" left="32"/>
+  </padding>
+
+  <VBox styleClass="settings-header" spacing="8">
+    <Label text="Settings" styleClass="settings-title">
+      <font>
+        <Font name="System Bold" size="24.0"/>
+      </font>
+    </Label>
+    <Separator/>
+  </VBox>
+
+  <!-- Profile Settings Section -->
+  <VBox styleClass="settings-section" spacing="16">
+    <Label text="Profile Settings" styleClass="section-title">
+      <font>
+        <Font name="System Bold" size="18.0"/>
+      </font>
+    </Label>
+
+    <GridPane vgap="16" hgap="16">
+      <Label text="Username:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+      <TextField fx:id="usernameField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+      <Label text="Email:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+      <TextField fx:id="emailField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+      <Label text="Region:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+      <ComboBox fx:id="regionComboBox" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    </GridPane>
+  </VBox>
+
+  <!-- Notification Settings Section -->
+  <VBox styleClass="settings-section" spacing="16">
+    <Label text="Notification Settings" styleClass="section-title">
+      <font>
+        <Font name="System Bold" size="18.0"/>
+      </font>
+    </Label>
+
+    <VBox spacing="12">
+      <CheckBox fx:id="emailNotificationsCheck" text="Email Notifications"/>
+      <CheckBox fx:id="gameInvitesCheck" text="Game Invites"/>
+      <CheckBox fx:id="friendRequestsCheck" text="Friend Requests"/>
+    </VBox>
+  </VBox>
+
+  <!-- Privacy Settings Section -->
+  <VBox styleClass="settings-section" spacing="16">
+    <Label text="Privacy Settings" styleClass="section-title">
+      <font>
+        <Font name="System Bold" size="18.0"/>
+      </font>
+    </Label>
+
+    <VBox spacing="12">
+      <CheckBox fx:id="profileVisibilityCheck" text="Public Profile"/>
+      <CheckBox fx:id="showOnlineStatusCheck" text="Show Online Status"/>
+      <CheckBox fx:id="showGameHistoryCheck" text="Show Game History"/>
+    </VBox>
+  </VBox>
+
+  <!-- Action Buttons -->
+  <HBox spacing="16" alignment="CENTER_RIGHT">
+    <Button fx:id="cancelButton" text="Cancel" onAction="#cancel_changes" styleClass="secondary-button"/>
+    <Button fx:id="saveButton" text="Save Changes" onAction="#save_settings" styleClass="primary-button"/>
+  </HBox>
+
+</VBox>
