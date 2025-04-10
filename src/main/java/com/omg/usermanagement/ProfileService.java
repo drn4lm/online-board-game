@@ -62,6 +62,58 @@ public class ProfileService
     return Result.success();
   }
 
+  public static Result<List<User>> searchByUsername(String sSearchString)
+  {
+    Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
+
+    if (gameClient.isPresent())
+    {
+      Map<String, Object> response = gameClient.get().sendMessage(Map.of("searchString", sSearchString), Optional.of("[PROFILE_SEARCH_USER]"), TransmitMode.RELIABLE).join();
+
+      if (response.get("status").equals("succeeded"))
+      {
+        List<User> users = new ArrayList<>();
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> userList = (List<Map<String, Object>>) response.get("users");
+
+        for (var userMap : userList)
+        {
+          users.add(parseUserMap(userMap, false).getValue().get());
+        }
+
+        return Result.success(users);
+      }
+    }
+
+    return Result.failure("Failed to search for users by username: " + sSearchString);
+  }
+
+  @MessageHandler("[PROFILE_SEARCH_USER]")
+  private static Result<Void> serverSearchByUsername(Map<String, Object> content, Map<String, Object> result)
+  {
+    String             sSearchString  = (String) content.get("searchString");
+    Result<List<User>> userListResult = UserDatabase.getInstance().searchByUsername(sSearchString);
+
+    if (userListResult.failed())
+    {
+      result.put("status", "failed");
+      return Result.success();
+    }
+
+    result.put("status", "succeeded");
+
+    // Pack all found users into a list of maps.
+    List<Map<String, Object>> userList = new ArrayList<>();
+    for (User user : userListResult.getValue().get())
+    {
+      userList.add(packUserMap(user).getValue().get());
+    }
+    result.put("users", userList);
+
+    return Result.success();
+  }
+
   /**
    * Packs a User into a Map.
    */
@@ -139,7 +191,7 @@ public class ProfileService
 
   /**
    * Parses a User from a Map.
-   * 
+   *
    * @param map                the map to parse.
    * @param bCheckIfUserExists whether to check if the user exists in the
    *                           database.
