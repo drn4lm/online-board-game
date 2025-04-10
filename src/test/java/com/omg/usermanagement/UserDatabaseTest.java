@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class UserDatabaseTest {
 
-  private com.omg.usermanagement.UserDatabase db;
+  private UserDatabase db;
 
   private User createDummyUser(String username) {
     return new User(
@@ -27,11 +27,10 @@ class UserDatabaseTest {
       "defaultIcon.png"
     );
   }
+
   @BeforeEach
   void setUp() {
-    db = com.omg.usermanagement.UserDatabase.getInstance();
-
-    // Clear all users before each test
+    db = UserDatabase.getInstance();
     db.getAllUsers().getValue().ifPresent(users -> users.forEach(user -> db.deleteUser(user.getUsername())));
   }
 
@@ -41,6 +40,55 @@ class UserDatabaseTest {
     Result<Void> result = db.saveUser(user);
     assertTrue(result.succeeded());
     assertTrue(db.userExists("john_doe"));
+  }
+
+  @Test
+  void testSaveUserDuplicateUsername() {
+    User user1 = createDummyUser("alice");
+    User user2 = createDummyUser("alice");
+
+    db.saveUser(user1);
+    Result<Void> result = db.saveUser(user2);
+
+    assertTrue(result.failed());
+    assertEquals("Username already exists!", result.getErrorMessage());
+  }
+
+  @Test
+  void testFindByUsernameSuccess() {
+    User user = createDummyUser("bob");
+    db.saveUser(user);
+
+    Result<User> result = db.findByUsername("bob");
+
+    assertTrue(result.succeeded());
+    assertEquals("bob", result.getValue().get().getUsername());
+  }
+
+  @Test
+  void testFindByUsernameNotFound() {
+    Result<User> result = db.findByUsername("nonexistent");
+    assertTrue(result.failed());
+    assertEquals("User not found.", result.getErrorMessage());
+  }
+
+  @Test
+  void testUpdateUsernameSuccess() {
+    User user = createDummyUser("charlie");
+    db.saveUser(user);
+
+    Result<Void> result = db.updateUsername("charlie", "charlie_new");
+
+    assertTrue(result.succeeded());
+    assertFalse(db.userExists("charlie"));
+    assertTrue(db.userExists("charlie_new"));
+  }
+
+  @Test
+  void testUpdateUsernameUserNotFound() {
+    Result<Void> result = db.updateUsername("ghost", "ghost_new");
+    assertTrue(result.failed());
+    assertEquals("User with the old username not found.", result.getErrorMessage());
   }
 }
 
