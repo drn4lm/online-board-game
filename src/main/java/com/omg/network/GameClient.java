@@ -217,7 +217,7 @@ public class GameClient
    *         case of errors during transmission.
    * @throws IOException If an error occurs while sending the message.
    */
-  public CompletableFuture<Map<String, Object>> sendMessage(Map<String, Object> jsonContent, Optional<String> sType, TransmitMode mode)
+  public CompletableFuture<Map<String, Object>> sendMessage(String jsonContent, Optional<String> sType, TransmitMode mode)
   {
     CompletableFuture<Map<String, Object>> future = new CompletableFuture<>();
     try
@@ -341,4 +341,5 @@ public class GameClient
 
     return Result.failure("Handler or type does not exist.");
   }
+
 }

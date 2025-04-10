@@ -31,7 +31,7 @@ public class ConnectFourGamepageController {
   private void startGame() {
     if (connectFourFramework != null) {
       // Call server to start the game
-      connectFourFramework.startGame();
+      connectFourFramework.startGame();  // Send the CHESS_MOVE or CONNECT_FOUR_MOVE tag
     } else {
       System.out.println("ConnectFourFramework is not initialized.");
     }
@@ -41,7 +41,7 @@ public class ConnectFourGamepageController {
   private void forfeitGame() {
     if (connectFourFramework != null) {
       // Call server to handle forfeit
-      connectFourFramework.playerForfeit();
+      connectFourFramework.playerForfeit();  // Send CHESS_FORFEIT or CONNECT_FOUR_FORFEIT tag
       // Show forfeit message
       Alert alert = new Alert(Alert.AlertType.INFORMATION);
       alert.setTitle("Game Over");
@@ -56,12 +56,6 @@ public class ConnectFourGamepageController {
   // Set the ConnectFourFramework instance from the main page
   public void setConnectFourFramework(ConnectFourFramework connectFourFramework) {
     this.connectFourFramework = connectFourFramework;
-  }
-
-  // Method to launch the Connect Four game window (already provided by your logic)
-  @FXML
-  private void openConnectFourGame(MouseEvent event) {
-    // Existing logic to open Connect Four window
   }
 
   // Set the BorderPane of the page (for navigation)

@@ -96,7 +96,7 @@ public abstract class GameFramework
    * <p>
    * This method ensures that the client is connected to the server before sending
    * the specified message. It utilizes the
-   * {@link GameClient#sendMessage(Map, Optional, TransmitMode)} method to handle
+   * {@link GameClient#sendMessage(String, Optional, TransmitMode)} method to handle
    * the actual transmission. The transmission mode determines whether the message
    * is sent reliably with retries or unreliably without retries.
    * </p>
@@ -118,7 +118,7 @@ public abstract class GameFramework
     ensureReconnection();
 
     // Send the message using the GameClient instance.
-    return m_GameClient.sendMessage(messageMap, Optional.empty(), mode);
+    return m_GameClient.sendMessage(messageMap.toString(), Optional.empty(), mode);
   }
 
   /**
@@ -127,7 +127,7 @@ public abstract class GameFramework
    * <p>
    * This method ensures that the client is connected to the server before sending
    * the specified message. It utilizes the
-   * {@link GameClient#sendMessage(Map, Optional, TransmitMode)} method to handle
+   * {@link GameClient#sendMessage(String, Optional, TransmitMode)} method to handle
    * the actual transmission. The message content is provided as a structured map,
    * and the message type is supplied as an optional string. The transmission mode
    * determines whether the message is sent reliably with retries or unreliably
@@ -152,7 +152,7 @@ public abstract class GameFramework
     ensureReconnection();
 
     // Send the message using the GameClient instance with the specified type.
-    return m_GameClient.sendMessage(messageMap, Optional.of(sType), mode);
+    return m_GameClient.sendMessage(messageMap.toString(), Optional.of(sType), mode);
   }
 
   /**

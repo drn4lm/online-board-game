@@ -1,63 +1,61 @@
 package com.omg.gui;
 
-import javafx.event.ActionEvent;
-import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
+import com.omg.games.TicTacToeFramework;
 
-import java.io.IOException;
+import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
 
 public class TictactoeGamepageController {
 
   @FXML
-  private VBox currentPage;
-
-  @FXML
   private BorderPane mainPane;
+  @FXML
+  private Button startGameButton;
+  @FXML
+  private Button forfeitButton;
+
+  private TicTacToeFramework ticTacToeFramework;
 
   @FXML
-  private AnchorPane gameHistoryScrollPane;
+  public void initialize() {
+    // Wire buttons
+    startGameButton.setOnAction(e -> startGame());
+    forfeitButton.setOnAction(e -> forfeitGame());
+  }
 
-  @FXML
-  private ScrollPane openLobbiesScrollPane;
-
-  @FXML
-  private AnchorPane rankingsScrollPane;
-
-  @FXML
-  private AnchorPane rankingsScrollPane1;
-
-  @FXML
-  private void openTictactoeGame(ActionEvent event) {
-    try {
-      FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToe.fxml"));
-      Parent     root   = loader.load();
-
-      Scene scene = new Scene(root);
-      scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
-
-      Stage stage = new Stage();
-      stage.setTitle("Tic Tac Toe");
-      stage.setScene(scene);
-      stage.show();
-
-    } catch (IOException e) {
-      e.printStackTrace();
-      Alert alert = new Alert(Alert.AlertType.ERROR);
-      alert.setTitle("Error");
-      alert.setHeaderText("Unable to load Tic Tac Toe");
-      alert.setContentText(e.getMessage());
-      alert.showAndWait();
+  // Start the game
+  private void startGame() {
+    if (ticTacToeFramework != null) {
+      // Notify server to start the game
+      ticTacToeFramework.start();
+    } else {
+      System.out.println("TicTacToeFramework is not initialized.");
     }
   }
 
+  // Forfeit the game
+  private void forfeitGame() {
+    if (ticTacToeFramework != null) {
+      // Handle forfeit
+      ticTacToeFramework.forfeit();
+      Alert alert = new Alert(Alert.AlertType.INFORMATION);
+      alert.setTitle("Game Over");
+      alert.setHeaderText("A player has forfeited.");
+      alert.setContentText("The other player wins.");
+      alert.showAndWait();
+    } else {
+      System.out.println("TicTacToeFramework is not initialized.");
+    }
+  }
+
+  // Set the TicTacToeFramework instance from the main page
+  public void setTicTacToeFramework(TicTacToeFramework ticTacToeFramework) {
+    this.ticTacToeFramework = ticTacToeFramework;
+  }
+
+  // Set the BorderPane of the page (for navigation)
   public void setBorderPane(BorderPane pane) {
     this.mainPane = pane;
   }
