@@ -685,39 +685,57 @@
 }
 
 .settings-section .text-field {
-    -fx-background-color: -fx-bg-primary;
-    -fx-text-fill: -fx-white;
+    -fx-background-color: #2a2a2a;
+    -fx-text-fill: white;
     -fx-font-family: "Segoe UI";
     -fx-font-size: 14px;
-    -fx-padding: 8px 12px;
+    -fx-padding: 8px;
     -fx-background-radius: 4px;
+    -fx-border-color: #3a3a3a;
     -fx-border-radius: 4px;
-    -fx-border-color: -fx-grey-80;
-    -fx-border-width: 1px;
-    -fx-pref-width: 250px;
 }
 
 .settings-section .text-field:focused {
-    -fx-border-color: -fx-blue-40;
-    -fx-effect: dropshadow(gaussian, -fx-blue-90, 5, 0, 0, 0);
+    -fx-border-color: #4a90e2;
+    -fx-effect: dropshadow(gaussian, #4a90e2, 10, 0.3, 0, 0);
 }
 
 .settings-section .combo-box {
-    -fx-background-color: -fx-bg-primary;
-    -fx-text-fill: -fx-white;
+    -fx-background-color: #2a2a2a;
+    -fx-text-fill: white;
     -fx-font-family: "Segoe UI";
     -fx-font-size: 14px;
-    -fx-padding: 8px 12px;
+    -fx-padding: 8px;
     -fx-background-radius: 4px;
+    -fx-border-color: #3a3a3a;
     -fx-border-radius: 4px;
-    -fx-border-color: -fx-grey-80;
-    -fx-border-width: 1px;
-    -fx-pref-width: 250px;
 }
 
-.settings-section .combo-box:focused {
-    -fx-border-color: -fx-blue-40;
-    -fx-effect: dropshadow(gaussian, -fx-blue-90, 5, 0, 0, 0);
+.settings-section .combo-box .list-cell {
+    -fx-text-fill: white;
+    -fx-background-color: #2a2a2a;
+}
+
+.settings-section .combo-box .list-view {
+    -fx-background-color: #2a2a2a;
+    -fx-text-fill: white;
+}
+
+.settings-section .combo-box .list-view .list-cell {
+    -fx-text-fill: white;
+    -fx-background-color: #2a2a2a;
+}
+
+.settings-section .combo-box .list-view .list-cell:hover {
+    -fx-background-color: #3a3a3a;
+}
+
+.settings-section .combo-box .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.settings-section .combo-box .arrow {
+    -fx-background-color: white;
 }
 
 .settings-section .check-box {
@@ -811,6 +829,49 @@
 .settings-section .password-field:focused {
     -fx-border-color: -fx-blue-40;
     -fx-effect: dropshadow(gaussian, -fx-blue-90, 5, 0, 0, 0);
+}
+
+.action-buttons {
+    -fx-padding: 16 0 0 0;
+    -fx-margin-top: 16;
+    -fx-alignment: center-right;
+}
+
+.action-buttons .button {
+    -fx-min-width: 100;
+    -fx-padding: 8 16;
+}
+
+.primary-button {
+    -fx-background-color: -fx-blue-40;
+    -fx-text-fill: -fx-white;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 14px;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 4px;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-background-color: -fx-blue-30;
+    -fx-effect: dropshadow(gaussian, -fx-blue-90, 5, 0, 0, 0);
+}
+
+.secondary-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -fx-grey-30;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 14px;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 4px;
+    -fx-border-color: -fx-grey-80;
+    -fx-border-width: 1px;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: -fx-grey-90;
+    -fx-text-fill: -fx-white;
 }
 
 
