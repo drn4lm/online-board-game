@@ -25,7 +25,7 @@
                <children>
                   <ImageView fx:id="profile_picture" fitHeight="164" fitWidth="164" translateY="-72.0">
                      <image>
-                        <Image url="@assets/images/temp profile picture.png" />
+                        <Image url="@assets/images/profile_picture_panda.png" />
                      </image>
                   </ImageView>
                   <VBox prefHeight="100.0" prefWidth="100.0" spacing="8.0">
