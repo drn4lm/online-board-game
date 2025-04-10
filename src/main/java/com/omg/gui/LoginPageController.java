@@ -8,8 +8,10 @@ import com.omg.types.Result;
 import com.omg.utils.CredentialStorage;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -125,10 +127,7 @@ public class LoginPageController
       Parent     root   = loader.load();
       Stage      stage  = (Stage) rememberMeCheckBox.getScene().getWindow();
 
-      // This is to prevent the main interface from having its sidebars get "pushed"
-      // out of view.
-      stage.setMinWidth(1528);
-      stage.setMinHeight(960);
+      PageUtilities.centerWindow(stage);
 
       stage.getScene().setRoot(root);
       if (!stage.isMaximized())
