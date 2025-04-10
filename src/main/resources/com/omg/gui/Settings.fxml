@@ -31,7 +31,7 @@
     </GridPane>
   </VBox>
 
-  <!-- Security Settings Section -->
+
   <VBox styleClass="settings-section" spacing="12">
     <Label text="Security Settings" styleClass="section-title"/>
 
@@ -51,7 +51,6 @@
       <Button fx:id="changePasswordButton" text="Change Password" onAction="#change_password" styleClass="primary-button"/>
     </VBox>
 
-    <!-- Security Questions -->
     <VBox spacing="8">
       <Label text="Security Questions" styleClass="subsection-title"/>
       <GridPane vgap="8" hgap="12">
@@ -69,7 +68,7 @@
     </VBox>
   </VBox>
 
-  <!-- Action Buttons -->
+
   <HBox spacing="16" alignment="CENTER_RIGHT" styleClass="action-buttons">
     <VBox.margin>
       <Insets top="8" bottom="8"/>
@@ -79,3 +78,5 @@
   </HBox>
 
 </VBox>
+
+

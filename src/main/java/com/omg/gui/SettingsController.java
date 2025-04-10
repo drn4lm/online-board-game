@@ -20,7 +20,7 @@ public class SettingsController {
   @FXML private TextField usernameField;
   @FXML private TextField emailField;
   
-  // Security fields
+
   @FXML private PasswordField currentPasswordField;
   @FXML private PasswordField newPasswordField;
   @FXML private PasswordField confirmPasswordField;

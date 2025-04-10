@@ -115,7 +115,7 @@
     </VBox>
   </left>
 
-  <!-- Main area -->
+
   <center>
       <VBox fx:id="currentPage" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="0.0" minWidth="0.0" prefHeight="960.0" prefWidth="1032.0" style="-fx-background-color: linear-gradient(to bottom right, #45454d, #2c2933);" BorderPane.alignment="CENTER">
          <children>
