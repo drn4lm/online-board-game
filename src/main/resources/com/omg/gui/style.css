@@ -788,5 +788,30 @@
     -fx-text-fill: -fx-white;
 }
 
+.subsection-title {
+    -fx-text-fill: -fx-white;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 16px;
+    -fx-padding: 0 0 8 0;
+}
+
+.settings-section .password-field {
+    -fx-background-color: -fx-bg-primary;
+    -fx-text-fill: -fx-white;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+    -fx-padding: 8px 12px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+    -fx-border-color: -fx-grey-80;
+    -fx-border-width: 1px;
+    -fx-pref-width: 250px;
+}
+
+.settings-section .password-field:focused {
+    -fx-border-color: -fx-blue-40;
+    -fx-effect: dropshadow(gaussian, -fx-blue-90, 5, 0, 0, 0);
+}
+
 
 
