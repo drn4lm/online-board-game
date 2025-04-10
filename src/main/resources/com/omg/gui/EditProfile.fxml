@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefWidth="800.0" style="-fx-background-color: -fx-bg-secondary;" stylesheets="@style.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.EditProfileController">
+   <children>
+      <VBox AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="24.0" AnchorPane.rightAnchor="24.0" AnchorPane.topAnchor="24.0">
+         <children>
+            <TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE">
+              <tabs>
+                <Tab text="General Information">
+                  <content>
+                    <AnchorPane minHeight="0.0" minWidth="0.0" prefWidth="200.0">
+                           <children>
+                              <VBox layoutX="145.0" layoutY="57.05078125" spacing="64.0" AnchorPane.bottomAnchor="24.0" AnchorPane.leftAnchor="24.0" AnchorPane.rightAnchor="24.0" AnchorPane.topAnchor="24.0">
+                                 <children>
+                                    <VBox spacing="24.0">
+                                       <children>
+                                          <Label style="-fx-text-fill: -fx-grey-20;" styleClass="regular-body-small" text="Update your account details to personalize how you appear to others. Your username is shown publicly, while your email helps us keep your account secure." wrapText="true" />
+                                          <HBox alignment="TOP_CENTER" spacing="24.0">
+                                             <children>
+                                                <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                                   <children>
+                                                      <Label style="-fx-text-fill: -fx-grey-20;" styleClass="regular-body-small" text="Username" wrapText="true" />
+                                                      <TextField fx:id="newUsername" styleClass="input-field" />
+                                                   </children>
+                                                </VBox>
+                                                <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                                   <children>
+                                                      <Label style="-fx-text-fill: -fx-grey-20;" styleClass="regular-body-small" text="Email Address" wrapText="true" />
+                                                      <TextField fx:id="newEmailAddress" styleClass="input-field" />
+                                                   </children>
+                                                </VBox>
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </VBox>
+                                    <HBox alignment="BOTTOM_RIGHT" spacing="16.0">
+                                       <children>
+                                          <Button mnemonicParsing="false" prefWidth="120.0" style="-fx-background-color: -fx-bg-primary;" styleClass="regular-body-small" text="Cancel" textFill="WHITE">
+                                             <padding>
+                                                <Insets bottom="6.0" left="6.0" right="6.0" top="6.0" />
+                                             </padding></Button>
+                                          <Button mnemonicParsing="false" prefWidth="120.0" style="-fx-background-color: -fx-blue-60;" styleClass="regular-body-small" text="Save Changes" textFill="WHITE">
+                                             <padding>
+                                                <Insets bottom="6.0" left="6.0" right="6.0" top="6.0" />
+                                             </padding></Button>
+                                       </children>
+                                    </HBox>
+                                 </children>
+                              </VBox>
+                           </children>
+                        </AnchorPane>
+                  </content>
+                </Tab>
+                <Tab text="Change your Avatar">
+                  <content>
+                    <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+                           <children>
+                             <ImageView fx:id="profileIcon" fitHeight="164" fitWidth="164">
+                               <image>
+                                 <Image url="@assets/images/profile_picture_panda.png" />
+                               </image>
+                             </ImageView>
+                           </children></AnchorPane>
+                  </content>
+                </Tab>
+              </tabs>
+            </TabPane>
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>
