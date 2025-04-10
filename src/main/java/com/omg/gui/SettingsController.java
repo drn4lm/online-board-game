@@ -3,11 +3,12 @@ package com.omg.gui;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
-import com.omg.profile.Region;
 import com.omg.profile.User;
 import com.omg.profile.AccountService;
 import com.omg.usermanagement.UserDatabase;
 import com.omg.types.Result;
+import com.omg.serviceprovider.ServiceProvider;
+import com.omg.serviceprovider.UserService;
 import javafx.collections.FXCollections;
 import javafx.util.Pair;
 import java.util.Arrays;
@@ -18,7 +19,6 @@ import java.util.List;
 public class SettingsController {
   @FXML private TextField usernameField;
   @FXML private TextField emailField;
-  @FXML private ComboBox<Region> regionComboBox;
   
   // Security fields
   @FXML private PasswordField currentPasswordField;
@@ -50,13 +50,20 @@ public class SettingsController {
   @FXML
   public void initialize() {
     userDatabase = UserDatabase.getInstance();
-    regionComboBox.setItems(FXCollections.observableArrayList(Arrays.asList(Region.values())));
     
     // Initialize security question comboboxes
     securityQuestion1Combo.setItems(FXCollections.observableArrayList(securityQuestions));
     securityQuestion2Combo.setItems(FXCollections.observableArrayList(securityQuestions));
     
-    load_user_settings();
+    // Get the currently logged in user from UserService
+    Optional<User> loggedInUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
+    if (loggedInUser.isPresent()) {
+      currentUser = loggedInUser.get();
+      currentUsername = currentUser.getUsername();
+      load_user_settings();
+    } else {
+      show_error("Error", "No user is currently logged in.");
+    }
   }
 
   public void setBorderPane(BorderPane mainPane) {
@@ -65,29 +72,32 @@ public class SettingsController {
 
   public void setCurrentUsername(String username) {
     this.currentUsername = username;
-    load_user_settings();
+    Result<User> userResult = userDatabase.findByUsername(username);
+    if (userResult.succeeded()) {
+      Optional<User> userOptional = userResult.getValue();
+      if (userOptional.isPresent()) {
+        currentUser = userOptional.get();
+        load_user_settings();
+      } else {
+        show_error("Error", "User not found.");
+      }
+    } else {
+      show_error("Error", "Failed to load user settings.");
+    }
   }
 
   private void load_user_settings() {
-    if (currentUsername != null) {
-      Result<User> userResult = userDatabase.findByUsername(currentUsername);
-      if (userResult.succeeded()) {
-        Optional<User> userOptional = userResult.getValue();
-        if (userOptional.isPresent()) {
-          currentUser = userOptional.get();
-          usernameField.setText(currentUser.getUsername());
-          emailField.setText(currentUser.getEmail());
-          regionComboBox.setValue(currentUser.getRegion());
+    if (currentUser != null) {
+      usernameField.setText(currentUser.getUsername());
+      emailField.setText(currentUser.getEmail());
 
-          // Load security questions and answers
-          List<Pair<String, String>> securityQA = currentUser.getSecurityQA();
-          if (securityQA.size() >= 2) {
-            securityQuestion1Combo.setValue(securityQA.get(0).getKey());
-            securityQuestion2Combo.setValue(securityQA.get(1).getKey());
-            securityAnswer1Field.setText(securityQA.get(0).getValue());
-            securityAnswer2Field.setText(securityQA.get(1).getValue());
-          }
-        }
+      // Load security questions and answers
+      List<Pair<String, String>> securityQA = currentUser.getSecurityQA();
+      if (securityQA != null && securityQA.size() >= 2) {
+        securityQuestion1Combo.setValue(securityQA.get(0).getKey());
+        securityQuestion2Combo.setValue(securityQA.get(1).getKey());
+        securityAnswer1Field.setText(securityQA.get(0).getValue());
+        securityAnswer2Field.setText(securityQA.get(1).getValue());
       }
     }
   }
@@ -99,23 +109,18 @@ public class SettingsController {
     String confirmPassword = confirmPasswordField.getText();
 
     if (currentPassword.isEmpty() || newPassword.isEmpty() || confirmPassword.isEmpty()) {
-      show_error("Password Change Failed", "All password fields must be filled.");
       return;
     }
 
     if (!newPassword.equals(confirmPassword)) {
-      show_error("Password Change Failed", "New password and confirmation password do not match.");
       return;
     }
 
     Result<Void> result = AccountService.resetPassword(currentUsername, currentPassword, newPassword);
     if (result.succeeded()) {
-      show_success("Password Changed", "Your password has been updated successfully.");
       currentPasswordField.clear();
       newPasswordField.clear();
       confirmPasswordField.clear();
-    } else {
-      show_error("Password Change Failed", result.getErrorMessage());
     }
   }
 
@@ -127,12 +132,10 @@ public class SettingsController {
     String answer2 = securityAnswer2Field.getText();
 
     if (question1 == null || question2 == null || answer1.isEmpty() || answer2.isEmpty()) {
-      show_error("Update Failed", "All security question fields must be filled.");
       return;
     }
 
     if (question1.equals(question2)) {
-      show_error("Update Failed", "Please select different security questions.");
       return;
     }
 
@@ -142,38 +145,28 @@ public class SettingsController {
 
     // Update the user's security questions
     currentUser.setSecurityQA(securityQA);
-    Result<Void> saveResult = userDatabase.saveUser(currentUser);
-    
-    if (saveResult.succeeded()) {
-      show_success("Security Questions Updated", "Your security questions have been updated successfully.");
-    } else {
-      show_error("Update Failed", saveResult.getErrorMessage());
-    }
+    userDatabase.saveUser(currentUser);
   }
 
   @FXML
   private void save_settings() {
     if (currentUser != null) {
-      String newUsername = usernameField.getText();
+      String newUsername = usernameField.getText().trim();
+      String newEmail = emailField.getText().trim();
+
+      if (newUsername.isEmpty() || newEmail.isEmpty()) {
+        return;
+      }
 
       if (!newUsername.equals(currentUsername)) {
         Result<Void> updateResult = userDatabase.updateUsername(currentUsername, newUsername);
-        if (!updateResult.succeeded()) {
-          show_error("Failed to update username", updateResult.getErrorMessage());
-          return;
+        if (updateResult.succeeded()) {
+          currentUsername = newUsername;
         }
-        currentUsername = newUsername;
       }
 
-      currentUser.setEmail(emailField.getText());
-      currentUser.setRegion(regionComboBox.getValue());
-
-      Result<Void> saveResult = userDatabase.saveUser(currentUser);
-      if (saveResult.succeeded()) {
-        show_success("Settings Saved", "Your settings have been updated successfully.");
-      } else {
-        show_error("Failed to save settings", saveResult.getErrorMessage());
-      }
+      currentUser.setEmail(newEmail);
+      userDatabase.saveUser(currentUser);
     }
   }
 
@@ -183,18 +176,10 @@ public class SettingsController {
   }
 
   private void show_success(String header, String content) {
-    Alert alert = new Alert(Alert.AlertType.INFORMATION);
-    alert.setTitle("Success");
-    alert.setHeaderText(header);
-    alert.setContentText(content);
-    alert.showAndWait();
+    // Removed popup
   }
 
   private void show_error(String header, String content) {
-    Alert alert = new Alert(Alert.AlertType.ERROR);
-    alert.setTitle("Error");
-    alert.setHeaderText(header);
-    alert.setContentText(content);
-    alert.showAndWait();
+    // Removed popup
   }
 }
