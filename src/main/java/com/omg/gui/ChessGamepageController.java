@@ -8,6 +8,8 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.effect.GaussianBlur;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
@@ -36,31 +38,53 @@ public class ChessGamepageController
   private AnchorPane rankingsScrollPane1;
 
   @FXML
-  void openChessGame(MouseEvent event)
-  {
-    try
-    {
-      // Load Chess game logic (Chess.fxml)
-      FXMLLoader loader    = new FXMLLoader(getClass().getResource("Chess.fxml"));
-      Parent     chessGame = loader.load();
+  private ImageView pageImage;
 
-      // Set up the ChessController (the actual game logic)
-      ChessController chessController = loader.getController();
+  private double initialWidth = -1;
 
-      // Open a new window or show the chess game on the current pane
-      Stage gameStage = new Stage();
-      gameStage.setTitle("Chess Game");
-      gameStage.setScene(new Scene(chessGame));
-      gameStage.show();
+  private double initialHeight = -1;
 
-    } catch (IOException e)
-    {
-      e.printStackTrace();
-    }
+  private GaussianBlur blurEffect = new GaussianBlur(0);
+
+  @FXML
+  void openChessGame(MouseEvent event) {
+    // Please write in the code for opening up a pop-up of the game instance
   }
 
-  public void setBorderPane(BorderPane pane)
-  {
+  public void setInitialWidth(double initialWidth) {
+    this.initialWidth = initialWidth;
+  }
+
+  public void setInitialHeight(double initialHeight) {
+    this.initialHeight = initialHeight;
+  }
+
+  public void setBorderPane(BorderPane pane) {
     this.mainPane = pane;
+
+    // Listen to size changes
+    mainPane.widthProperty().addListener((obs, oldWidth, newWidth) -> updateBlur());
+    mainPane.heightProperty().addListener((obs, oldHeight, newHeight) -> updateBlur());
+
+    // Set initial effect
+    pageImage.setEffect(blurEffect);
+
+    updateBlur();
+  }
+
+  private void updateBlur() {
+    if (initialWidth <= 0 || initialHeight <= 0) return;
+
+    double currentWidth = mainPane.getWidth();
+    double currentHeight = mainPane.getHeight();
+
+    if (currentWidth > initialWidth || currentHeight > initialHeight) {
+      double blur = ((currentWidth - initialWidth) + (currentHeight - initialHeight)) / 10;
+
+      double blurRadius = Math.min((blur - 1), 5000);
+      blurEffect.setRadius(blurRadius);
+    } else {
+      blurEffect.setRadius(0);
+    }
   }
 }
