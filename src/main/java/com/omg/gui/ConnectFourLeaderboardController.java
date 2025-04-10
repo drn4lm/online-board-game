@@ -56,14 +56,13 @@ public class ConnectFourLeaderboardController {
             "Games Played", "Wins", "Losses", "Draws", "Win Rate", "Best Win Streak"
         ));
         
-        // Set default selection to "Wins"
+        // Set default combo box selection to "Wins"
         sortByComboBox.getSelectionModel().select("Wins");
         
         // Set up table columns
-        String sortBy = sortByComboBox.getValue();
-        setupTableColumns(sortBy);
+        setupTableColumns("wins");
         
-        // Set initial column labels for "Wins" sorting
+        // Set initial column label for "Wins"
         updateColumnLabels("Wins");
         
         // Add listener for ComboBox selection changes
@@ -76,16 +75,23 @@ public class ConnectFourLeaderboardController {
         // Load initial data
         refreshLeaderboard();
     }
-    
-    private void setupTableColumns(String sortBy) {
+
+  /**
+   * Initialize the columns within the table.
+   * @param sSortBy String of sort type for the last column.
+   */
+  private void setupTableColumns(String sSortBy) {
         // Configure cell factories
         rankColumn.setCellValueFactory(new PropertyValueFactory<>("rank"));
         usernameColumn.setCellValueFactory(new PropertyValueFactory<>("username"));
-        statColumn.setCellValueFactory(new PropertyValueFactory<>(sortBy));
+
+        // Configure last column for selected stat
+        statColumn.setCellValueFactory(new PropertyValueFactory<>(sSortBy));
 
         // Set the table data
         leaderboardTable.setItems(leaderboardData);
 
+        // Prevent user from resizing or moving columns
         rankColumn.setReorderable(false);
         usernameColumn.setReorderable(false);
         statColumn.setReorderable(false);
@@ -105,6 +111,7 @@ public class ConnectFourLeaderboardController {
     
     /**
      * Updates the leaderboard table with the current data.
+     * Creates new LeaderboardEntry from each User in Leaderboard.
      */
     private void updateLeaderboardTable() {
         List<User> rankings = leaderboard.getRankings();
@@ -132,12 +139,12 @@ public class ConnectFourLeaderboardController {
      * Handles the sort button click event.
      */
     private void handleSort() {
-        String sortBy = sortByComboBox.getValue();
+        String sSortBy = sortByComboBox.getValue();
         
         // Update column labels based on selected sorting criteria
-        updateColumnLabels(sortBy);
+        updateColumnLabels(sSortBy);
 
-        switch (sortBy) {
+        switch (sSortBy) {
             case "Games Played":
                 leaderboardData.sort(Comparator.comparingInt(LeaderboardEntry::getGamesPlayed).reversed());
                 setupTableColumns("gamesPlayed");
@@ -173,10 +180,10 @@ public class ConnectFourLeaderboardController {
     /**
      * Updates the column labels based on the selected sorting criteria.
      * 
-     * @param sortBy The selected sorting criteria.
+     * @param sSortBy The selected sorting criteria.
      */
-    private void updateColumnLabels(String sortBy) {
-        switch (sortBy) {
+    private void updateColumnLabels(String sSortBy) {
+        switch (sSortBy) {
             case "Games Played":
                 statColumn.setText("Games Played");
                 break;
