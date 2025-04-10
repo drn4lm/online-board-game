@@ -18,8 +18,7 @@ import java.util.Optional;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.input.MouseEvent;
-
-
+import javafx.scene.text.Text;
 
 import com.omg.log.Log;
 
@@ -192,8 +191,38 @@ public class HomepageController
   }
 
   @FXML
-  void switchToSettingsPage(MouseEvent event) {
+  void switchToSettingsPage(ActionEvent event) {
+    try {
+      // Load the Settings page from FXML
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("Settings.fxml"));
+      VBox settingsPage = loader.load();
 
+      // Get the controller and set up any necessary references
+      SettingsController settingsController = loader.getController();
+      settingsController.setBorderPane(mainPane);
+      
+      // Get the current username from the profile box text
+      Text usernameText = (Text) profileBox.getChildren().stream()
+          .filter(node -> node instanceof Text)
+          .findFirst()
+          .orElse(null);
+      
+      if (usernameText != null) {
+        settingsController.setCurrentUsername(usernameText.getText());
+      }
+
+      // Set the settings page as the center content
+      mainPane.setCenter(settingsPage);
+      currentPage = settingsPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+      Alert alert = new Alert(AlertType.ERROR);
+      alert.setTitle("Error");
+      alert.setHeaderText("Failed to load Settings");
+      alert.setContentText("An error occurred while loading the settings page.");
+      alert.showAndWait();
+    }
   }
 }
 
