@@ -28,31 +28,36 @@
                                     <VBox spacing="24.0">
                                        <children>
                                           <Label style="-fx-text-fill: -fx-grey-20;" styleClass="regular-body-small" text="Update your account details to personalize how you appear to others. Your username is shown publicly, while your email helps us keep your account secure." wrapText="true" />
-                                          <HBox alignment="TOP_CENTER" spacing="24.0">
+                                          <VBox spacing="4.0">
                                              <children>
-                                                <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                                <HBox alignment="TOP_CENTER" spacing="24.0">
                                                    <children>
-                                                      <Label style="-fx-text-fill: -fx-grey-20;" styleClass="regular-body-small" text="Username" wrapText="true" />
-                                                      <TextField fx:id="newUsername" styleClass="input-field" />
+                                                      <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                                         <children>
+                                                            <Label style="-fx-text-fill: -fx-grey-20;" styleClass="regular-body-small" text="Username" wrapText="true" />
+                                                            <TextField fx:id="usernameField" styleClass="input-field" />
+                                                         </children>
+                                                      </VBox>
+                                                      <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                                         <children>
+                                                            <Label style="-fx-text-fill: -fx-grey-20;" styleClass="regular-body-small" text="Email Address" wrapText="true" />
+                                                            <TextField fx:id="emailAddressField" styleClass="input-field" />
+                                                         </children>
+                                                      </VBox>
                                                    </children>
-                                                </VBox>
-                                                <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                                                   <children>
-                                                      <Label style="-fx-text-fill: -fx-grey-20;" styleClass="regular-body-small" text="Email Address" wrapText="true" />
-                                                      <TextField fx:id="newEmailAddress" styleClass="input-field" />
-                                                   </children>
-                                                </VBox>
+                                                </HBox>
+                                                <Label visible="false" fx:id="textErrorMessage" style="-fx-text-fill: red;" styleClass="regular-body-xsmall" text="Error Message" wrapText="true" />
                                              </children>
-                                          </HBox>
+                                          </VBox>
                                        </children>
                                     </VBox>
                                     <HBox alignment="BOTTOM_RIGHT" spacing="16.0">
                                        <children>
-                                          <Button mnemonicParsing="false" prefWidth="120.0" style="-fx-background-color: -fx-bg-primary;" styleClass="regular-body-small" text="Cancel" textFill="WHITE">
+                                          <Button mnemonicParsing="false" onAction="#closeEditProfile" prefWidth="120.0" style="-fx-background-color: -fx-bg-primary;" styleClass="regular-body-small" text="Cancel" textFill="WHITE">
                                              <padding>
                                                 <Insets bottom="6.0" left="6.0" right="6.0" top="6.0" />
                                              </padding></Button>
-                                          <Button mnemonicParsing="false" prefWidth="120.0" style="-fx-background-color: -fx-blue-60;" styleClass="regular-body-small" text="Save Changes" textFill="WHITE">
+                                          <Button onAction="#handleSaveForTextFields" mnemonicParsing="false" prefWidth="120.0" style="-fx-background-color: -fx-blue-60;" styleClass="regular-body-small" text="Save Changes" textFill="WHITE">
                                              <padding>
                                                 <Insets bottom="6.0" left="6.0" right="6.0" top="6.0" />
                                              </padding></Button>
@@ -75,14 +80,14 @@
                                           <Label style="-fx-text-fill: -fx-grey-20;" styleClass="regular-body-small" text="Choose a new avatar to show off your style. This image will be visible to other players in your profile and matches." wrapText="true" />
                                           <HBox alignment="CENTER_LEFT" spacing="24.0">
                                              <children>
-                                               <ImageView fx:id="profileIcon" fitHeight="144.0" fitWidth="144.0">
+                                               <ImageView fx:id="profileIconView" fitHeight="144.0" fitWidth="144.0">
                                                  <image>
                                                    <Image url="@assets/images/profile_picture_panda.png" />
                                                  </image>
                                                </ImageView>
                                                 <HBox alignment="BOTTOM_RIGHT" spacing="16.0" HBox.hgrow="ALWAYS">
                                                    <children>
-                                                      <Button mnemonicParsing="false" prefWidth="120.0" style="-fx-background-color: -fx-bg-primary;" styleClass="regular-body-small" text="Cancel" textFill="WHITE">
+                                                      <Button mnemonicParsing="false" onAction="#closeEditProfile" prefWidth="120.0" style="-fx-background-color: -fx-bg-primary;" styleClass="regular-body-small" text="Cancel" textFill="WHITE">
                                                          <padding>
                                                             <Insets bottom="6.0" left="6.0" right="6.0" top="6.0" />
                                                          </padding>
