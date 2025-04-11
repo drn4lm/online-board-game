@@ -3,9 +3,6 @@ package com.omg.gui;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.GaussianBlur;
@@ -13,11 +10,8 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
 
 import java.io.IOException;
-
-import com.omg.leaderboard.TicTacToeLeaderboard;
 
 public class TictactoeGamepageController
 {
@@ -48,6 +42,12 @@ public class TictactoeGamepageController
   private double initialHeight = -1;
 
   private GaussianBlur blurEffect = new GaussianBlur(0);
+
+  @FXML
+  public void initialize()
+  {
+
+  }
 
   @FXML
   private void openRoomSelection(ActionEvent event)
