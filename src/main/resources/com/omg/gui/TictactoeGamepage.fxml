@@ -34,7 +34,7 @@
                      <children>
                         <HBox alignment="CENTER_LEFT" layoutY="38.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" spacing="10">
                            <children>
-                              <Button maxWidth="-Infinity" mnemonicParsing="false" onAction="#openTictactoeGame" prefHeight="63.0" prefWidth="160.0" text="Play" textFill="WHITE">
+                              <Button maxWidth="-Infinity" mnemonicParsing="false" onAction="#openRoomSelection" prefHeight="63.0" prefWidth="160.0" text="Play" textFill="WHITE">
                                  <font>
                                     <Font name="Century Gothic Bold" size="26.0" />
                                  </font>
