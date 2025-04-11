@@ -1,5 +1,7 @@
 package com.omg.gui;
 
+import com.omg.utils.PasswordUtilities;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
@@ -10,7 +12,6 @@ import com.omg.types.Result;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
 import javafx.collections.FXCollections;
-import javafx.scene.layout.HBox;
 import javafx.util.Pair;
 import java.util.Arrays;
 import java.util.Optional;
@@ -77,9 +78,9 @@ public class SettingsController {
     if (loggedInUser.isPresent()) {
       currentUser = loggedInUser.get();
       currentUsername = currentUser.getUsername();
-      load_user_settings();
+      loadUserSettings();
     } else {
-      show_error("Error", "No user is currently logged in.");
+      showError("Error", "No user is currently logged in.");
     }
   }
 
@@ -94,16 +95,16 @@ public class SettingsController {
       Optional<User> userOptional = userResult.getValue();
       if (userOptional.isPresent()) {
         currentUser = userOptional.get();
-        load_user_settings();
+        loadUserSettings();
       } else {
-        show_error("Error", "User not found.");
+        showError("Error", "User not found.");
       }
     } else {
-      show_error("Error", "Failed to load user settings.");
+      showError("Error", "Failed to load user settings.");
     }
   }
 
-  private void load_user_settings() {
+  private void loadUserSettings() {
     if (currentUser != null) {
       usernameField.setText(currentUser.getUsername());
       emailField.setText(currentUser.getEmail());
@@ -136,7 +137,7 @@ public class SettingsController {
   }
 
   @FXML
-  private void change_password() {
+  private void changePassword() {
     String currentPassword = currentPasswordField.getText();
     String newPassword = newPasswordField.getText();
     String confirmPassword = confirmPasswordField.getText();
@@ -149,16 +150,21 @@ public class SettingsController {
       return;
     }
 
-    Result<Void> result = AccountService.resetPassword(currentUsername, currentPassword, newPassword);
+    // The input password put into the textField must be hashed to properly check if it matches the current password.
+    String inputPasswordHash = PasswordUtilities.hashPassword(currentPassword, currentUser.getPasswordSalt()).getValue().get();
+
+    Result<Void> result = AccountService.resetPassword(currentUsername, inputPasswordHash, newPassword);
     if (result.succeeded()) {
       currentPasswordField.clear();
       newPasswordField.clear();
       confirmPasswordField.clear();
+    } else {
+      System.out.println("fail" + ", " + currentUsername + ", " + currentPassword + ", " + newPassword);
     }
   }
 
   @FXML
-  private void update_security_questions() {
+  private void updateSecurityQuestions() {
     String question1 = securityQuestion1Combo.getValue();
     String question2 = securityQuestion2Combo.getValue();
     String answer1 = securityAnswer1Field.getText();
@@ -182,7 +188,7 @@ public class SettingsController {
   }
 
   @FXML
-  private void save_settings() {
+  private void saveSettings() {
     if (currentUser != null) {
       String newUsername = usernameField.getText().trim();
       String newEmail = emailField.getText().trim();
@@ -204,15 +210,15 @@ public class SettingsController {
   }
 
   @FXML
-  private void cancel_changes() {
-    load_user_settings();
+  private void cancelChanges() {
+    loadUserSettings();
   }
 
   private void show_success(String header, String content) {
     // Removed popup
   }
 
-  private void show_error(String header, String content) {
+  private void showError(String header, String content) {
     // Removed popup
   }
 }
