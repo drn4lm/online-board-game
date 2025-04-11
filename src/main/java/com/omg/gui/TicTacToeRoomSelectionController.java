@@ -1,5 +1,14 @@
 package com.omg.gui;
 
+import java.io.IOException;
+import java.util.List;
+
+import com.omg.games.matchmaking.Room;
+import com.omg.games.serverhandlers.MatchmakingServerHandler;
+import com.omg.types.Result;
+import com.omg.types.Types;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,15 +23,7 @@ import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
-
-import java.io.IOException;
-import java.util.List;
-
-import com.omg.games.matchmaking.MatchmakingManager;
-import com.omg.games.matchmaking.Room;
-import com.omg.games.serverhandlers.MatchmakingServerHandler;
-import com.omg.types.Result;
-import com.omg.types.Types;
+import javafx.util.Duration;
 
 public class TicTacToeRoomSelectionController
 {
@@ -56,14 +57,26 @@ public class TicTacToeRoomSelectionController
   @FXML
   private Button joinRoomButton;
 
-  private double initialWidth = -1;
+  @FXML
+  private Button playButton;
 
-  private double initialHeight = -1;
+  @FXML
+  private Label statusLabel;
 
-  private GaussianBlur blurEffect = new GaussianBlur(0);
-
-  // ObservableList to hold available rooms
+  private double                      initialWidth   = -1;
+  private double                      initialHeight  = -1;
+  private GaussianBlur                blurEffect     = new GaussianBlur(0);
   private ObservableList<RoomElement> availableRooms = FXCollections.observableArrayList();
+
+  // For polling room status – we can update the Play button when a second player
+  // has joined.
+  private Timeline m_RoomStatusTimer;
+  private String   m_sCurrentRoomName = null; // tracks the room that was joined or created
+
+  private enum StatusType
+  {
+    INFO, SUCCESS, ERROR;
+  }
 
   @FXML
   public void initialize()
@@ -99,38 +112,61 @@ public class TicTacToeRoomSelectionController
     });
   }
 
+  /**
+   * Refresh the table of available rooms. In this example we call a server
+   * handler to get all rooms for "tictactoe" and then update our ObservableList.
+   */
   private void refreshRoomList()
   {
     availableRooms.clear();
 
     Result<List<Room>> allRooms = MatchmakingServerHandler.getAllRoomsForGameType("tictactoe");
 
-    for (var room : allRooms.getValue().get())
+    for (Room room : allRooms.getValue().get())
     {
-      int uiUserCount = room.getUsers().size();
+      int    uiUserCount = room.getUsers().size();
+      String sStatus     = (uiUserCount < 2) ? "Waiting" : "Full";
 
-      availableRooms.add(new RoomElement(room.getRoomName(), String.format("%s/2", uiUserCount), (uiUserCount <= 1) ? "Waiting" : "Full"));
+      availableRooms.add(new RoomElement(room.getRoomId(), room.getRoomName(), String.format("%s/2", uiUserCount), sStatus));
     }
   }
 
   /**
-   * Joins the room selected in the TableView by navigating to the waiting room.
+   * Called when the user clicks the "Join Selected Room" button. In this version
+   * we check if a room is selected and then try to join it. Instead of dialogs,
+   * we update our statusLabel.
    */
   @FXML
   private void handleJoinRoom(ActionEvent event)
   {
     RoomElement selectedRoom = roomsTable.getSelectionModel().getSelectedItem();
-    if (selectedRoom != null)
+    if (selectedRoom == null)
     {
-      navigateToMatchmakingRoom(selectedRoom.getRoomName());
-    } else
-    {
-      showAlert("No Room Selected", "Please select a room to join.");
+      updateStatus("No Room Selected. Please select a room to join.", StatusType.ERROR);
+      return;
     }
+    if ("Full".equals(selectedRoom.getStatus()))
+    {
+      updateStatus("Cannot join room. Room is already full.", StatusType.ERROR);
+      return;
+    }
+
+    Result<Room> joinResult = MatchmakingServerHandler.joinRoom("tictactoe", selectedRoom.getRoomID());
+    if (joinResult.failed())
+    {
+      updateStatus("Failed to join room: " + joinResult.getErrorMessage(), StatusType.ERROR);
+      return;
+    }
+    // Save the room name and update the status.
+    m_sCurrentRoomName = selectedRoom.getRoomName();
+    updateStatus("Joined room '" + m_sCurrentRoomName + "'. Waiting for a second player...", StatusType.INFO);
+    startRoomStatusPolling(m_sCurrentRoomName);
   }
 
   /**
-   * Creates a new room from the form fields and navigates to the waiting room.
+   * Called when the user clicks "Create Room". It validates the room name and
+   * then creates the room. Instead of popping up alerts, it reports status
+   * through the statusLabel.
    */
   @FXML
   private void handleCreateRoom(ActionEvent event)
@@ -139,27 +175,39 @@ public class TicTacToeRoomSelectionController
     String visibility = visibilityChoiceBox.getValue();
     if (roomName.isEmpty())
     {
-      showAlert("Room Name Required", "Please enter a valid room name.");
+      updateStatus("Room name is required. Please enter a valid room name.", StatusType.ERROR);
       return;
     }
-
     Result<Room> roomResult = MatchmakingServerHandler.createRoom("tictactoe", roomName);
     if (roomResult.failed())
     {
-      showAlert("Failed to Create Room", roomResult.getErrorMessage());
+      updateStatus("Failed to create room: " + roomResult.getErrorMessage(), StatusType.ERROR);
+      return;
     }
 
-    Types.ignoreUnused(visibility);
+    // Creating a room automatically places you in it.
+    m_sCurrentRoomName = roomName;
+
+    updateStatus("Room '" + m_sCurrentRoomName + "' created. Waiting for a second player to join...", StatusType.INFO);
 
     refreshRoomList();
+
+    startRoomStatusPolling(m_sCurrentRoomName);
+
+    // If needed, the visibility parameter can be used in further logic.
+    Types.ignoreUnused(visibility);
   }
 
+  /**
+   * Called when the user clicks the Play button. The Play button will be enabled
+   * only if room conditions are met.
+   */
   @FXML
   private void playGame(ActionEvent event)
   {
     try
     {
-      FXMLLoader loader = new FXMLLoader(TicTacToeRoomSelectionController.class.getResource("TicTacToe.fxml"));
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToe.fxml"));
       Parent     root   = loader.load();
       Scene      scene  = new Scene(root);
       Stage      stage  = (Stage) ((Node) event.getSource()).getScene().getWindow();
@@ -168,57 +216,68 @@ public class TicTacToeRoomSelectionController
     } catch (IOException e)
     {
       e.printStackTrace();
-      Alert alert = new Alert(Alert.AlertType.ERROR);
-      alert.setTitle("Error");
-      alert.setHeaderText("Unable to load Tic Tac Toe");
-      alert.setContentText(e.getMessage());
-      alert.showAndWait();
+      updateStatus("Error: Unable to load Tic Tac Toe game. " + e.getMessage(), StatusType.ERROR);
     }
   }
 
   /**
-   * Navigates to the waiting room UI (MatchmakingRoom.fxml), passing along the
-   * room name.
+   * Begins polling the room by name every couple of seconds to see if it is full.
+   * Once the room is full (e.g. 2 players are present), the Play button is
+   * enabled.
    */
-  private void navigateToMatchmakingRoom(String roomName)
+  private void startRoomStatusPolling(String roomName)
   {
-    try
+    if (m_RoomStatusTimer != null)
     {
-      FXMLLoader loader          = new FXMLLoader(getClass().getResource("MatchmakingRoom.fxml"));
-      Parent     matchmakingRoom = loader.load();
-      // Optionally pass the room name to the waiting room controller.
-      // MatchmakingRoomController controller = loader.getController();
-      // controller.setRoomName(roomName);
-      Stage stage = (Stage) joinRoomButton.getScene().getWindow();
-      stage.setScene(new Scene(matchmakingRoom));
-      stage.show();
-    } catch (IOException e)
-    {
-      e.printStackTrace();
-      showAlert("Navigation Error", "Could not load the Matchmaking Room.");
+      m_RoomStatusTimer.stop();
     }
+    m_RoomStatusTimer = new Timeline(new KeyFrame(Duration.seconds(2), event ->
+    {
+      checkRoomStatus(roomName);
+    }));
+    m_RoomStatusTimer.setCycleCount(Timeline.INDEFINITE);
+    m_RoomStatusTimer.play();
   }
 
   /**
-   * Displays an informational alert dialog.
+   * Checks the room status for the given room name. In this example we simply
+   * refresh the room list and search for the room. If its status is “Full”, we
+   * enable Play.
    */
-  private void showAlert(String title, String message)
+  private void checkRoomStatus(String roomName)
   {
-    Alert alert = new Alert(Alert.AlertType.INFORMATION);
-    alert.setTitle(title);
-    alert.setContentText(message);
-    alert.showAndWait();
+    refreshRoomList();
+    for (RoomElement r : availableRooms)
+    {
+      if (r.getRoomName().equals(roomName))
+      {
+        if ("Full".equals(r.getStatus()))
+        {
+          playButton.setDisable(false);
+          updateStatus("Room is full. Press Play to start the game.", StatusType.SUCCESS);
+          if (m_RoomStatusTimer != null)
+          {
+            m_RoomStatusTimer.stop();
+          }
+        }
+        return;
+      }
+    }
+    // If the room is not found (perhaps it was closed), update the status.
+    updateStatus("The room '" + roomName + "' was not found. It might have been closed.", StatusType.ERROR);
+    if (m_RoomStatusTimer != null)
+    {
+      m_RoomStatusTimer.stop();
+    }
   }
 
   public void setBorderPane(BorderPane pane)
   {
     this.mainPane = pane;
 
-    // Listen to size changes
     mainPane.widthProperty().addListener((obs, oldWidth, newWidth) -> updateBlur());
     mainPane.heightProperty().addListener((obs, oldHeight, newHeight) -> updateBlur());
 
-    // Set initial effect
     pageImage.setEffect(blurEffect);
 
     updateBlur();
@@ -234,8 +293,7 @@ public class TicTacToeRoomSelectionController
 
     if (currentWidth > initialWidth || currentHeight > initialHeight)
     {
-      double blur = ((currentWidth - initialWidth) + (currentHeight - initialHeight)) / 10;
-
+      double blur       = ((currentWidth - initialWidth) + (currentHeight - initialHeight)) / 10;
       double blurRadius = Math.min((blur - 1), 5000);
       blurEffect.setRadius(blurRadius);
     } else
@@ -255,19 +313,48 @@ public class TicTacToeRoomSelectionController
   }
 
   /**
-   * A simple inner class representing a room.
+   * Instead of showing pop-up alerts, update the status label here. The method
+   * also changes the text color based on the type of message.
    */
+  private void updateStatus(String message, StatusType type)
+  {
+    if (statusLabel != null)
+    {
+      statusLabel.setText(message);
+      switch (type)
+      {
+        case SUCCESS:
+          statusLabel.setStyle("-fx-text-fill: green;");
+        break;
+        case ERROR:
+          statusLabel.setStyle("-fx-text-fill: red;");
+        break;
+        case INFO:
+        default:
+          statusLabel.setStyle("-fx-text-fill: white;");
+        break;
+      }
+    }
+  }
+
   public static class RoomElement
   {
+    private final SimpleStringProperty roomID;
     private final SimpleStringProperty roomName;
     private final SimpleStringProperty playerCount;
     private final SimpleStringProperty status;
 
-    public RoomElement(String roomName, String playerCount, String status)
+    public RoomElement(String roomID, String roomName, String playerCount, String status)
     {
+      this.roomID      = new SimpleStringProperty(roomID);
       this.roomName    = new SimpleStringProperty(roomName);
       this.playerCount = new SimpleStringProperty(playerCount);
       this.status      = new SimpleStringProperty(status);
+    }
+
+    public String getRoomID()
+    {
+      return roomID.get();
     }
 
     public String getRoomName()
