@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.paint.Color?>
+<?import javafx.scene.paint.LinearGradient?>
+<?import javafx.scene.paint.Stop?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<HBox spacing="16.0" style="-fx-background-image: url(com/omg/gui/assets/images/tictactoe_game_bg_01.jpg); -fx-background-size: cover; -fx-background-repeat: no-repeat;" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.TicTacToeController">
+   <children>
+      <VBox />
+
+       <!-- Player X -->
+       <HBox alignment="CENTER" prefHeight="500" spacing="60" HBox.hgrow="ALWAYS">
+         <VBox alignment="CENTER">
+            <children>
+               <VBox>
+                  <children>
+                     <StackPane>
+                        <children>
+                           <Rectangle arcHeight="8.0" arcWidth="8.0" blendMode="HARD_LIGHT" height="238.6" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" style="-fx-fill: -fx-bg-secondary;" width="150.0" />
+                           <VBox alignment="CENTER" spacing="8.0">
+                              <children>
+                                 <ImageView fx:id="opponentProfilePictureScoreBoard1" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+                                    <image>
+                                       <Image url="@assets/images/profile_picture_panda.png" />
+                                    </image>
+                                 </ImageView>
+                                 <VBox alignment="CENTER" spacing="4.0">
+                                    <children>
+                                       <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="regular-body-small" text="White" />
+                                       <Text fx:id="playerXName" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
+                                    </children>
+                                 </VBox>
+                                 <ImageView fx:id="opponentSymbol1" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
+                                    <image>
+                                       <Image url="@assets/images/x_image.png" />
+                                    </image>
+                                 </ImageView>
+                                 <Text fx:id="playerWhiteScore" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
+                                    <font>
+                                       <Font name="Century Gothic" size="64.0" />
+                                    </font>
+                                 </Text>
+                              </children>
+                              <StackPane.margin>
+                                 <Insets bottom="12.0" top="12.0" />
+                              </StackPane.margin>
+                           </VBox>
+                        </children>
+                     </StackPane>
+                  </children>
+               </VBox>
+            </children>
+         </VBox>
+
+           <VBox alignment="CENTER" spacing="48.0">
+            <StackPane>
+               <children>
+                  <Rectangle arcHeight="8.0" arcWidth="8.0" blendMode="HARD_LIGHT" height="42.664" strokeType="INSIDE" strokeWidth="2.0" style="-fx-fill: -fx-bg-secondary;" width="336.0">
+                     <stroke>
+                        <LinearGradient endX="1.0" endY="1.0" startX="0.33753943518509244">
+                           <stops>
+                              <Stop>
+                                 <color>
+                                    <Color green="0.6000000238418579" blue="0.6000000238418579" />
+                                 </color>
+                              </Stop>
+                              <Stop offset="0.006711409395973154">
+                                 <color>
+                                    <Color green="0.6000000238418579" blue="0.6000000238418579" />
+                                 </color>
+                              </Stop>
+                              <Stop offset="1.0">
+                                 <color>
+                                    <Color red="1.0" green="0.10196078568696976" blue="0.5490196347236633" />
+                                 </color>
+                              </Stop>
+                           </stops>
+                        </LinearGradient>
+                     </stroke>
+                  </Rectangle>
+                  <HBox alignment="CENTER">
+                     <children>
+                      <Text fx:id="statusText" styleClass="semibold-body-xlarge" text="Player X's Turn" />
+                     </children>
+                     <padding>
+                        <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+                     </padding>
+                  </HBox>
+               </children>
+            </StackPane>
+            <VBox spacing="16.0">
+               <children>
+      
+                 <!-- Game Board -->
+                   <StackPane style="-fx-background-radius: 12; -fx-border-radius: 12;">
+                     <children>
+                        <Rectangle arcHeight="24.0" arcWidth="24.0" blendMode="HARD_LIGHT" height="394.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" style="-fx-fill: -fx-bg-secondary;" width="392.0" />
+                        <VBox>
+                           <children>
+                               <GridPane fx:id="chessGrid" alignment="CENTER" hgap="12.0" vgap="12.0">
+                                   <Button fx:id="cellA8" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" />
+                                   <Button fx:id="cellB8" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                                   <Button fx:id="cellC8" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                                   <Button fx:id="cellA7" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.rowIndex="1" />
+                                   <Button fx:id="cellB7" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                   <Button fx:id="cellC7" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                   <Button fx:id="cellA6" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.rowIndex="2" />
+                                   <Button fx:id="cellB6" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                                   <Button fx:id="cellC6" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                                 <Button fx:id="cellD8" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="3" />
+                                 <Button fx:id="cellE8" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="4" />
+                                 <Button fx:id="cellF8" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="5" />
+                                 <Button fx:id="cellG8" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="6" />
+                                 <Button fx:id="cellH8" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="7" />
+                                 <Button fx:id="cellA5" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.rowIndex="3" />
+                                 <Button fx:id="cellH5" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="7" GridPane.rowIndex="3" />
+                                 <Button fx:id="cellG5" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="6" GridPane.rowIndex="3" />
+                                 <Button fx:id="cellF5" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="5" GridPane.rowIndex="3" />
+                                 <Button fx:id="cellE5" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="4" GridPane.rowIndex="3" />
+                                 <Button fx:id="cellD5" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="3" GridPane.rowIndex="3" />
+                                 <Button fx:id="cellC5" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                                 <Button fx:id="cellB5" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                                 <Button fx:id="cellH7" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="7" GridPane.rowIndex="1" />
+                                 <Button fx:id="cellG7" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="6" GridPane.rowIndex="1" />
+                                 <Button fx:id="cellF7" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="5" GridPane.rowIndex="1" />
+                                 <Button fx:id="cellE7" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="4" GridPane.rowIndex="1" />
+                                 <Button fx:id="cellD7" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                                 <Button fx:id="cellH6" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="7" GridPane.rowIndex="2" />
+                                 <Button fx:id="cellG6" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="6" GridPane.rowIndex="2" />
+                                 <Button fx:id="cellF6" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="5" GridPane.rowIndex="2" />
+                                 <Button fx:id="cellE6" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="4" GridPane.rowIndex="2" />
+                                 <Button fx:id="cellD6" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+                                 <Button fx:id="cellH1" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="7" GridPane.rowIndex="7" />
+                                 <Button fx:id="cellG1" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="6" GridPane.rowIndex="7" />
+                                 <Button fx:id="cellF1" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="5" GridPane.rowIndex="7" />
+                                 <Button fx:id="cellE1" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="4" GridPane.rowIndex="7" />
+                                 <Button fx:id="cellD1" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="3" GridPane.rowIndex="7" />
+                                 <Button fx:id="cellC1" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="7" />
+                                 <Button fx:id="cellH2" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="7" GridPane.rowIndex="6" />
+                                 <Button fx:id="cellG2" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="6" GridPane.rowIndex="6" />
+                                 <Button fx:id="cellF2" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="5" GridPane.rowIndex="6" />
+                                 <Button fx:id="cellE2" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="4" GridPane.rowIndex="6" />
+                                 <Button fx:id="cellD2" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="3" GridPane.rowIndex="6" />
+                                 <Button fx:id="cellC2" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="6" />
+                                 <Button fx:id="cellB1" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                                 <Button fx:id="cellB2" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                                 <Button fx:id="cellH3" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="7" GridPane.rowIndex="5" />
+                                 <Button fx:id="cellG3" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="6" GridPane.rowIndex="5" />
+                                 <Button fx:id="cellF3" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="5" GridPane.rowIndex="5" />
+                                 <Button fx:id="cellE3" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="4" GridPane.rowIndex="5" />
+                                 <Button fx:id="cellD3" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="3" GridPane.rowIndex="5" />
+                                 <Button fx:id="cellC3" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="5" />
+                                 <Button fx:id="cellB3" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                                 <Button fx:id="cellH4" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="7" GridPane.rowIndex="4" />
+                                 <Button fx:id="cellG4" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="6" GridPane.rowIndex="4" />
+                                 <Button fx:id="cellF4" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="5" GridPane.rowIndex="4" />
+                                 <Button fx:id="cellE4" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="4" GridPane.rowIndex="4" />
+                                 <Button fx:id="cellD4" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="3" GridPane.rowIndex="4" />
+                                 <Button fx:id="cellC4" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+                                 <Button fx:id="cellB4" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                                 <Button fx:id="cellA1" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.rowIndex="7" />
+                                 <Button fx:id="cellA2" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.rowIndex="6" />
+                                 <Button fx:id="cellA3" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.rowIndex="5" />
+                                 <Button fx:id="cellA4" contentDisplay="GRAPHIC_ONLY" graphicTextGap="0.0" onAction="#handleCellClick" prefHeight="33.0" prefWidth="33.0" style="-fx-background-color: -fx-blue-10; -fx-background-radius: 4;" GridPane.rowIndex="4" />
+                                   <columnConstraints>
+                                       <ColumnConstraints />
+                                       <ColumnConstraints />
+                                       <ColumnConstraints />
+                                    <ColumnConstraints minWidth="33.0" prefWidth="33.0" />
+                                    <ColumnConstraints minWidth="33.0" prefWidth="33.0" />
+                                    <ColumnConstraints minWidth="33.0" prefWidth="33.0" />
+                                    <ColumnConstraints minWidth="33.0" prefWidth="33.0" />
+                                    <ColumnConstraints minWidth="33.0" prefWidth="33.0" />
+                                   </columnConstraints>
+                                   <rowConstraints>
+                                       <RowConstraints />
+                                       <RowConstraints />
+                                       <RowConstraints />
+                                    <RowConstraints minHeight="10.0" prefHeight="30.0" />
+                                    <RowConstraints minHeight="10.0" prefHeight="30.0" />
+                                    <RowConstraints minHeight="10.0" prefHeight="30.0" />
+                                    <RowConstraints minHeight="10.0" prefHeight="30.0" />
+                                    <RowConstraints minHeight="10.0" prefHeight="30.0" />
+                                   </rowConstraints>
+                               </GridPane>
+                           </children>
+                           <padding>
+                              <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+                           </padding>
+                        </VBox>
+                     </children>
+                  </StackPane>
+      
+                           <!-- Action Buttons -->
+                     <HBox alignment="BOTTOM_RIGHT" spacing="10">
+<!--                  <Button style="-fx-background-color: -fx-grey-100" styleClass="primary_button-content" text="New Game" visible="false" />-->
+                       <StackPane prefHeight="36.0">
+                         <children>
+                           <Rectangle fx:id="newGameButtonShadow" height="12.0" style="-fx-fill: #121212" styleClass="shadow" translateY="14.0" width="104.0" />
+                           <Button fx:id="newGameButton" layoutX="28.0" layoutY="10.0" mnemonicParsing="false" prefWidth="104.0" style="-fx-background-color: -fx-grey-100" styleClass="primary_button_small, primary_button-content" text="New Game" textFill="WHITE" visible="false">
+                             <font>
+                               <Font name="Century Gothic Bold" size="12.0" />
+                             </font>
+                           </Button>
+                         </children>
+                       </StackPane>
+<!--                       <StackPane prefHeight="36.0">-->
+<!--                         <children>-->
+<!--                           <Rectangle height="12.0" styleClass="shadow" translateY="14.0" width="104.0" />-->
+<!--                           <Button fx:id="resetButton" layoutX="28.0" layoutY="10.0" mnemonicParsing="false" styleClass="primary_button_small, primary_button-content" text="Reset Game" textFill="WHITE">-->
+<!--                             <font>-->
+<!--                               <Font name="Century Gothic Bold" size="12.0" />-->
+<!--                             </font>-->
+<!--                           </Button>-->
+<!--                         </children>-->
+<!--                       </StackPane>-->
+                     </HBox>
+               </children>
+            </VBox>
+           </VBox>
+
+           <!-- Player O -->
+           <VBox alignment="CENTER" layoutX="145.0" layoutY="10.0">
+            <children>
+               <VBox layoutX="10.0" layoutY="237.0">
+                  <children>
+                     <StackPane>
+                        <children>
+                           <Rectangle arcHeight="8.0" arcWidth="8.0" blendMode="HARD_LIGHT" height="238.6" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" style="-fx-fill: -fx-bg-secondary;" width="150.0" />
+                           <VBox alignment="CENTER" spacing="8.0">
+                              <children>
+                                 <ImageView fx:id="opponentProfilePictureScoreBoard" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+                                    <image>
+                                       <Image url="@assets/images/profile_picture_wolf.png" />
+                                    </image></ImageView>
+                                 <VBox alignment="CENTER" spacing="4.0">
+                                    <children>
+                                       <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="regular-body-small" text="Black" />
+                                       <Text fx:id="playerOName" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-body-medium" text="username" />
+                                    </children>
+                                 </VBox>
+                                 <ImageView fx:id="opponentSymbol" fitHeight="48.0" fitWidth="48.0" layoutX="10.0" layoutY="10.0" pickOnBounds="true" preserveRatio="true">
+                                    <image>
+                                       <Image url="@assets/images/o_image.png" />
+                                    </image></ImageView>
+                                 <Text fx:id="playerBlackScore" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="semibold-subheading-1" text="0">
+                                    <font>
+                                       <Font name="Century Gothic" size="64.0" />
+                                    </font></Text>
+                              </children>
+                              <StackPane.margin>
+                                 <Insets bottom="12.0" top="12.0" />
+                              </StackPane.margin>
+                           </VBox>
+                        </children>
+                     </StackPane>
+                  </children>
+               </VBox>
+            </children>
+           </VBox>
+       </HBox>
+
+       <!-- Chat -->
+       <AnchorPane style="-fx-background-color: -fx-bg-secondary; -fx-background-radius: 8px;">
+         <children>
+                <fx:include fx:id="chatSection" source="Chat.fxml" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
+         </children>
+         <padding>
+            <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+         </padding>
+       </AnchorPane>
+
+   </children>
+   <padding>
+      <Insets bottom="32.0" left="32.0" right="32.0" top="32.0" />
+   </padding>
+</HBox>
