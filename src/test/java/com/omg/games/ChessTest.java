@@ -14,7 +14,6 @@ import com.omg.games.chess.PieceType;
 import com.omg.games.chess.Player;
 import com.omg.games.chess.Queen;
 import com.omg.games.chess.Rook;
-import com.omg.games.chess.Vector2;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
