@@ -165,6 +165,48 @@ The objective of this project is to create an online multiplayer board game plat
   - **TicTacToeGame**
     - Class which performs the game logic for a game of tic-tac-toe.
 
+**In the `src/main/java/com.omg/gui` directory:**
+  
+  Contains all classes related to the graphical user interface of the application
+  - **AbstractLeaderboardController**
+    - Abstract controller for the GUI leaderboards.
+  - **ChatController**
+    - Controller for the GUI in-game chat.
+  - **ChessGamepageController**
+    - Controller for the GUI chess game page.
+  - **ConnectFourController**
+    - Controller for the GUI connect four game.
+  - **ConnectFourGamepage**
+    - Controller for the GUI connect four game page.
+  - **ConnectFourLeadereboardController**
+    - Controller for the GUI connect four leaderboard.
+  - **EditProfileController**
+    - Controller for the GUI menu for a player to edit their profile.
+  - **ForgotPasswordPageController**
+    - Controller for the GUI menu for a user to change their password if forgotten.
+  - **GUIUtils**
+    - Class of GUI utility functions.
+  - **HomepageController**
+    - Controller for the GUI homepage.
+  - **LoginPageController**
+    - Controller for the account login page.
+  - **MainpageController**
+    - Controller for the GUI main page.
+  - **ProfileController**
+    - Controller for the GUI menu for a player's profile.
+  - **SearchProfilesController**
+    - Controller for the GUI menu to search for a player's profile.
+  - **SettingsController**
+    - Controller for the GUI menu for the user's settings.
+  - **SignUpPageController**
+    - Controller for the GUI menu for account sign up.
+  - **TicTacToeController**
+    - Controller for the GUI representation of the tic-tac-toe game.
+  - **TicTacToeGamepageController**
+    - Controller for the GUI tic-tac-toe game page.
+  - **TicTacToeLeaderboardController**
+    - Controller for the GUI tic-tac-toe leaderboard.
+
 The `src/main/assets` directory contains
   - **bad-words.txt** 
     - File containing words which should be blacklisted from the in-game chat.
