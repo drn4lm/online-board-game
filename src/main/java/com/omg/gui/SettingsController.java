@@ -10,6 +10,7 @@ import com.omg.types.Result;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
 import javafx.collections.FXCollections;
+import javafx.scene.layout.HBox;
 import javafx.util.Pair;
 import java.util.Arrays;
 import java.util.Optional;
@@ -26,8 +27,18 @@ public class SettingsController {
   @FXML private PasswordField confirmPasswordField;
   @FXML private ComboBox<String> securityQuestion1Combo;
   @FXML private ComboBox<String> securityQuestion2Combo;
+  @FXML private ComboBox<String> securityQuestion3Combo;
+  @FXML private ComboBox<String> securityQuestion4Combo;
+  @FXML private ComboBox<String> securityQuestion5Combo;
   @FXML private TextField securityAnswer1Field;
   @FXML private TextField securityAnswer2Field;
+  @FXML private TextField securityAnswer3Field;
+  @FXML private TextField securityAnswer4Field;
+  @FXML private TextField securityAnswer5Field;
+
+  private List<TextField> allAnswerFields;
+
+  private List<ComboBox<String> > allQuestionCombos;
 
   private BorderPane mainPane;
   private User currentUser;
@@ -54,6 +65,12 @@ public class SettingsController {
     // Initialize security question comboboxes.
     securityQuestion1Combo.setItems(FXCollections.observableArrayList(securityQuestions));
     securityQuestion2Combo.setItems(FXCollections.observableArrayList(securityQuestions));
+    securityQuestion3Combo.setItems(FXCollections.observableArrayList(securityQuestions));
+    securityQuestion4Combo.setItems(FXCollections.observableArrayList(securityQuestions));
+    securityQuestion5Combo.setItems(FXCollections.observableArrayList(securityQuestions));
+
+    allAnswerFields = List.of(securityAnswer1Field, securityAnswer2Field, securityAnswer3Field, securityAnswer4Field, securityAnswer5Field);
+    allQuestionCombos = List.of(securityQuestion1Combo, securityQuestion2Combo, securityQuestion3Combo, securityQuestion4Combo, securityQuestion5Combo);
 
     // Get the currently logged in user from UserService
     Optional<User> loggedInUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
@@ -93,11 +110,27 @@ public class SettingsController {
 
       // Load security questions and answers
       List<Pair<String, String>> securityQA = currentUser.getSecurityQA();
-      if (securityQA != null && securityQA.size() >= 2) {
-        securityQuestion1Combo.setValue(securityQA.get(0).getKey());
-        securityQuestion2Combo.setValue(securityQA.get(1).getKey());
-        securityAnswer1Field.setText(securityQA.get(0).getValue());
-        securityAnswer2Field.setText(securityQA.get(1).getValue());
+      if (securityQA != null) {
+
+        int i = 0;
+
+        for (ComboBox<String> question : allQuestionCombos)
+        {
+            if (securityQA.size() > i) {
+              question.setValue(securityQA.get(i).getKey());
+            }
+            i++;
+        }
+
+        i = 0;
+
+        for (TextField answer : allAnswerFields)
+        {
+          if(securityQA.size() > i) {
+            answer.setText(securityQA.get(i).getValue());
+          }
+          i++;
+        }
       }
     }
   }
