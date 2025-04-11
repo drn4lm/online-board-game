@@ -143,7 +143,15 @@ public class EditProfileController
   }
 
   public void saveNewProfileIcon(ActionEvent event) {
+    String imageUrl = profileIconView.getImage().getUrl();
 
+//    User user = getUser();
+//    user.setProfileIcon(imageUrl);
+
+    // Update on the server side
+
+    hasUnsavedChanges = false;
+    closeWindow(event);
   }
 
   @FXML
