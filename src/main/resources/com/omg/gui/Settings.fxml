@@ -27,14 +27,14 @@
 
   <!-- Profile Settings Section .-->
   <VBox prefHeight="154.0" prefWidth="830.0" spacing="12" styleClass="settings-section">
-    <Label styleClass="section-title" text="Profile Settings" />
+    <Label styleClass="section-title" text="Profile" />
 
     <GridPane hgap="12" prefHeight="64.0" prefWidth="768.0" vgap="12">
       <Label text="Username:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-      <TextField fx:id="usernameField" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+      <TextField fx:id="usernameField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
       <Label text="Email:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-      <TextField fx:id="emailField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+      <TextField fx:id="emailField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="1" />
          <columnConstraints>
             <ColumnConstraints />
             <ColumnConstraints />
@@ -57,15 +57,15 @@
     <VBox spacing="8">
       <Label styleClass="subsection-title" text="Change Password" />
       <GridPane hgap="12" vgap="8">
-        <Label text="Current Password:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-        <PasswordField fx:id="currentPasswordField" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+        <Label onMouseClicked="#changePassword" text="Current Password:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+        <PasswordField fx:id="currentPasswordField" onMouseClicked="#changePassword" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-        <Label text="New Password:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-        <PasswordField fx:id="newPasswordField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+        <Label onMouseClicked="#changePassword" text="New Password:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+        <PasswordField fx:id="newPasswordField" onMouseClicked="#changePassword" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-        <Label text="Confirm Password:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-        <PasswordField fx:id="confirmPasswordField" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-         <Button fx:id="changePasswordButton" onAction="#change_password" styleClass="primary-button" text="Change Password" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+        <Label onMouseClicked="#changePassword" text="Confirm Password:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+        <PasswordField fx:id="confirmPasswordField" onMouseClicked="#changePassword" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+         <Button fx:id="changePasswordButton" onAction="#changePassword" onMouseClicked="#changePassword" styleClass="primary-button" text="Change Password" GridPane.columnIndex="2" GridPane.rowIndex="2" />
             <columnConstraints>
                <ColumnConstraints />
                <ColumnConstraints />
@@ -103,7 +103,7 @@
             <ComboBox fx:id="securityQuestion5Combo" GridPane.columnIndex="1" GridPane.rowIndex="8" />
             <Label text="Answer:" GridPane.rowIndex="9" />
             <TextField fx:id="securityAnswer5Field" GridPane.columnIndex="1" GridPane.rowIndex="9" />
-         <Button fx:id="updateSecurityQuestionsButton" onAction="#update_security_questions" styleClass="primary-button" text="Update Security Questions" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+         <Button fx:id="updateSecurityQuestionsButton" onMouseClicked="#updateSecurityQuestions" styleClass="primary-button" text="Update Security Questions" GridPane.columnIndex="1" GridPane.rowIndex="10" />
             <columnConstraints>
                <ColumnConstraints maxWidth="117.0" minWidth="75.0" prefWidth="91.0" />
                <ColumnConstraints maxWidth="343.0" minWidth="125.0" prefWidth="321.0" />
@@ -128,8 +128,8 @@
 
                   
                     <HBox prefHeight="50.0" prefWidth="230.0" spacing="16" styleClass="action-buttons">
-    <Button fx:id="cancelButton" minWidth="100" onAction="#cancel_changes" prefWidth="120" styleClass="secondary-button" text="Cancel" />
-    <Button fx:id="saveButton" minWidth="120" onAction="#save_settings" prefWidth="140" styleClass="primary-button" text="Save Changes" />
+    <Button fx:id="cancelButton" minWidth="100" onAction="#cancelChanges" prefWidth="120" styleClass="secondary-button" text="Cancel" />
+    <Button fx:id="saveButton" minWidth="120" onAction="#saveSettings" prefWidth="140" styleClass="primary-button" text="Save Changes" />
   </HBox>
 
 </VBox>
