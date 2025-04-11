@@ -165,7 +165,7 @@
                      <children>
                   <ImageView fitHeight="160.0" fitWidth="160.0" pickOnBounds="true" preserveRatio="true">
                            <image>
-                              <Image url="@assets/illustrations/find_friends.png" />
+                              <Image url="@assets/images/find_friends.png" />
                            </image>
                         </ImageView>
                         <Text strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-fill: -fx-grey-20" styleClass="regular-body-medium, root" text="Search for friends and challenge them to games" textAlignment="CENTER" wrappingWidth="194.9141387939453" />

@@ -172,8 +172,12 @@ The objective of this project is to create an online multiplayer board game plat
     - Abstract controller for the GUI leaderboards.
   - **ChatController.java**
     - Controller for the GUI in-game chat.
+  - **ChessController.java**
+    - Controller for the GUI chess game.
   - **ChessGamepageController.java**
     - Controller for the GUI chess game page.
+  - **ChessLeaderboardController.java**
+    - Controller for the GUI chess leaderboard.
   - **ConnectFourController.java**
     - Controller for the GUI connect four game.
   - **ConnectFourGamepage.java**
@@ -267,7 +271,7 @@ The objective of this project is to create an online multiplayer board game plat
 
 **In the `src/main/java/com.omg/types` directory:**
 
-  Contains all classes related to representing a result of an action.
+  Contains all classes which represent the result of an action occuring.
   - **Result.java**
     - Class representing a result with a specific status and associated optional payload or error message.
   - **ResultEnum.java**
@@ -277,15 +281,15 @@ The objective of this project is to create an online multiplayer board game plat
 
 **In the `src/main/java/com.omg/usermanagement` directory:**
 
-  Contains classes related to the user database.
+  Contains classes related to the storage and management of user profiles in the user database.
   - **ProfileService.java**
     - Class interacting with the user database to perform profile related actions.
   - **UserDatabase.java**
     - Database containing all user accounts.
-  - **UserDatabaseSerializer**
+  - **UserDatabaseSerializer.java**
     - Class related to serializing the user database. 
 
-  **In the `src/main/java/com.omg/utils` directory:**
+**In the `src/main/java/com.omg/utils` directory:**
 
   Contains utility functions for the application.
   - **CredentialStorage.java**
@@ -293,11 +297,106 @@ The objective of this project is to create an online multiplayer board game plat
   - **JSONParser.java**
     - A complete JSON parser implemented in Java.
   - **NetworkUtilities.java**
-    - Class containing utlity functions related to networking
+    - Class containing utlity functions related to networking.
   - **PasswordUtilities.java**
-    - Class containing utility functions related to password hashing
+    - Class containing utility functions related to password hashing.
 
-The `src/main/assets` directory contains
+**In the `src/main/java/com.omg.gui` directory:**
+
+  Contains the .fxml and .css files which make up the GUI of the application 
+  - **Chat.fxml**
+    - File used to create the JavaFX GUI for the in-game chat.
+  - **Chess.fxml**
+    - File used to create the JavaFX GUI for the chess game.
+  - **ChessGamepage.fxml**
+    - File used to create the JavaFX GUI for the chess game page.
+  - **ChessLeaderboard.fxml**
+    - File used to create the JavaFX GUI for the chess leaderboard.
+  - **ConnectFour.fxml**
+    - File used to create the JavaFX GUI for the connect four game.
+  - **ConnectFourGamepage.fxml**
+    - File used to create the JavaFX GUI for the connect four game page.
+  - **ConnectFourLeaderboard.fxml**
+    - File used to create the JavaFX GUI for the connect four leaderboard.
+  - **EditProfile.fxml**
+    - File used to create the JavaFX GUI for the profile editing menu.
+  - **ForgotPasswordPage.fxml**
+    - File used to create the JavaFX GUI of the page for a user to change their password if they have forgotten it.
+  - **Homepage.fxml**
+    - File used to create the JavaFX GUI for the in-game chat.
+  - **LoginPage.fxml**
+    - File used to create the JavaFX GUI for the account login page.
+  - **Mainpage.fxml**
+    - File used to create the JavaFX GUI for the main page.
+  - **Profile.fxml**
+    - File used to create the JavaFX GUI for the menu displaying the user's profile.
+  - **SearchProfiles.fxml**
+    - File used to create the JavaFX GUI for the menu to search for user profiles.
+  - **Settings.fxml**
+    - File used to create the JavaFX GUI for the settings menu.
+  - **SignUpPage.fxml**
+    - File used to create the JavaFX GUI for the account sign up page.
+  - **style.css**
+    - File used to add stylistic elements to the GUI.
+  - **TicTacToe.fxml**
+    - File used to create the JavaFX GUI for the tic-tac-toe game.
+  - **TictactoeGamepage.fxml**
+    - File used to create the JavaFX GUI for the tic-tac-toe game page.
+  - **TicTacToeLeaderboard.fxml**
+    - File used to create the JavaFX GUI for the in-game tic-tac-toe leaderboard.
+
+**The `src/main/com.omg.gui/assets.images` directory contains all images used in the GUI of the application.**
+
+**In the `src/main/java/resources` directory:**
   - **bad-words.txt** 
     - File containing words which should be blacklisted from the in-game chat.
 
+**In the `src/test/java/com.omg/gameframework` directory:**
+
+  Contains unit tests for classes related to the framework that each game is built upon.
+  - **GameComponentsIntegrationTest.java**
+    - Unit tests for the `GameComponentsIntegration.java` class.
+  - **GameFrameworkIntegrationTest.java**
+    - Unit tests for the `GameFrameworkIntegration.java` class.
+  - **GameTimerTest.java**
+    - Unit tests for the `GameTimer.java` class.
+
+**In the `src/test/java/com.omg/games` directory:**
+
+  
+
+**In the `src/test/java/com.omg/network` directory:**
+
+  Contains unit tests for classes related to the server-client networking architecture.
+  - **GameServerIntegrationTest.java**
+    - Unit tests for the `GameServerIntegration.java` class.
+
+**In the `src/test/java/com.omg/profile` directory:**
+
+  Contains unit tests for classes related to the user's profile.
+  - **AccountServiceTest.java**
+    - Unit tests for the `AccountService.java` class.
+  - **UserTest.java**
+    - Unit tests for the `UserTest.java` class.
+
+**In the `src/test/java/com.omg/types` directory:**
+  
+  Contains unit tests for classes which represent the result of an action occuring.
+  - **ResultTest.java**
+    - Unit tests for the `Result.java` class.
+
+**In the `src/test/java/com.omg/usermanagement` directory:**
+
+  Contains unit tests for classes related to the storage and management of user profiles in the user database.
+  - **UserDatabaseSerializerTest.java**
+    - Unit tests for the `UserDatabaseSerializer.java` class.
+  - **UserDatabaseTest.java**
+    - Unit tests for the `UserDatabase.java` class.
+
+**In the `src/test/java/com.omg/utils` directory:**
+
+  Contains unit tests for utility classes.
+  - **JSONParserTest.java**
+    - Unit tests for the `JSONParser.java` class.
+  - **PasswordUtilitiesTest.java**
+    - Unit tests for the `PasswordUtilities.java` class
