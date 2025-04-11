@@ -210,7 +210,7 @@ public class HomepageController
     try
     {
       // Load the new VBox from the FXML file.
-      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ChessGamepage.fxml"));
+      FXMLLoader loader  = new FXMLLoader(ChessGamepageController.class.getResource("ChessGamepage.fxml"));
       VBox       newPage = loader.load();
 
       ChessGamepageController chessGamepageController = loader.getController();
@@ -235,7 +235,7 @@ public class HomepageController
     try
     {
       // Load the new VBox from the FXML file.
-      FXMLLoader loader = new FXMLLoader(getClass().getResource("TictactoeGamepage.fxml"));
+      FXMLLoader loader = new FXMLLoader(TictactoeGamepageController.class.getResource("TictactoeGamepage.fxml"));
       VBox       newPage = loader.load();
 
       TictactoeGamepageController tictactoeGamepageController = loader.getController();
@@ -258,7 +258,7 @@ public class HomepageController
     try
     {
       // Load the new VBox from the FXML file.
-      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ConnectFourGamepage.fxml"));
+      FXMLLoader loader  = new FXMLLoader(ConnectFourController.class.getResource("ConnectFourGamepage.fxml"));
       VBox       newPage = loader.load();
 
       ConnectFourGamepageController connectFourGamepageController = loader.getController();
@@ -290,7 +290,7 @@ public class HomepageController
     try
     {
       // Load the new VBox from the FXML file.
-      FXMLLoader loader  = new FXMLLoader(getClass().getResource("Mainpage.fxml"));
+      FXMLLoader loader  = new FXMLLoader(MainpageController.class.getResource("Mainpage.fxml"));
       VBox       newPage = loader.load();
 
       MainpageController mainpageController = loader.getController();
