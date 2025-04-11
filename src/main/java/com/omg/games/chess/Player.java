@@ -1,6 +1,7 @@
 package com.omg.games.chess;
 
 import com.omg.gameframework.GameTimer;
+import com.omg.games.Vector2;
 
 import java.util.*;
 

@@ -1,5 +1,7 @@
 package com.omg.games.chess;
 
+import com.omg.games.Vector2;
+
 /**
  * Represents an 8x8 chess board.
  */

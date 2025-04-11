@@ -204,8 +204,6 @@ public class MatchmakingServerHandler
     {
       Map<String, Object> response = gameClient.get().sendMessage(Map.of("gameType", sGameType, "roomName", sRoomName, "username", user.get().getUsername()), Optional.of("[Create-Room]"), TransmitMode.RELIABLE).join();
 
-      Log.info(response.toString());
-
       if (response.get("status").equals("succeeded"))
       {
         return Room.parseRoomMap((Map<String, Object>) response.get("room"));

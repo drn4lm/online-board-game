@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CountDownLatch;
 
+import com.omg.games.Vector2;
+
 /**
  * ChessGame is a class consisting of the chess game with two players and the current game status.
  */
