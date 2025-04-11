@@ -155,7 +155,6 @@ public class ChessLeaderboardController extends AbstractLeaderboardController {
       e.printStackTrace();
     }
   }
-
   public void setBorderPane(BorderPane pane) {
     this.mainPane = pane;
   }
