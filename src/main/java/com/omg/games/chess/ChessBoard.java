@@ -48,14 +48,18 @@ public class ChessBoard
    * @param position the position to place the piece
    * @param piece    the piece to place
    */
-  public void setPieceAt(Vector2 position, ChessPiece piece)
+  public void setPieceAt(Vector2 position, ChessPiece piece, Player opponentPlayer)
   {
     if (isWithinBounds(position))
     {
+      var pieceAtPosition = board[position.getX()][position.getY()];
+      if (pieceAtPosition != null)
+      {
+        pieceAtPosition.setPosition(null);
+      }
       board[position.getX()][position.getY()] = piece;
     }
   }
-
 
   /**
    * Checks if the given position is within the board bounds.
@@ -81,5 +85,3 @@ public class ChessBoard
     return isWithinBounds(position) && board[position.getX()][position.getY()] != null;
   }
 }
-
-

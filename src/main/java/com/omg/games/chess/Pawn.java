@@ -41,7 +41,7 @@ public class Pawn extends ChessPiece
     return Result.success();
   }
 
-  public boolean validMove(Vector2 position)
+  public boolean validMove(Vector2 position, ChessBoard board)
   {
     int dx = position.getX() - this.position.getX();
     int dy = position.getY() - this.position.getY();
@@ -70,7 +70,7 @@ public class Pawn extends ChessPiece
   }
 
   @Override
-  public Result<Void> move(Vector2 position)
+  public Result<Void> move(Vector2 position, ChessBoard board)
   {
     if (!validMove(position))
       return Result.failure("not a valid move");
@@ -89,5 +89,15 @@ public class Pawn extends ChessPiece
     googleEnPassant = Optional.empty();
 
     return Result.success();
+  }
+
+  public boolean getEnPassantable()
+  {
+    return enPassantable;
+  }
+
+  public Optional<Pawn> getGoogleEnPassant()
+  {
+    return googleEnPassant;
   }
 }

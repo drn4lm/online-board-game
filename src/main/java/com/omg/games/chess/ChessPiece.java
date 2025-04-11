@@ -76,11 +76,9 @@ public abstract class ChessPiece
   /**
    * Checks if a move in the given direction and number of steps is valid.
    * 
-   * @param direction the direction to move
-   * @param steps     number of steps to move
    * @return true if the move is valid, false otherwise
    */
-  public abstract boolean validMove(Vector2 position);
+  public abstract boolean validMove(Vector2 position, ChessBoard board);
 
   /**
    * Moves the piece in the given direction and steps.
@@ -89,12 +87,13 @@ public abstract class ChessPiece
    * @param steps     number of steps to move
    * @return true if the move is successful, false otherwise
    */
-  public Result<Void> move(Vector2 position)
+  public Result<Void> move(Vector2 position, ChessBoard board)
   {
     if (!validMove(position))
       return Result.failure("not a valid move");
 
     this.position.set(position);
+    board.setPieceAt(this.position, this);
     return Result.success();
   }
 }
