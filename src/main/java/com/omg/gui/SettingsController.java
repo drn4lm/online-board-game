@@ -48,6 +48,8 @@ public class SettingsController {
   private UserDatabase userDatabase;
   private String currentUsername;
 
+  private  Optional<User> loggedInUser;
+
   private final List<String> securityQuestions = Arrays.asList(
     "What is your mother's maiden name?",
     "What was the name of your first pet?",
@@ -76,7 +78,7 @@ public class SettingsController {
     allQuestionCombos = List.of(securityQuestion1Combo, securityQuestion2Combo, securityQuestion3Combo, securityQuestion4Combo, securityQuestion5Combo);
 
     // Get the currently logged in user from UserService
-    Optional<User> loggedInUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
+    loggedInUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
     if (loggedInUser.isPresent()) {
       currentUser = loggedInUser.get();
       currentUsername = currentUser.getUsername();
@@ -192,8 +194,10 @@ public class SettingsController {
 
     if(securityQA.size() > 2) {
       // Update the user's security questions
-      currentUser.setSecurityQA(securityQA);
-      userDatabase.saveUser(currentUser);
+      loggedInUser.get().setSecurityQA(securityQA);
+      userDatabase.saveUser(loggedInUser.get());
+
+      AccountService.register(currentUser.getUsername(), currentUser.getPasswordHash(), currentUser.getEmail(), securityQA);
       setResultText("Security question change succeeded.", Color.LIGHTGREEN);
     } else {
       setResultText("Security question change failed. You must have at least 3 questions.", Color.RED);
