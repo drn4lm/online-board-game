@@ -35,12 +35,12 @@
                               <Insets top="2.0" />
                            </padding>
                            <children>
-                              <Button maxWidth="-Infinity" mnemonicParsing="false" onMouseClicked="#openChessGame" prefHeight="63.0" prefWidth="184.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Play" textFill="WHITE">
+                              <Button maxWidth="-Infinity" mnemonicParsing="false" onMouseClicked="#openChessGame" prefHeight="63.0" prefWidth="160.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Play" textFill="WHITE">
                                  <font>
                                     <Font name="Century Gothic Bold" size="26.0" />
                                  </font>
                               </Button>
-                              <Rectangle height="12.0" styleClass="shadow" width="161.0" />
+                              <Rectangle height="12.0" layoutX="10.0" layoutY="76.0" styleClass="shadow" width="161.0" />
                            </children>
                         </VBox>
                         <Text boundsType="VISUAL" fill="WHITE" layoutX="420.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Open Lobbies" wrappingWidth="253.046875">
@@ -60,6 +60,12 @@
                               <Insets top="20.0" />
                            </padding>
                         </ScrollPane>
+                        <Button layoutX="171.0" layoutY="40.0" maxWidth="-Infinity" mnemonicParsing="false" onAction="#openChessLeaderboard" onMouseClicked="#openChessGame" prefHeight="63.0" prefWidth="213.0" styleClass="primary_button-content" stylesheets="@style.css" text="Leaderboard" textFill="WHITE">
+                           <font>
+                              <Font name="Century Gothic Bold" size="26.0" />
+                           </font>
+                        </Button>
+                        <Rectangle height="12.0" layoutX="171.0" layoutY="103.0" styleClass="shadow" width="214.0" />
                      </children>
                   </AnchorPane>
                   <Text fill="WHITE" layoutX="74.0" layoutY="122.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Chess is a board game that has stood the test of time. A turn-based board game in which you advance your own pieces to deliver checkmate to your opponent." wrappingWidth="347.037841796875">
