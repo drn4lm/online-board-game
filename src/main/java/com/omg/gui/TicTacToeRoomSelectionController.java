@@ -16,6 +16,12 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.List;
+
+import com.omg.games.matchmaking.MatchmakingManager;
+import com.omg.games.matchmaking.Room;
+import com.omg.games.serverhandlers.MatchmakingServerHandler;
+import com.omg.types.Result;
 
 public class TicTacToeRoomSelectionController
 {
@@ -23,16 +29,16 @@ public class TicTacToeRoomSelectionController
   private BorderPane mainPane;
 
   @FXML
-  private TableView<Room> roomsTable;
+  private TableView<RoomElement> roomsTable;
 
   @FXML
-  private TableColumn<Room, String> roomNameColumn;
+  private TableColumn<RoomElement, String> roomNameColumn;
 
   @FXML
-  private TableColumn<Room, String> playerCountColumn;
+  private TableColumn<RoomElement, String> playerCountColumn;
 
   @FXML
-  private TableColumn<Room, String> roomStatusColumn;
+  private TableColumn<RoomElement, String> roomStatusColumn;
 
   @FXML
   private TextField roomNameField;
@@ -56,15 +62,15 @@ public class TicTacToeRoomSelectionController
   private GaussianBlur blurEffect = new GaussianBlur(0);
 
   // ObservableList to hold available rooms
-  private ObservableList<Room> availableRooms = FXCollections.observableArrayList();
+  private ObservableList<RoomElement> availableRooms = FXCollections.observableArrayList();
 
   @FXML
   public void initialize()
   {
     // Populate with some dummy room data for demonstration.
-    availableRooms.add(new Room("Room A", "1/2", "Waiting"));
-    availableRooms.add(new Room("Room B", "2/2", "Full"));
-    availableRooms.add(new Room("Room C", "1/2", "Waiting"));
+    availableRooms.add(new RoomElement("Room A", "1/2", "Waiting"));
+    availableRooms.add(new RoomElement("Room B", "2/2", "Full"));
+    availableRooms.add(new RoomElement("Room C", "1/2", "Waiting"));
 
     roomsTable.setItems(availableRooms);
 
@@ -77,6 +83,22 @@ public class TicTacToeRoomSelectionController
     // Populate the ChoiceBox with options and set default.
     visibilityChoiceBox.setItems(FXCollections.observableArrayList("Public", "Private"));
     visibilityChoiceBox.setValue("Public");
+
+    refreshRoomList();
+  }
+
+  private void refreshRoomList()
+  {
+    availableRooms.clear();
+
+    Result<List<Room>> allRooms = MatchmakingServerHandler.getAllRoomsForGameType("tictactoe");
+
+    for (var room : allRooms.getValue().get())
+    {
+      int uiUserCount = room.getUsers().size();
+
+      availableRooms.add(new RoomElement(room.getRoomName(), String.format("%s/2", uiUserCount), (uiUserCount < 1) ? "Waiting" : "Full"));
+    }
   }
 
   /**
@@ -85,7 +107,7 @@ public class TicTacToeRoomSelectionController
   @FXML
   private void handleJoinRoom(ActionEvent event)
   {
-    Room selectedRoom = roomsTable.getSelectionModel().getSelectedItem();
+    RoomElement selectedRoom = roomsTable.getSelectionModel().getSelectedItem();
     if (selectedRoom != null)
     {
       navigateToMatchmakingRoom(selectedRoom.getRoomName());
@@ -109,7 +131,7 @@ public class TicTacToeRoomSelectionController
       return;
     }
     // (For demonstration only) Add new room to the list.
-    Room newRoom = new Room(roomName, "1/2", "Waiting (" + visibility + ")");
+    RoomElement newRoom = new RoomElement(roomName, "1/2", "Waiting (" + visibility + ")");
     availableRooms.add(newRoom);
     navigateToMatchmakingRoom(roomName);
   }
@@ -217,13 +239,13 @@ public class TicTacToeRoomSelectionController
   /**
    * A simple inner class representing a room.
    */
-  public static class Room
+  public static class RoomElement
   {
     private final SimpleStringProperty roomName;
     private final SimpleStringProperty playerCount;
     private final SimpleStringProperty status;
 
-    public Room(String roomName, String playerCount, String status)
+    public RoomElement(String roomName, String playerCount, String status)
     {
       this.roomName    = new SimpleStringProperty(roomName);
       this.playerCount = new SimpleStringProperty(playerCount);
