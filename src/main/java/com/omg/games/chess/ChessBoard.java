@@ -48,7 +48,7 @@ public class ChessBoard
    * @param position the position to place the piece
    * @param piece    the piece to place
    */
-  public void setPieceAt(Vector2 position, ChessPiece piece, Player opponentPlayer)
+  public void setPieceAt(Vector2 position, ChessPiece piece)
   {
     if (isWithinBounds(position))
     {
@@ -58,6 +58,7 @@ public class ChessBoard
         pieceAtPosition.setPosition(null);
       }
       board[position.getX()][position.getY()] = piece;
+      piece.getPosition().set(position);
     }
   }
 

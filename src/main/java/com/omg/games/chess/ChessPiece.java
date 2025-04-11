@@ -89,11 +89,51 @@ public abstract class ChessPiece
    */
   public Result<Void> move(Vector2 position, ChessBoard board)
   {
-    if (!validMove(position))
+    if (!validMove(position, board))
       return Result.failure("not a valid move");
 
     this.position.set(position);
     board.setPieceAt(this.position, this);
     return Result.success();
+  }
+
+  /**
+   * Recursively checks that all squares along the path are free (i.e. no blocking
+   * pieces).
+   *
+   * @param current the current square to start checking from
+   * @param stepX   the horizontal step (e.g. 1 or -1 for diagonals)
+   * @param stepY   the vertical step (e.g. 1 or -1 for diagonals)
+   * @param steps   how many squares (not counting the final one) to check
+   * @param board   the board reference
+   * @return true if all squares in the path are clear; false otherwise
+   */
+  protected boolean isPathClearRecursive(Vector2 current, int stepX, int stepY, int steps, ChessBoard board)
+  {
+    // Base case: if there are no more intermediate squares to check
+    if (steps == 0)
+    {
+      return true;
+    }
+
+    // Calculate the next square along the path
+    int     nextX   = current.getX() + stepX;
+    int     nextY   = current.getY() + stepY;
+    Vector2 nextPos = new Vector2(nextX, nextY);
+
+    // If there's a piece on this intermediate square, path is blocked
+    if (board.getPieceAt(nextPos) != null)
+    {
+      return false;
+    }
+
+    // Recursively check the remaining squares
+    return isPathClearRecursive(nextPos, stepX, stepY, steps - 1, board);
+  }
+
+  protected boolean isFriendlyPieceAtDestination(Vector2 destination, ChessBoard board)
+  {
+    ChessPiece destinationPiece = board.getPieceAt(destination);
+    return destinationPiece != null && destinationPiece.getColor() == this.color;
   }
 }

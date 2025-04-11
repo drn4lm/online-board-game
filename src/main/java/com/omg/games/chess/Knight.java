@@ -11,7 +11,7 @@ public class Knight extends ChessPiece
   }
 
   @Override
-  public boolean validMove(Vector2 position)
+  public boolean validMove(Vector2 position, ChessBoard board)
   {
     int dx = Math.abs(position.getX() - this.position.getX());
     int dy = Math.abs(position.getY() - this.position.getY());
