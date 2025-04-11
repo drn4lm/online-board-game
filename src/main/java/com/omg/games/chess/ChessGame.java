@@ -7,8 +7,6 @@ import java.util.concurrent.CountDownLatch;
 
 import com.omg.types.Result;
 
-import javafx.scene.control.skin.TextInputControlSkin.Direction;
-
 /**
  * ChessGame is a class consisting of the chess game with two players and the
  * current game status.
@@ -16,304 +14,255 @@ import javafx.scene.control.skin.TextInputControlSkin.Direction;
 public class ChessGame
 {
 
-  ChessBoard           board;
-  private final Player player1;
-  private final Player player2;
-  private Player       currentPlayer;
-  private GameStatus   gameStatus;
-  private List<Player> players;                                     // A list containing the two players in the game
-  private boolean      secondPlayerStarted = false;                 // Boolean representing whether the player whose turn
-                                                                    // is second has had a turn or not
-  Random               random;                                      // Random number generator
-  CountDownLatch       countDownLatch      = new CountDownLatch(1); // A latch to wait for a game ending status
-                                                                    // before ending the game
+  private ChessBoard           board;
+  private final Player         player1;
+  private final Player         player2;
+  private Player               currentPlayer;
+  private GameStatus           gameStatus;
+  private final List<Player>   players;                                     // A list containing the two players in the game
+  private boolean              secondPlayerStarted = false;                 // Tracks if the player who goes second has taken a turn yet
+  private final Random         random;                                      // Random number generator
+  private final CountDownLatch countDownLatch      = new CountDownLatch(1); // latch to wait for a final game status
 
   /**
    * Constructor for the ChessGame class
    */
   public ChessGame(int playerOneID, String playerOneName, int playerTwoID, String playerTwoName, int timeLimitInSeconds)
   {
-    // Initialize random to randomly set player colour and who starts first
+    // Initialize random to randomly set player color and who starts first
     random = new Random();
 
-    // Initialize players
+    // Initialize player list
     players = new ArrayList<>();
 
-    // Randomly select player colour
+    // Randomly assign colors to player1 / player2
+    // and decide who goes first (white always goes first).
     if (random.nextBoolean())
     {
-      // Create Black player 1 and add them to players list
+      // If true, player1 is BLACK, player2 is WHITE
       player1 = new Player(playerOneID, playerOneName, PieceColor.BLACK, timeLimitInSeconds);
-      addPlayerToPlayers(player1);
-
-      // Create White player 2 and add them to players list
       player2 = new Player(playerTwoID, playerTwoName, PieceColor.WHITE, timeLimitInSeconds);
-      addPlayerToPlayers(player2);
-      // White player goes first
+      players.add(player1);
+      players.add(player2);
+      // White (player2) goes first
       setCurrentPlayer(players.get(1));
     } else
     {
-      // Create white player 1 and add them to players list
+      // player1 is WHITE, player2 is BLACK
       player1 = new Player(playerOneID, playerOneName, PieceColor.WHITE, timeLimitInSeconds);
-      addPlayerToPlayers(player1);
-      // White player goes first
-      setCurrentPlayer(players.getFirst());
-
-      // Create black player 2 and add them to players list
       player2 = new Player(playerTwoID, playerTwoName, PieceColor.BLACK, timeLimitInSeconds);
-      addPlayerToPlayers(player2);
+      players.add(player1);
+      players.add(player2);
+      // White (player1) goes first
+      setCurrentPlayer(players.get(0));
     }
 
-    // Create arraylist for chess pieces
+    // Prepare piece lists
     player1.setPieces(new ArrayList<ChessPiece>());
     player2.setPieces(new ArrayList<ChessPiece>());
 
-    // Create chessboard
+    // Create and initialize the chessboard
     board = new ChessBoard();
     board.setBoard();
 
+    // Set up pawns
     for (int i = 0; i < 8; i++)
     {
-      // Create new pawns
       ChessPiece whitePawn = new Pawn(PieceType.PAWN, PieceColor.WHITE, new Vector2(i, 1));
       ChessPiece blackPawn = new Pawn(PieceType.PAWN, PieceColor.BLACK, new Vector2(i, 6));
-      // Check colour of player 1
-      if (players.getFirst().getColor() == PieceColor.WHITE)
+
+      // If the first player is WHITE, they get white pawns; otherwise they get black
+      // pawns
+      if (players.get(0).getColor() == PieceColor.WHITE)
       {
-        // Give player 1 white pawns
-        players.getFirst().getPieces().add(whitePawn);
-        // Give player 2 black pawns
+        players.get(0).getPieces().add(whitePawn);
         players.get(1).getPieces().add(blackPawn);
       } else
       {
-        // Give player 1 black pawns
-        players.getFirst().getPieces().add(blackPawn);
-        // Give player 2 white pawns
+        players.get(0).getPieces().add(blackPawn);
         players.get(1).getPieces().add(whitePawn);
       }
-      // Set pawns on board
       board.setPieceAt(whitePawn.getPosition(), whitePawn);
       board.setPieceAt(blackPawn.getPosition(), blackPawn);
     }
 
+    // White major pieces
     ChessPiece[] whitePieces = { new Rook(PieceColor.WHITE, new Vector2(0, 0)), new Knight(PieceColor.WHITE, new Vector2(1, 0)), new Bishop(PieceColor.WHITE, new Vector2(2, 0)), new Queen(PieceColor.WHITE, new Vector2(3, 0)), new King(PieceColor.WHITE, new Vector2(4, 0)), new Bishop(PieceColor.WHITE, new Vector2(5, 0)), new Knight(PieceColor.WHITE, new Vector2(6, 0)), new Rook(PieceColor.WHITE, new Vector2(7, 0)) };
 
+    // Black major pieces
     ChessPiece[] blackPieces = { new Rook(PieceColor.BLACK, new Vector2(0, 7)), new Knight(PieceColor.BLACK, new Vector2(1, 7)), new Bishop(PieceColor.BLACK, new Vector2(2, 7)), new Queen(PieceColor.BLACK, new Vector2(3, 7)), new King(PieceColor.BLACK, new Vector2(4, 7)), new Bishop(PieceColor.BLACK, new Vector2(5, 7)), new Knight(PieceColor.BLACK, new Vector2(6, 7)), new Rook(PieceColor.BLACK, new Vector2(7, 7)) };
 
-    for (int i = 0; i < whitePieces.length; i++)
+    // Assign the white array
+    for (ChessPiece piece : whitePieces)
     {
-      // Check colour of player 1
-      if (players.getFirst().getColor() == PieceColor.WHITE)
+      if (players.get(0).getColor() == PieceColor.WHITE)
       {
-        // Player 1 is white
-        players.getFirst().getPieces().add(whitePieces[i]);
+        players.get(0).getPieces().add(piece);
       } else
       {
-        // Player 2 is white
-        players.get(1).getPieces().add(whitePieces[i]);
+        players.get(1).getPieces().add(piece);
       }
-      board.setPieceAt(whitePieces[i].getPosition(), whitePieces[i]);
+      board.setPieceAt(piece.getPosition(), piece);
     }
 
-    for (int i = 0; i < blackPieces.length; i++)
+    // Assign the black array
+    for (ChessPiece piece : blackPieces)
     {
-      // Check colour of player 2
       if (players.get(1).getColor() == PieceColor.BLACK)
       {
-        // Player 2 is black
-        players.get(1).getPieces().add(blackPieces[i]);
+        players.get(1).getPieces().add(piece);
       } else
       {
-        // Player 1 is black
-        players.getFirst().getPieces().add(blackPieces[i]);
+        players.get(0).getPieces().add(piece);
       }
-      board.setPieceAt(blackPieces[i].getPosition(), blackPieces[i]);
+      board.setPieceAt(piece.getPosition(), piece);
     }
   }
 
-  /**
-   * Getter for the gameStatus variable
-   *
-   * @return gameStatus - the current status of the game
-   */
+  /** Returns the current status of the game. */
   public GameStatus getGameStatus()
   {
     return gameStatus;
   }
 
-  /**
-   * Setter for the gameStatus variable
-   *
-   * @param gameStatus - the current status of the game
-   */
+  /** Sets the current status of the game. */
   private void setGameStatus(GameStatus gameStatus)
   {
     this.gameStatus = gameStatus;
   }
 
-  /**
-   * Getter for the game board
-   * 
-   * @return - the board the game is being played on
-   */
+  /** Returns the chessboard. */
   public ChessBoard getBoard()
   {
     return board;
   }
 
-  /**
-   * Getter for the currentPlayer variable
-   *
-   * @return currentPlayer - The player whose turn it is currently
-   */
+  /** Returns the current player (whose turn it is). */
   public Player getCurrentPlayer()
   {
     return currentPlayer;
   }
 
-  /**
-   * Setter for the currentPlayer variable
-   *
-   * @param currentPlayer - The player whose turn it is currently
-   */
+  /** Sets the current player (whose turn it is). */
   private void setCurrentPlayer(Player currentPlayer)
   {
     this.currentPlayer = currentPlayer;
   }
 
-  /**
-   * Getter for Players list
-   *
-   * @return players - the list of players in the game of connect four
-   */
-  private List<Player> getPlayers()
-  {
-    return players;
-  }
-
-  /**
-   * Function to add a player to the player list
-   *
-   * @param player - The player being added to the players list
-   */
-  private void addPlayerToPlayers(Player player)
-  {
-    players.add(player);
-  }
-
-  /**
-   * Function to stop the timer of the current player, switch the current player
-   * to the player whose turn it now is and start their timer.
-   */
+  /** Switches the active player (and handles timer start/stop logic). */
   public void switchPlayer()
   {
-    // Stop player 1 timer and switch to player 2
-    if (getPlayers().get(0) == getCurrentPlayer())
+    // If the current player is the first in the list
+    if (players.get(0) == getCurrentPlayer())
     {
-      // Stop player 1 timer
       getCurrentPlayer().timer.pause();
-      // Switch to player 2
-      setCurrentPlayer(getPlayers().get(1));
-      // Check whether timer should be started or resumed
+      // Switch to second player
+      setCurrentPlayer(players.get(1));
+
+      // Start or resume second player's timer
       if (!secondPlayerStarted)
       {
-        // Start player 2 timer
         getCurrentPlayer().timer.start(new playerTimeUp());
         secondPlayerStarted = true;
       } else
       {
-        // Resume player 2 timer
         getCurrentPlayer().timer.resume();
       }
-    }
-    // Stop player 2 timer and switch to player 1
-    else
+    } else
     {
-      // Stop player 2 timer
+      // Current player is the second, so switch to first
       getCurrentPlayer().timer.pause();
-      // Switch to player 1
-      setCurrentPlayer(getPlayers().getFirst());
-      // Check whether timer should be started or resumed
+      setCurrentPlayer(players.get(0));
+
+      // Start or resume first player's timer
       if (!secondPlayerStarted)
       {
-        // Start player 1 timer
         getCurrentPlayer().timer.start(new playerTimeUp());
         secondPlayerStarted = true;
       } else
       {
-        // resume player 1 timer
         getCurrentPlayer().timer.resume();
       }
     }
   }
 
   /**
+   * Attempts to move a piece from 'from' to 'to' on the board.
    *
-   * @param from  - vector of the original position of the piece
-   * @param to    - vector of the new position of the piece
-   * @param board - the game board being played on
-   * @return a result containing whether the move was successful
+   * @param from  the source square
+   * @param to    the destination square
+   * @param board the chessboard
+   * @return a Result indicating success/failure
    */
   public Result<Void> movePiece(Vector2 from, Vector2 to, ChessBoard board)
   {
-    // Find the piece belonging to the current player at the source position.
+    // Find a piece at 'from'
     ChessPiece movingPiece = board.getPieceAt(from);
     if (movingPiece == null)
     {
-      // No piece at source position belongs to current player.
-      return Result.failure("no piece at source position belongs to current player");
+      return Result.failure("No piece at the 'from' position.");
     }
 
-    // Save the original position for rollback.
-    Vector2 originalPosition = new Vector2(movingPiece.getPosition());
+    // Check that the piece belongs to the current player
+    if (movingPiece.getColor() != getCurrentPlayer().getColor())
+    {
+      return Result.failure("That piece does not belong to the current player.");
+    }
 
-    var moveResult = movingPiece.move(to);
+    // Attempt the move
+    Vector2      originalPosition = new Vector2(movingPiece.getPosition());
+    Result<Void> moveResult       = movingPiece.move(to, board);
     if (moveResult.failed())
     {
-      return Result.failure("piece move logic failure: " + moveResult.getErrorMessage());
-    }
-    if (isKingInCheck(currentPlayer, board))
-    {
-      movingPiece.getPosition().set(originalPosition);
-      return Result.failure("king cannot stay in check after move");
+      return Result.failure("Piece cannot move there: " + moveResult.getErrorMessage());
     }
 
-    // Check if the destination is occupied.
-    ChessPiece target = board.getPieceAt(to);
-    if (target != null)
+    // If this move leaves the current player's king in check, rollback
+    if (isKingInCheck(getCurrentPlayer(), board))
     {
+      // revert the piece's position
+      movingPiece.getPosition().set(originalPosition);
+      return Result.failure("Illegal move: would leave own king in check.");
+    }
+
+    // Handle capture (if the square was occupied by an opponent)
+    ChessPiece target = board.getPieceAt(to);
+    if (target != null && target != movingPiece)
+    {
+      // If same color, revert
       if (movingPiece.getColor() == target.getColor())
       {
         movingPiece.getPosition().set(originalPosition);
-        return Result.failure("cannot capture same color piece");
+        return Result.failure("Cannot capture a piece of the same color.");
       }
-      // Capture the opponent's piece.
+      // Otherwise, remove from opponent’s piece list
       getOpponent().removePiece(target);
     }
 
-    // Update the board.
+    // Update the board itself
     board.setPieceAt(originalPosition, null);
     board.setPieceAt(to, movingPiece);
 
-    // After a successful move, check for game end conditions.
+    // Check game-end conditions
     if (isCheckmate(board))
     {
-      // White player has been checkmated
-      if (getCurrentPlayer().getColor() == PieceColor.BLACK)
+      // currentPlayer just moved, so the opponent is checkmated
+      if (getCurrentPlayer().getColor() == PieceColor.WHITE)
+      {
+        setGameStatus(GameStatus.BLACK_CHECKMATE);
+      } else
       {
         setGameStatus(GameStatus.WHITE_CHECKMATE);
       }
-      // Black player has been checkmated
-      else
-      {
-        setGameStatus(GameStatus.BLACK_CHECKMATE);
-      }
+      // Release the latch so startGame() can end
+      countDownLatch.countDown();
     } else if (isStalemate(board))
     {
-      gameStatus = GameStatus.STALEMATE;
+      setGameStatus(GameStatus.STALEMATE);
+      countDownLatch.countDown();
     } else
     {
-      // If the game is still in progress, switch to the next player's turn.
+      // Continue the game with the next player
       switchPlayer();
     }
 
@@ -321,47 +270,44 @@ public class ChessGame
   }
 
   /**
-   * Checks if the opponent's king has been checkmated
-   * 
-   * @param board - the board being player on
-   * @return - true if there is a check, false otherwise
+   * Checks if the opponent's king has been checkmated.
    */
   public boolean isCheckmate(ChessBoard board)
   {
-    // If the king is not in check, it's not checkmate.
-    if (!isKingInCheck(currentPlayer, board))
+    // If the current player's king is not in check, not checkmate.
+    if (!isKingInCheck(getCurrentPlayer(), board))
     {
       return false;
     }
 
-    // For each piece of the current player…
-    for (ChessPiece piece : currentPlayer.getPieces())
+    // Attempt to find at least one move that removes the check
+    for (ChessPiece piece : getCurrentPlayer().getPieces())
     {
-      Vector2 original = new Vector2(piece.getPosition().getX(), piece.getPosition().getY());
-      // Try every square on the 8x8 board.
+      Vector2 original = new Vector2(piece.getPosition());
+      // Try every square on the board
       for (int x = 0; x < 8; x++)
       {
         for (int y = 0; y < 8; y++)
         {
           Vector2 target = new Vector2(x, y);
-          if (piece.validMove(target))
+          if (piece.validMove(target, board))
           {
-            // Save the piece (if any) at the target square.
             ChessPiece captured = board.getPieceAt(target);
-            // Simulate the move.
+            // Simulate
             board.setPieceAt(original, null);
             board.setPieceAt(target, piece);
             piece.setPosition(target);
-            // If the king is no longer in check after this move, it's not checkmate.
-            if (!isKingInCheck(currentPlayer, board))
+
+            // If not in check after this hypothetical move, not checkmate
+            if (!isKingInCheck(getCurrentPlayer(), board))
             {
-              // Undo move and restore any captured piece.
+              // Undo
               piece.setPosition(original);
               board.setPieceAt(target, captured);
               board.setPieceAt(original, piece);
               return false;
             }
-            // Undo move.
+            // Undo
             piece.setPosition(original);
             board.setPieceAt(target, captured);
             board.setPieceAt(original, piece);
@@ -373,50 +319,45 @@ public class ChessGame
   }
 
   /**
-   * Check if the board state is a stalemate
-   * 
-   * @param board - the board the game is played on
-   * @return - true if there is a stalemate, false otherwise
+   * Checks for stalemate (no legal moves for current player, and king not in
+   * check).
    */
   public boolean isStalemate(ChessBoard board)
   {
     // If the king is in check, it's not stalemate.
-    if (isKingInCheck(currentPlayer, board))
+    if (isKingInCheck(getCurrentPlayer(), board))
     {
       return false;
     }
-
-    // For every piece of the current player…
-    for (ChessPiece piece : currentPlayer.getPieces())
+    // If any piece can move in a way that does NOT put (or leave) the king in
+    // check, no stalemate.
+    for (ChessPiece piece : getCurrentPlayer().getPieces())
     {
-      Vector2 original = new Vector2(piece.getPosition().getX(), piece.getPosition().getY());
-
-      // Try every square on the board as a potential move.
+      Vector2 original = new Vector2(piece.getPosition());
+      // Try every square
       for (int x = 0; x < 8; x++)
       {
         for (int y = 0; y < 8; y++)
         {
           Vector2 target = new Vector2(x, y);
-          if (piece.validMove(target))
+          if (piece.validMove(target, board))
           {
             ChessPiece captured = board.getPieceAt(target);
-
-            // Simulate the move.
+            // Simulate
             board.setPieceAt(original, null);
             board.setPieceAt(target, piece);
             piece.setPosition(target);
 
-            // If the king is safe after the move, there's at least one legal move.
-            if (!isKingInCheck(currentPlayer, board))
+            // If not in check, then it's not stalemate
+            if (!isKingInCheck(getCurrentPlayer(), board))
             {
-              // Undo move.
+              // Undo
               piece.setPosition(original);
               board.setPieceAt(target, captured);
               board.setPieceAt(original, piece);
               return false;
             }
-
-            // Undo move.
+            // Undo
             piece.setPosition(original);
             board.setPieceAt(target, captured);
             board.setPieceAt(original, piece);
@@ -424,20 +365,15 @@ public class ChessGame
         }
       }
     }
-
     return true;
   }
 
   /**
-   * Checks if the player's king is in check
-   * 
-   * @param player - the player whose king's check status is being determined
-   * @param board  - the board of the player
-   * @return - true if the player king is in check, false otherwise
+   * Checks if the player's king is in check.
    */
   private boolean isKingInCheck(Player player, ChessBoard board)
   {
-    // Find the current player's king.
+    // Find the king
     ChessPiece king = null;
     for (ChessPiece piece : player.getPieces())
     {
@@ -447,19 +383,20 @@ public class ChessGame
         break;
       }
     }
-    if (king == null) // wtf situation
+    // If somehow no king found, treat as not in check
+    if (king == null)
     {
       return false;
     }
     Vector2 kingPos = king.getPosition();
 
-    // Determine opponent.
+    // Get opponent
     Player opponent = (player == player1) ? player2 : player1;
 
-    // Check if any opponent piece can legally move to the king's square.
+    // If any opponent piece can move to king's position, king is in check
     for (ChessPiece enemy : opponent.getPieces())
     {
-      if (enemy.validMove(kingPos)) // todo: doesn't check legality
+      if (enemy.validMove(kingPos, board))
       {
         return true;
       }
@@ -468,70 +405,61 @@ public class ChessGame
   }
 
   /**
-   * Player chooses to forfeit
-   *
-   * @param player - the player who is forfeiting
+   * Player chooses to forfeit.
    */
   public void playerForfeit(Player player)
   {
-    // Set game status to reflect the forfeit of the player
+    // Update status to reflect the forfeit
     setGameStatus(player.forfeitGame());
-    // Allow startGame to finish
+    // Let startGame() proceed
     countDownLatch.countDown();
   }
 
-  // Runnable class that is instantiated when the player's timer runs out
+  /**
+   * Runnable triggered if a player's timer runs out.
+   */
   private class playerTimeUp implements Runnable
   {
-
-    /**
-     * The function that is triggered upon timer run out
-     */
     @Override
     public void run()
     {
-      // Set the game state to reflect that a player ran out of time
+      // Current player's clock ran out => time-based loss
       setGameStatus(getCurrentPlayer().timeUp());
-      // Allow startGame to finish
       countDownLatch.countDown();
     }
   }
 
   /**
-   * Return the player whose turn it is not currently
-   * 
-   * @return - the player whose turn it isn't
+   * Returns the player who is not the current one.
    */
   public Player getOpponent()
   {
-    if (currentPlayer == getPlayers().getFirst())
+    if (currentPlayer == players.get(0))
     {
       return players.get(1);
     } else
     {
-      return players.getFirst();
+      return players.get(0);
     }
   }
 
   /**
-   * Function to run the game. Contains the game loop
-   *
-   * @return - the result of the game
+   * Runs the game until it ends, returning the final result (GameStatus).
    */
   public GameStatus startGame() throws InterruptedException
   {
-    // Set game status to be in progress to reflect the game starting
+    // Mark as in progress
     setGameStatus(GameStatus.IN_PROGRESS);
 
-    // Start timer for the player who is going first
+    // Start timer for the player who goes first
     getCurrentPlayer().timer.start(new playerTimeUp());
 
-    // Wait until a gameStatus change releases latch
+    // Wait until the latch is released (game ends by checkmate, forfeit, time,
+    // etc.)
     countDownLatch.await();
 
-    // Stop the timer of the current player as the game is over
+    // Game ended. Stop the current player's timer
     getCurrentPlayer().timer.stop();
-    // End the game and return the result
     return getGameStatus();
   }
 }
