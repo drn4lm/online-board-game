@@ -69,18 +69,34 @@ public class TicTacToeRoomSelectionController
   public void initialize()
   {
     roomsTable.setItems(availableRooms);
-
-    // Set cell value factories so that the TableView knows how to extract data from
-    // a Room.
     roomNameColumn.setCellValueFactory(cellData -> cellData.getValue().roomNameProperty());
     playerCountColumn.setCellValueFactory(cellData -> cellData.getValue().playerCountProperty());
     roomStatusColumn.setCellValueFactory(cellData -> cellData.getValue().statusProperty());
 
-    // Populate the ChoiceBox with options and set default.
     visibilityChoiceBox.setItems(FXCollections.observableArrayList("Public"));
     visibilityChoiceBox.setValue("Public");
 
+    // Disable the play button by default until the room is ready
+    playButton.setDisable(true);
+
     refreshRoomList();
+
+    // Custom row factory to highlight selection
+    roomsTable.setRowFactory(tv ->
+    {
+      TableRow<RoomElement> row = new TableRow<>();
+      row.selectedProperty().addListener((obs, wasSelected, isNowSelected) ->
+      {
+        if (isNowSelected)
+        {
+          row.setStyle("-fx-background-color: #3c8dbc; -fx-text-fill: white;");
+        } else
+        {
+          row.setStyle(""); // reset to default when not selected
+        }
+      });
+      return row;
+    });
   }
 
   private void refreshRoomList()
