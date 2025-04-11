@@ -807,7 +807,7 @@
 }
 
 .settings-title {
-  -fx-text-fill: -fx-black;
+  -fx-text-fill: -fx-white;
   -fx-font-family: "Segoe UI Semibold";
   -fx-font-size: 28px;
 }
