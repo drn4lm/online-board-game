@@ -50,10 +50,6 @@ public class TictactoeGamepageController {
     }
   }
 
-  // Set the TicTacToeFramework instance from the main page
-  public void setTicTacToeFramework(TicTacToeFramework ticTacToeFramework) {
-    this.ticTacToeFramework = ticTacToeFramework;
-  }
 
   // Set the BorderPane of the page (for navigation)
   public void setBorderPane(BorderPane pane) {
