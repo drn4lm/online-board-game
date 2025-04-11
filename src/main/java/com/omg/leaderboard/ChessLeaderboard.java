@@ -167,4 +167,19 @@ public class ChessLeaderboard {
     }
   }
 
+  /**
+   * Gets the number of wins for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of wins, or 0 if the user is not found.
+   */
+  public int getWins(String username) {
+    GameStats stats = playerLookUp(username);
+    if (stats != null) {
+      return stats.getChessWins();
+    } else {
+      return 0;
+    }
+  }
+
 }
