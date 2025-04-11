@@ -60,6 +60,11 @@
                               <Insets top="20.0" />
                            </padding>
                         </ScrollPane>
+                        <Button layoutX="173.0" layoutY="45.0" maxWidth="-Infinity" mnemonicParsing="false" onAction="#openChessLeaderboard" onMouseClicked="#openChessGame" prefHeight="63.0" prefWidth="213.0" styleClass="primary_button, primary_button-content" stylesheets="@style.css" text="Leaderboard" textFill="WHITE">
+                           <font>
+                              <Font name="Century Gothic Bold" size="26.0" />
+                           </font>
+                        </Button>
                      </children>
                   </AnchorPane>
                   <Text fill="WHITE" layoutX="74.0" layoutY="122.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Chess is a board game that has stood the test of time. A turn-based board game in which you advance your own pieces to deliver checkmate to your opponent." wrappingWidth="347.037841796875">
