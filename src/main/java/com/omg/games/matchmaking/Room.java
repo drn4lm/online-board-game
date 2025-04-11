@@ -133,7 +133,6 @@ public class Room
     roomMap.put("id", room.getRoomId());
     roomMap.put("name", room.getRoomName());
     roomMap.put("capacity", room.getCapacity());
-    roomMap.put("users", room.getUsers());
 
     List<Map<String, Object>> userList = new ArrayList<>();
     for (var user : room.getUsers())
@@ -145,6 +144,8 @@ public class Room
       }
       userList.add(userMap.getValue().get());
     }
+
+    roomMap.put("users", userList);
 
     return Result.success(roomMap);
   }
