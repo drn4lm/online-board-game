@@ -39,8 +39,13 @@ public class ChessLeaderboard {
    * @param username the username to find.
    * @return the User object, or null if not found.
    */
-  public User playerLookUp(String username) {
-    return playerMap.getOrDefault(username, null); // Returns the stats and info of the user or null if username dont exist
+  public GameStats playerLookUp(String username) {
+    User user =  playerMap.getOrDefault(username, null);
+    if (user != null) {
+      return user.getGameStats(); // Returns the stats and info of the user or null if username dont exist
+    } else {
+      return null;
+    }
   }
 
   /**
@@ -83,5 +88,25 @@ public class ChessLeaderboard {
    */
   public void update() {
     addPlayers();
+  }
+
+
+  public int getLosses(String username) {
+    GameStats stats = playerLookUp(username);
+    if (stats != null) {
+      return stats.getChessLosses();
+    } else {
+      return 0;
+    }
+  }
+
+
+  public int getDraws(String username) {
+    GameStats stats = playerLookUp(username);
+    if (stats != null) {
+      return stats.getChessDraws();
+    } else {
+      return 0;
+    }
   }
 }
