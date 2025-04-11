@@ -1,5 +1,7 @@
 package com.omg.games.chess;
 
+import com.omg.games.Vector2;
+
 /**
  * ChessPiece is  a generic class which includes chess piece with type, color, and position.
  * This is an abstract class to be extended by specific piece types .
