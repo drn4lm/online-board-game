@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane fx:id="mainContainer" prefHeight="275.0" prefWidth="169.0" styleClass="scroll-pane" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.ConnectFourLeaderboardController">
+   <children>
+      <VBox prefHeight="275.0" prefWidth="169.0" spacing="5.0">
+         <children>
+            <HBox spacing="5.0" VBox.vgrow="ALWAYS">
+               <children>
+                  <ComboBox fx:id="sortByComboBox" prefWidth="159.0" promptText="Sort by" />
+               </children>
+            </HBox>
+            <TableView fx:id="leaderboardTable" prefHeight="230.0" prefWidth="169.0" styleClass="table-view" VBox.vgrow="ALWAYS">
+               <columns>
+                  <TableColumn fx:id="rankColumn" prefWidth="40.0" text="Rank" />
+                  <TableColumn fx:id="usernameColumn" prefWidth="40.0" text="User" />
+                  <TableColumn fx:id="statColumn" prefWidth="70.0" text="Wins" />
+               </columns>
+            </TableView>
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>

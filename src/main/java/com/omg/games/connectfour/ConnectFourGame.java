@@ -6,7 +6,7 @@ import java.util.Random;
 
 import java.util.concurrent.CountDownLatch;
 
-class ConnectFourGame {
+public class ConnectFourGame {
 
   private ConnectFourBoard connectFourBoard; // The board that the game is being played on
   private GameStatus gameStatus; // The current status of the game
@@ -72,7 +72,7 @@ class ConnectFourGame {
    *
    * @return gameStatus - the current status of the game
    */
-  protected GameStatus getGameStatus() {
+  public GameStatus getGameStatus() {
     return gameStatus;
   }
 
@@ -91,7 +91,7 @@ class ConnectFourGame {
    *
    * @return connectFourBoard - the board that the game is being played on
    */
-  protected ConnectFourBoard getConnectFourBoard()
+  public ConnectFourBoard getConnectFourBoard()
   {
     return connectFourBoard;
   }
@@ -101,7 +101,7 @@ class ConnectFourGame {
    *
    * @return currentPlayer - The player whose turn it is currently
    */
-  protected Player getCurrentPlayer()
+  public Player getCurrentPlayer()
   {
     return currentPlayer;
   }
@@ -121,7 +121,7 @@ class ConnectFourGame {
    *
    * @return players - the list of players in the game of connect four
    */
-  private List<Player> getPlayers()
+  public List<Player> getPlayers()
   {
     return players;
   }
