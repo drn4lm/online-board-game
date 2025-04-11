@@ -77,7 +77,7 @@ public class TicTacToeRoomSelectionController
     roomStatusColumn.setCellValueFactory(cellData -> cellData.getValue().statusProperty());
 
     // Populate the ChoiceBox with options and set default.
-    visibilityChoiceBox.setItems(FXCollections.observableArrayList("Public", "Private"));
+    visibilityChoiceBox.setItems(FXCollections.observableArrayList("Public"));
     visibilityChoiceBox.setValue("Public");
 
     refreshRoomList();
@@ -93,7 +93,7 @@ public class TicTacToeRoomSelectionController
     {
       int uiUserCount = room.getUsers().size();
 
-      availableRooms.add(new RoomElement(room.getRoomName(), String.format("%s/2", uiUserCount), (uiUserCount < 1) ? "Waiting" : "Full"));
+      availableRooms.add(new RoomElement(room.getRoomName(), String.format("%s/2", uiUserCount), (uiUserCount <= 1) ? "Waiting" : "Full"));
     }
   }
 
