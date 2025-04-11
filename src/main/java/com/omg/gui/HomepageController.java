@@ -11,6 +11,7 @@ import com.omg.usermanagement.ProfileService;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -95,6 +96,9 @@ public class HomepageController
 
   private double initialHeight = 960;
 
+  private UserService userService;
+
+  private User user;
   @FXML
   private List<HBox> allTabs;
 
@@ -106,10 +110,13 @@ public class HomepageController
 
     allTabs = List.of(homeTab, settingsTab, chessTab, connectFourTab, tictactoeTab);
 
+    userService = ServiceProvider.getInstance().getService(UserService.class);
+    user = userService.getUser().orElse(null);
+
     Platform.runLater(() ->
-                      {
-                        switchToHomePage();
-                      });
+    {
+      switchToHomePage();
+    });
 
     updateUI();
   }
@@ -140,8 +147,6 @@ public class HomepageController
   @FXML
   private void updateUI()
   {
-    UserService userService = ServiceProvider.getInstance().getService(UserService.class);
-    User        user        = userService.getUser().orElse(null);
     usernameDisplay.setText(user.getUsername());
     profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
   }
@@ -154,25 +159,25 @@ public class HomepageController
     MenuItem    logoutOption    = new MenuItem("Log Out");
 
     profileOption.setOnAction(event ->
-                              {
-                                try
-                                {
-                                  // Load the new VBox from the FXML file.
-                                  FXMLLoader loader  = new FXMLLoader(getClass().getResource("Profile.fxml"));
-                                  VBox       newPage = loader.load();
+      {
+        try
+        {
+          // Load the new VBox from the FXML file.
+          FXMLLoader loader  = new FXMLLoader(getClass().getResource("Profile.fxml"));
+          VBox       newPage = loader.load();
 
-                                  ProfileController profileController = loader.getController();
-                                  profileController.setBorderPane(mainPane);
+          ProfileController profileController = loader.getController();
+          profileController.setBorderPane(mainPane);
 
-                                  mainPane.setCenter(newPage);
+          mainPane.setCenter(newPage);
 
-                                  currentPage = newPage;
+          currentPage = newPage;
 
-                                } catch (IOException e)
-                                {
-                                  e.printStackTrace();
-                                }
-                              });
+        } catch (IOException e)
+        {
+          e.printStackTrace();
+        }
+      });
     logoutOption.setOnAction(this::openLogoutMenu);
     profileDropdown.getItems().addAll(profileOption, logoutOption);
     profileBox.setOnMouseClicked(event -> profileDropdown.show(profileBox, event.getScreenX(), event.getScreenY()));
@@ -201,7 +206,21 @@ public class HomepageController
 
   private void actionLogOut()
   {
-    // TODO: leads to login page
+    try {
+      FXMLLoader loader = new FXMLLoader(LoginPageController.class.getResource("LoginPage.fxml"));
+      Parent root   = loader.load();
+
+      Stage stage = new Stage();
+      stage.setTitle("Online Multiplayer Board Game");
+      stage.setScene(new Scene(root, 960, 540));
+      stage.show();
+
+      Stage currentStage = (Stage) mainPane.getScene().getWindow();
+      currentStage.close();
+    }
+    catch (IOException e) {
+      e.printStackTrace();
+    }
   }
 
   @FXML
