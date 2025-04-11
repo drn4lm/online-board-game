@@ -1,9 +1,12 @@
 package com.omg.games.matchmaking;
 
 import com.omg.types.Result;
+import com.omg.usermanagement.ProfileService;
 import com.omg.profile.User;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Represents a game room that holds a list of Users.
@@ -120,5 +123,80 @@ public class Room
   public synchronized String toString()
   {
     return "Room{" + "roomId='" + m_sRoomId + '\'' + ", roomName='" + m_sRoomName + '\'' + ", capacity=" + m_uiCapacity + ", users=" + m_UserList + '}';
+  }
+
+  public static Result<Map<String, Object>> packRoomMap(Room room)
+  {
+    Map<String, Object> roomMap = new HashMap<>();
+
+    roomMap.put("class", Room.class.toString());
+    roomMap.put("id", room.getRoomId());
+    roomMap.put("name", room.getRoomName());
+    roomMap.put("capacity", room.getCapacity());
+    roomMap.put("users", room.getUsers());
+
+    List<Map<String, Object>> userList = new ArrayList<>();
+    for (var user : room.getUsers())
+    {
+      Result<Map<String, Object>> userMap = ProfileService.packUserMap(user);
+      if (userMap.failed())
+      {
+        return Result.failure(userMap.getErrorMessage());
+      }
+      userList.add(userMap.getValue().get());
+    }
+
+    return Result.success(roomMap);
+  }
+
+  public static Result<Room> parseRoomMap(Map<String, Object> roomMap)
+  {
+    if (!roomMap.containsKey("class"))
+    {
+      return Result.failure("No class field provided.");
+    }
+    if (!roomMap.containsKey("id"))
+    {
+      return Result.failure("No ID field provided.");
+    }
+    if (!roomMap.containsKey("name"))
+    {
+      return Result.failure("No name field provided.");
+    }
+    if (!roomMap.containsKey("capacity"))
+    {
+      return Result.failure("No capacity field provided.");
+    }
+    if (!roomMap.containsKey("users"))
+    {
+      return Result.failure("No users field provided.");
+    }
+
+    String sClassName = (String) roomMap.get("class");
+    if (!sClassName.equals(Room.class.toString()))
+    {
+      return Result.failure("Mismatched class type.");
+    }
+
+    String  sID        = (String) roomMap.get("id");
+    String  sRoomName  = (String) roomMap.get("name");
+    Integer uiCapacity = (Integer) roomMap.get("capacity");
+
+    Room room = new Room(sID, sRoomName, uiCapacity);
+
+    @SuppressWarnings("unchecked")
+    List<Map<String, Object>> userList = (List<Map<String, Object>>) roomMap.get("users");
+
+    for (var userMap : userList)
+    {
+      Result<User> userResult = ProfileService.parseUserMap(userMap, false);
+      if (userResult.failed())
+      {
+        return Result.failure(userResult.getErrorMessage());
+      }
+      room.addUser(userResult.getValue().get());
+    }
+
+    return Result.success(room);
   }
 }
