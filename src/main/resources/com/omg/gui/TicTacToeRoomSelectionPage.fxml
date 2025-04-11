@@ -1,48 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ChoiceBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
 
 <VBox fx:id="currentPage" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="960.0" prefWidth="1032.0" style="-fx-background-color: linear-gradient(to bottom right, #45454d, #2c2933);" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.TicTacToeRoomSelectionController">
   <children>
-    <!-- Page Title -->
-    <Label styleClass="header" text="Tic Tac Toe Room Selection" />
-    <!-- Main HBox splits left (Available Rooms) & right (Create Room) -->
-    <HBox alignment="CENTER" spacing="40">
-
-      <!-- Left Column: Available Rooms -->
-      <VBox alignment="CENTER_LEFT" spacing="10">
-        <Label styleClass="semibold-body-medium" text="Available Rooms" />
-        <TableView fx:id="roomsTable" prefHeight="300" prefWidth="400">
-          <columns>
-            <TableColumn fx:id="roomNameColumn" prefWidth="200" text="Room Name" />
-            <TableColumn fx:id="playerCountColumn" prefWidth="100" text="Players" />
-            <TableColumn fx:id="roomStatusColumn" prefWidth="100" text="Status" />
-          </columns>
-        </TableView>
-        <Button fx:id="joinRoomButton" onAction="#handleJoinRoom" styleClass="primary-button" text="Join Selected Room" />
-      </VBox>
-
-      <!-- Right Column: Create a Room -->
-      <VBox alignment="CENTER_LEFT" spacing="10">
-        <Label styleClass="semibold-body-medium" text="Create Your Own Room" />
-        <HBox alignment="CENTER_LEFT" spacing="10">
-          <Label styleClass="regular-body-medium" text="Room Name:" />
-          <TextField fx:id="roomNameField" promptText="Enter a room name" />
-        </HBox>
-        <HBox alignment="CENTER_LEFT" spacing="10">
-          <Label styleClass="regular-body-medium" text="Visibility:" />
-          <ChoiceBox fx:id="visibilityChoiceBox" />
-        </HBox>
-        <Button fx:id="createRoomButton" onAction="#handleCreateRoom" styleClass="primary-button" text="Create Room" />
-      </VBox>
-    </HBox>
+      <StackPane alignment="TOP_LEFT">
+         <children>
+            <ImageView fx:id="pageImage" fitHeight="960.0" fitWidth="1032.0" pickOnBounds="true">
+               <image>
+                  <Image url="@assets/images/tictactoe_bg.png" />
+               </image>
+            </ImageView>
+            <VBox prefHeight="960.0" prefWidth="960.0" spacing="8.0">
+               <children>
+                  <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Room Selection" wrappingWidth="380.7044677734375">
+                     <font>
+                        <Font name="Century Gothic Bold" size="64.0" />
+                     </font>
+                  </Text>
+                  <HBox alignment="CENTER" spacing="40">
+                     <children>
+                        <VBox alignment="CENTER_LEFT" spacing="10">
+                           <children>
+                              <Label styleClass="semibold-body-medium" text="Available Rooms" textFill="WHITE" />
+                              <TableView fx:id="roomsTable1" prefHeight="300" prefWidth="400">
+                                 <columns>
+                                    <TableColumn fx:id="roomNameColumn1" prefWidth="200" text="Room Name" />
+                                    <TableColumn fx:id="playerCountColumn1" prefWidth="100" text="Players" />
+                                    <TableColumn fx:id="roomStatusColumn1" prefWidth="100" text="Status" />
+                                 </columns>
+                              </TableView>
+                              <Button fx:id="joinRoomButton1" maxWidth="1.7976931348623157E308" onAction="#handleJoinRoom" styleClass="primary-button" text="Join Selected Room" />
+                           </children>
+                        </VBox>
+                        <VBox alignment="CENTER_LEFT" spacing="10">
+                           <children>
+                              <Label styleClass="semibold-body-medium" text="Create Your Own Room" textFill="WHITE" />
+                              <HBox alignment="CENTER_LEFT" spacing="10">
+                                 <children>
+                                    <Label styleClass="regular-body-medium" text="Room Name:" textFill="WHITE" />
+                                    <TextField fx:id="roomNameField1" promptText="Enter a room name" />
+                                 </children>
+                              </HBox>
+                              <HBox alignment="CENTER_LEFT" spacing="10">
+                                 <children>
+                                    <Label styleClass="regular-body-medium" text="Visibility:" textFill="WHITE" />
+                                    <ChoiceBox fx:id="visibilityChoiceBox1" />
+                                 </children>
+                              </HBox>
+                              <Button fx:id="createRoomButton1" onAction="#handleCreateRoom" styleClass="primary-button" text="Create Room" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#openTictactoeGame" prefHeight="63.0" prefWidth="160.0" text="Play" textFill="WHITE">
+                     <font>
+                        <Font name="Century Gothic Bold" size="26.0" />
+                     </font>
+                     <styleClass>
+                        <String fx:value="primary_button" />
+                        <String fx:value="primary_button-content" />
+                     </styleClass>
+                  </Button>
+               </children>
+               <padding>
+                  <Insets bottom="64.0" left="64.0" right="64.0" top="64.0" />
+               </padding>
+            </VBox>
+         </children>
+      </StackPane>
   </children>
 </VBox>
