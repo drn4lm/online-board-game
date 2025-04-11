@@ -124,88 +124,178 @@ The objective of this project is to create an online multiplayer board game plat
 **In the `src/main/java/com.omg/games/matchmaking` directory:**
 
   Contains all the classes related to the game specific implementation of matchmaking.
-  - **ChessMatchmakingAlgorithm**
+  - **ChessMatchmakingAlgorithm.java**
     - Algorithm which handles matchmaking for chess.
-  - **ConnectFourMatchmakingAlgorithm**
+  - **ConnectFourMatchmakingAlgorithm.java**
     - Algorithm which handles matchmaking for connect four.
-  - **IRoomAssignmentAlgorithm**
+  - **IRoomAssignmentAlgorithm.java**
     - Interface for an algorithm that assigns users from a matchmaking queue into rooms.
-  - **MatchHistory**
+  - **MatchHistory.java**
     - Class representing the history of a match between two players which has occurred in the past.
-  - **MatchmakingManager**
+  - **MatchmakingManager.java**
     - Class which performs the matchmaking for users on the server.
-  - **Room**
+  - **Room.java**
     - Class representing a game room where the match will be played.
-  - **TicTacToeMatchmakingAlgorithm**
+  - **TicTacToeMatchmakingAlgorithm.java**
     - Algorithm which handles matchmaking for tic-tac-toe.
 
 **In the `src/main/java/com.omg/games/serverhandlers` directory:**
 
   Contains classes which process requests from the client.  
-  - **ChatServerHandler**
+  - **ChatServerHandler.java**
     - Class which handles requests to send an in-game chat message by the client.
-  - **MatchmakingServerHandler**
+  - **MatchmakingServerHandler.java**
     - Class which handles requests to be put into matchmaking by the client.
 
 **In the `src/main/java/com.omg/games/tictactoe` directory:**
 
   Contains all the classes related to the game logic of tic-tac-toe.
-  - **Board**
+  - **Board.java**
     - Class representing the board that tic-tac-toe is played on.
-  - **Cell**
+  - **Cell.java**
     - Class representing a cell of the tic-tac-toe board.
-  - **GameState**
+  - **GameState.java**
     - Enumeration of the different states that a tic-tac-toe game can be in.
-  - **Marker**
+  - **Marker.java**
     - Enumeration of the different symbols that a tic-tac-toe player can be.
-  - **Move**
+  - **Move.java**
     - Class representing the placement of a marker by a player.
-  - **Player**
+  - **Player.java**
     - Class related to a tic-tac-toe player.
-  - **TicTacToeGame**
+  - **TicTacToeGame.java**
     - Class which performs the game logic for a game of tic-tac-toe.
 
 **In the `src/main/java/com.omg/gui` directory:**
   
   Contains all classes related to the graphical user interface of the application
-  - **AbstractLeaderboardController**
+  - **AbstractLeaderboardController.java**
     - Abstract controller for the GUI leaderboards.
-  - **ChatController**
+  - **ChatController.java**
     - Controller for the GUI in-game chat.
-  - **ChessGamepageController**
+  - **ChessGamepageController.java**
     - Controller for the GUI chess game page.
-  - **ConnectFourController**
+  - **ConnectFourController.java**
     - Controller for the GUI connect four game.
-  - **ConnectFourGamepage**
+  - **ConnectFourGamepage.java**
     - Controller for the GUI connect four game page.
-  - **ConnectFourLeadereboardController**
+  - **ConnectFourLeadereboardController.java**
     - Controller for the GUI connect four leaderboard.
-  - **EditProfileController**
+  - **EditProfileController.java**
     - Controller for the GUI menu for a player to edit their profile.
-  - **ForgotPasswordPageController**
+  - **ForgotPasswordPageController.java**
     - Controller for the GUI menu for a user to change their password if forgotten.
-  - **GUIUtils**
+  - **GUIUtils.java**
     - Class of GUI utility functions.
-  - **HomepageController**
+  - **HomepageController.java**
     - Controller for the GUI homepage.
-  - **LoginPageController**
+  - **LoginPageController.java**
     - Controller for the account login page.
-  - **MainpageController**
+  - **MainpageController.java**
     - Controller for the GUI main page.
-  - **ProfileController**
+  - **ProfileController.java**
     - Controller for the GUI menu for a player's profile.
-  - **SearchProfilesController**
+  - **SearchProfilesController.java**
     - Controller for the GUI menu to search for a player's profile.
-  - **SettingsController**
+  - **SettingsController.java**
     - Controller for the GUI menu for the user's settings.
-  - **SignUpPageController**
+  - **SignUpPageController.java**
     - Controller for the GUI menu for account sign up.
-  - **TicTacToeController**
+  - **TicTacToeController.java**
     - Controller for the GUI representation of the tic-tac-toe game.
-  - **TicTacToeGamepageController**
+  - **TicTacToeGamepageController.java**
     - Controller for the GUI tic-tac-toe game page.
-  - **TicTacToeLeaderboardController**
+  - **TicTacToeLeaderboardController.java**
     - Controller for the GUI tic-tac-toe leaderboard.
+
+**In the `src/main/java/com.omg/leaderboard` directory:**
+
+  Contains the backend leaderboards for each of the three games.  
+  - **ChessLeaderboard.java**
+    - Handles logic related to the chess leaderboard.
+  - **Connect4Leaderboard.java**
+    - Handles logic related to the connect four leaderboard.
+  - **TicTacToeLeaderboard.java**
+    - Handles logic related to the tic-tac-toe leaderboard.
+
+**In the `src/main/java/com.omg/log` directory:**
+
+  Contains the system to log events.
+  - **Log.java**
+    - Class to log messages and events.
+
+**In the `src/main/java/com.omg/network` directory:**
+
+  Contains classes related to the server-client networking architecture.
+  - **GameClient.java**
+    - Class of a client which interacts with the server.
+  - **GameServer.java**
+    - Class of the game server which interacts with game clients.
+  - **HandlerComponent.java**
+    - Annotation used to mark a class as a handler component.
+  - **MessageHandler.java**
+    - Annotation to mark methods as message handlers for specific message types.
+  - **TransmitMode.java**
+    - Enumeration representing the modes of transmitting messages.
+
+**In the `src/main/java/com.omg/profile` directory:**
+
+  Contains all classes relating to the profile of a user.
+  - **AccountService.java**
+    - Class which handles operations related to user accounts.
+  - **GameStats.java**
+    - Class storing the game stats of the user for each game. 
+  - **ProfileIcon.java**
+    - Class related to the icons that the user can have for their profile.
+  - **Region.java**
+    - Enumeration for the different leaderboard regions
+  - **User.java**
+    - Class representing a user, holds their profile and stats.
+
+**In the `src/main/java/com.omg/serviceprovider` directory:**
+
+  Contains singletons to provide centralized access to the services.
+  - **GameClientService.java**
+    - Singleton to provide centralized access to the game client services.
+  - **MatchHistoryService.java**
+    - Singleton to provide centralized access to the match history services.
+  - **MatchmakingService.java**
+    - Singleton to provide centralized access to the matchmaking services.
+  - **ServiceProvider.java**
+    - Singleton to provide centralized access and management of service instances.
+  - **UserService.java**
+    - Singleton to provide centralized access to the user services.
+
+**In the `src/main/java/com.omg/types` directory:**
+
+  Contains all classes related to representing a result of an action.
+  - **Result.java**
+    - Class representing a result with a specific status and associated optional payload or error message.
+  - **ResultEnum.java**
+    - Enumeration of the possible results.
+  - **Types.java**
+    - Class related to ingoring unused objects.
+
+**In the `src/main/java/com.omg/usermanagement` directory:**
+
+  Contains classes related to the user database.
+  - **ProfileService.java**
+    - Class interacting with the user database to perform profile related actions.
+  - **UserDatabase.java**
+    - Database containing all user accounts.
+  - **UserDatabaseSerializer**
+    - Class related to serializing the user database. 
+
+  **In the `src/main/java/com.omg/utils` directory:**
+
+  Contains utility functions for the application.
+  - **CredentialStorage.java**
+    - Utility class for storing and retrieving user credentials locally.
+  - **JSONParser.java**
+    - A complete JSON parser implemented in Java.
+  - **NetworkUtilities.java**
+    - Class containing utlity functions related to networking
+  - **PasswordUtilities.java**
+    - Class containing utility functions related to password hashing
 
 The `src/main/assets` directory contains
   - **bad-words.txt** 
