@@ -2,6 +2,7 @@ package com.omg.games.serverhandlers;
 
 import com.omg.games.matchmaking.MatchmakingManager;
 import com.omg.games.matchmaking.Room;
+import com.omg.log.Log;
 import com.omg.network.GameClient;
 import com.omg.network.HandlerComponent;
 import com.omg.network.MessageHandler;
@@ -12,6 +13,7 @@ import com.omg.usermanagement.UserDatabase;
 import com.omg.serviceprovider.GameClientService;
 import com.omg.serviceprovider.MatchmakingService;
 import com.omg.serviceprovider.ServiceProvider;
+import com.omg.serviceprovider.UserService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -188,10 +190,37 @@ public class MatchmakingServerHandler
     return Result.success();
   }
 
-  @MessageHandler("[Create-Room]")
-  private static Result<Void> handleCreateRoom(Map<String, Object> content, Map<String, Object> result)
+  @SuppressWarnings("unchecked")
+  public static Result<Room> createRoom(String sGameType, String sRoomName)
   {
-    // Validate required parameters
+    Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
+    Optional<User>       user       = ServiceProvider.getInstance().getService(UserService.class).getUser();
+
+    if (!user.isPresent())
+    {
+      return Result.failure("No user present.");
+    }
+    if (gameClient.isPresent())
+    {
+      Map<String, Object> response = gameClient.get().sendMessage(Map.of("gameType", sGameType, "roomName", sRoomName, "username", user.get().getUsername()), Optional.of("[Create-Room]"), TransmitMode.RELIABLE).join();
+
+      Log.info(response.toString());
+
+      if (response.get("status").equals("succeeded"))
+      {
+        return Room.parseRoomMap((Map<String, Object>) response.get("room"));
+      } else
+      {
+        return Result.failure((String) response.get("message"));
+      }
+    }
+
+    return Result.failure("Failed to create matchmaking room: " + sRoomName);
+  }
+
+  @MessageHandler("[Create-Room]")
+  private static Result<Void> serverCreateRoom(Map<String, Object> content, Map<String, Object> result)
+  {
     if (!content.containsKey("username"))
     {
       result.put("status", "failed");
@@ -266,12 +295,17 @@ public class MatchmakingServerHandler
       return Result.success();
     }
 
+    Result<Map<String, Object>> roomMapResult = Room.packRoomMap(room);
+    if (roomMapResult.failed())
+    {
+      result.put("status", "failed");
+      result.put("message", roomMapResult.getErrorMessage());
+      return Result.success();
+    }
+
     // Return success with room details
-    result.put("status", "success");
-    result.put("message", "Room created successfully.");
-    result.put("roomId", room.getRoomId());
-    result.put("roomName", room.getRoomName());
-    result.put("capacity", room.getCapacity());
+    result.put("status", "succeeded");
+    result.put("room", roomMapResult.getValue().get());
     return Result.success();
   }
 

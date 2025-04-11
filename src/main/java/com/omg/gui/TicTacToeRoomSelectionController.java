@@ -22,6 +22,7 @@ import com.omg.games.matchmaking.MatchmakingManager;
 import com.omg.games.matchmaking.Room;
 import com.omg.games.serverhandlers.MatchmakingServerHandler;
 import com.omg.types.Result;
+import com.omg.types.Types;
 
 public class TicTacToeRoomSelectionController
 {
@@ -67,11 +68,6 @@ public class TicTacToeRoomSelectionController
   @FXML
   public void initialize()
   {
-    // Populate with some dummy room data for demonstration.
-    availableRooms.add(new RoomElement("Room A", "1/2", "Waiting"));
-    availableRooms.add(new RoomElement("Room B", "2/2", "Full"));
-    availableRooms.add(new RoomElement("Room C", "1/2", "Waiting"));
-
     roomsTable.setItems(availableRooms);
 
     // Set cell value factories so that the TableView knows how to extract data from
@@ -130,10 +126,16 @@ public class TicTacToeRoomSelectionController
       showAlert("Room Name Required", "Please enter a valid room name.");
       return;
     }
-    // (For demonstration only) Add new room to the list.
-    RoomElement newRoom = new RoomElement(roomName, "1/2", "Waiting (" + visibility + ")");
-    availableRooms.add(newRoom);
-    navigateToMatchmakingRoom(roomName);
+
+    Result<Room> roomResult = MatchmakingServerHandler.createRoom("tictactoe", roomName);
+    if (roomResult.failed())
+    {
+      showAlert("Failed to Create Room", roomResult.getErrorMessage());
+    }
+
+    Types.ignoreUnused(visibility);
+
+    refreshRoomList();
   }
 
   @FXML
