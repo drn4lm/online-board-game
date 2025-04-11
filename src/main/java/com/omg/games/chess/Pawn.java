@@ -1,4 +1,7 @@
 package com.omg.games.chess;
+
+import com.omg.games.Vector2;
+
 public class Pawn extends ChessPiece
 {
 

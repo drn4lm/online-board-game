@@ -38,6 +38,7 @@ dependencies {
   testRuntimeOnly    'org.junit.platform:junit-platform-launcher'
 
   // Scenebuilder Extensions.
+  implementation "de.jensd:fontawesomefx-commons:9.1.2"
   implementation "de.jensd:fontawesomefx-fontawesome:4.7.0-9.1.2"
 }
 

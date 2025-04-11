@@ -6,13 +6,13 @@ public class Vector2
   Integer y; // Integer corresponding to the y coordinate of the vector
 
   /**
-   * Constructor for the Vector2 class
-   * Initializes the x and y variables
+   * Constructor for the Vector2 class Initializes the x and y variables
    *
    * @param x - Integer corresponding to the new x coordinate of the vector
    * @param y - Integer corresponding to the new y coordinate of the vector
    */
-  Vector2(Integer x, Integer y) {
+  public Vector2(Integer x, Integer y)
+  {
     this.x = x;
     this.y = y;
   }
@@ -22,7 +22,8 @@ public class Vector2
    *
    * @return x - the x coordinate of the vector
    */
-  public Integer getX() {
+  public Integer getX()
+  {
     return x;
   }
 
@@ -31,7 +32,8 @@ public class Vector2
    *
    * @param x - Integer corresponding to the new x coordinate of the vector
    */
-  public void setX(Integer x) {
+  public void setX(Integer x)
+  {
     this.x = x;
   }
 
@@ -40,7 +42,8 @@ public class Vector2
    *
    * @return y - the y coordinate of the vector
    */
-  public Integer getY() {
+  public Integer getY()
+  {
     return y;
   }
 
@@ -49,7 +52,8 @@ public class Vector2
    *
    * @param y - Integer corresponding to the new y coordinate of the vector
    */
-  public void setY(Integer y) {
+  public void setY(Integer y)
+  {
     this.y = y;
   }
 }

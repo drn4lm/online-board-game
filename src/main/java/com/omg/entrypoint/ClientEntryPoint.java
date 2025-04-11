@@ -50,6 +50,11 @@ public class ClientEntryPoint extends Application
     } catch (Exception e)
     {
       Log.error("An error occurred while starting the application: " + e);
+
+      e.printStackTrace();
+
+      Platform.exit();
+      System.exit(0);
     }
   }
 
