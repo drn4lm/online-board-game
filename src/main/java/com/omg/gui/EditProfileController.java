@@ -29,10 +29,14 @@ public class EditProfileController
   @FXML private TextField emailAddressField;
   @FXML private ImageView profileIconView;
 
+  private String oldUsername;
+  private String oldEmailAddress;
+  private String oldProfileIcon;
   private boolean hasUnsavedChanges = false;
 
   @FXML
   private void initialize(){
+    storeOldProfileDetails();
     setProfileDetails();
     usernameField.textProperty().addListener((observable, oldValue, newValue) -> {
       hasUnsavedChanges = true;
@@ -47,25 +51,71 @@ public class EditProfileController
     User user = getUser();
     if (user != null)
     {
-      usernameField.setPromptText(user.getUsername());
-      emailAddressField.setPromptText(user.getEmail());
+      usernameField.setText(user.getUsername());
+      emailAddressField.setText(user.getEmail());
       profileIconView.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
     }
   }
 
   @FXML
-  private void handleSaveForTextFields(ActionEvent event) {
-    String newUsername = usernameField.getText();
-    String newEmail = emailAddressField.getText();
-
+  private void storeOldProfileDetails() {
     User user = getUser();
-    user.setUsername(newUsername);
-    user.setEmail(newEmail);
+    if (user != null)
+    {
+      oldUsername = user.getUsername();
+      oldEmailAddress = user.getEmail();
+      oldProfileIcon = user.getProfileIcon();
+    }
+  }
 
-    // Update on the server side
-
+  @FXML
+  private void handleSaveForTextFields(ActionEvent event) {
+    handleSaveUsername(event);
+    handleSaveEmailAddress(event);
     hasUnsavedChanges = false;
     closeWindow(event);
+  }
+
+  @FXML
+  private void handleSaveUsername(ActionEvent event) {
+    String newUsername = usernameField.getText();
+    String newEmailAddress = emailAddressField.getText();
+
+    if (newUsername == null) {
+      newUsername = oldUsername;
+    }
+      User user = getUser();
+      user.setUsername(newUsername);
+
+      // Update on the server side
+  }
+
+  @FXML
+  private void handleSaveEmailAddress(ActionEvent event) {
+    String newEmailAddress = emailAddressField.getText();
+
+    if (newEmailAddress == null) {
+      newEmailAddress = oldEmailAddress;
+    }
+
+    User user = getUser();
+    user.setEmail(newEmailAddress);
+
+    // Update on the server side
+  }
+
+  @FXML
+  private void handleSaveProfileIcon(ActionEvent event) {
+    String newEmailAddress = emailAddressField.getText();
+
+    if (newEmailAddress == null) {
+      newEmailAddress = oldEmailAddress;
+    }
+
+    User user = getUser();
+    user.setEmail(newEmailAddress);
+
+    // Update on the server side
   }
 
   @FXML
@@ -78,7 +128,7 @@ public class EditProfileController
 
       ButtonType saveAndClose = new ButtonType("Save", ButtonBar.ButtonData.OTHER);
       ButtonType discardAndClose = new ButtonType("Discard", ButtonBar.ButtonData.OTHER);
-      ButtonType cancelAndClose = new ButtonType("Discard", ButtonBar.ButtonData.CANCEL_CLOSE);
+      ButtonType cancelAndClose = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
 
       alert.getButtonTypes().setAll(saveAndClose, discardAndClose, cancelAndClose);
 
