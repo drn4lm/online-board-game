@@ -7,8 +7,9 @@ import com.omg.types.Result;
 import java.util.*;
 
 public class ChessLeaderboard {
-  private List<User> rankings = new ArrayList<>();  // List of ranked users
+  private List<User> rankings = new ArrayList<>(); // List of ranked users
   private final Map<String, User> playerMap = new HashMap<>();
+
   /**
    * Updates the rankings by sorting players based on ELO in descending order.
    */
@@ -40,7 +41,7 @@ public class ChessLeaderboard {
    * @return the User object, or null if not found.
    */
   public GameStats playerLookUp(String username) {
-    User user =  playerMap.getOrDefault(username, null);
+    User user = playerMap.getOrDefault(username, null);
     if (user != null) {
       return user.getGameStats(); // Returns the stats and info of the user or null if username dont exist
     } else {
@@ -53,7 +54,8 @@ public class ChessLeaderboard {
    *
    * @return a copy of the ranked user list.
    */
-  public List<User> getRankings() { //this is just there to be able to get the rankings from the arraylist that we have that holds all the sorted rankings
+  public List<User> getRankings() { // this is just there to be able to get the rankings from the arraylist that we
+                                    // have that holds all the sorted rankings
     return new ArrayList<>(rankings);
   }
 
@@ -73,7 +75,7 @@ public class ChessLeaderboard {
 
     int baseELO = 1000;
 
-    //Core performance-based ELO logic:
+    // Core performance-based ELO logic:
     int elo = baseELO;
     elo = elo + (wins * 15); // Add points for wins
     elo = elo + (draws * 5); // Add points for draws
@@ -119,4 +121,65 @@ public class ChessLeaderboard {
       return 0;
     }
   }
+
+  /**
+   * Gets the win rate for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The win rate, or 0 if not found.
+   */
+  public double getWinRate(String username) {
+    GameStats stats = playerLookUp(username);
+    if (stats != null) {
+      return stats.calculateChessWinRate();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the best win streak for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The best win streak, or 0 if not found.
+   */
+  public int getBestWinStreak(String username) {
+    GameStats stats = playerLookUp(username);
+    if (stats != null) {
+      return stats.getChessBestWinStreak();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the number of games played by a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of games played, or 0 if the user is not found.
+   */
+  public int getGamesPlayed(String username) {
+    GameStats stats = playerLookUp(username);
+    if (stats != null) {
+      return stats.getChessGamesPlayed();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the number of wins for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of wins, or 0 if the user is not found.
+   */
+  public int getWins(String username) {
+    GameStats stats = playerLookUp(username);
+    if (stats != null) {
+      return stats.getChessWins();
+    } else {
+      return 0;
+    }
+  }
+
 }
