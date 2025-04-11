@@ -72,6 +72,7 @@ public class TicTacToeRoomSelectionController
   // has joined.
   private Timeline m_RoomStatusTimer;
   private String   m_sCurrentRoomName = null; // tracks the room that was joined or created
+  private String   m_sCurrentRoomID   = null;
 
   private enum StatusType
   {
@@ -159,8 +160,10 @@ public class TicTacToeRoomSelectionController
     }
     // Save the room name and update the status.
     m_sCurrentRoomName = selectedRoom.getRoomName();
+    m_sCurrentRoomID   = selectedRoom.getRoomID();
+
     updateStatus("Joined room '" + m_sCurrentRoomName + "'. Waiting for a second player...", StatusType.INFO);
-    startRoomStatusPolling(m_sCurrentRoomName);
+    startRoomStatusPolling(m_sCurrentRoomID);
   }
 
   /**
@@ -187,12 +190,13 @@ public class TicTacToeRoomSelectionController
 
     // Creating a room automatically places you in it.
     m_sCurrentRoomName = roomName;
+    m_sCurrentRoomID = roomResult.getValue().get().getRoomId();
 
     updateStatus("Room '" + m_sCurrentRoomName + "' created. Waiting for a second player to join...", StatusType.INFO);
 
     refreshRoomList();
 
-    startRoomStatusPolling(m_sCurrentRoomName);
+    startRoomStatusPolling(m_sCurrentRoomID);
 
     // If needed, the visibility parameter can be used in further logic.
     Types.ignoreUnused(visibility);
@@ -225,7 +229,7 @@ public class TicTacToeRoomSelectionController
    * Once the room is full (e.g. 2 players are present), the Play button is
    * enabled.
    */
-  private void startRoomStatusPolling(String roomName)
+  private void startRoomStatusPolling(String sRoomID)
   {
     if (m_RoomStatusTimer != null)
     {
@@ -233,7 +237,7 @@ public class TicTacToeRoomSelectionController
     }
     m_RoomStatusTimer = new Timeline(new KeyFrame(Duration.seconds(2), event ->
     {
-      checkRoomStatus(roomName);
+      checkRoomStatus(sRoomID);
     }));
     m_RoomStatusTimer.setCycleCount(Timeline.INDEFINITE);
     m_RoomStatusTimer.play();
@@ -244,12 +248,12 @@ public class TicTacToeRoomSelectionController
    * refresh the room list and search for the room. If its status is “Full”, we
    * enable Play.
    */
-  private void checkRoomStatus(String roomName)
+  private void checkRoomStatus(String sRoomID)
   {
     refreshRoomList();
     for (RoomElement r : availableRooms)
     {
-      if (r.getRoomName().equals(roomName))
+      if (r.getRoomID().equals(sRoomID))
       {
         if ("Full".equals(r.getStatus()))
         {
@@ -264,7 +268,7 @@ public class TicTacToeRoomSelectionController
       }
     }
     // If the room is not found (perhaps it was closed), update the status.
-    updateStatus("The room '" + roomName + "' was not found. It might have been closed.", StatusType.ERROR);
+    updateStatus("The room '" + sRoomID + "' was not found. It might have been closed.", StatusType.ERROR);
     if (m_RoomStatusTimer != null)
     {
       m_RoomStatusTimer.stop();
