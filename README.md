@@ -89,10 +89,81 @@ The objective of this project is to create an online multiplayer board game plat
   - **Vector2.java**
     - Class used to represent a 2-dimensional vector.
 
+**In the `src/main/java/com.omg/games/components` directory:**
 
+  Contains all game client components.  
+  - **ChatComponent.java**
+    - Client side class facilitating interaction between the server and the client for in-game chat.
+  - **ChessMoveComponent**
+    - Client side class facilitating interaction between the server and the client for chess.
+  - **ConnectFourMoveComponent**
+    - Client side class facilitating interaction between the server and the client for connect four.
+  - **LeaderboardComponent**
+    - Client side class facilitating interaction between the server and the client for leaderboard.
+  - **TicTacToeMoveComponent**
+    - Client side class facilitating interaction between the server and the client for tic-tac-toe.
 
+**In the `src/main/java/com.omg/games/connectfour` directory:**
 
- 
+  Contains all the classes related to the game logic of connect four.  
+  - **Cell.java**
+    - Class representing a cell in the connect four game board.
+  - **Checker.java**
+    - Class representing the checker pieces dropped into the connect four game board.
+  - **Colour.java**
+    - Enumeration representing the colour of a connect four checker.
+  - **ConnectFourBoard.java**
+    - Class related to board altering game logic.
+  - **ConnectFourGame.java**
+    - Class which handles connect four game logic.
+  - **GameStatus.java**
+    - Enumeration which represents the possible statuses of a game of connect four.
+  - **Player.java**
+    - Class related to a connect four player.
+
+**In the `src/main/java/com.omg/games/matchmaking` directory:**
+
+  Contains all the classes related to the game specific implementation of matchmaking.
+  - **ChessMatchmakingAlgorithm**
+    - Algorithm which handles matchmaking for chess.
+  - **ConnectFourMatchmakingAlgorithm**
+    - Algorithm which handles matchmaking for connect four.
+  - **IRoomAssignmentAlgorithm**
+    - Interface for an algorithm that assigns users from a matchmaking queue into rooms.
+  - **MatchHistory**
+    - Class representing the history of a match between two players which has occurred in the past.
+  - **MatchmakingManager**
+    - Class which performs the matchmaking for users on the server.
+  - **Room**
+    - Class representing a game room where the match will be played.
+  - **TicTacToeMatchmakingAlgorithm**
+    - Algorithm which handles matchmaking for tic-tac-toe.
+
+**In the `src/main/java/com.omg/games/serverhandlers` directory:**
+
+  Contains classes which process requests from the client.  
+  - **ChatServerHandler**
+    - Class which handles requests to send an in-game chat message by the client.
+  - **MatchmakingServerHandler**
+    - Class which handles requests to be put into matchmaking by the client.
+
+**In the `src/main/java/com.omg/games/tictactoe` directory:**
+
+  Contains all the classes related to the game logic of tic-tac-toe.
+  - **Board**
+    - Class representing the board that tic-tac-toe is played on.
+  - **Cell**
+    - Class representing a cell of the tic-tac-toe board.
+  - **GameState**
+    - Enumeration of the different states that a tic-tac-toe game can be in.
+  - **Marker**
+    - Enumeration of the different symbols that a tic-tac-toe player can be.
+  - **Move**
+    - Class representing the placement of a marker by a player.
+  - **Player**
+    - Class related to a tic-tac-toe player.
+  - **TicTacToeGame**
+    - Class which performs the game logic for a game of tic-tac-toe.
 
 The `src/main/assets` directory contains
   - **bad-words.txt** 
