@@ -73,6 +73,7 @@ public class TicTacToeRoomSelectionController
   private Timeline m_RoomStatusTimer;
   private String   m_sCurrentRoomName = null; // tracks the room that was joined or created
   private String   m_sCurrentRoomID   = null;
+  private Room     m_CurrentRoom      = null;
 
   private enum StatusType
   {
@@ -128,6 +129,11 @@ public class TicTacToeRoomSelectionController
       int    uiUserCount = room.getUsers().size();
       String sStatus     = (uiUserCount < 2) ? "Waiting" : "Full";
 
+      if (m_sCurrentRoomID != null && room.getRoomId().equals(m_sCurrentRoomID))
+      {
+        m_CurrentRoom = room;
+      }
+
       availableRooms.add(new RoomElement(room.getRoomId(), room.getRoomName(), String.format("%s/2", uiUserCount), sStatus));
     }
   }
@@ -159,6 +165,7 @@ public class TicTacToeRoomSelectionController
       return;
     }
     // Save the room name and update the status.
+    m_CurrentRoom      = joinResult.getValue().get();
     m_sCurrentRoomName = selectedRoom.getRoomName();
     m_sCurrentRoomID   = selectedRoom.getRoomID();
 
@@ -189,8 +196,9 @@ public class TicTacToeRoomSelectionController
     }
 
     // Creating a room automatically places you in it.
+    m_CurrentRoom      = roomResult.getValue().get();
     m_sCurrentRoomName = roomName;
-    m_sCurrentRoomID = roomResult.getValue().get().getRoomId();
+    m_sCurrentRoomID   = m_CurrentRoom.getRoomId();
 
     updateStatus("Room '" + m_sCurrentRoomName + "' created. Waiting for a second player to join...", StatusType.INFO);
 
@@ -211,12 +219,18 @@ public class TicTacToeRoomSelectionController
   {
     try
     {
-      FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToe.fxml"));
+      FXMLLoader loader = new FXMLLoader(TicTacToeController.class.getResource("TicTacToe.fxml"));
       Parent     root   = loader.load();
-      Scene      scene  = new Scene(root);
-      Stage      stage  = (Stage) ((Node) event.getSource()).getScene().getWindow();
+
+      TicTacToeController ticTacToeController = loader.getController();
+      ticTacToeController.setRoom(m_CurrentRoom);
+      ticTacToeController.initializeGame();
+
+      Scene scene = new Scene(root);
+      Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
       stage.setScene(scene);
       stage.show();
+
     } catch (IOException e)
     {
       e.printStackTrace();
