@@ -119,4 +119,34 @@ public class ChessLeaderboard {
       return 0;
     }
   }
+
+  /**
+   * Gets the win rate for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The win rate, or 0 if not found.
+   */
+  public double getWinRate(String username) {
+    GameStats stats = playerLookUp(username);
+    if (stats != null) {
+      return stats.calculateChessWinRate();
+    } else {
+      return 0;
+    }
+  }
+
+  /**
+   * Gets the best win streak for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The best win streak, or 0 if not found.
+   */
+  public int getBestWinStreak(String username) {
+    GameStats stats = playerLookUp(username);
+    if (stats != null) {
+      return stats.getChessBestWinStreak();
+    } else {
+      return 0;
+    }
+  }
 }
