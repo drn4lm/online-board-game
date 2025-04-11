@@ -7,6 +7,8 @@ import java.util.concurrent.CountDownLatch;
 
 import com.omg.types.Result;
 
+import javafx.scene.control.skin.TextInputControlSkin.Direction;
+
 /**
  * ChessGame is a class consisting of the chess game with two players and the
  * current game status.
@@ -255,15 +257,7 @@ public class ChessGame
   public Result<Void> movePiece(Vector2 from, Vector2 to, ChessBoard board)
   {
     // Find the piece belonging to the current player at the source position.
-    ChessPiece movingPiece = null;
-    for (ChessPiece piece : getCurrentPlayer().getPieces())
-    {
-      if (piece.getPosition().equals(from))
-      {
-        movingPiece = piece;
-        break;
-      }
-    }
+    ChessPiece movingPiece = board.getPieceAt(from);
     if (movingPiece == null)
     {
       // No piece at source position belongs to current player.
@@ -271,7 +265,7 @@ public class ChessGame
     }
 
     // Save the original position for rollback.
-    Vector2 originalPosition = new Vector2(movingPiece.getPosition().getX(), movingPiece.getPosition().getY());
+    Vector2 originalPosition = new Vector2(movingPiece.getPosition());
 
     var moveResult = movingPiece.move(to);
     if (moveResult.failed())
@@ -334,41 +328,46 @@ public class ChessGame
    */
   public boolean isCheckmate(ChessBoard board)
   {
+    // If the king is not in check, it's not checkmate.
     if (!isKingInCheck(currentPlayer, board))
     {
       return false;
     }
 
-    ArrayList<ChessPiece> pieces = (ArrayList<ChessPiece>) currentPlayer.getPieces();
-    int                   i      = 0;
-    while (i < pieces.size())
+    // For each piece of the current player…
+    for (ChessPiece piece : currentPlayer.getPieces())
     {
-      ChessPiece piece    = pieces.get(i);
-      Vector2    original = new Vector2(piece.getPosition().getX(), piece.getPosition().getY());
-
-      int dirIndex = 0;
-      while (dirIndex < Direction.values().length)
+      Vector2 original = new Vector2(piece.getPosition().getX(), piece.getPosition().getY());
+      // Try every square on the 8x8 board.
+      for (int x = 0; x < 8; x++)
       {
-        Direction direction = Direction.values()[dirIndex];
-        int       step      = 1;
-
-        while (step <= 7)
+        for (int y = 0; y < 8; y++)
         {
-          if (piece.validMove(direction, step))
+          Vector2 target = new Vector2(x, y);
+          if (piece.validMove(target))
           {
-            piece.move(direction, step);
+            // Save the piece (if any) at the target square.
+            ChessPiece captured = board.getPieceAt(target);
+            // Simulate the move.
+            board.setPieceAt(original, null);
+            board.setPieceAt(target, piece);
+            piece.setPosition(target);
+            // If the king is no longer in check after this move, it's not checkmate.
             if (!isKingInCheck(currentPlayer, board))
             {
+              // Undo move and restore any captured piece.
               piece.setPosition(original);
+              board.setPieceAt(target, captured);
+              board.setPieceAt(original, piece);
               return false;
             }
+            // Undo move.
             piece.setPosition(original);
+            board.setPieceAt(target, captured);
+            board.setPieceAt(original, piece);
           }
-          step++;
         }
-        dirIndex++;
       }
-      i++;
     }
     return true;
   }
@@ -381,42 +380,51 @@ public class ChessGame
    */
   public boolean isStalemate(ChessBoard board)
   {
+    // If the king is in check, it's not stalemate.
     if (isKingInCheck(currentPlayer, board))
     {
       return false;
     }
 
-    ArrayList<ChessPiece> pieces = (ArrayList<ChessPiece>) currentPlayer.getPieces();
-    int                   i      = 0;
-    while (i < pieces.size())
+    // For every piece of the current player…
+    for (ChessPiece piece : currentPlayer.getPieces())
     {
-      ChessPiece piece    = pieces.get(i);
-      Vector2    original = new Vector2(piece.getPosition().getX(), piece.getPosition().getY());
+      Vector2 original = new Vector2(piece.getPosition().getX(), piece.getPosition().getY());
 
-      int dirIndex = 0;
-      while (dirIndex < Direction.values().length)
+      // Try every square on the board as a potential move.
+      for (int x = 0; x < 8; x++)
       {
-        Direction direction = Direction.values()[dirIndex];
-        int       step      = 1;
-
-        while (step <= 7)
+        for (int y = 0; y < 8; y++)
         {
-          if (piece.validMove(direction, step))
+          Vector2 target = new Vector2(x, y);
+          if (piece.validMove(target))
           {
-            piece.move(direction, step);
+            ChessPiece captured = board.getPieceAt(target);
+
+            // Simulate the move.
+            board.setPieceAt(original, null);
+            board.setPieceAt(target, piece);
+            piece.setPosition(target);
+
+            // If the king is safe after the move, there's at least one legal move.
             if (!isKingInCheck(currentPlayer, board))
             {
+              // Undo move.
               piece.setPosition(original);
+              board.setPieceAt(target, captured);
+              board.setPieceAt(original, piece);
               return false;
             }
+
+            // Undo move.
             piece.setPosition(original);
+            board.setPieceAt(target, captured);
+            board.setPieceAt(original, piece);
           }
-          step++;
         }
-        dirIndex++;
       }
-      i++;
     }
+
     return true;
   }
 
@@ -429,70 +437,33 @@ public class ChessGame
    */
   private boolean isKingInCheck(Player player, ChessBoard board)
   {
-    ChessPiece            king         = null;
-    ArrayList<ChessPiece> playerPieces = (ArrayList<ChessPiece>) player.getPieces();
-
-    int i = 0;
-    while (i < playerPieces.size())
+    // Find the current player's king.
+    ChessPiece king = null;
+    for (ChessPiece piece : player.getPieces())
     {
-      ChessPiece piece = playerPieces.get(i);
       if (piece.getType() == PieceType.KING)
       {
         king = piece;
         break;
       }
-      i++;
     }
-
-    if (king == null)
+    if (king == null) // wtf situation
     {
       return false;
     }
-
     Vector2 kingPos = king.getPosition();
-    Player  opponent;
-    if (player == player1)
-    {
-      opponent = player2;
-    } else
-    {
-      opponent = player1;
-    }
 
-    ArrayList<ChessPiece> enemyPieces = (ArrayList<ChessPiece>) opponent.getPieces();
-    int                   j           = 0;
-    while (j < enemyPieces.size())
-    {
-      ChessPiece enemy       = enemyPieces.get(j);
-      Vector2    originalPos = new Vector2(enemy.getPosition().getX(), enemy.getPosition().getY());
+    // Determine opponent.
+    Player opponent = (player == player1) ? player2 : player1;
 
-      int dirIndex = 0;
-      while (dirIndex < Direction.values().length)
+    // Check if any opponent piece can legally move to the king's square.
+    for (ChessPiece enemy : opponent.getPieces())
+    {
+      if (enemy.validMove(kingPos)) // todo: doesn't check legality
       {
-        Direction direction = Direction.values()[dirIndex];
-        int       step      = 1;
-        while (step <= 7)
-        {
-          if (enemy.validMove(direction, step))
-          {
-            enemy.move(direction, step);
-            Vector2 newPos = enemy.getPosition();
-
-            if (newPos.getX() == kingPos.getX() && newPos.getY() == kingPos.getY())
-            {
-              enemy.setPosition(originalPos);
-              return true;
-            }
-
-            enemy.setPosition(originalPos);
-          }
-          step++;
-        }
-        dirIndex++;
+        return true;
       }
-      j++;
     }
-
     return false;
   }
 
