@@ -3,9 +3,6 @@ package com.omg.gui;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.GaussianBlur;
@@ -13,11 +10,11 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 
-public class TictactoeGamepageController {
+public class TictactoeGamepageController
+{
 
   @FXML
   private VBox currentPage;
@@ -47,15 +44,29 @@ public class TictactoeGamepageController {
   private GaussianBlur blurEffect = new GaussianBlur(0);
 
   @FXML
-  private void openTictactoeGame(ActionEvent event) {
-    try {
-      FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToe.fxml"));
-      Parent root = loader.load();
-      Scene scene = new Scene(root);
-      Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-      stage.setScene(scene);
-      stage.show();
-    } catch (IOException e) {
+  public void initialize()
+  {
+
+  }
+
+  @FXML
+  private void openRoomSelection(ActionEvent event)
+  {
+    try
+    {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(TicTacToeRoomSelectionController.class.getResource("TicTacToeRoomSelectionPage.fxml"));
+      VBox       newPage = loader.load();
+
+      TicTacToeRoomSelectionController ticTacToeRoomSelectionController = loader.getController();
+      ticTacToeRoomSelectionController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e)
+    {
       e.printStackTrace();
       Alert alert = new Alert(Alert.AlertType.ERROR);
       alert.setTitle("Error");
@@ -66,11 +77,13 @@ public class TictactoeGamepageController {
   }
 
   @FXML
-  private void openLeaderboard(ActionEvent event) {
-    try {
+  private void openLeaderboard(ActionEvent event)
+  {
+    try
+    {
       // Load the new VBox from the FXML file.
-      FXMLLoader loader  = new FXMLLoader(getClass().getResource("TicTacToeLeaderboard.fxml"));
-      VBox newPage = loader.load();
+      FXMLLoader loader  = new FXMLLoader(TicTacToeLeaderboardController.class.getResource("TicTacToeLeaderboard.fxml"));
+      VBox       newPage = loader.load();
 
       TicTacToeLeaderboardController tictactoeLeaderboardController = loader.getController();
       tictactoeLeaderboardController.setBorderPane(mainPane);
@@ -79,12 +92,14 @@ public class TictactoeGamepageController {
 
       currentPage = newPage;
 
-    } catch (IOException e) {
+    } catch (IOException e)
+    {
       e.printStackTrace();
     }
   }
 
-  public void setBorderPane(BorderPane pane) {
+  public void setBorderPane(BorderPane pane)
+  {
     this.mainPane = pane;
 
     // Listen to size changes
@@ -97,18 +112,22 @@ public class TictactoeGamepageController {
     updateBlur();
   }
 
-  private void updateBlur() {
-    if (initialWidth <= 0 || initialHeight <= 0) return;
+  private void updateBlur()
+  {
+    if (initialWidth <= 0 || initialHeight <= 0)
+      return;
 
-    double currentWidth = mainPane.getWidth();
+    double currentWidth  = mainPane.getWidth();
     double currentHeight = mainPane.getHeight();
 
-    if (currentWidth > initialWidth || currentHeight > initialHeight) {
+    if (currentWidth > initialWidth || currentHeight > initialHeight)
+    {
       double blur = ((currentWidth - initialWidth) + (currentHeight - initialHeight)) / 10;
 
       double blurRadius = Math.min((blur - 1), 5000);
       blurEffect.setRadius(blurRadius);
-    } else {
+    } else
+    {
       blurEffect.setRadius(0);
     }
   }

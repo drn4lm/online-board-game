@@ -11,7 +11,7 @@ import com.omg.profile.User;
  *
  * @version 1.0.0
  */
-public class UserService
+public class UserService extends AbstractServiceProvider
 {
   // Static instance of UserService (singleton).
   private static UserService m_Instance;
@@ -25,6 +25,8 @@ public class UserService
    */
   private UserService()
   {
+    super(false);
+
     m_User = Optional.empty();
   }
 
