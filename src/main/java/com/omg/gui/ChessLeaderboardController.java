@@ -117,12 +117,12 @@ public class ChessLeaderboardController extends AbstractLeaderboardController {
         return;
       }
 
-      // Add to Tic Tac Toe queue
-      var result = matchmakingService.addToQueue(user, MatchmakingService.GameType.TIC_TAC_TOE);
+      // Add to Chess queue
+      var result = matchmakingService.addToQueue(user, MatchmakingService.GameType.CHESS);
       if (result.failed()) {
         showError("Queue Error", result.getErrorMessage());
       } else {
-        showInfo("Queue Status", "Successfully joined the Tic Tac Toe queue");
+        showInfo("Queue Status", "Successfully joined the Chess queue");
       }
     } catch (Exception e) {
       showError("Error", "Failed to join queue: " + e.getMessage());
