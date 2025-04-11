@@ -82,7 +82,7 @@ public class TictactoeGamepageController
     try
     {
       // Load the new VBox from the FXML file.
-      FXMLLoader loader  = new FXMLLoader(TicTacToeLeaderboard.class.getResource("TicTacToeLeaderboard.fxml"));
+      FXMLLoader loader  = new FXMLLoader(TicTacToeLeaderboardController.class.getResource("TicTacToeLeaderboard.fxml"));
       VBox       newPage = loader.load();
 
       TicTacToeLeaderboardController tictactoeLeaderboardController = loader.getController();
