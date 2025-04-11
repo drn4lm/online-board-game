@@ -2,20 +2,97 @@ package com.omg.games.serverhandlers;
 
 import com.omg.games.matchmaking.MatchmakingManager;
 import com.omg.games.matchmaking.Room;
+import com.omg.network.GameClient;
 import com.omg.network.HandlerComponent;
 import com.omg.network.MessageHandler;
+import com.omg.network.TransmitMode;
 import com.omg.profile.User;
 import com.omg.types.Result;
 import com.omg.usermanagement.UserDatabase;
+import com.omg.serviceprovider.GameClientService;
 import com.omg.serviceprovider.MatchmakingService;
 import com.omg.serviceprovider.ServiceProvider;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@HandlerComponent
+@HandlerComponent()
 public class MatchmakingServerHandler
 {
+  public static Result<List<Room>> getAllRoomsForGameType(String sGameType)
+  {
+    Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
+
+    if (gameClient.isPresent())
+    {
+      Map<String, Object> response = gameClient.get().sendMessage(Map.of("gametype", sGameType), Optional.of("[Get-All-Rooms]"), TransmitMode.RELIABLE).join();
+
+      List<Room> allRooms = new ArrayList<>();
+      if (response.get("status").equals("succeeded"))
+      {
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> roomMaps = (List<Map<String, Object>>) response.get("rooms");
+
+        for (var roomMap : roomMaps)
+        {
+          Result<Room> roomMapResult = Room.parseRoomMap(roomMap);
+          if (roomMapResult.failed())
+          {
+            return Result.failure(roomMapResult.getErrorMessage());
+          }
+          allRooms.add(roomMapResult.getValue().get());
+        }
+        return Result.success(allRooms);
+      } else
+      {
+        return Result.failure((String) response.get("message"));
+      }
+    }
+
+    return Result.failure("Failed to retrieve all rooms for game type: " + sGameType);
+  }
+
+  @MessageHandler("[Get-All-Rooms]")
+  private static Result<Void> serverGetAllRoomsForGameType(Map<String, Object> content, Map<String, Object> result)
+  {
+    if (!content.containsKey("gametype"))
+    {
+      result.put("status", "failed");
+      result.put("message", "No game type provided.");
+      return Result.success();
+    }
+
+    String             sGameType          = (String) content.get("gametype");
+    MatchmakingManager matchmakingManager = getMatchmakingManager(sGameType);
+    if (matchmakingManager == null)
+    {
+      result.put("status", "failed");
+      result.put("message", "Invalid game type.");
+      return Result.success();
+    }
+
+    result.put("status", "succeeded");
+
+    List<Room>                allRooms = matchmakingManager.listRooms();
+    List<Map<String, Object>> roomList = new ArrayList<>();
+    for (var room : allRooms)
+    {
+      Result<Map<String, Object>> roomResult = Room.packRoomMap(room);
+      if (roomResult.failed())
+      {
+        result.put("status", "failed");
+        result.put("message", roomResult.getErrorMessage());
+      }
+      roomList.add(roomResult.getValue().get());
+    }
+
+    result.put("rooms", roomList);
+
+    return Result.success();
+  }
+
   @MessageHandler("[Join-Queue]")
   private static Result<Void> handleJoinQueue(Map<String, Object> content, Map<String, Object> result)
   {
