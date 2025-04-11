@@ -307,8 +307,34 @@ public class MatchmakingServerHandler
     return Result.success();
   }
 
+  @SuppressWarnings("unchecked")
+  public static Result<Room> joinRoom(String sGameType, String sRoomID)
+  {
+    Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
+    Optional<User>       user       = ServiceProvider.getInstance().getService(UserService.class).getUser();
+
+    if (!user.isPresent())
+    {
+      return Result.failure("No user present.");
+    }
+    if (gameClient.isPresent())
+    {
+      Map<String, Object> response = gameClient.get().sendMessage(Map.of("gameType", sGameType, "roomID", sRoomID, "username", user.get().getUsername()), Optional.of("[Join-Room]"), TransmitMode.RELIABLE).join();
+
+      if (response.get("status").equals("succeeded"))
+      {
+        return Room.parseRoomMap((Map<String, Object>) response.get("room"));
+      } else
+      {
+        return Result.failure((String) response.get("message"));
+      }
+    }
+
+    return Result.failure("Failed to join matchmaking room with ID: " + sRoomID);
+  }
+
   @MessageHandler("[Join-Room]")
-  private static Result<Void> handleJoinRoom(Map<String, Object> content, Map<String, Object> result)
+  private static Result<Void> serverJoinRoom(Map<String, Object> content, Map<String, Object> result)
   {
     // Validate required parameters
     if (!content.containsKey("username"))
@@ -323,7 +349,7 @@ public class MatchmakingServerHandler
       result.put("message", "No game type provided.");
       return Result.success();
     }
-    if (!content.containsKey("roomId"))
+    if (!content.containsKey("roomID"))
     {
       result.put("status", "failed");
       result.put("message", "No room ID provided.");
@@ -332,7 +358,7 @@ public class MatchmakingServerHandler
 
     String sUsername = (String) content.get("username");
     String sGameType = (String) content.get("gameType");
-    String sRoomId   = (String) content.get("roomId");
+    String sRoomId   = (String) content.get("roomID");
 
     // Get user from database
     UserDatabase   db           = UserDatabase.getInstance();
@@ -371,18 +397,22 @@ public class MatchmakingServerHandler
       return Result.success();
     }
 
+    Result<Map<String, Object>> roomMapResult = Room.packRoomMap(room);
+    if (roomMapResult.failed())
+    {
+      result.put("status", "failed");
+      result.put("message", roomMapResult.getErrorMessage());
+      return Result.success();
+    }
+
     // Return success with room details
-    result.put("status", "success");
-    result.put("message", "Joined room successfully.");
-    result.put("roomId", room.getRoomId());
-    result.put("roomName", room.getRoomName());
-    result.put("capacity", room.getCapacity());
-    result.put("currentPlayers", room.getUsers().size());
+    result.put("status", "succeeded");
+    result.put("room", roomMapResult.getValue().get());
     return Result.success();
   }
 
   @MessageHandler("[Leave-Room]")
-  private static Result<Void> handleLeaveRoom(Map<String, Object> content, Map<String, Object> result)
+  private static Result<Void> serverLeaveRoom(Map<String, Object> content, Map<String, Object> result)
   {
     // Validate required parameters
     if (!content.containsKey("username"))
