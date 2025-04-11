@@ -197,7 +197,6 @@ public class SettingsController {
       loggedInUser.get().setSecurityQA(securityQA);
       userDatabase.saveUser(loggedInUser.get());
 
-      AccountService.register(currentUser.getUsername(), currentUser.getPasswordHash(), currentUser.getEmail(), securityQA);
       setResultText("Security question change succeeded.", Color.LIGHTGREEN);
     } else {
       setResultText("Security question change failed. You must have at least 3 questions.", Color.RED);
