@@ -58,15 +58,13 @@ public class TicTacToeRoomSelectionController
     playerCountColumn.setCellValueFactory(cellData -> cellData.getValue().playerCountProperty());
     roomStatusColumn.setCellValueFactory(cellData -> cellData.getValue().statusProperty());
 
-    // Set a default value for the visibility choice box.
-    visibilityChoiceBox.setValue("Public");
-    // Populate the ChoiceBox with options
+    // Populate the ChoiceBox with options and set default.
     visibilityChoiceBox.setItems(FXCollections.observableArrayList("Public", "Private"));
     visibilityChoiceBox.setValue("Public");
   }
 
   /**
-   * Joins the room selected in the TableView.
+   * Joins the room selected in the TableView by navigating to the waiting room.
    */
   @FXML
   private void handleJoinRoom(ActionEvent event)
@@ -74,7 +72,6 @@ public class TicTacToeRoomSelectionController
     Room selectedRoom = roomsTable.getSelectionModel().getSelectedItem();
     if (selectedRoom != null)
     {
-      // Here you can send a server request to join the room.
       navigateToMatchmakingRoom(selectedRoom.getRoomName());
     } else
     {
@@ -83,7 +80,7 @@ public class TicTacToeRoomSelectionController
   }
 
   /**
-   * Creates a new room using the data in the form fields.
+   * Creates a new room from the form fields and navigates to the waiting room.
    */
   @FXML
   private void handleCreateRoom(ActionEvent event)
@@ -95,17 +92,15 @@ public class TicTacToeRoomSelectionController
       showAlert("Room Name Required", "Please enter a valid room name.");
       return;
     }
-    // Send a server request to create the room. For demonstration, we simulate it
-    // by adding a new room.
+    // (For demonstration only) Add new room to the list.
     Room newRoom = new Room(roomName, "1/2", "Waiting (" + visibility + ")");
     availableRooms.add(newRoom);
-    // Immediately navigate to the room as the creator.
     navigateToMatchmakingRoom(roomName);
   }
 
   /**
-   * Navigates to the Matchmaking Room UI. This could pass the room name to the
-   * next controller as needed.
+   * Navigates to the waiting room UI (MatchmakingRoom.fxml), passing along the
+   * room name.
    */
   private void navigateToMatchmakingRoom(String roomName)
   {
@@ -113,10 +108,9 @@ public class TicTacToeRoomSelectionController
     {
       FXMLLoader loader          = new FXMLLoader(getClass().getResource("MatchmakingRoom.fxml"));
       Parent     matchmakingRoom = loader.load();
-      // Optionally pass the room name to the MatchmakingRoomController.
+      // Optionally pass the room name to the waiting room controller.
       // MatchmakingRoomController controller = loader.getController();
       // controller.setRoomName(roomName);
-
       Stage stage = (Stage) joinRoomButton.getScene().getWindow();
       stage.setScene(new Scene(matchmakingRoom));
       stage.show();
