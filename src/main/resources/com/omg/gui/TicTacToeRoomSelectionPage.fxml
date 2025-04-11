@@ -37,14 +37,14 @@
                         <VBox alignment="CENTER_LEFT" spacing="10">
                            <children>
                               <Label styleClass="semibold-body-medium" text="Available Rooms" textFill="WHITE" />
-                              <TableView fx:id="roomsTable1" prefHeight="300" prefWidth="400">
+                              <TableView fx:id="roomsTable" prefHeight="300" prefWidth="400">
                                  <columns>
-                                    <TableColumn fx:id="roomNameColumn1" prefWidth="200" text="Room Name" />
-                                    <TableColumn fx:id="playerCountColumn1" prefWidth="100" text="Players" />
-                                    <TableColumn fx:id="roomStatusColumn1" prefWidth="100" text="Status" />
+                                    <TableColumn fx:id="roomNameColumn" prefWidth="200" text="Room Name" />
+                                    <TableColumn fx:id="playerCountColumn" prefWidth="100" text="Players" />
+                                    <TableColumn fx:id="roomStatusColumn" prefWidth="100" text="Status" />
                                  </columns>
                               </TableView>
-                              <Button fx:id="joinRoomButton1" maxWidth="1.7976931348623157E308" onAction="#handleJoinRoom" styleClass="primary-button" text="Join Selected Room" />
+                              <Button fx:id="joinRoomButton" maxWidth="1.7976931348623157E308" onAction="#handleJoinRoom" styleClass="primary-button" text="Join Selected Room" />
                            </children>
                         </VBox>
                         <VBox alignment="CENTER_LEFT" spacing="10">
@@ -53,21 +53,21 @@
                               <HBox alignment="CENTER_LEFT" spacing="10">
                                  <children>
                                     <Label styleClass="regular-body-medium" text="Room Name:" textFill="WHITE" />
-                                    <TextField fx:id="roomNameField1" promptText="Enter a room name" />
+                                    <TextField fx:id="roomNameField" promptText="Enter a room name" />
                                  </children>
                               </HBox>
                               <HBox alignment="CENTER_LEFT" spacing="10">
                                  <children>
                                     <Label styleClass="regular-body-medium" text="Visibility:" textFill="WHITE" />
-                                    <ChoiceBox fx:id="visibilityChoiceBox1" />
+                                    <ChoiceBox fx:id="visibilityChoiceBox" />
                                  </children>
                               </HBox>
-                              <Button fx:id="createRoomButton1" onAction="#handleCreateRoom" styleClass="primary-button" text="Create Room" />
+                              <Button fx:id="createRoomButton" onAction="#handleCreateRoom" styleClass="primary-button" text="Create Room" />
                            </children>
                         </VBox>
                      </children>
                   </HBox>
-                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#openTictactoeGame" prefHeight="63.0" prefWidth="160.0" text="Play" textFill="WHITE">
+                  <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#playGame" prefHeight="63.0" prefWidth="160.0" text="Play" textFill="WHITE">
                      <font>
                         <Font name="Century Gothic Bold" size="26.0" />
                      </font>
