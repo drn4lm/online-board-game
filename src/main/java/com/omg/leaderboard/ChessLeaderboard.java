@@ -90,7 +90,12 @@ public class ChessLeaderboard {
     addPlayers();
   }
 
-
+  /**
+   * Retrieves the number of chess losses for a given player.
+   *
+   * @param username the username of the player
+   * @return the number of losses if the player exists; otherwise, 0
+   */
   public int getLosses(String username) {
     GameStats stats = playerLookUp(username);
     if (stats != null) {
@@ -100,7 +105,12 @@ public class ChessLeaderboard {
     }
   }
 
-
+  /**
+   * Retrieves the number of chess draws for a given player.
+   *
+   * @param username the username of the player
+   * @return the number of draws if the player exists; otherwise, 0
+   */
   public int getDraws(String username) {
     GameStats stats = playerLookUp(username);
     if (stats != null) {
