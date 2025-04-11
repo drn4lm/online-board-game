@@ -9,21 +9,38 @@ public class PageUtilities
   public static void centerWindow(Stage stage)
   {
     if (stage.isMaximized())
+    {
       return;
+    }
 
     Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
+    double      fAspectRatio = 1528.0 / 960.0;
 
-    // Set the minimum width and height for the stage
-    // This is to prevent the main interface from having its sidebars get "pushed"
-    // out of view.
+    // Calculate the maximum width and height that fits within the screen.
+    double fMaxWidth  = screenBounds.getWidth();
+    double fMaxHeight = screenBounds.getHeight();
+
+    double fWidth  = fMaxWidth;
+    double fHeight = fWidth / fAspectRatio;
+
+    if (fHeight > fMaxHeight)
+    {
+      fHeight = fMaxHeight;
+      fWidth  = fHeight * fAspectRatio;
+    }
+
+    // Set the calculated width and height
+    stage.setWidth(fWidth);
+    stage.setHeight(fHeight);
+
     stage.setMinWidth(1528);
     stage.setMinHeight(960);
 
     // Calculate the center position.
-    double centerX = (screenBounds.getWidth() - stage.getWidth()) / 2;
-    double centerY = (screenBounds.getHeight() - stage.getHeight()) / 2;
+    double fCenterX = (screenBounds.getWidth() - fWidth) / 2;
+    double fCenterY = (screenBounds.getHeight() - fHeight) / 2;
 
-    stage.setX(centerX);
-    stage.setY(centerY);
+    stage.setX(fCenterX);
+    stage.setY(fCenterY);
   }
 }
