@@ -224,3 +224,4 @@ atlassian-ide-plugin.xml
 # Game Server Files #
 #######################################
 backups
+user_credentials.properties
