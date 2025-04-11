@@ -92,7 +92,7 @@
                                                             <Insets bottom="6.0" left="6.0" right="6.0" top="6.0" />
                                                          </padding>
                                                       </Button>
-                                                      <Button mnemonicParsing="false" prefWidth="120.0" style="-fx-background-color: -fx-blue-60;" styleClass="regular-body-small" text="Save Changes" onAction="#handleSaveForTextFields" textFill="WHITE">
+                                                      <Button mnemonicParsing="false" prefWidth="120.0" style="-fx-background-color: -fx-blue-60;" styleClass="regular-body-small" text="Save Changes" onAction="#saveNewProfileIcon" textFill="WHITE">
                                                          <padding>
                                                             <Insets bottom="6.0" left="6.0" right="6.0" top="6.0" />
                                                          </padding>
