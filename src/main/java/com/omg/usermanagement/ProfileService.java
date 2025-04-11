@@ -370,7 +370,7 @@ public class ProfileService
         return Result.failure((String) response.get("errorMessage"));
       }
 
-      return Result.failure("Server returned status '" + status + "' without details");
+      return Result.failure("Server returned status '" + status);
     } catch (Exception e) {
       e.printStackTrace();
       return Result.failure("Connection error: " + e.getMessage());

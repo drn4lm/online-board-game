@@ -4,22 +4,19 @@ import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
 
-import com.omg.usermanagement.ProfileService;
-
-import com.omg.usermanagement.UserDatabase;
-
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -28,9 +25,24 @@ public class EditProfileController
   @FXML private TextField usernameField;
   @FXML private TextField emailAddressField;
   @FXML private ImageView profileIconView;
+  @FXML private ImageView profileIcon1;
+  @FXML private ImageView profileIcon2;
+  @FXML private ImageView profileIcon3;
+  @FXML private ImageView profileIcon4;
+  @FXML private ImageView profileIcon5;
+  @FXML private ImageView profileIcon6;
+  @FXML private ImageView profileIcon7;
+  @FXML private ImageView profileIcon8;
+  @FXML private ImageView profileIcon9;
+  @FXML private ImageView profileIcon10;
+  @FXML private ImageView profileIcon11;
+  @FXML private ImageView profileIcon12;
+  @FXML private ImageView profileIcon13;
+  @FXML private ImageView profileIcon14;
 
   private String oldUsername;
   private String oldEmailAddress;
+  private ImageView selectedProfileIcon;
   private String oldProfileIcon;
   private boolean hasUnsavedChanges = false;
 
@@ -38,6 +50,7 @@ public class EditProfileController
   private void initialize(){
     storeOldProfileDetails();
     setProfileDetails();
+    initializeProfileHandlers();
     usernameField.textProperty().addListener((observable, oldValue, newValue) -> {
       hasUnsavedChanges = true;
     });
@@ -92,6 +105,7 @@ public class EditProfileController
 
   @FXML
   private void handleSaveEmailAddress(ActionEvent event) {
+
     String newEmailAddress = emailAddressField.getText();
 
     if (newEmailAddress == null) {
@@ -104,18 +118,32 @@ public class EditProfileController
     // Update on the server side
   }
 
-  @FXML
-  private void handleSaveProfileIcon(ActionEvent event) {
-    String newEmailAddress = emailAddressField.getText();
+  private void initializeProfileHandlers() {
+    List<ImageView> profileIcons = Arrays.asList(
+      profileIcon1, profileIcon2, profileIcon3, profileIcon4, profileIcon5, profileIcon6, profileIcon7,
+      profileIcon8, profileIcon9, profileIcon10, profileIcon11, profileIcon12, profileIcon13, profileIcon14
+                                                );
+    for (ImageView icon : profileIcons) {
+      icon.setOnMouseClicked(event -> handleProfileSelection(icon));
+    }
+  }
 
-    if (newEmailAddress == null) {
-      newEmailAddress = oldEmailAddress;
+  @FXML
+  private void handleProfileSelection(ImageView selectedIcon) {
+    if (selectedProfileIcon != null) {
+      selectedProfileIcon.getParent().getStyleClass().remove("profile-icon-selected");
     }
 
-    User user = getUser();
-    user.setEmail(newEmailAddress);
+    selectedIcon.getParent().getStyleClass().add("profile-icon-selected");
+    selectedProfileIcon = selectedIcon;
 
-    // Update on the server side
+    String imageUrl = selectedIcon.getImage().getUrl();
+
+    profileIconView.setImage(new Image(imageUrl));
+  }
+
+  public void saveNewProfileIcon(ActionEvent event) {
+
   }
 
   @FXML
