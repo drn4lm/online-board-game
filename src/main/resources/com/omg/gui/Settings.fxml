@@ -1,80 +1,130 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
 
-
-<VBox fx:id="settingsPage" spacing="16" stylesheets="@style.css"
-  xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-  fx:controller="com.omg.gui.SettingsController">
+<VBox fx:id="settingsPage" prefHeight="960.0" prefWidth="1032.0" spacing="16" style="-fx-background-color: linear-gradient(to bottom right, #45454d, #2c2933);" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.omg.gui.SettingsController">
 
   <padding>
-    <Insets top="24" right="24" bottom="24" left="24"/>
+    <Insets bottom="24" left="24" right="24" top="24" />
   </padding>
 
-  <VBox styleClass="settings-header" spacing="8">
-    <Label text="Settings" styleClass="settings-title"/>
-    <Separator/>
+  <VBox spacing="8" styleClass="settings-header">
+    <Label styleClass="settings-title" text="Settings" textFill="WHITE" />
+    <Separator />
   </VBox>
 
   <!-- Profile Settings Section .-->
-  <VBox styleClass="settings-section" spacing="12">
-    <Label text="Profile Settings" styleClass="section-title"/>
+  <VBox prefHeight="154.0" prefWidth="830.0" spacing="12" styleClass="settings-section">
+    <Label styleClass="section-title" text="Profile" />
 
-    <GridPane vgap="12" hgap="12">
-      <Label text="Username:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-      <TextField fx:id="usernameField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+    <GridPane hgap="12" prefHeight="64.0" prefWidth="768.0" vgap="12">
+      <Label text="Username:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+      <TextField fx:id="usernameField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-      <Label text="Email:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-      <TextField fx:id="emailField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+      <Label text="Email:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+      <TextField fx:id="emailField" editable="false" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+         <columnConstraints>
+            <ColumnConstraints />
+            <ColumnConstraints />
+         </columnConstraints>
+         <rowConstraints>
+            <RowConstraints />
+            <RowConstraints />
+         </rowConstraints>
     </GridPane>
   </VBox>
 
 
-  <VBox styleClass="settings-section" spacing="12">
-    <Label text="Security Settings" styleClass="section-title"/>
+  <VBox prefHeight="684.0" prefWidth="731.0" spacing="12" styleClass="settings-section">
+    <Label styleClass="section-title" text="Security Settings">
+         <font>
+            <Font name="System Bold" size="12.0" />
+         </font></Label>
 
 
     <VBox spacing="8">
-      <Label text="Change Password" styleClass="subsection-title"/>
-      <GridPane vgap="8" hgap="12">
-        <Label text="Current Password:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-        <PasswordField fx:id="currentPasswordField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+      <Label styleClass="subsection-title" text="Change Password" />
+      <GridPane hgap="12" vgap="8">
+        <Label text="Current Password:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+        <PasswordField fx:id="currentPasswordField" GridPane.columnIndex="1" GridPane.rowIndex="0" />
 
-        <Label text="New Password:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <PasswordField fx:id="newPasswordField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="New Password:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+        <PasswordField fx:id="newPasswordField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-        <Label text="Confirm Password:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-        <PasswordField fx:id="confirmPasswordField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Confirm Password:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+        <PasswordField fx:id="confirmPasswordField" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+         <Button fx:id="changePasswordButton" onMouseClicked="#changePassword" styleClass="primary-button" text="Change Password" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+            <columnConstraints>
+               <ColumnConstraints />
+               <ColumnConstraints />
+               <ColumnConstraints />
+            </columnConstraints>
+            <rowConstraints>
+               <RowConstraints />
+               <RowConstraints />
+               <RowConstraints />
+            </rowConstraints>
       </GridPane>
-      <Button fx:id="changePasswordButton" text="Change Password" onAction="#change_password" styleClass="primary-button"/>
     </VBox>
 
-    <VBox spacing="8">
-      <Label text="Security Questions" styleClass="subsection-title"/>
-      <GridPane vgap="8" hgap="12">
-        <Label text="Question 1:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="securityQuestion1Combo" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-        <Label text="Answer:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <TextField fx:id="securityAnswer1Field" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    <VBox prefHeight="372.0" prefWidth="768.0" spacing="8">
+      <Label styleClass="section-title" text="Security Questions" />
+      <GridPane hgap="12" minHeight="-Infinity" minWidth="-Infinity" prefHeight="410.0" prefWidth="768.0" vgap="8">
+        <Label text="Question 1:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+        <ComboBox fx:id="securityQuestion1Combo" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+        <Label text="Answer:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+        <TextField fx:id="securityAnswer1Field" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-        <Label text="Question 2:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="securityQuestion2Combo" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-        <Label text="Answer:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-        <TextField fx:id="securityAnswer2Field" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label text="Question 2:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+        <ComboBox fx:id="securityQuestion2Combo" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+        <Label text="Answer:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+        <TextField fx:id="securityAnswer2Field" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+            <Label text="Question 3:" GridPane.rowIndex="4" />
+            <ComboBox fx:id="securityQuestion3Combo" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+            <Label text="Answer:" GridPane.rowIndex="5" />
+            <TextField fx:id="securityAnswer3Field" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+            <Label text="Question 4:" GridPane.rowIndex="6" />
+            <ComboBox fx:id="securityQuestion4Combo" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+            <Label text="Answer:" GridPane.rowIndex="7" />
+            <TextField fx:id="securityAnswer4Field" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+            <Label text="Question 5:" GridPane.rowIndex="8" />
+            <ComboBox fx:id="securityQuestion5Combo" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+            <Label text="Answer:" GridPane.rowIndex="9" />
+            <TextField fx:id="securityAnswer5Field" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+         <Button fx:id="updateSecurityQuestionsButton" onMouseClicked="#updateSecurityQuestions" styleClass="primary-button" text="Update Security Questions" GridPane.columnIndex="2" GridPane.rowIndex="9" />
+            <Text fx:id="resultText" fill="#dd0000" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="subsection-title" wrappingWidth="763.13671875" GridPane.rowIndex="10" />
+            <columnConstraints>
+               <ColumnConstraints maxWidth="117.0" minWidth="75.0" prefWidth="91.0" />
+               <ColumnConstraints maxWidth="343.0" minWidth="125.0" prefWidth="321.0" />
+               <ColumnConstraints maxWidth="400.0" minWidth="68.0" prefWidth="299.0" />
+            </columnConstraints>
+            <rowConstraints>
+               <RowConstraints prefHeight="30.0" />
+               <RowConstraints prefHeight="30.0" />
+               <RowConstraints prefHeight="30.0" />
+               <RowConstraints prefHeight="30.0" />
+               <RowConstraints minHeight="10.0" prefHeight="30.0" />
+               <RowConstraints minHeight="10.0" prefHeight="30.0" />
+               <RowConstraints minHeight="10.0" prefHeight="30.0" />
+               <RowConstraints minHeight="10.0" prefHeight="30.0" />
+               <RowConstraints minHeight="10.0" prefHeight="30.0" />
+               <RowConstraints minHeight="10.0" prefHeight="30.0" />
+               <RowConstraints minHeight="10.0" prefHeight="30.0" />
+            </rowConstraints>
       </GridPane>
-      <Button fx:id="updateSecurityQuestionsButton" text="Update Security Questions" onAction="#update_security_questions" styleClass="primary-button"/>
     </VBox>
   </VBox>
-
-
-  <HBox spacing="16" alignment="CENTER_RIGHT" styleClass="action-buttons">
-    <VBox.margin>
-      <Insets top="8" bottom="8"/>
-    </VBox.margin>
-    <Button fx:id="cancelButton" text="Cancel" onAction="#cancel_changes" styleClass="secondary-button" minWidth="100" prefWidth="120"/>
-    <Button fx:id="saveButton" text="Save Changes" onAction="#save_settings" styleClass="primary-button" minWidth="120" prefWidth="140"/>
-  </HBox>
 
 </VBox>

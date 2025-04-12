@@ -2,6 +2,7 @@ package com.omg.gui;
 
 import java.io.IOException;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
@@ -53,6 +54,25 @@ public class ChessGamepageController {
 
   public void setInitialHeight(double initialHeight) {
     this.initialHeight = initialHeight;
+  }
+
+  @FXML
+  private void openChessLeaderboard(ActionEvent event) {
+    try {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ChessLeaderboard.fxml"));
+      VBox newPage = loader.load();
+
+      ChessLeaderboardController chessLeaderboardController = loader.getController();
+      chessLeaderboardController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
   }
 
   public void setBorderPane(BorderPane pane) {

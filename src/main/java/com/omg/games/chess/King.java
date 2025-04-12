@@ -1,51 +1,40 @@
 package com.omg.games.chess;
 
+import com.omg.games.Vector2;
+
 public class King extends ChessPiece
 {
 
-  public King(PieceColor color, Vector2 position) {
-    this.type = PieceType.KING;
-    this.color = color;
+  public King(PieceColor color, Vector2 position)
+  {
+    this.type     = PieceType.KING;
+    this.color    = color;
     this.position = position;
   }
 
   @Override
-  public boolean validMove(Direction direction, int steps) {
-    return steps == 1 && (
-      direction == Direction.UP || direction == Direction.DOWN ||
-      direction == Direction.LEFT || direction == Direction.RIGHT ||
-      direction == Direction.DIAGONAL_LEFT || direction == Direction.DIAGONAL_RIGHT
-    );
-  }
-
-  @Override
-  public boolean move(Direction direction, int steps) {
-    if (!validMove(direction, steps)) {
+  public boolean validMove(Vector2 newPosition, ChessBoard board)
+  {
+    if (!board.isWithinBounds(newPosition))
+    {
       return false;
     }
 
-    switch (direction) {
-      case UP:
-        position.setY(position.getY() + 1);
-        break;
-      case DOWN:
-        position.setY(position.getY() - 1);
-        break;
-      case LEFT:
-        position.setX(position.getX() - 1);
-        break;
-      case RIGHT:
-        position.setX(position.getX() + 1);
-        break;
-      case DIAGONAL_LEFT:
-        position.setX(position.getX() - 1);
-        position.setY(position.getY() + 1);
-        break;
-      case DIAGONAL_RIGHT:
-        position.setX(position.getX() + 1);
-        position.setY(position.getY() + 1);
-        break;
+    int dx = Math.abs(newPosition.getX() - this.position.getX());
+    int dy = Math.abs(newPosition.getY() - this.position.getY());
+
+    // King moves exactly 1 square in any direction (but not 0,0).
+    boolean withinOneSquare = (dx <= 1 && dy <= 1 && (dx + dy > 0));
+    if (!withinOneSquare)
+    {
+      return false;
     }
+
+    if (isFriendlyPieceAtDestination(newPosition, board))
+    {
+      return false;
+    }
+
     return true;
   }
 }
