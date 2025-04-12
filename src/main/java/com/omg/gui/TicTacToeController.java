@@ -1,6 +1,9 @@
 package com.omg.gui;
 
 import com.omg.games.matchmaking.Room;
+import com.omg.games.tictactoe.GameState;
+import com.omg.games.tictactoe.Marker;
+import com.omg.games.tictactoe.TicTacToeGame;
 import com.omg.log.Log;
 import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
@@ -26,6 +29,8 @@ public class TicTacToeController
   private String m_sOpponentUsername;
   private User   m_SelfUser;
   private User   m_OpponentUser;
+
+  TicTacToeGame ticTacToeGame;
 
   // TODO: Get the player who is starting first and their symbol from the server
   private User    currentPlayer;
@@ -80,6 +85,9 @@ public class TicTacToeController
         break;
       }
     }
+
+    ticTacToeGame = new TicTacToeGame(1, m_sSelfUsername, 2, m_sOpponentUsername, 300);
+
 
     // Assign users.
     for (User user : m_Room.getUsers())
@@ -184,6 +192,16 @@ public class TicTacToeController
       clicked.setGraphic(getSymbol(currentPlayer));
       // Put move into board state which is preserved on refresh
       ticTacToeBoardState[row][col] = getText(currentPlayer);
+
+      if(currentPlayer == playerX)
+      {
+        ticTacToeGame.getBoard().setCell(row, col, Marker.X);
+      }
+      else
+      {
+        ticTacToeGame.getBoard().setCell(row, col, Marker.O);
+      }
+
       refreshBoardDisplay();
 
       boolean xForfeit = false;
@@ -200,9 +218,13 @@ public class TicTacToeController
         currentPlayer = playerX;
       }
 
-      // TODO: Query server for opponents moves, place it into ticTacToeStateBoard,
-      // then refreshBoardDisplay()
-      // TODO: Query server for game status & set corresponding flag
+      // Check if there is 3 in a row
+      if(ticTacToeGame.getBoard().checkWin(ticTacToeGame.getCurrentPlayer().getMarker())){
+          gameWon = true;
+      }
+      else if(ticTacToeGame.getBoard().isFull()){
+        gameDraw = true;
+      }
 
       // Display status message based on the outcome of the game
       if (gameWon)

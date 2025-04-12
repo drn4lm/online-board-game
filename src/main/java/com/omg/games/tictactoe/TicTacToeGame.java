@@ -91,7 +91,7 @@ public class TicTacToeGame
    *
    * @return board - the board that the game is being played on
    */
-  protected Board getBoard()
+  public Board getBoard()
   {
     return board;
   }
