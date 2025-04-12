@@ -1,55 +1,98 @@
 package com.omg.games;
 
+/**
+ * Class to represent a 2D coordinate (x, y) on the board.
+ */
 public class Vector2
 {
-  Integer x; // Integer corresponding to the x coordinate of the vector
-  Integer y; // Integer corresponding to the y coordinate of the vector
+  private int x; // X-coordinate
+  private int y; // Y-coordinate
 
-  /**
-   * Constructor for the Vector2 class
-   * Initializes the x and y variables
-   *
-   * @param x - Integer corresponding to the new x coordinate of the vector
-   * @param y - Integer corresponding to the new y coordinate of the vector
-   */
-  Vector2(Integer x, Integer y) {
+  public Vector2(int x, int y)
+  {
     this.x = x;
     this.y = y;
   }
 
+  public Vector2(Vector2 other)
+  {
+    this.x = other.getX();
+    this.y = other.getY();
+  }
+
+  @Override
+  public boolean equals(Object other)
+  {
+    if (other == this)
+    {
+      return true;
+    }
+    if (!(other instanceof Vector2))
+    {
+      return false;
+    }
+
+    Vector2 pos = (Vector2) other;
+
+    return pos.x == x && pos.y == y;
+  }
+
   /**
-   * Getter for the x coordinate of the vector
-   *
-   * @return x - the x coordinate of the vector
+   * Gets the x-coordinate.
+   * 
+   * @return the x value
    */
-  public Integer getX() {
+  public int getX()
+  {
     return x;
   }
 
   /**
-   * Setter for the x coordinate of the vector
-   *
-   * @param x - Integer corresponding to the new x coordinate of the vector
+   * Sets the x-coordinate.
+   * 
+   * @param x the x value to set
    */
-  public void setX(Integer x) {
+  public void setX(int x)
+  {
     this.x = x;
   }
 
   /**
-   * Getter for the y coordinate of the vector
-   *
-   * @return y - the y coordinate of the vector
+   * Gets the y-coordinate.
+   * 
+   * @return the y value
    */
-  public Integer getY() {
+  public int getY()
+  {
     return y;
   }
 
   /**
-   * Setter for the y coordinate of the vector
-   *
-   * @param y - Integer corresponding to the new y coordinate of the vector
+   * Sets the y-coordinate.
+   * 
+   * @param y the y value to set
    */
-  public void setY(Integer y) {
+  public void setY(int y)
+  {
     this.y = y;
+  }
+
+  public void set(int x, int y)
+  {
+    this.x = x;
+    this.y = y;
+  }
+
+  public void set(Vector2 other)
+  {
+    this.x = other.x;
+    this.y = other.y;
+  }
+
+  public Vector2 translateBy(int x, int y)
+  {
+    this.x += x;
+    this.y += y;
+    return this;
   }
 }

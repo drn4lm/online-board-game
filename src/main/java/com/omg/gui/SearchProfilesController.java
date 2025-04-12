@@ -45,14 +45,15 @@ public class SearchProfilesController
       System.out.println("Search string is empty");
     }
     else {
-      var userResults = ProfileService.findByUsername(searchString);
+      var userResults = ProfileService.searchByUsername(searchString);
 
       if (userResults.succeeded()) {
-        User user = userResults.getValue().get();
+        for (var user : userResults.getValue().get())
+        {
+          HBox userProfile = createUserProfileRow(user);
 
-        HBox userProfile = createUserProfileRow(user);
-        searchResults.getChildren().add(userProfile);
-
+          searchResults.getChildren().add(userProfile);
+        }
       } else {
         profileNotFoundLabel.setText("Sorry, we couldn’t find a player with the username " + searchString + ". Confirm your friend’s username and try again!");
         resultsCount.setText("Profile (0)");
