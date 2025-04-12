@@ -1,174 +1,46 @@
-UI Test Format:
-Purpose:             // What are we testing?
-Procedure:           // How to perform the test
-Expected Outcome:    // What should happen
-Result:              // Did it pass or fail?
-Comments:            // Any observations or issues
-
-GUI Test Case: Edit Profile Controller
-Purpose:
-Verify that the Edit Profile screen allows users to view, edit, and save changes to their profile information (username, profile image).
-
-Procedure:
-1. Navigate to the Profile page through the dropdown on the homepage
-2. Click on the "Edit Profile" button
-3. Select the "general information" tab to change your username or the "change your avatar" tab to change profile
-4. Update your username or your profile image
-3. Click on "Save changes" on the respective tab
-
-Expected Outcome:
-- The input fields are editable and accept valid input.
-- The avatars are clickable.
-- Upon clicking save, the updated information is displayed immediately on the profile page.
-- Changes persist if the page is refreshed or the app is restarted.
-- When the player attempts to cancel without saving changes, a confirmation pop up is shown.
-
-Result:
-Pass
-
-Comments:
-- UI properly handles valid and invalid inputs.
-- Might need to add a success message or confirmation popup after saving.
-
-GUI Test Case: Search Profile Controller
-
-Purpose:
-Verify that users can search for other profiles using the search bar, and that relevant profiles are displayed correctly based on the query.
-
-Procedure:
-1. Click on the "Find Friends" button on the Homepage.
-2. Enter a valid username or partial string into the search bar.
-3. Click the "Search" button.
-4. Observe the results displayed.
-5. Try entering an invalid or non-existent username.
-
-Expected Outcome:
-- Relevant user profiles matching the input are shown in a list.
-- If no matches are found, a "No results found" message is displayed.
-- Search results update immediately after each query.
-- Invalid inputs (e.g., empty strings) are handled gracefully.
-
-Result:
-Pass - for a valid username or string
-Pass - correctly shows "No results where found" for an invalid username
-
-Comments:
-- Works as expected with both full and partial username matches, using fuzzy search.
-
-GUI Test Case: Profile Controller
-
-Purpose:
-To confirm that the Profile screen correctly displays the logged-in user’s information and provides access to editing profile, and viewing game statistics
-
-Procedure:
-1. Log in to the application.
-2. Go to the Profile page via by clicking the username on the dashboard which opens a dropdown.
-3. Verify that the displayed information (username, profile image, game stats) matches the logged-in user.
-4. Check that button to "Edit Profile".
-
-Expected Outcome:
-- The user's profile data loads correctly and is displayed in the appropriate fields.
-- The "Edit Profile" button is functional and redirects to the expected view.
-- UI components are properly styled and aligned.
-- Different tabs for each game and its statistics are shown
-
-Result:
-Pass
-
-Comments:
-- All data displayed correctly for test accounts.
-- Consider adding a loading indicator for slower data loads.
-
-GUI Test Case: SignUpPage Controller
-
-Purpose:
-To verify that a new user can successfully create an account using the sign-up form, and that validation errors are shown for invalid or incomplete inputs.
-
-Procedure:
-1. Navigate to the Sign-Up page from the login screen.
-2. Fill in all required fields (username, email, password, confirm password, 3 security questions).
-3. Click the "Sign Up" button.
-4. Try signing up with missing fields, mismatched passwords, or less than security questions.
-
-Expected Outcome:
-- A valid form submission creates a new account and redirects the user to the login page.
-- Invalid input triggers appropriate error messages ("All fields are required", "Passwords do not match", "Please select and answer at least 3 security questions.").
-- Password fields should be masked.
-- Form cannot be submitted with empty required fields.
-
-Result:
-Pass
-
-Comments:
-- All validation rules working correctly.
-
-GUI Test Case: Login Controller
-
-Purpose:
-To verify that the login functionality allows registered users to authenticate using valid credentials and prevents access with incorrect inputs.
-
-Procedure:
-1. Start the program, the user gets directed to the login page.
-2. Enter a valid username and password.
-3. Click the "Login" button.
-4. Observe whether the user is redirected to the homepage.
-5. Try again with an incorrect username or/and incorrect password.
-
-Expected Outcome:
-- Valid credentials successfully log the user in and redirect to the home screen.
-- Invalid credentials trigger an error message ("Invalid username or password.").
-- Password field masks input for privacy and security.
-
-Result:
-Pass
-
-Comments:
-- Successful login and error handling both worked correctly.
-
-
-UI Test Case:
+GUI Test Case 1:
 Purpose: Test that TicTacToeGamepageController#setBorderPane works without exception.
 Procedure: Create an instance of the controller and pass a dummy BorderPane.
 Expected Outcome: No exception should be thrown.
 Result: Pass
 Comments:
 
-GUI Test Case
+GUI Test Case 2:
 Purpose: Test that ConnectFourGamepageController#setBorderPane works without exception.
 Procedure: Create an instance and assign a dummy BorderPane.
 Expected Outcome: No exception should be thrown.
 Result: Pass
 Comments:
 
-GUI Test Case
+GUI Test Case 3:
 Purpose: Test that ChessGamepageController#setBorderPane works without exception.
 Procedure: Instantiate controller and assign dummy BorderPane.
 Expected Outcome: No exception should be thrown.
 Result: Pass
 Comments:
 
-GUI Test Case
+GUI Test Case 4:
 Purpose: Test blur logic with larger current size than initial values in TicTacToe.
 Procedure: Set initialWidth=800, initialHeight=600, and resize dummy pane to larger dimensions.
 Expected Outcome: Should not throw exception, blur radius calculated.
 Result: Pass
 Comments:
 
-GUI Test Case
+GUI Test Case 5:
 Purpose: Test that ConnectFourGamepageController#initialize does not throw.
 Procedure: Call initialize() on controller.
 Expected Outcome: Leaderboard loads safely.
 Result: **Fail**
 Comments: Fails with `Toolkit not initialized` due to JavaFX Control class requiring FX toolkit; can't run outside Application thread.
 
-GUI Test Case
+GUI Test Case 6:
 Purpose: Test that ChessGamepageController#openChessGame (stub) is safe.
 Procedure: Call method with null event.
 Expected Outcome: Should not throw (even if unimplemented).
 Result: Pass
 Comments: Stub OK
 
-GUI Test Case
+GUI Test Case 7:
 Purpose: Test that ConnectFourGamepageController#openConnectFourGame (stub) is safe.
 Procedure: Call method with null event.
 Expected Outcome: Should not throw (even if unimplemented).
