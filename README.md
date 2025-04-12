@@ -55,7 +55,7 @@ The project provides two main execution tasks:
     ```
     The client task runs `com.omg.entrypoint.MainApplication` with the default parameters (`localhost` and port `6000`).
 
-2. `Run the Server` Executes the application in server mode.
+2. **Run the Server** Executes the application in server mode.
     ```bash
     ./gradlew runServer
     ```
