@@ -409,4 +409,86 @@ public class ProfileService
       return Result.success();
     }
   }
+
+  public static Result<Void> updateEmailAddress(String sUsername, String sNewEmailAddress)
+  {
+    System.out.println("ProfileService: Starting email update for '" + sUsername + ". New email address: '" + sNewEmailAddress);
+
+    Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
+
+    if (gameClient.isEmpty()) {
+      return Result.failure("No game client available. Please check your connection.");
+    }
+
+    try {
+      Map<String, Object> requestData = new HashMap<>();
+      requestData.put("username", sUsername);
+      requestData.put("newEmailAddress", sNewEmailAddress);
+
+      Map<String, Object> response = gameClient.get().sendMessage(
+        requestData,
+        Optional.of("[PROFILE_UPDATE_EMAIL_ADDRESS]"),
+        TransmitMode.RELIABLE).join();
+
+      System.out.println("ProfileService: Received response: " + response);
+
+      if (response == null) {
+        return Result.failure("Server returned null response");
+      }
+
+      if (!response.containsKey("status")) {
+        return Result.failure("Invalid server response: missing status field");
+      }
+
+      String status = (String) response.get("status");
+      if ("succeeded".equals(status)) {
+        return Result.success();
+      }
+
+      if (response.containsKey("errorMessage")) {
+        return Result.failure((String) response.get("errorMessage"));
+      }
+
+      return Result.failure("Server returned status '" + status);
+    } catch (Exception e) {
+      e.printStackTrace();
+      return Result.failure("Connection error: " + e.getMessage());
+    }
+  }
+
+  @MessageHandler("[PROFILE_UPDATE_EMAIL_ADDRESS]")
+  public static Result<Void> serverUpdateEmailAddress(Map<String, Object> content, Map<String, Object> result)
+  {
+    System.out.println("ProfileService: Processing email update request: " + content);
+
+    try {
+      if (!content.containsKey("username") || !content.containsKey("newEmailAddress")) {
+        result.put("status", "failed");
+        result.put("errorMessage", "Missing required fields in request");
+        return Result.success();
+      }
+
+      String sUsername = (String) content.get("username");
+      String sNewEmailAddress = (String) content.get("newEmailAddress");
+
+      System.out.println("Updating email for user '" + sUsername + "' to: " + sNewEmailAddress);
+
+      Result<Void> updateResult = UserDatabase.getInstance().updateEmailAddress(sUsername, sNewEmailAddress);
+
+      if (updateResult.failed()) {
+        System.err.println("Failed to update email in database: " + updateResult.getErrorMessage());
+
+        result.put("status", "failed");
+        result.put("errorMessage", updateResult.getErrorMessage());
+        return Result.success();
+      }
+      result.put("status", "succeeded");
+      return Result.success();
+    } catch (Exception e) {
+      e.printStackTrace();
+      result.put("status", "failed");
+      result.put("errorMessage", "Server error: " + e.getMessage());
+      return Result.success();
+    }
+  }
 }

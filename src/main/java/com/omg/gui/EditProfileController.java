@@ -96,10 +96,13 @@ public class EditProfileController
 
   @FXML
   private void handleSaveForTextFields(ActionEvent event) {
-    handleSaveUsername(event);
-    handleSaveEmailAddress(event);
+      handleSaveUsername(event);
+      handleSaveEmailAddress(event);
+
+    // Update GUI
     profileController.showProfileInfo();
     homepageController.updateUI();
+
     hasUnsavedChanges = false;
     closeWindow(event);
   }
@@ -107,15 +110,18 @@ public class EditProfileController
   @FXML
   private void handleSaveUsername(ActionEvent event) {
     String newUsername = usernameField.getText();
+    if (oldUsername.equals(newUsername)) {
+      return;
+    }
     if (newUsername == null) {
       newUsername = oldUsername;
     }
       User user = getUser();
-      user.setUsername(newUsername);
 
       // Update on the server side
     var userResults = ProfileService.updateUsername(oldUsername, newUsername);
     if (userResults.succeeded()) {
+      user.setUsername(newUsername);
       System.out.println("Username changed successfully: From " + oldUsername + " to " + newUsername);
     }
     else {
@@ -126,17 +132,25 @@ public class EditProfileController
 
   @FXML
   private void handleSaveEmailAddress(ActionEvent event) {
-
     String newEmailAddress = emailAddressField.getText();
-
-    if (newEmailAddress == null) {
+    if (oldEmailAddress.equals(newEmailAddress)) {
+      return;
+    }
+    if (newEmailAddress == null || newEmailAddress.isBlank()) {
       newEmailAddress = oldEmailAddress;
     }
 
     User user = getUser();
-    user.setEmail(newEmailAddress);
 
     // Update on the server side
+    var userResults = ProfileService.updateEmailAddress(user.getUsername(), newEmailAddress);
+    if (userResults.succeeded()) {
+      user.setEmail(newEmailAddress);
+      System.out.println("Email address changed successfully: From " + oldEmailAddress + " to " + newEmailAddress);
+    }
+    else {
+      System.out.println("Failed to update email address: From " + oldEmailAddress + " to " + newEmailAddress);
+    }
   }
 
   private void initializeProfileHandlers() {
