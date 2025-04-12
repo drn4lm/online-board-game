@@ -1,12 +1,102 @@
+# Online Multiplayer Board Game (OMG) Application
 
-# Instructions To Run:
-
-# Objective:
-
-The objective of this project is to create an online multiplayer board game platform.  
+The objective of this project is to create an online multiplayer board game platform.
 
 Users will be able to create and customize their accounts, play their favourite board games online and view their standings.
 
+This document outlines the steps to set up, build, run, and test the project along with common troubleshooting strategies.
+
+## Prerequisites
+
+1. **Java Development Kit (JDK) 23**
+   - Install a JDK 23 distribution. Verify the installation with:
+     ```bash
+     java -version
+     ```
+   - Ensure the `JAVA_HOME` environment variable is properly set.
+
+2. **Gradle**
+   - Install Gradle or use the Gradle Wrapper provided in this project.
+   - To verify a Gradle installation:
+     ```bash
+     gradle -v
+     ```
+   - **Note:** Using the wrapper (`./gradlew` on Unix or `gradlew.bat` on Windows) is recommended for consistency.
+
+## Installation
+
+1. **Clone the Repository**
+   ```bash
+   git clone https://csgit.ucalgary.ca/theophilus.eriata/seng300-w25-project.git
+   cd seng300-w25-project
+   ```
+
+2. **Ensure Dependencies Are Resolved**
+    - Gradle will automatically download the required JavaFX dependencies and testing libraries (`JUnit Jupiter`) from Maven Central.
+    - If necessary, refresh dependencies:
+      ```bash
+      ./gradlew --refresh-dependencies
+      ```
+
+## Building the Project
+* Compile the project using Gradle:
+  ```bash
+  ./gradlew build
+  ```
+
+This command compiles the code using JDK 23 and applies the necessary compiler arguments to include JavaFX modules (`javafx.base`, `javafx.controls`, `javafx.graphics`, and `javafx.fxml`).
+
+## Running the Project
+The project provides two main execution tasks:
+
+1. **Run the Client** Executes the application with arguments for client mode.
+    ```bash
+    ./gradlew runClient
+    ```
+    The client task runs `com.omg.entrypoint.MainApplication` with the default parameters (`localhost` and port `6000`).
+
+2. `Run the Server` Executes the application in server mode.
+    ```bash
+    ./gradlew runServer
+    ```
+    The server task runs the same main class with arguments (`server` and port `6000`).
+
+## Testing the Project
+
+* To execute the test suite (using JUnit Jupiter):
+  ```bash
+  ./gradlew test
+  ```
+* Test reports and logs will detail passed, skipped, or failed tests with standard streams enabled.
+
+## Troubleshooting
+1. **Java Version and Path Issues**
+    * Confirm that the correct Java version (JDK 23) is installed:
+      ```bash
+      java -version
+      ```
+    * Validate that `JAVA_HOME` is correctly set and points to the right JDK.
+
+2. **Gradle Issues**
+    * If Gradle commands are not recognized, use the provided Gradle Wrapper (`./gradlew`).
+    * For dependency resolution problems, try refreshing dependencies:
+      ```bash
+      ./gradlew --refresh-dependencies
+      ```
+
+3. **JavaFX Module Errors**
+    * If you encounter errors related to JavaFX modules, ensure the modules are correctly added via compiler arguments and that your network allows Maven downloads of JavaFX libraries.
+
+4. **Build or Test Failures**
+    * Review the console output and the test reports under `build/reports/tests` for detailed error information.
+    * Confirm that there are no conflicting versions in your dependency tree.
+
+5. **General Debugging Tips**
+    * Run with the --stacktrace flag during builds to get detailed error logs:
+      ```bash
+      ./gradlew build --stacktrace
+      ```
+    * For runtime issues, check the configuration on the `runClient` and `runServer` tasks to ensure proper JVM arguments are applied.
 
 # Project Structure
 
@@ -19,8 +109,8 @@ Users will be able to create and customize their accounts, play their favourite 
 
 - **README.md**
   - Contains information about every file's location and their purpose.
-  
-  
+
+
 ### **In the `src/main/java/com.omg/entrypoint` directory:**
 
   Contains classes related to the running of the application.
@@ -34,17 +124,17 @@ Users will be able to create and customize their accounts, play their favourite 
 
 ### **In the `src/main/java/com.omg/gameframework` directory:**
 
-  Contains classes related to the framework that each game is built upon.  
-  - **AbstractGameComponent.java**  
-    - Abstract class which represents a component in the game framework.  
-  - **GameFramework.java**  
-    - Abstract class which handles server communication and game specific logic.  
-  - **GameTimer.java**  
-    - The timer utilized for all timer related logic in games.  
+  Contains classes related to the framework that each game is built upon.
+  - **AbstractGameComponent.java**
+    - Abstract class which represents a component in the game framework.
+  - **GameFramework.java**
+    - Abstract class which handles server communication and game specific logic.
+  - **GameTimer.java**
+    - The timer utilized for all timer related logic in games.
 
 
 ### **In the `src/main/java/com.omg/games` directory:**
-    
+
   Contains all classes related to the implementation of specific games.
   - **ChessFramework.java**
     - Handles server communication specific to chess.
@@ -54,10 +144,10 @@ Users will be able to create and customize their accounts, play their favourite 
     - Class related to managing the list of games on the platform.
   - **TicTacToeFramework.java**
     - Handles server communication specific to tic-tac-toe.
-    
-  
+
+
 ### **In the `src/main/java/com.omg/games/chess` directory:**
-  
+
   Contains all the classes related to the game logic of chess.
   - **Bishop.java**
     - Class related to the bishop chess piece.
@@ -92,7 +182,7 @@ Users will be able to create and customize their accounts, play their favourite 
 
 ### **In the `src/main/java/com.omg/games/components` directory:**
 
-  Contains all game client components.  
+  Contains all game client components.
   - **ChatComponent.java**
     - Client side class facilitating interaction between the server and the client for in-game chat.
   - **ChessMoveComponent**
@@ -106,7 +196,7 @@ Users will be able to create and customize their accounts, play their favourite 
 
 ### **In the `src/main/java/com.omg/games/connectfour` directory:**
 
-  Contains all the classes related to the game logic of connect four.  
+  Contains all the classes related to the game logic of connect four.
   - **Cell.java**
     - Class representing a cell in the connect four game board.
   - **Checker.java**
@@ -142,7 +232,7 @@ Users will be able to create and customize their accounts, play their favourite 
 
 ### **In the `src/main/java/com.omg/games/serverhandlers` directory:**
 
-  Contains classes which process requests from the client.  
+  Contains classes which process requests from the client.
   - **ChatServerHandler.java**
     - Class which handles requests to send an in-game chat message by the client.
   - **MatchmakingServerHandler.java**
@@ -167,7 +257,7 @@ Users will be able to create and customize their accounts, play their favourite 
     - Class which performs the game logic for a game of tic-tac-toe.
 
 ### **In the `src/main/java/com.omg/gui` directory:**
-  
+
   Contains all classes related to the graphical user interface of the application
   - **AbstractLeaderboardController.java**
     - Abstract controller for the GUI leaderboards.
@@ -214,7 +304,7 @@ Users will be able to create and customize their accounts, play their favourite 
 
 ### **In the `src/main/java/com.omg/leaderboard` directory:**
 
-  Contains the backend leaderboards for each of the three games.  
+  Contains the backend leaderboards for each of the three games.
   - **ChessLeaderboard.java**
     - Handles logic related to the chess leaderboard.
   - **Connect4Leaderboard.java**
@@ -248,7 +338,7 @@ Users will be able to create and customize their accounts, play their favourite 
   - **AccountService.java**
     - Class which handles operations related to user accounts.
   - **GameStats.java**
-    - Class storing the game stats of the user for each game. 
+    - Class storing the game stats of the user for each game.
   - **ProfileIcon.java**
     - Class related to the icons that the user can have for their profile.
   - **Region.java**
@@ -288,7 +378,7 @@ Users will be able to create and customize their accounts, play their favourite 
   - **UserDatabase.java**
     - Database containing all user accounts.
   - **UserDatabaseSerializer.java**
-    - Class related to serializing the user database. 
+    - Class related to serializing the user database.
 
 ### **In the `src/main/java/com.omg/utils` directory:**
 
@@ -304,7 +394,7 @@ Users will be able to create and customize their accounts, play their favourite 
 
 ### **In the `src/main/java/com.omg.gui` directory:**
 
-  Contains the .fxml and .css files which make up the GUI of the application 
+  Contains the .fxml and .css files which make up the GUI of the application
   - **Chat.fxml**
     - File used to create the JavaFX GUI for the in-game chat.
   - **Chess.fxml**
@@ -349,7 +439,7 @@ Users will be able to create and customize their accounts, play their favourite 
 ### **The `src/main/com.omg.gui/assets.images` directory contains all images used in the GUI of the application.**
 
 ### **In the `src/main/java/resources` directory:**
-  - **bad-words.txt** 
+  - **bad-words.txt**
     - File containing words which should be blacklisted from the in-game chat.
 
 ### **In the `src/test/java/com.omg/gameframework` directory:**
@@ -413,7 +503,7 @@ Users will be able to create and customize their accounts, play their favourite 
     - Unit tests for the `UserTest.java` class.
 
 ### **In the `src/test/java/com.omg/types` directory:**
-  
+
   Contains unit tests for classes which represent the result of an action occuring.
   - **ResultTest.java**
     - Unit tests for the `Result.java` class.
