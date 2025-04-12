@@ -146,6 +146,42 @@ public class UserDatabase
   }
 
   /**
+   * Updates a user's email address in the database.
+   *
+   * @param sUsername The current username of the user.
+   * @param sNewEmailAddress The new email address to assign to the user.
+   * @return A Result indicating success or failure of the update operation.
+   */
+  public Result<Void> updateEmailAddress(String sUsername, String sNewEmailAddress)
+  {
+    if (sUsername == null || sUsername.isEmpty() || sNewEmailAddress == null || sNewEmailAddress.isEmpty())
+    {
+      return Result.failure("Username or new email address cannot be null or empty.");
+    }
+
+    m_Lock.lock();
+    try
+    {
+      User existingUser = m_UserMap.get(sUsername);
+      if (existingUser == null)
+      {
+        return Result.failure("User not found.");
+      }
+
+      // Update the email address
+      existingUser.setEmail(sNewEmailAddress);
+
+      // Invalidate search cache since data has changed.
+      invalidateSearchCache();
+
+      return Result.success();
+    } finally
+    {
+      m_Lock.unlock();
+    }
+  }
+
+  /**
    * Deletes a user from the database.
    *
    * @param sUsername The username of the user to delete.
