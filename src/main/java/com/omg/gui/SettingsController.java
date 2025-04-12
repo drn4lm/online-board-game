@@ -45,10 +45,8 @@ public class SettingsController {
   private List<ComboBox<String> > allQuestionCombos;
   private BorderPane mainPane;
   private User currentUser;
-  private UserDatabase userDatabase;
   private String currentUsername;
 
-  private  Optional<User> loggedInUser;
 
   private final List<String> securityQuestions = Arrays.asList(
     "What is your mother's maiden name?",
@@ -65,8 +63,6 @@ public class SettingsController {
 
   @FXML
   public void initialize() {
-    userDatabase = UserDatabase.getInstance();
-
     // Initialize security question comboboxes.
     securityQuestion1Combo.setItems(FXCollections.observableArrayList(securityQuestions));
     securityQuestion2Combo.setItems(FXCollections.observableArrayList(securityQuestions));
@@ -78,12 +74,10 @@ public class SettingsController {
     allQuestionCombos = List.of(securityQuestion1Combo, securityQuestion2Combo, securityQuestion3Combo, securityQuestion4Combo, securityQuestion5Combo);
 
     // Get the currently logged in user from UserService
-    loggedInUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
-    if (loggedInUser.isPresent()) {
-      currentUser = loggedInUser.get();
-      currentUsername = currentUser.getUsername();
-      loadUserSettings();
-    }
+
+    currentUser = getUser();
+    currentUsername = currentUser.getUsername();
+    loadUserSettings();
   }
 
   public void setBorderPane(BorderPane mainPane) {
@@ -194,8 +188,7 @@ public class SettingsController {
 
     if(securityQA.size() > 2) {
       // Update the user's security questions
-      loggedInUser.get().setSecurityQA(securityQA);
-      userDatabase.saveUser(loggedInUser.get());
+      currentUser.setSecurityQA(securityQA);
 
       setResultText("Security question change succeeded.", Color.LIGHTGREEN);
     } else {
@@ -206,5 +199,10 @@ public class SettingsController {
   private void setResultText(String text, Color color) {
     resultText.setText(text);
     resultText.setFill(color);
+  }
+
+  private User getUser() {
+    UserService userService = ServiceProvider.getInstance().getService(UserService.class);
+    return userService.getUser().orElse(null);
   }
 }
