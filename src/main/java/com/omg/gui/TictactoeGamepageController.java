@@ -59,6 +59,8 @@ public class TictactoeGamepageController
       VBox       newPage = loader.load();
 
       TicTacToeRoomSelectionController ticTacToeRoomSelectionController = loader.getController();
+      ticTacToeRoomSelectionController.setInitialWidth(initialWidth);
+      ticTacToeRoomSelectionController.setInitialHeight(initialHeight);
       ticTacToeRoomSelectionController.setBorderPane(mainPane);
 
       mainPane.setCenter(newPage);
