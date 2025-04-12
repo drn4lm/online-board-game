@@ -48,7 +48,7 @@ public class Player {
    *
    * @return colour - the colour assigned to the player
    */
-  protected Marker getMarker()
+  public Marker getMarker()
   {
     return marker;
   }
