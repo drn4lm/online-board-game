@@ -189,7 +189,6 @@ public class SettingsController {
 
     if(securityQA.size() > 2) {
       // Update the user's security questions
-      currentUser.setSecurityQA(securityQA);
 
       Result<Void> result = ProfileService.updateSecurityQuestions(currentUsername, securityQA);
       if (result.failed())
