@@ -182,6 +182,42 @@ public class UserDatabase
   }
 
   /**
+   * Updates a user's profile icon in the database.
+   *
+   * @param sUsername The current username of the user.
+   * @param sNewProfileIcon The new profile icon to assign to the user.
+   * @return A Result indicating success or failure of the update operation.
+   */
+  public Result<Void> updateProfileIcon(String sUsername, String sNewProfileIcon)
+  {
+    if (sUsername == null || sUsername.isEmpty() || sNewProfileIcon == null || sNewProfileIcon.isEmpty())
+    {
+      return Result.failure("Username or new profile icon cannot be null or empty.");
+    }
+
+    m_Lock.lock();
+    try
+    {
+      User existingUser = m_UserMap.get(sUsername);
+      if (existingUser == null)
+      {
+        return Result.failure("User not found.");
+      }
+
+      // Update the profile icon
+      existingUser.setProfileIcon(sNewProfileIcon);
+
+      // Invalidate search cache since data has changed.
+      invalidateSearchCache();
+
+      return Result.success();
+    } finally
+    {
+      m_Lock.unlock();
+    }
+  }
+
+  /**
    * Deletes a user from the database.
    *
    * @param sUsername The username of the user to delete.
