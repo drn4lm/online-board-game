@@ -75,6 +75,11 @@ javafx {
   modules = [ 'javafx.base', 'javafx.controls', 'javafx.graphics', 'javafx.fxml' ]
 }
 
+tasks.withType(Test) {
+  // Force UTF-8
+  systemProperty 'file.encoding', 'UTF-8'
+}
+
 run {
   // args = ['Data.csv']
 }

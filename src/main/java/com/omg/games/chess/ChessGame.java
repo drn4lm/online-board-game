@@ -266,7 +266,7 @@ public class ChessGame
     }
 
     // Attempt to find at least one move that removes the check
-    for (ChessPiece piece : findPiecesOfColor(getCurrentPlayer().getColor()))
+    for (ChessPiece piece : findPiecesOfColor(getOpponent().getColor()))
     {
       Vector2 original = new Vector2(piece.getPosition());
       // Try every square on the board
@@ -284,7 +284,7 @@ public class ChessGame
             piece.setPosition(target);
 
             // If not in check after this hypothetical move, not checkmate
-            if (!isKingInCheck(getCurrentPlayer()))
+            if (!isKingInCheck(getOpponent()))
             {
               // Undo
               piece.setPosition(original);
@@ -316,7 +316,7 @@ public class ChessGame
     }
     // If any piece can move in a way that does NOT put (or leave) the king in
     // check, no stalemate.
-    for (ChessPiece piece : findPiecesOfColor(getCurrentPlayer().getColor()))
+    for (ChessPiece piece : findPiecesOfColor(getOpponent().getColor()))
     {
       Vector2 original = new Vector2(piece.getPosition());
       // Try every square
@@ -334,7 +334,7 @@ public class ChessGame
             piece.setPosition(target);
 
             // If not in check, then it's not stalemate
-            if (!isKingInCheck(getCurrentPlayer()))
+            if (!isKingInCheck(getOpponent()))
             {
               // Undo
               piece.setPosition(original);

@@ -3,6 +3,7 @@ package com.omg.games;
 import com.omg.gameframework.GameTimer;
 import com.omg.games.chess.*;
 import com.omg.games.chess.Vector2;
+import com.omg.log.Log;
 import com.omg.types.Result;
 import com.omg.types.Result.ResultException;
 
@@ -157,6 +158,8 @@ public class ChessTest
     // 4. White: Qxf7# (Checkmate)
     Result<Void> checkmate = game.movePiece(new Vector2(7, 4), new Vector2(5, 6));
     assertTrue(checkmate.succeeded(), "Checkmate move failed");
+
+    Log.info(game.getBoard().toString());
 
     // Verify the game is over
     GameStatus status = game.getGameStatus();
