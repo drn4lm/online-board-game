@@ -72,6 +72,21 @@ public class MatchmakingManager
    */
   public Result<Void> joinRoom(String sRoomId, User user)
   {
+    for (Room room : m_RoomMap.values())
+    {
+      List<User> roomUsers = room.getUsers();
+      for (int i = 0 ; i < roomUsers.size(); ++i)
+      {
+        User roomUser = roomUsers.get(i);
+
+        if (roomUser.getUsername().equals(user.getUsername()))
+        {
+          room.removeUser(roomUser);
+          roomUsers.remove(i);
+          break;
+        }
+      }
+    }
     Room room = m_RoomMap.get(sRoomId);
     if (room != null)
     {
@@ -113,7 +128,8 @@ public class MatchmakingManager
     m_MatchmakingQueue.offer(user);
   }
 
-  public void removeFromMatchmakingQueue(User user) {
+  public void removeFromMatchmakingQueue(User user)
+  {
     m_MatchmakingQueue.remove(user);
   }
 
