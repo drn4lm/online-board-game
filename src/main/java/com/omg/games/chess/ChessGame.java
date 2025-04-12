@@ -57,13 +57,8 @@ public class ChessGame
       setCurrentPlayer(players.get(0));
     }
 
-    // Prepare piece lists
-    player1.setPieces(new ArrayList<ChessPiece>());
-    player2.setPieces(new ArrayList<ChessPiece>());
-
     // Create and initialize the chessboard
     board = new ChessBoard();
-    board.setBoard();
 
     // Set up pawns
     for (int i = 0; i < 8; i++)
@@ -71,17 +66,6 @@ public class ChessGame
       ChessPiece whitePawn = new Pawn(PieceType.PAWN, PieceColor.WHITE, new Vector2(i, 1));
       ChessPiece blackPawn = new Pawn(PieceType.PAWN, PieceColor.BLACK, new Vector2(i, 6));
 
-      // If the first player is WHITE, they get white pawns; otherwise they get black
-      // pawns
-      if (players.get(0).getColor() == PieceColor.WHITE)
-      {
-        players.get(0).getPieces().add(whitePawn);
-        players.get(1).getPieces().add(blackPawn);
-      } else
-      {
-        players.get(0).getPieces().add(blackPawn);
-        players.get(1).getPieces().add(whitePawn);
-      }
       board.setPieceAt(whitePawn.getPosition(), whitePawn);
       board.setPieceAt(blackPawn.getPosition(), blackPawn);
     }
@@ -95,26 +79,12 @@ public class ChessGame
     // Assign the white array
     for (ChessPiece piece : whitePieces)
     {
-      if (players.get(0).getColor() == PieceColor.WHITE)
-      {
-        players.get(0).getPieces().add(piece);
-      } else
-      {
-        players.get(1).getPieces().add(piece);
-      }
       board.setPieceAt(piece.getPosition(), piece);
     }
 
     // Assign the black array
     for (ChessPiece piece : blackPieces)
     {
-      if (players.get(1).getColor() == PieceColor.BLACK)
-      {
-        players.get(1).getPieces().add(piece);
-      } else
-      {
-        players.get(0).getPieces().add(piece);
-      }
       board.setPieceAt(piece.getPosition(), piece);
     }
   }
@@ -194,7 +164,7 @@ public class ChessGame
    * @param board the chessboard
    * @return a Result indicating success/failure
    */
-  public Result<Void> movePiece(Vector2 from, Vector2 to, ChessBoard board)
+  public Result<Void> movePiece(Vector2 from, Vector2 to)
   {
     // Find a piece at 'from'
     ChessPiece movingPiece = board.getPieceAt(from);
@@ -218,7 +188,7 @@ public class ChessGame
     }
 
     // If this move leaves the current player's king in check, rollback
-    if (isKingInCheck(getCurrentPlayer(), board))
+    if (isKingInCheck(getCurrentPlayer()))
     {
       // revert the piece's position
       movingPiece.getPosition().set(originalPosition);
@@ -235,8 +205,6 @@ public class ChessGame
         movingPiece.getPosition().set(originalPosition);
         return Result.failure("Cannot capture a piece of the same color.");
       }
-      // Otherwise, remove from opponent’s piece list
-      getOpponent().removePiece(target);
     }
 
     // Update the board itself
@@ -244,7 +212,7 @@ public class ChessGame
     board.setPieceAt(to, movingPiece);
 
     // Check game-end conditions
-    if (isCheckmate(board))
+    if (isCheckmate())
     {
       // currentPlayer just moved, so the opponent is checkmated
       if (getCurrentPlayer().getColor() == PieceColor.WHITE)
@@ -256,7 +224,7 @@ public class ChessGame
       }
       // Release the latch so startGame() can end
       countDownLatch.countDown();
-    } else if (isStalemate(board))
+    } else if (isStalemate())
     {
       setGameStatus(GameStatus.STALEMATE);
       countDownLatch.countDown();
@@ -269,19 +237,36 @@ public class ChessGame
     return Result.success();
   }
 
+  private ArrayList<ChessPiece> findPiecesOfColor(PieceColor color)
+  {
+    ArrayList<ChessPiece> pieces = new ArrayList<>();
+    for (int x = 0; x < 8; x++)
+    {
+      for (int y = 0; y < 8; y++)
+      {
+        var piece = board.getPieceAt(new Vector2(x, y));
+        if (piece != null && piece.getColor() == color)
+        {
+          pieces.add(piece);
+        }
+      }
+    }
+    return pieces;
+  }
+
   /**
    * Checks if the opponent's king has been checkmated.
    */
-  public boolean isCheckmate(ChessBoard board)
+  public boolean isCheckmate()
   {
     // If the current player's king is not in check, not checkmate.
-    if (!isKingInCheck(getCurrentPlayer(), board))
+    if (!isKingInCheck(getCurrentPlayer()))
     {
       return false;
     }
 
     // Attempt to find at least one move that removes the check
-    for (ChessPiece piece : getCurrentPlayer().getPieces())
+    for (ChessPiece piece : findPiecesOfColor(getCurrentPlayer().getColor()))
     {
       Vector2 original = new Vector2(piece.getPosition());
       // Try every square on the board
@@ -299,7 +284,7 @@ public class ChessGame
             piece.setPosition(target);
 
             // If not in check after this hypothetical move, not checkmate
-            if (!isKingInCheck(getCurrentPlayer(), board))
+            if (!isKingInCheck(getCurrentPlayer()))
             {
               // Undo
               piece.setPosition(original);
@@ -322,16 +307,16 @@ public class ChessGame
    * Checks for stalemate (no legal moves for current player, and king not in
    * check).
    */
-  public boolean isStalemate(ChessBoard board)
+  public boolean isStalemate()
   {
     // If the king is in check, it's not stalemate.
-    if (isKingInCheck(getCurrentPlayer(), board))
+    if (isKingInCheck(getCurrentPlayer()))
     {
       return false;
     }
     // If any piece can move in a way that does NOT put (or leave) the king in
     // check, no stalemate.
-    for (ChessPiece piece : getCurrentPlayer().getPieces())
+    for (ChessPiece piece : findPiecesOfColor(getCurrentPlayer().getColor()))
     {
       Vector2 original = new Vector2(piece.getPosition());
       // Try every square
@@ -349,7 +334,7 @@ public class ChessGame
             piece.setPosition(target);
 
             // If not in check, then it's not stalemate
-            if (!isKingInCheck(getCurrentPlayer(), board))
+            if (!isKingInCheck(getCurrentPlayer()))
             {
               // Undo
               piece.setPosition(original);
@@ -371,11 +356,11 @@ public class ChessGame
   /**
    * Checks if the player's king is in check.
    */
-  private boolean isKingInCheck(Player player, ChessBoard board)
+  private boolean isKingInCheck(Player player)
   {
     // Find the king
     ChessPiece king = null;
-    for (ChessPiece piece : player.getPieces())
+    for (ChessPiece piece : findPiecesOfColor(player.getColor()))
     {
       if (piece.getType() == PieceType.KING)
       {
@@ -394,7 +379,7 @@ public class ChessGame
     Player opponent = (player == player1) ? player2 : player1;
 
     // If any opponent piece can move to king's position, king is in check
-    for (ChessPiece enemy : opponent.getPieces())
+    for (ChessPiece enemy : findPiecesOfColor(opponent.getColor()))
     {
       if (enemy.validMove(kingPos, board))
       {
@@ -418,7 +403,7 @@ public class ChessGame
   /**
    * Runnable triggered if a player's timer runs out.
    */
-  private class playerTimeUp implements Runnable
+  public class playerTimeUp implements Runnable
   {
     @Override
     public void run()

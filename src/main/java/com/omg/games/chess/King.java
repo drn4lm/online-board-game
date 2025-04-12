@@ -11,11 +11,28 @@ public class King extends ChessPiece
   }
 
   @Override
-  public boolean validMove(Vector2 position, ChessBoard board)
+  public boolean validMove(Vector2 newPosition, ChessBoard board)
   {
-    int dx = Math.abs(position.getX() - this.position.getX());
-    int dy = Math.abs(position.getY() - this.position.getY());
-    // valid if moving one square in any direction (but not staying in place)
-    return (dx <= 1 && dy <= 1) && (dx + dy > 0);
+    if (!board.isWithinBounds(newPosition))
+    {
+      return false;
+    }
+
+    int dx = Math.abs(newPosition.getX() - this.position.getX());
+    int dy = Math.abs(newPosition.getY() - this.position.getY());
+
+    // King moves exactly 1 square in any direction (but not 0,0).
+    boolean withinOneSquare = (dx <= 1 && dy <= 1 && (dx + dy > 0));
+    if (!withinOneSquare)
+    {
+      return false;
+    }
+
+    if (isFriendlyPieceAtDestination(newPosition, board))
+    {
+      return false;
+    }
+
+    return true;
   }
 }

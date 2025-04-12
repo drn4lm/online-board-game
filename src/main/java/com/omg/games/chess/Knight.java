@@ -11,11 +11,28 @@ public class Knight extends ChessPiece
   }
 
   @Override
-  public boolean validMove(Vector2 position, ChessBoard board)
+  public boolean validMove(Vector2 newPosition, ChessBoard board)
   {
-    int dx = Math.abs(position.getX() - this.position.getX());
-    int dy = Math.abs(position.getY() - this.position.getY());
-    // valid if move is 2 squares in one direction and 1 in the other
-    return (dx == 2 && dy == 1) || (dx == 1 && dy == 2);
+    if (!board.isWithinBounds(newPosition))
+    {
+      return false;
+    }
+
+    int dx = Math.abs(newPosition.getX() - this.position.getX());
+    int dy = Math.abs(newPosition.getY() - this.position.getY());
+
+    // Knight L-shape: 2+1 or 1+2
+    boolean isLShape = ((dx == 2 && dy == 1) || (dx == 1 && dy == 2));
+    if (!isLShape)
+    {
+      return false;
+    }
+
+    if (isFriendlyPieceAtDestination(newPosition, board))
+    {
+      return false;
+    }
+
+    return true;
   }
 }

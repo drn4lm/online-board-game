@@ -3,6 +3,8 @@ package com.omg.games.components;
 import com.omg.gameframework.GameFramework;
 import com.omg.network.GameClient;
 import com.omg.network.GameServerIntegrationTest;
+import com.omg.profile.ProfileIcon;
+import com.omg.profile.Region;
 import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
@@ -11,9 +13,11 @@ import org.junit.jupiter.api.*;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -78,7 +82,7 @@ public class ChatComponentTest
   void testSendingMessages() throws InterruptedException
   {
     // Set up dummy user
-    User        dummyUser   = new User("testUser", "hashed_pw", "salt", "test@example.com");
+    User        dummyUser   = new User("testUser", "hashed_pw", "salt", "test@example.com", Optional.empty(), Region.ASIA, Instant.now(), ProfileIcon.assignDefaultIcon());
     UserService userService = ServiceProvider.getInstance().getService(UserService.class);
     userService.setUser(dummyUser);
 
