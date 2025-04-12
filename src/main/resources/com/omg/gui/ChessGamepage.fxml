@@ -73,30 +73,6 @@
                   </VBox>
                   <AnchorPane prefHeight="211.0" prefWidth="904.0">
                      <children>
-                        <VBox layoutX="424.0" layoutY="-437.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="627.0" prefWidth="458.0">
-                           <padding>
-                              <Insets top="2.0" />
-                           </padding>
-                           <children>
-                              <Text boundsType="VISUAL" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Game History" wrappingWidth="253.046875">
-                                 <font>
-                                    <Font name="Century Gothic Bold" size="32.0" />
-                                 </font>
-                              </Text>
-                              <ScrollPane blendMode="SCREEN" prefHeight="693.0" prefWidth="458.0">
-                                <content>
-                                  <AnchorPane fx:id="gameHistoryScrollPane" minHeight="0.0" minWidth="0.0" prefHeight="559.0" prefWidth="443.0" style="-fx-background-color: #444444;" styleClass="scroll-pane" stylesheets="@style.css">
-                                       <opaqueInsets>
-                                          <Insets />
-                                       </opaqueInsets>
-                                    </AnchorPane>
-                                </content>
-                                 <VBox.margin>
-                                    <Insets top="20.0" />
-                                 </VBox.margin>
-                              </ScrollPane>
-                           </children>
-                        </VBox>
                         <VBox layoutX="660.0" layoutY="-247.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="447.0" prefWidth="213.0">
                            <padding>
                               <Insets top="2.0" />
