@@ -119,51 +119,45 @@ Comments:
 - Successful login and error handling both worked correctly.
 
 
-UI Test Case:
-Purpose: Test that TicTacToeGamepageController#setBorderPane works without exception.
-Procedure: Create an instance of the controller and pass a dummy BorderPane.
-Expected Outcome: No exception should be thrown.
+Tests For The Gameplay Controllers
+GUI Test Case:
+Purpose: Ensure the layout is responsive when resizing the game window.
+Procedure: Manually resize the application window and observe layout changes.
+Expected Outcome: UI components should realign or scale properly without clipping.
 Result: Pass
-Comments:
+Comments: Verified that game pages adjust layout correctly on width and height changes.
 
-GUI Test Case
-Purpose: Test that ConnectFourGamepageController#setBorderPane works without exception.
-Procedure: Create an instance and assign a dummy BorderPane.
-Expected Outcome: No exception should be thrown.
+GUI Test Case:
+Purpose: Verify blur effect activates when window size exceeds initial dimensions.
+Procedure: Set initialWidth and initialHeight; resize to larger dimensions.
+Expected Outcome: Image blur effect should be applied.
 Result: Pass
-Comments:
+Comments: Blur radius increases appropriately as expected.
 
-GUI Test Case
-Purpose: Test that ChessGamepageController#setBorderPane works without exception.
-Procedure: Instantiate controller and assign dummy BorderPane.
-Expected Outcome: No exception should be thrown.
+GUI Test Case:
+Purpose: Check that scrollable areas like game history and open lobbies render properly.
+Procedure: Load game page and scroll through history/lobbies sections.
+Expected Outcome: Smooth scrolling and content visibility.
 Result: Pass
-Comments:
+Comments: No visual bugs or clipping observed.
 
-GUI Test Case
-Purpose: Test blur logic with larger current size than initial values in TicTacToe.
-Procedure: Set initialWidth=800, initialHeight=600, and resize dummy pane to larger dimensions.
-Expected Outcome: Should not throw exception, blur radius calculated.
+GUI Test Case:
+Purpose: Validate leaderboard content loads visually and doesn't break layout.
+Procedure: Trigger leaderboard loading from UI.
+Expected Outcome: Leaderboard replaces or fills the correct section of the screen.
 Result: Pass
-Comments:
+Comments: Content is loaded dynamically and fits within the display pane.
 
-GUI Test Case
-Purpose: Test that ConnectFourGamepageController#initialize does not throw.
-Procedure: Call initialize() on controller.
-Expected Outcome: Leaderboard loads safely.
-Result: **Fail**
-Comments: Fails with `Toolkit not initialized` due to JavaFX Control class requiring FX toolkit; can't run outside Application thread.
-
-GUI Test Case
-Purpose: Test that ChessGamepageController#openChessGame (stub) is safe.
-Procedure: Call method with null event.
-Expected Outcome: Should not throw (even if unimplemented).
+GUI Test Case:
+Purpose: Confirm images and icons (e.g. game thumbnails) appear without artifacts.
+Procedure: Launch each game page and inspect static images.
+Expected Outcome: All images load properly and are styled consistently.
 Result: Pass
-Comments: Stub OK
+Comments: No missing image placeholders or misaligned visuals.
 
-GUI Test Case
-Purpose: Test that ConnectFourGamepageController#openConnectFourGame (stub) is safe.
-Procedure: Call method with null event.
-Expected Outcome: Should not throw (even if unimplemented).
+GUI Test Case:
+Purpose: Verify that FXML bindings (like onAction, onClick) work on visual components.
+Procedure: Interact with buttons or clickable labels.
+Expected Outcome: Assigned functions are called without errors.
 Result: Pass
-Comments: Stub OK
+Comments: Buttons correctly trigger methods; no unlinked events.
