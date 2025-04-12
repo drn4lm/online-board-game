@@ -265,6 +265,8 @@ public class HomepageController
       VBox       newPage = loader.load();
 
       TictactoeGamepageController tictactoeGamepageController = loader.getController();
+      tictactoeGamepageController.setInitialWidth(initialWidth);
+      tictactoeGamepageController.setInitialHeight(initialHeight);
       tictactoeGamepageController.setBorderPane(mainPane);
 
       mainPane.setCenter(newPage);
