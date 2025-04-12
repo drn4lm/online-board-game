@@ -98,6 +98,16 @@ public class TictactoeGamepageController
     }
   }
 
+  public void setInitialWidth(double initialWidth)
+  {
+    this.initialWidth = initialWidth;
+  }
+
+  public void setInitialHeight(double initialHeight)
+  {
+    this.initialHeight = initialHeight;
+  }
+
   public void setBorderPane(BorderPane pane)
   {
     this.mainPane = pane;
