@@ -52,6 +52,7 @@ public class EditProfileController
 
   @FXML
   private void initialize(){
+    initializeProfileHandlers();
     storeOldProfileDetails();
     setProfileDetails();
     usernameField.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -79,7 +80,12 @@ public class EditProfileController
     {
       usernameField.setText(user.getUsername());
       emailAddressField.setText(user.getEmail());
-      profileIconView.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
+      String iconPath = user.getProfileIcon();
+      if (iconPath.startsWith("file:")) {
+        profileIconView.setImage(new Image(iconPath));
+      } else {
+        profileIconView.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(iconPath))));
+      }
     }
   }
 
@@ -180,10 +186,21 @@ public class EditProfileController
   public void saveNewProfileIcon(ActionEvent event) {
     String imageUrl = profileIconView.getImage().getUrl();
 
-//    User user = getUser();
-//    user.setProfileIcon(imageUrl);
+    User user = getUser();
 
     // Update on the server side
+    var userResults = ProfileService.updateProfileIcon(user.getUsername(), imageUrl);
+    if (userResults.succeeded()) {
+      user.setProfileIcon(imageUrl);
+      System.out.println("Profile icon changed successfully");
+    }
+    else {
+      System.out.println("Failed to update profile icon");
+    }
+
+    // Update GUI
+    profileController.showProfileInfo();
+    homepageController.updateUI();
 
     hasUnsavedChanges = false;
     closeWindow(event);

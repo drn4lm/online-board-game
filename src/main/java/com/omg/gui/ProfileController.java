@@ -72,7 +72,12 @@ public class ProfileController
     UserService userService = ServiceProvider.getInstance().getService(UserService.class);
     User user = userService.getUser().orElse(null);
     usernameDisplay.setText(user.getUsername());
-    profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
+    String iconPath = user.getProfileIcon();
+    if (iconPath.startsWith("file:")) {
+      profileIcon.setImage(new Image(iconPath));
+    } else {
+      profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(iconPath))));
+    }
     playerLevel.setText("Level " + user.calculateLevel());
   }
 

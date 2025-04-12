@@ -148,7 +148,13 @@ public class HomepageController
   public void updateUI()
   {
     usernameDisplay.setText(user.getUsername());
-    profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
+
+    String iconPath = user.getProfileIcon();
+    if (iconPath.startsWith("file:")) {
+      profileIcon.setImage(new Image(iconPath));
+    } else {
+      profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(iconPath))));
+    }
   }
 
   @FXML
