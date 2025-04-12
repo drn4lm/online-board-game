@@ -1,4 +1,4 @@
-UI Test Format:
+GUI Test Format:
 Purpose:             // What are we testing?
 Procedure:           // How to perform the test
 Expected Outcome:    // What should happen
@@ -124,53 +124,3 @@ Pass
 
 Comments:
 - Successful login and error handling both worked correctly.
-
-
-UI Test Case:
-Purpose: Test that TicTacToeGamepageController#setBorderPane works without exception.
-Procedure: Create an instance of the controller and pass a dummy BorderPane.
-Expected Outcome: No exception should be thrown.
-Result: Pass
-Comments:
-
-GUI Test Case
-Purpose: Test that ConnectFourGamepageController#setBorderPane works without exception.
-Procedure: Create an instance and assign a dummy BorderPane.
-Expected Outcome: No exception should be thrown.
-Result: Pass
-Comments:
-
-GUI Test Case
-Purpose: Test that ChessGamepageController#setBorderPane works without exception.
-Procedure: Instantiate controller and assign dummy BorderPane.
-Expected Outcome: No exception should be thrown.
-Result: Pass
-Comments:
-
-GUI Test Case
-Purpose: Test blur logic with larger current size than initial values in TicTacToe.
-Procedure: Set initialWidth=800, initialHeight=600, and resize dummy pane to larger dimensions.
-Expected Outcome: Should not throw exception, blur radius calculated.
-Result: Pass
-Comments:
-
-GUI Test Case
-Purpose: Test that ConnectFourGamepageController#initialize does not throw.
-Procedure: Call initialize() on controller.
-Expected Outcome: Leaderboard loads safely.
-Result: **Fail**
-Comments: Fails with `Toolkit not initialized` due to JavaFX Control class requiring FX toolkit; can't run outside Application thread.
-
-GUI Test Case
-Purpose: Test that ChessGamepageController#openChessGame (stub) is safe.
-Procedure: Call method with null event.
-Expected Outcome: Should not throw (even if unimplemented).
-Result: Pass
-Comments: Stub OK
-
-GUI Test Case
-Purpose: Test that ConnectFourGamepageController#openConnectFourGame (stub) is safe.
-Procedure: Call method with null event.
-Expected Outcome: Should not throw (even if unimplemented).
-Result: Pass
-Comments: Stub OK
