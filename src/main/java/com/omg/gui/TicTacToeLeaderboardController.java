@@ -1,7 +1,6 @@
 package com.omg.gui;
 
 import com.omg.log.Log;
-import com.omg.matchmaking.MatchmakingService;
 import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
@@ -45,7 +44,6 @@ public class TicTacToeLeaderboardController extends AbstractLeaderboardControlle
   @FXML private Button queueButton;
 
   private final ObservableList<PlayerStats> playerStats = FXCollections.observableArrayList();
-  private final MatchmakingService matchmakingService = new MatchmakingService();
 
   @FXML
   public void initialize() {
@@ -68,11 +66,11 @@ public class TicTacToeLeaderboardController extends AbstractLeaderboardControlle
   public List<User> getUsersForLeaderboard() {
     List<User> users = new ArrayList<>();
     Optional<User> currentUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
-    
+
     if (currentUser.isPresent()) {
       User user = currentUser.get();
       users.add(user);
-      
+
       // Add friends
       for (String friendUsername : user.getFriendUsernames()) {
         Result<User> friendResult = ProfileService.findByUsername(friendUsername);
@@ -81,7 +79,7 @@ public class TicTacToeLeaderboardController extends AbstractLeaderboardControlle
         }
       }
     }
-    
+
     return users;
   }
 
@@ -100,36 +98,7 @@ public class TicTacToeLeaderboardController extends AbstractLeaderboardControlle
     return user.getGameStats().getTicTacToeDraws();
   }
 
-  @Override
-  public void joinQueue() {
-    Optional<User> currentUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
-    
-    if (currentUser.isEmpty()) {
-      showError("Error", "You must be logged in to join the queue");
-      return;
-    }
-
-    User user = currentUser.get();
-    try {
-      // Check if user is already in a queue
-      if (matchmakingService.isUserInQueue(user)) {
-        showError("Queue Error", "You are already in a queue");
-        return;
-      }
-
-      // Add to Tic Tac Toe queue
-      var result = matchmakingService.addToQueue(user, MatchmakingService.GameType.TIC_TAC_TOE);
-      if (result.failed()) {
-        showError("Queue Error", result.getErrorMessage());
-      } else {
-        showInfo("Queue Status", "Successfully joined the Tic Tac Toe queue");
-      }
-    } catch (Exception e) {
-      showError("Error", "Failed to join queue: " + e.getMessage());
-    }
-  }
-
-  private double calculateWinRate(User user) {
+    private double calculateWinRate(User user) {
     int wins = user.getGameStats().getTicTacToeWins();
     int losses = user.getGameStats().getTicTacToeLosses();
     int draws = user.getGameStats().getTicTacToeDraws();

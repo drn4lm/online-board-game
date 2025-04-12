@@ -32,7 +32,6 @@
       <HBox alignment="CENTER" spacing="10">
          <children>
             <Button onAction="#refreshLeaderboard" text="Refresh" />
-            <Button onAction="#joinQueue" text="Join Queue" />
             <Button onAction="#backToGamePage" text="Back to Home" />
          </children>
       </HBox>

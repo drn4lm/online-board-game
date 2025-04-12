@@ -1,7 +1,6 @@
 package com.omg.gui;
 
 import com.omg.log.Log;
-import com.omg.matchmaking.MatchmakingService;
 import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
@@ -45,7 +44,6 @@ public class ChessLeaderboardController extends AbstractLeaderboardController {
   @FXML private Button queueButton;
 
   private final ObservableList<PlayerStats> playerStats = FXCollections.observableArrayList();
-  private final MatchmakingService matchmakingService = new MatchmakingService();
 
   @FXML
   public void initialize() {
@@ -98,35 +96,6 @@ public class ChessLeaderboardController extends AbstractLeaderboardController {
   @Override
   public int getDraws(User user) {
     return user.getGameStats().getChessDraws();
-  }
-
-  @Override
-  public void joinQueue() {
-    Optional<User> currentUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
-
-    if (currentUser.isEmpty()) {
-      showError("Error", "You must be logged in to join the queue");
-      return;
-    }
-
-    User user = currentUser.get();
-    try {
-      // Check if user is already in a queue
-      if (matchmakingService.isUserInQueue(user)) {
-        showError("Queue Error", "You are already in a queue");
-        return;
-      }
-
-      // Add to Chess queue
-      var result = matchmakingService.addToQueue(user, MatchmakingService.GameType.CHESS);
-      if (result.failed()) {
-        showError("Queue Error", result.getErrorMessage());
-      } else {
-        showInfo("Queue Status", "Successfully joined the Chess queue");
-      }
-    } catch (Exception e) {
-      showError("Error", "Failed to join queue: " + e.getMessage());
-    }
   }
 
   private double calculateWinRate(User user) {

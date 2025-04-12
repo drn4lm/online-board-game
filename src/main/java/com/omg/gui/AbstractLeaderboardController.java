@@ -40,7 +40,7 @@ public abstract class AbstractLeaderboardController {
         lossesColumn.setCellValueFactory(new PropertyValueFactory<>("losses"));
         drawsColumn.setCellValueFactory(new PropertyValueFactory<>("draws"));
         winRateColumn.setCellValueFactory(new PropertyValueFactory<>("winRate"));
-        
+
         leaderboardTable.setItems(playerStats);
     }
 
@@ -48,7 +48,7 @@ public abstract class AbstractLeaderboardController {
     protected void refreshLeaderboard() {
         playerStats.clear();
         Optional<User> currentUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
-        
+
         if (currentUser.isEmpty()) {
             showError("Error", "You must be logged in to view the leaderboard");
             return;
@@ -63,7 +63,7 @@ public abstract class AbstractLeaderboardController {
             int losses = getLosses(user);
             int draws = getDraws(user);
             String winRate = String.format("%.1f%%", calculateWinRate(wins, losses, draws));
-            
+
             playerStats.add(new PlayerStats(
                 rank++,
                 user.getUsername(),
@@ -79,7 +79,6 @@ public abstract class AbstractLeaderboardController {
     public abstract int getWins(User user);
     public abstract int getLosses(User user);
     public abstract int getDraws(User user);
-    public abstract void joinQueue();
 
     protected double calculateWinRate(int wins, int losses, int draws) {
         int totalGames = wins + losses + draws;
@@ -127,4 +126,4 @@ public abstract class AbstractLeaderboardController {
         public int getDraws() { return draws; }
         public String getWinRate() { return winRate; }
     }
-} 
+}
