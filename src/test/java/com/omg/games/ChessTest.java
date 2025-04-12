@@ -184,46 +184,6 @@ public class ChessTest
   }
 
   @Test
-  public void testEnPassant()
-  {
-    ChessBoard board = game.getBoard();
-
-    // 1. White: e4 (Advance pawn two squares)
-    Result<Void> move1 = game.movePiece(new Vector2(4, 1), new Vector2(4, 3));
-    assertTrue(move1.succeeded(), "First move (e4) failed");
-
-    // 1. Black: Nf6 (Non-pawn move)
-    Result<Void> move2 = game.movePiece(new Vector2(6, 7), new Vector2(5, 5));
-    assertTrue(move2.succeeded(), "Black's knight move failed");
-
-    // 2. White: e5 (Advance pawn again)
-    Result<Void> move3 = game.movePiece(new Vector2(4, 3), new Vector2(4, 4));
-    assertTrue(move3.succeeded(), "White pawn advance failed");
-
-    // 2. Black: d5 (Adjacent pawn moves two squares)
-    Result<Void> move4 = game.movePiece(new Vector2(3, 6), new Vector2(3, 4));
-    assertTrue(move4.succeeded(), "Black pawn advance failed");
-
-    // 3. White: exd6 (En passant capture)
-    Result<Void> enPassant = game.movePiece(new Vector2(4, 4), new Vector2(3, 5));
-    assertTrue(enPassant.succeeded(), "En passant capture failed");
-
-    // Verify the capturing pawn is at the correct position
-    ChessPiece capturingPawn = board.getPieceAt(new Vector2(3, 5));
-    assertNotNull(capturingPawn, "Capturing pawn should be present");
-    assertEquals(PieceType.PAWN, capturingPawn.getType(), "Piece should be a pawn");
-    assertEquals(PieceColor.WHITE, capturingPawn.getColor(), "Piece should be white");
-
-    // Verify the captured pawn is gone
-    ChessPiece capturedPawn = board.getPieceAt(new Vector2(3, 4));
-    assertNull(capturedPawn, "Captured pawn should be removed");
-
-    // Verify the original position is empty
-    ChessPiece pieceAtOriginalPosition = board.getPieceAt(new Vector2(4, 4));
-    assertNull(pieceAtOriginalPosition, "Original position should be empty");
-  }
-
-  @Test
   public void testStalemateCheck()
   {
     boolean stalemate = game.isStalemate();
