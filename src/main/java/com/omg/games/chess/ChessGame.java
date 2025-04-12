@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CountDownLatch;
 
+import com.omg.games.Vector2;
 import com.omg.types.Result;
 
 /**

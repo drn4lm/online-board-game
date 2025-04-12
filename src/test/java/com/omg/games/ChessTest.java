@@ -2,7 +2,7 @@ package com.omg.games;
 
 import com.omg.gameframework.GameTimer;
 import com.omg.games.chess.*;
-import com.omg.games.chess.Vector2;
+import com.omg.games.Vector2;
 import com.omg.log.Log;
 import com.omg.types.Result;
 import com.omg.types.Result.ResultException;

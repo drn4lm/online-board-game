@@ -1,5 +1,6 @@
 package com.omg.games.chess;
 
+import com.omg.games.Vector2;
 import com.omg.types.Result;
 
 /**

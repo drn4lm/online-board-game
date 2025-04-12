@@ -2,6 +2,7 @@ package com.omg.games.chess;
 
 import java.util.Optional;
 
+import com.omg.games.Vector2;
 import com.omg.types.Result;
 
 public class Pawn extends ChessPiece
