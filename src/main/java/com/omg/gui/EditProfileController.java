@@ -4,6 +4,8 @@ import com.omg.profile.User;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
 
+import com.omg.usermanagement.ProfileService;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -40,6 +42,8 @@ public class EditProfileController
   @FXML private ImageView profileIcon13;
   @FXML private ImageView profileIcon14;
 
+  private ProfileController profileController;
+  private HomepageController homepageController;
   private String oldUsername;
   private String oldEmailAddress;
   private ImageView selectedProfileIcon;
@@ -50,13 +54,22 @@ public class EditProfileController
   private void initialize(){
     storeOldProfileDetails();
     setProfileDetails();
-    initializeProfileHandlers();
     usernameField.textProperty().addListener((observable, oldValue, newValue) -> {
       hasUnsavedChanges = true;
     });
     emailAddressField.textProperty().addListener((observable, oldValue, newValue) -> {
       hasUnsavedChanges = true;
     });
+  }
+
+  @FXML
+  public void setProfileController(ProfileController profileController){
+    this.profileController = profileController;
+  }
+
+  @FXML
+  public void setHomepageController(HomepageController homepageController){
+    this.homepageController = homepageController;
   }
 
   @FXML
@@ -85,6 +98,8 @@ public class EditProfileController
   private void handleSaveForTextFields(ActionEvent event) {
     handleSaveUsername(event);
     handleSaveEmailAddress(event);
+    profileController.showProfileInfo();
+    homepageController.updateUI();
     hasUnsavedChanges = false;
     closeWindow(event);
   }
@@ -92,8 +107,6 @@ public class EditProfileController
   @FXML
   private void handleSaveUsername(ActionEvent event) {
     String newUsername = usernameField.getText();
-    String newEmailAddress = emailAddressField.getText();
-
     if (newUsername == null) {
       newUsername = oldUsername;
     }
@@ -101,6 +114,14 @@ public class EditProfileController
       user.setUsername(newUsername);
 
       // Update on the server side
+    var userResults = ProfileService.updateUsername(oldUsername, newUsername);
+    if (userResults.succeeded()) {
+      System.out.println("Username changed successfully: From " + oldUsername + " to " + newUsername);
+    }
+    else {
+      System.out.println("Failed to update username: From " + oldUsername + " to " + newUsername);
+    }
+
   }
 
   @FXML
