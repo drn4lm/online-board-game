@@ -11,7 +11,7 @@ import com.omg.network.GameClient;
  *
  * @version 1.0.0
  */
-public class GameClientService
+public class GameClientService extends AbstractServiceProvider
 {
   // Static instance of GameClientService (singleton).
   private static GameClientService m_Instance;
@@ -25,6 +25,7 @@ public class GameClientService
    */
   private GameClientService()
   {
+    super(false);
   }
 
   /**

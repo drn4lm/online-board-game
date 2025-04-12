@@ -3,6 +3,9 @@ package com.omg.serviceprovider;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.omg.entrypoint.MainApplication;
+import com.omg.profile.User;
+
 /**
  * A singleton class that provides a centralized registry for managing and
  * accessing service instances. This class ensures that services can be stored
@@ -28,10 +31,22 @@ public class ServiceProvider
     m_Services = new HashMap<>();
 
     // Automatically register known services.
-    registerService(GameClientService.class, GameClientService.getInstance());
-    registerService(UserService.class, UserService.getInstance());
-    registerService(MatchmakingService.class, MatchmakingService.getInstance());
-    registerService(MatchHistoryService.class, MatchHistoryService.getInstance());
+    if (GameClientService.getInstance().isServerSide() == MainApplication.s_bIsServer)
+    {
+      registerService(GameClientService.class, GameClientService.getInstance());
+    }
+    if (UserService.getInstance().isServerSide() == MainApplication.s_bIsServer)
+    {
+      registerService(UserService.class, UserService.getInstance());
+    }
+    if (MatchmakingService.getInstance().isServerSide() == MainApplication.s_bIsServer)
+    {
+      registerService(MatchmakingService.class, MatchmakingService.getInstance());
+    }
+    if (MatchHistoryService.getInstance().isServerSide() == MainApplication.s_bIsServer)
+    {
+      registerService(MatchHistoryService.class, MatchHistoryService.getInstance());
+    }
   }
 
   /**

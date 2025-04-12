@@ -27,6 +27,8 @@ import java.util.Objects;
 
 public class ProfileController
 {
+  private HomepageController homepageController;
+
   @FXML private VBox       currentPage;
   @FXML private BorderPane mainPane;
 
@@ -61,13 +63,22 @@ public class ProfileController
   }
 
   @FXML
-  private void showProfileInfo() {
+  public void setHomepageController(HomepageController homepageController){
+    this.homepageController = homepageController;
+  }
+
+  @FXML
+  public void showProfileInfo() {
     UserService userService = ServiceProvider.getInstance().getService(UserService.class);
     User user = userService.getUser().orElse(null);
     usernameDisplay.setText(user.getUsername());
-    profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
+    String iconPath = user.getProfileIcon();
+    if (iconPath.startsWith("file:")) {
+      profileIcon.setImage(new Image(iconPath));
+    } else {
+      profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(iconPath))));
+    }
     playerLevel.setText("Level " + user.calculateLevel());
-//    playerXP.setText(user.getTotalExp() + " XP");
   }
 
   @FXML
@@ -111,6 +122,10 @@ public class ProfileController
 
       Scene scene = new Scene(popUp);
       scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
+
+      EditProfileController controller = loader.getController();
+      controller.setProfileController(this);
+      controller.setHomepageController(homepageController);
 
       Stage stage = new Stage();
       stage.setTitle("Edit Profile");
