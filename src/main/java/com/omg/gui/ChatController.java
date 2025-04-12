@@ -18,6 +18,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 
+import java.util.Objects;
+
 public class ChatController
 {
   @FXML private ListView<String> chatBox;
@@ -62,8 +64,11 @@ public class ChatController
 
           // TODO: Get opponent's profile from server
           String imagePath = isSent ? getUser().getProfileIcon() : "/com/omg/gui/assets/images/profile_picture_panda.png";
-          profileIcon.setImage(new Image(getClass().getResourceAsStream(imagePath)));
-
+          if (imagePath.startsWith("file:")) {
+            profileIcon.setImage(new Image(imagePath));
+          } else {
+            profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(imagePath))));
+          }
           message.getStyleClass().setAll("message-box", isSent ? "sent" : "received");
 
           content.getChildren().clear();
