@@ -57,11 +57,11 @@ public class ConnectFourGamepageController {
   private void openConnectFourLeaderboard(ActionEvent event) {
     try {
       // Load the new VBox from the FXML file.
-      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ChessLeaderboard.fxml"));
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ConnectFourLeaderboard.fxml"));
       VBox newPage = loader.load();
 
-      ChessLeaderboardController chessLeaderboardController = loader.getController();
-      chessLeaderboardController.setBorderPane(mainPane);
+      ConnectFourLeaderboardController connectFourLeaderboardController = loader.getController();
+      connectFourLeaderboardController.setBorderPane(mainPane);
 
       mainPane.setCenter(newPage);
 
