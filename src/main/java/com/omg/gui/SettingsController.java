@@ -194,10 +194,10 @@ public class SettingsController {
       Result<Void> result = ProfileService.updateSecurityQuestions(currentUsername, securityQA);
       if (result.failed())
       {
-        loggedInUser.get().setSecurityQA(securityQA);
         setResultText("Security question change failed: " + result.getErrorMessage(), Color.RED);
       }
       else{
+        currentUser.setSecurityQA(securityQA);
         setResultText("Security question change succeeded.", Color.LIGHTGREEN);
       }
     } else {
