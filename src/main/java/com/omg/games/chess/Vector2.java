@@ -89,26 +89,6 @@ public class Vector2
     this.y = other.y;
   }
 
-  public Vector2 rightOf()
-  {
-    return new Vector2(x + 1, y);
-  }
-
-  public Vector2 leftOf()
-  {
-    return new Vector2(x - 1, y);
-  }
-
-  public Vector2 below()
-  {
-    return new Vector2(x, y - 1);
-  }
-
-  public Vector2 above()
-  {
-    return new Vector2(x, y + 1);
-  }
-
   public Vector2 translateBy(int x, int y)
   {
     this.x += x;

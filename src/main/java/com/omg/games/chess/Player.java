@@ -11,11 +11,10 @@ import java.util.*;
  */
 public class Player
 {
-  final private Integer    playerID;   // Integer ID number of the player
-  final private String     playerName; // Username of the player
-  private PieceColor       color;      // Color assigned to the player
-  private List<ChessPiece> pieces;     // List of pieces controlled by the player
-  GameTimer                timer;
+  final private Integer playerID;   // Integer ID number of the player
+  final private String  playerName; // Username of the player
+  private PieceColor    color;      // Color assigned to the player
+  public GameTimer      timer;
 
   /**
    * Constructor for the player class
@@ -65,26 +64,6 @@ public class Player
   }
 
   /**
-   * Gets the list of pieces the player controls.
-   * 
-   * @return a list of chess pieces
-   */
-  public List<ChessPiece> getPieces()
-  {
-    return pieces;
-  }
-
-  /**
-   * Sets the list of pieces the player controls.
-   * 
-   * @param pieces the list of pieces to assign
-   */
-  public void setPieces(List<ChessPiece> pieces)
-  {
-    this.pieces = pieces;
-  }
-
-  /**
    * Attempts to move a piece from the given source to destination using the game
    * logic. This method is intended to be called via the GUI.
    *
@@ -94,19 +73,9 @@ public class Player
    * @param board the chess board instance
    * @return result of the success of the move
    */
-  public Result<Void> makeMove(Vector2 from, Vector2 to, ChessGame game, ChessBoard board)
+  public Result<Void> makeMove(Vector2 from, Vector2 to, ChessGame game)
   {
-    return game.movePiece(from, to, board);
-  }
-
-  /**
-   * Removes a captured piece from the player's list.
-   * 
-   * @param piece the piece to remove
-   */
-  public void removePiece(ChessPiece piece)
-  {
-    pieces.remove(piece);
+    return game.movePiece(from, to);
   }
 
   /**

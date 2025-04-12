@@ -7,6 +7,11 @@ public class ChessBoard
 {
   private ChessPiece[][] board;
 
+  public ChessBoard()
+  {
+    setBoard();
+  }
+
   /**
    * Initializes the board as an empty 8x8 grid.
    */
@@ -58,7 +63,10 @@ public class ChessBoard
         pieceAtPosition.setPosition(null);
       }
       board[position.getX()][position.getY()] = piece;
-      piece.getPosition().set(position);
+      if (piece != null)
+      {
+        piece.setPosition(position);
+      }
     }
   }
 
