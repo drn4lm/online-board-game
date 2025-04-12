@@ -4,3 +4,77 @@ Procedure:           // (was "Steps") – How to perform the test
 Expected Outcome:    // (was "Expected Result") – What should happen
 Result:              // (was "Pass/Fail") – Did it pass or fail?
 Comments:            // (was "Notes") – Any observations or issues
+
+GUI Test Case: Edit Profile Controller
+Purpose:
+Verify that the Edit Profile screen allows users to view, edit, and save changes to their profile information (username, profile image).
+
+Procedure:
+1. Navigate to the Profile page through the dropdown on the homepage
+2. Click on the "Edit Profile" button
+3. Select the "general information" tab to change your username or the "change your avatar" tab to change profile
+4. Update your username or your profile image
+3. Click on "Save changes" on the respective tab
+
+Expected Outcome:
+- The input fields are editable and accept valid input.
+- The avatars are clickable.
+- Upon clicking save, the updated information is displayed immediately on the profile page.
+- Changes persist if the page is refreshed or the app is restarted.
+- When the player attempts to cancel without saving changes, a confirmation pop up is shown.
+
+Result:
+Pass
+
+Comments:
+- UI properly handles valid and invalid inputs.
+- Might need to add a success message or confirmation popup after saving.
+
+GUI Test Case: Search Profile Controller
+
+Purpose:
+Verify that users can search for other profiles using the search bar, and that relevant profiles are displayed correctly based on the query.
+
+Procedure:
+1. Click on the "Find Friends" button on the Homepage.
+2. Enter a valid username or partial string into the search bar.
+3. Click the "Search" button.
+4. Observe the results displayed.
+5. Try entering an invalid or non-existent username.
+
+Expected Outcome:
+- Relevant user profiles matching the input are shown in a list.
+- If no matches are found, a "No results found" message is displayed.
+- Search results update immediately after each query.
+- Invalid inputs (e.g., empty strings) are handled gracefully.
+
+Result:
+Pass - for a valid username or string
+Pass - correctly shows "No results where found" for an invalid username
+
+Comments:
+- Works as expected with both full and partial username matches, using fuzzy search.
+
+GUI Test Case: Profile Controller
+
+Purpose:
+To confirm that the Profile screen correctly displays the logged-in user’s information and provides access to editing profile, and viewing game statistics
+
+Procedure:
+1. Log in to the application.
+2. Go to the Profile page via by clicking the username on the dashboard which opens a dropdown.
+3. Verify that the displayed information (username, profile image, game stats) matches the logged-in user.
+4. Check that button to "Edit Profile".
+
+Expected Outcome:
+- The user's profile data loads correctly and is displayed in the appropriate fields.
+- The "Edit Profile" button is functional and redirects to the expected view.
+- UI components are properly styled and aligned.
+- Different tabs for each game and its statistics are shown
+
+Result:
+Pass
+
+Comments:
+- All data displayed correctly for test accounts.
+- Consider adding a loading indicator for slower data loads.
