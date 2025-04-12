@@ -260,7 +260,7 @@ public class ChessGame
   public boolean isCheckmate()
   {
     // If the current player's king is not in check, not checkmate.
-    if (!isKingInCheck(getCurrentPlayer()))
+    if (!isKingInCheck(getOpponent()))
     {
       return false;
     }
@@ -310,7 +310,7 @@ public class ChessGame
   public boolean isStalemate()
   {
     // If the king is in check, it's not stalemate.
-    if (isKingInCheck(getCurrentPlayer()))
+    if (isKingInCheck(getOpponent()))
     {
       return false;
     }
