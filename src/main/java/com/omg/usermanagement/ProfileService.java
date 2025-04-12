@@ -2,6 +2,7 @@ package com.omg.usermanagement;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -324,5 +325,252 @@ public class ProfileService
     stats.setConnect4Stats(c4GamesPlayed, c4Wins, c4Losses, c4Draws, c4BestWinStreak);
 
     return Result.success(stats);
+  }
+
+  public static Result<Void> updateUsername(String sOldUsername, String sNewUsername)
+  {
+    // Dbg
+    System.out.println("ProfileService: Starting username update from '" + sOldUsername + "' to '" + sNewUsername + "'");
+
+    Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
+
+    if (gameClient.isEmpty()) {
+      return Result.failure("No game client available. Please check your connection.");
+    }
+
+    try {
+      // Dbg
+      System.out.println("ProfileService: Sending update username request to server");
+
+      Map<String, Object> requestData = new HashMap<>();
+      requestData.put("oldUsername", sOldUsername);
+      requestData.put("newUsername", sNewUsername);
+
+      Map<String, Object> response = gameClient.get().sendMessage(
+        requestData,
+        Optional.of("[PROFILE_UPDATE_USERNAME]"),
+        TransmitMode.RELIABLE).join();
+
+      System.out.println("ProfileService: Received response: " + response);
+
+      if (response == null) {
+        return Result.failure("Server returned null response");
+      }
+
+      if (!response.containsKey("status")) {
+        return Result.failure("Invalid server response: missing status field");
+      }
+
+      String status = (String) response.get("status");
+      if ("succeeded".equals(status)) {
+        return Result.success();
+      }
+
+      if (response.containsKey("errorMessage")) {
+        return Result.failure((String) response.get("errorMessage"));
+      }
+
+      return Result.failure("Server returned status '" + status);
+    } catch (Exception e) {
+      e.printStackTrace();
+      return Result.failure("Connection error: " + e.getMessage());
+    }
+  }
+
+  @MessageHandler("[PROFILE_UPDATE_USERNAME]")
+  public static Result<Void> serverUpdateUsername(Map<String, Object> content, Map<String, Object> result)
+  {
+    // Dbg
+    System.out.println("ProfileService (Server): Processing username update request: " + content);
+
+    try {
+      if (!content.containsKey("oldUsername") || !content.containsKey("newUsername")) {
+        result.put("status", "failed");
+        result.put("errorMessage", "Missing required fields in request");
+        return Result.success();
+      }
+
+      String sOldUsername = (String) content.get("oldUsername");
+      String sNewUsername = (String) content.get("newUsername");
+
+      Result<Void> updateResult = UserDatabase.getInstance().updateUsername(sOldUsername, sNewUsername);
+
+      if (updateResult.failed()) {
+        result.put("status", "failed");
+        result.put("errorMessage", updateResult.getErrorMessage());
+        return Result.success();
+      }
+      result.put("status", "succeeded");
+      return Result.success();
+    } catch (Exception e) {
+      e.printStackTrace();
+      result.put("status", "failed");
+      result.put("errorMessage", "Server error: " + e.getMessage());
+      return Result.success();
+    }
+  }
+
+  public static Result<Void> updateEmailAddress(String sUsername, String sNewEmailAddress)
+  {
+    System.out.println("ProfileService: Starting email update for '" + sUsername + ". New email address: '" + sNewEmailAddress);
+
+    Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
+
+    if (gameClient.isEmpty()) {
+      return Result.failure("No game client available. Please check your connection.");
+    }
+
+    try {
+      Map<String, Object> requestData = new HashMap<>();
+      requestData.put("username", sUsername);
+      requestData.put("newEmailAddress", sNewEmailAddress);
+
+      Map<String, Object> response = gameClient.get().sendMessage(
+        requestData,
+        Optional.of("[PROFILE_UPDATE_EMAIL_ADDRESS]"),
+        TransmitMode.RELIABLE).join();
+
+      System.out.println("ProfileService: Received response: " + response);
+
+      if (response == null) {
+        return Result.failure("Server returned null response");
+      }
+
+      if (!response.containsKey("status")) {
+        return Result.failure("Invalid server response: missing status field");
+      }
+
+      String status = (String) response.get("status");
+      if ("succeeded".equals(status)) {
+        return Result.success();
+      }
+
+      if (response.containsKey("errorMessage")) {
+        return Result.failure((String) response.get("errorMessage"));
+      }
+
+      return Result.failure("Server returned status '" + status);
+    } catch (Exception e) {
+      e.printStackTrace();
+      return Result.failure("Connection error: " + e.getMessage());
+    }
+  }
+
+  @MessageHandler("[PROFILE_UPDATE_EMAIL_ADDRESS]")
+  public static Result<Void> serverUpdateEmailAddress(Map<String, Object> content, Map<String, Object> result)
+  {
+    System.out.println("ProfileService: Processing email update request: " + content);
+
+    try {
+      if (!content.containsKey("username") || !content.containsKey("newEmailAddress")) {
+        result.put("status", "failed");
+        result.put("errorMessage", "Missing required fields in request");
+        return Result.success();
+      }
+
+      String sUsername = (String) content.get("username");
+      String sNewEmailAddress = (String) content.get("newEmailAddress");
+
+      System.out.println("Updating email for user '" + sUsername + "' to: " + sNewEmailAddress);
+
+      Result<Void> updateResult = UserDatabase.getInstance().updateEmailAddress(sUsername, sNewEmailAddress);
+
+      if (updateResult.failed()) {
+        System.err.println("Failed to update email in database: " + updateResult.getErrorMessage());
+
+        result.put("status", "failed");
+        result.put("errorMessage", updateResult.getErrorMessage());
+        return Result.success();
+      }
+      result.put("status", "succeeded");
+      return Result.success();
+    } catch (Exception e) {
+      e.printStackTrace();
+      result.put("status", "failed");
+      result.put("errorMessage", "Server error: " + e.getMessage());
+      return Result.success();
+    }
+  }
+
+  public static Result<Void> updateProfileIcon(String sUsername, String sNewProfileIcon)
+  {
+    System.out.println("ProfileService: Starting profile icon update for '" + sUsername + ". New profile icon: '" + sNewProfileIcon);
+
+    Optional<GameClient> gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();
+
+    if (gameClient.isEmpty()) {
+      return Result.failure("No game client available. Please check your connection.");
+    }
+
+    try {
+      Map<String, Object> requestData = new HashMap<>();
+      requestData.put("username", sUsername);
+      requestData.put("newProfileIcon", sNewProfileIcon);
+
+      Map<String, Object> response = gameClient.get().sendMessage(
+        requestData,
+        Optional.of("[PROFILE_UPDATE_ICON]"),
+        TransmitMode.RELIABLE).join();
+
+      System.out.println("ProfileService: Received response: " + response);
+
+      if (response == null) {
+        return Result.failure("Server returned null response");
+      }
+
+      if (!response.containsKey("status")) {
+        return Result.failure("Invalid server response: missing status field");
+      }
+
+      String status = (String) response.get("status");
+      if ("succeeded".equals(status)) {
+        return Result.success();
+      }
+
+      if (response.containsKey("errorMessage")) {
+        return Result.failure((String) response.get("errorMessage"));
+      }
+
+      return Result.failure("Server returned status '" + status);
+    } catch (Exception e) {
+      e.printStackTrace();
+      return Result.failure("Connection error: " + e.getMessage());
+    }
+  }
+
+  @MessageHandler("[PROFILE_UPDATE_ICON]")
+  public static Result<Void> serverUpdateProfileIcon(Map<String, Object> content, Map<String, Object> result)
+  {
+    System.out.println("ProfileService: Processing email update request: " + content);
+
+    try {
+      if (!content.containsKey("username") || !content.containsKey("newProfileIcon")) {
+        result.put("status", "failed");
+        result.put("errorMessage", "Missing required fields in request");
+        return Result.success();
+      }
+
+      String sUsername = (String) content.get("username");
+      String sNewProfileIcon = (String) content.get("newProfileIcon");
+
+      System.out.println("Updating profile icon for user '" + sUsername + "' to: " + sNewProfileIcon);
+
+      Result<Void> updateResult = UserDatabase.getInstance().updateProfileIcon(sUsername, sNewProfileIcon);
+
+      if (updateResult.failed()) {
+        System.err.println("Failed to update profile icon in database: " + updateResult.getErrorMessage());
+
+        result.put("status", "failed");
+        result.put("errorMessage", updateResult.getErrorMessage());
+        return Result.success();
+      }
+      result.put("status", "succeeded");
+      return Result.success();
+    } catch (Exception e) {
+      e.printStackTrace();
+      result.put("status", "failed");
+      result.put("errorMessage", "Server error: " + e.getMessage());
+      return Result.success();
+    }
   }
 }
