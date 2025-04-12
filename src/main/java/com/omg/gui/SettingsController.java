@@ -7,6 +7,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import com.omg.profile.User;
 import com.omg.profile.AccountService;
+import com.omg.usermanagement.ProfileService;
 import com.omg.usermanagement.UserDatabase;
 import com.omg.types.Result;
 import com.omg.serviceprovider.ServiceProvider;
@@ -190,7 +191,15 @@ public class SettingsController {
       // Update the user's security questions
       currentUser.setSecurityQA(securityQA);
 
-      setResultText("Security question change succeeded.", Color.LIGHTGREEN);
+      Result<Void> result = ProfileService.updateSecurityQuestions(currentUsername, securityQA);
+      if (result.failed())
+      {
+        loggedInUser.get().setSecurityQA(securityQA);
+        setResultText("Security question change failed: " + result.getErrorMessage(), Color.RED);
+      }
+      else{
+        setResultText("Security question change succeeded.", Color.LIGHTGREEN);
+      }
     } else {
       setResultText("Security question change failed. You must have at least 3 questions.", Color.RED);
     }
