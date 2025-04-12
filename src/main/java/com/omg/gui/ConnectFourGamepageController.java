@@ -34,7 +34,7 @@ public class ConnectFourGamepageController {
   private AnchorPane rankingsScrollPane1;
 
   @FXML
-  public void initialize() {
+  void initialize() {
     loadLeaderboard();
   }
 
@@ -61,7 +61,7 @@ public class ConnectFourGamepageController {
   private GaussianBlur blurEffect = new GaussianBlur(0);
 
   @FXML
-  public void openConnectFourGame(MouseEvent event) {
+  void openConnectFourGame(MouseEvent event) {
     // Please write in the code for opening up a pop-up of the game instance
   }
 
