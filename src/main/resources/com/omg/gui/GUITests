@@ -1,3 +1,10 @@
+UI Test Format:
+Purpose:             // What are we testing?
+Procedure:           // How to perform the test
+Expected Outcome:    // What should happen
+Result:              // Did it pass or fail?
+Comments:            // Any observations or issues
+
 GUI Test Case: Edit Profile Controller
 Purpose:
 Verify that the Edit Profile screen allows users to view, edit, and save changes to their profile information (username, profile image).
@@ -161,3 +168,19 @@ Procedure: Interact with buttons or clickable labels.
 Expected Outcome: Assigned functions are called without errors.
 Result: Pass
 Comments: Buttons correctly trigger methods; no unlinked events.
+
+GUI Test Case: Chess Leaderboard Controller
+Purpose: Verify that the chess leaderboard loads when "leaderboard" button is clicked from the chess game page.
+Procedure:
+1. Navigate to the chess game page by either clicking the "Chess" option on the left-hand panel or selecting the chess tile on the homepage.
+2. Click on the "Leaderboard" button.
+Expected Outcome:
+- The leaderboard is displayed on the screen.
+- A "Join Queue" button appears at the bottom. Clicking it should either:
+Display an error dialog if the user cannot join the matchmaking queue, or successfully allow the user to join the queue.
+- A "Back to Home" button is available to return to the main game page.
+- A "Refresh" button is also present to update the leaderboard display.
+Result:
+Pass
+Comments:
+- UI handles the expected outcomes.
