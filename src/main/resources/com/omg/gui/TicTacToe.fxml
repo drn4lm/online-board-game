@@ -33,7 +33,7 @@
                            <Rectangle arcHeight="8.0" arcWidth="8.0" blendMode="HARD_LIGHT" height="238.6" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" style="-fx-fill: -fx-bg-secondary;" width="150.0" />
                            <VBox alignment="CENTER" spacing="8.0">
                               <children>
-                                 <ImageView fx:id="opponentProfilePictureScoreBoard1" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+                                 <ImageView fx:id="playerXProfileIcon" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
                                        <Image url="@assets/images/profile_picture_panda.png" />
                                     </image>
@@ -178,7 +178,7 @@
                            <Rectangle arcHeight="8.0" arcWidth="8.0" blendMode="HARD_LIGHT" height="238.6" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" style="-fx-fill: -fx-bg-secondary;" width="150.0" />
                            <VBox alignment="CENTER" spacing="8.0">
                               <children>
-                                 <ImageView fx:id="opponentProfilePictureScoreBoard" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+                                 <ImageView fx:id="playerOProfileIcon" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
                                        <Image url="@assets/images/profile_picture_wolf.png" />
                                     </image></ImageView>

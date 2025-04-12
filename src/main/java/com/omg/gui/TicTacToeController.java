@@ -52,6 +52,9 @@ public class TicTacToeController
   private Text playerXScore, playerOScore;
 
   @FXML
+  private ImageView playerXProfileIcon, playerOProfileIcon;
+
+  @FXML
   private Button[][] ticTacToeBoardButtons = new Button[3][3];
 
   /**
@@ -91,7 +94,7 @@ public class TicTacToeController
       }
     }
 
-    // Use username.compareTo for consistency accross clients.
+    // Use username.compareTo for consistency across clients.
     boolean bIsPlayerX = m_sSelfUsername.compareTo(m_sOpponentUsername) > 0;
 
     playerX = bIsPlayerX ? m_SelfUser : m_OpponentUser;
@@ -99,6 +102,21 @@ public class TicTacToeController
 
     playerXName.setText(Objects.requireNonNull(playerX).getUsername());
     playerOName.setText(Objects.requireNonNull(playerO).getUsername());
+
+    String playerXProfileIconPath = playerX.getProfileIcon();
+    String playerOProfileIconPath = playerO.getProfileIcon();
+
+    if (playerXProfileIconPath.startsWith("file:")) {
+      playerXProfileIcon.setImage(new Image(playerXProfileIconPath));
+    } else {
+      playerXProfileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(playerXProfileIconPath))));
+    }
+
+    if (playerOProfileIconPath.startsWith("file:")) {
+      playerOProfileIcon.setImage(new Image(playerOProfileIconPath));
+    } else {
+      playerOProfileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(playerOProfileIconPath))));
+    }
 
     currentPlayer = playerX;
     Log.info(playerX.getUsername() + " is X");
