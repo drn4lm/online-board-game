@@ -145,7 +145,7 @@ public class HomepageController
   }
 
   @FXML
-  private void updateUI()
+  public void updateUI()
   {
     usernameDisplay.setText(user.getUsername());
     profileIcon.setImage(new Image(Objects.requireNonNull(getClass().getResourceAsStream(user.getProfileIcon()))));
@@ -168,6 +168,7 @@ public class HomepageController
 
           ProfileController profileController = loader.getController();
           profileController.setBorderPane(mainPane);
+          profileController.setHomepageController(this);
 
           mainPane.setCenter(newPage);
 
