@@ -112,14 +112,4 @@ public class TictactoeGamepageController {
       blurEffect.setRadius(0);
     }
   }
-
-  public void setInitialHeight(int i)
-  {
-    initialHeight = i;
-  }
-
-  public void setInitialWidth(int i)
-  {
-    initialWidth = i;
-  }
 }
