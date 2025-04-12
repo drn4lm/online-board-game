@@ -4,6 +4,8 @@ import com.omg.gameframework.GameTimer;
 import com.omg.games.chess.*;
 import com.omg.games.chess.Vector2;
 import com.omg.types.Result;
+import com.omg.types.Result.ResultException;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -108,15 +110,19 @@ public class ChessTest
   }
 
   @Test
-  public void testLeaveOwnKingInCheckFails()
+  public void testLeaveOwnKingInCheckFails() throws ResultException
   {
-    // White: e2->e4
-    game.movePiece(new Vector2(4, 1), new Vector2(4, 3));
-    // Black: c8 bishop -> g4 or somewhere threatening
-    Result<Void> blackMove = game.movePiece(new Vector2(2, 7), new Vector2(6, 3));
+    // White: d4
+    game.movePiece(new Vector2(3, 1), new Vector2(3, 3)).assertSuccess("d4 not successful");
+    // Black: e5
+    game.movePiece(new Vector2(4, 6), new Vector2(4, 4)).assertSuccess("e5 not successful");
+    // White: e4
+    game.movePiece(new Vector2(4, 1), new Vector2(4, 3)).assertSuccess("e4 not successful");
+    // Black: Bb4+
+    Result<Void> blackMove = game.movePiece(new Vector2(5, 7), new Vector2(1, 3));
     assertTrue(blackMove.succeeded());
     // White tries an irrelevant pawn move
-    Result<Void> whiteFail = game.movePiece(new Vector2(3, 1), new Vector2(3, 2));
+    Result<Void> whiteFail = game.movePiece(new Vector2(7, 1), new Vector2(7, 2));
     assertTrue(whiteFail.failed());
     assertTrue(whiteFail.getErrorMessage().contains("king in check"));
   }
@@ -124,21 +130,37 @@ public class ChessTest
   @Test
   public void testCheckmate()
   {
-    // e2->e4
-    game.movePiece(new Vector2(4, 1), new Vector2(4, 3));
-    // e7->e5
-    game.movePiece(new Vector2(4, 6), new Vector2(4, 4));
-    // d1->h5 (queen)
-    game.movePiece(new Vector2(3, 0), new Vector2(7, 4));
-    // b7->b6
-    game.movePiece(new Vector2(1, 6), new Vector2(1, 5));
-    // f1->c4 (bishop)
-    game.movePiece(new Vector2(5, 0), new Vector2(2, 3));
-    // c7->c6
-    game.movePiece(new Vector2(2, 6), new Vector2(2, 5));
-    // Qh5->f7
-    game.movePiece(new Vector2(7, 4), new Vector2(5, 6));
-    assertEquals(GameStatus.BLACK_CHECKMATE, game.getGameStatus());
+    // 1. White: e4 (King's Pawn opening)
+    Result<Void> move1 = game.movePiece(new Vector2(4, 1), new Vector2(4, 3));
+    assertTrue(move1.succeeded(), "First move (e4) failed");
+
+    // 1. Black: e5 (Symmetric response)
+    Result<Void> move2 = game.movePiece(new Vector2(4, 6), new Vector2(4, 4));
+    assertTrue(move2.succeeded(), "Black's first move (e5) failed");
+
+    // 2. White: Qh5 (Queen out early)
+    Result<Void> move3 = game.movePiece(new Vector2(3, 0), new Vector2(7, 4));
+    assertTrue(move3.succeeded(), "White Queen move (Qh5) failed");
+
+    // 2. Black: Nc6 (Knight development)
+    Result<Void> move4 = game.movePiece(new Vector2(1, 7), new Vector2(2, 5));
+    assertTrue(move4.succeeded(), "Black Knight move (Nc6) failed");
+
+    // 3. White: Bc4 (Bishop development)
+    Result<Void> move5 = game.movePiece(new Vector2(5, 0), new Vector2(2, 3));
+    assertTrue(move5.succeeded(), "White Bishop move (Bc4) failed");
+
+    // 3. Black: Nf6?? (Blunder)
+    Result<Void> move6 = game.movePiece(new Vector2(6, 7), new Vector2(5, 5));
+    assertTrue(move6.succeeded(), "Black Knight move (Nf6) failed");
+
+    // 4. White: Qxf7# (Checkmate)
+    Result<Void> checkmate = game.movePiece(new Vector2(7, 4), new Vector2(5, 6));
+    assertTrue(checkmate.succeeded(), "Checkmate move failed");
+
+    // Verify the game is over
+    GameStatus status = game.getGameStatus();
+    assertEquals(GameStatus.BLACK_CHECKMATE, status, "Game should be in checkmate state");
   }
 
   @Test
@@ -161,15 +183,41 @@ public class ChessTest
   @Test
   public void testEnPassant()
   {
-    // White e2->e4
-    game.movePiece(new Vector2(4, 1), new Vector2(4, 3));
-    // Black d7->d5
-    game.movePiece(new Vector2(3, 6), new Vector2(3, 4));
-    // White tries e4->d5
-    Result<Void> enPassant = game.movePiece(new Vector2(4, 3), new Vector2(3, 4));
-    // In standard logic, might or might not succeed, depending on your en passant
-    // rules / googleEnPassant
-    assertTrue(enPassant.succeeded() || enPassant.failed());
+    ChessBoard board = game.getBoard();
+
+    // 1. White: e4 (Advance pawn two squares)
+    Result<Void> move1 = game.movePiece(new Vector2(4, 1), new Vector2(4, 3));
+    assertTrue(move1.succeeded(), "First move (e4) failed");
+
+    // 1. Black: Nf6 (Non-pawn move)
+    Result<Void> move2 = game.movePiece(new Vector2(6, 7), new Vector2(5, 5));
+    assertTrue(move2.succeeded(), "Black's knight move failed");
+
+    // 2. White: e5 (Advance pawn again)
+    Result<Void> move3 = game.movePiece(new Vector2(4, 3), new Vector2(4, 4));
+    assertTrue(move3.succeeded(), "White pawn advance failed");
+
+    // 2. Black: d5 (Adjacent pawn moves two squares)
+    Result<Void> move4 = game.movePiece(new Vector2(3, 6), new Vector2(3, 4));
+    assertTrue(move4.succeeded(), "Black pawn advance failed");
+
+    // 3. White: exd6 (En passant capture)
+    Result<Void> enPassant = game.movePiece(new Vector2(4, 4), new Vector2(3, 5));
+    assertTrue(enPassant.succeeded(), "En passant capture failed");
+
+    // Verify the capturing pawn is at the correct position
+    ChessPiece capturingPawn = board.getPieceAt(new Vector2(3, 5));
+    assertNotNull(capturingPawn, "Capturing pawn should be present");
+    assertEquals(PieceType.PAWN, capturingPawn.getType(), "Piece should be a pawn");
+    assertEquals(PieceColor.WHITE, capturingPawn.getColor(), "Piece should be white");
+
+    // Verify the captured pawn is gone
+    ChessPiece capturedPawn = board.getPieceAt(new Vector2(3, 4));
+    assertNull(capturedPawn, "Captured pawn should be removed");
+
+    // Verify the original position is empty
+    ChessPiece pieceAtOriginalPosition = board.getPieceAt(new Vector2(4, 4));
+    assertNull(pieceAtOriginalPosition, "Original position should be empty");
   }
 
   @Test
