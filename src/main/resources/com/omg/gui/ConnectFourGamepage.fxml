@@ -49,7 +49,7 @@
                               <Insets top="20.0" />
                            </padding>
                         </ScrollPane>
-                        <Button layoutX="175.0" layoutY="40.0" maxWidth="-Infinity" mnemonicParsing="false" onAction="#openConnectFourLeaderboard" onMouseClicked="#openChessGame" prefHeight="63.0" prefWidth="213.0" stylesheets="@style.css" text="Leaderboard" textFill="WHITE">
+                        <Button layoutX="175.0" layoutY="40.0" maxWidth="-Infinity" mnemonicParsing="false" onAction="#openConnectFourLeaderboard" onMouseClicked="#openConnectFourLeaderboard" prefHeight="63.0" prefWidth="213.0" stylesheets="@style.css" text="Leaderboard" textFill="WHITE">
                            <font>
                               <Font name="Century Gothic Bold" size="26.0" />
                            </font>
