@@ -1,15 +1,20 @@
 package com.omg.gui;
 
+import com.omg.utils.PasswordUtilities;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import com.omg.profile.User;
 import com.omg.profile.AccountService;
+import com.omg.usermanagement.ProfileService;
 import com.omg.usermanagement.UserDatabase;
 import com.omg.types.Result;
 import com.omg.serviceprovider.ServiceProvider;
 import com.omg.serviceprovider.UserService;
 import javafx.collections.FXCollections;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Text;
 import javafx.util.Pair;
 import java.util.Arrays;
 import java.util.Optional;
@@ -26,13 +31,23 @@ public class SettingsController {
   @FXML private PasswordField confirmPasswordField;
   @FXML private ComboBox<String> securityQuestion1Combo;
   @FXML private ComboBox<String> securityQuestion2Combo;
+  @FXML private ComboBox<String> securityQuestion3Combo;
+  @FXML private ComboBox<String> securityQuestion4Combo;
+  @FXML private ComboBox<String> securityQuestion5Combo;
   @FXML private TextField securityAnswer1Field;
   @FXML private TextField securityAnswer2Field;
+  @FXML private TextField securityAnswer3Field;
+  @FXML private TextField securityAnswer4Field;
+  @FXML private TextField securityAnswer5Field;
+  @FXML private Text resultText;
 
+  private List<TextField> allAnswerFields;
+
+  private List<ComboBox<String> > allQuestionCombos;
   private BorderPane mainPane;
   private User currentUser;
-  private UserDatabase userDatabase;
   private String currentUsername;
+
 
   private final List<String> securityQuestions = Arrays.asList(
     "What is your mother's maiden name?",
@@ -49,137 +64,154 @@ public class SettingsController {
 
   @FXML
   public void initialize() {
-    userDatabase = UserDatabase.getInstance();
-
     // Initialize security question comboboxes.
     securityQuestion1Combo.setItems(FXCollections.observableArrayList(securityQuestions));
     securityQuestion2Combo.setItems(FXCollections.observableArrayList(securityQuestions));
+    securityQuestion3Combo.setItems(FXCollections.observableArrayList(securityQuestions));
+    securityQuestion4Combo.setItems(FXCollections.observableArrayList(securityQuestions));
+    securityQuestion5Combo.setItems(FXCollections.observableArrayList(securityQuestions));
+
+    allAnswerFields = List.of(securityAnswer1Field, securityAnswer2Field, securityAnswer3Field, securityAnswer4Field, securityAnswer5Field);
+    allQuestionCombos = List.of(securityQuestion1Combo, securityQuestion2Combo, securityQuestion3Combo, securityQuestion4Combo, securityQuestion5Combo);
 
     // Get the currently logged in user from UserService
-    Optional<User> loggedInUser = ServiceProvider.getInstance().getService(UserService.class).getUser();
-    if (loggedInUser.isPresent()) {
-      currentUser = loggedInUser.get();
-      currentUsername = currentUser.getUsername();
-      load_user_settings();
-    } else {
-      show_error("Error", "No user is currently logged in.");
-    }
+
+    currentUser = getUser();
+    currentUsername = currentUser.getUsername();
+    loadUserSettings();
   }
 
   public void setBorderPane(BorderPane mainPane) {
     this.mainPane = mainPane;
   }
 
-  public void setCurrentUsername(String username) {
-    this.currentUsername = username;
-    Result<User> userResult = userDatabase.findByUsername(username);
-    if (userResult.succeeded()) {
-      Optional<User> userOptional = userResult.getValue();
-      if (userOptional.isPresent()) {
-        currentUser = userOptional.get();
-        load_user_settings();
-      } else {
-        show_error("Error", "User not found.");
-      }
-    } else {
-      show_error("Error", "Failed to load user settings.");
-    }
-  }
-
-  private void load_user_settings() {
+  private void loadUserSettings() {
     if (currentUser != null) {
       usernameField.setText(currentUser.getUsername());
       emailField.setText(currentUser.getEmail());
 
       // Load security questions and answers
       List<Pair<String, String>> securityQA = currentUser.getSecurityQA();
-      if (securityQA != null && securityQA.size() >= 2) {
-        securityQuestion1Combo.setValue(securityQA.get(0).getKey());
-        securityQuestion2Combo.setValue(securityQA.get(1).getKey());
-        securityAnswer1Field.setText(securityQA.get(0).getValue());
-        securityAnswer2Field.setText(securityQA.get(1).getValue());
+      if (securityQA != null) {
+
+        int i = 0;
+
+        for (ComboBox<String> question : allQuestionCombos)
+        {
+            if (securityQA.size() > i) {
+              question.setValue(securityQA.get(i).getKey());
+            }
+            i++;
+        }
+
+        i = 0;
+
+        for (TextField answer : allAnswerFields)
+        {
+          if(securityQA.size() > i) {
+            answer.setText(securityQA.get(i).getValue());
+          }
+          i++;
+        }
       }
     }
   }
 
   @FXML
-  private void change_password() {
+  private void changePassword() {
     String currentPassword = currentPasswordField.getText();
     String newPassword = newPasswordField.getText();
     String confirmPassword = confirmPasswordField.getText();
 
     if (currentPassword.isEmpty() || newPassword.isEmpty() || confirmPassword.isEmpty()) {
+      setResultText("Password change failed. Please make all fields are filled.", Color.RED);
       return;
     }
 
     if (!newPassword.equals(confirmPassword)) {
+      setResultText("Password change failed. Please make sure the new password matches.", Color.RED);
       return;
     }
 
-    Result<Void> result = AccountService.resetPassword(currentUsername, currentPassword, newPassword);
+    // The input password put into the textField must be hashed to properly check if it matches the current password.
+    String inputPasswordHash = PasswordUtilities.hashPassword(currentPassword, currentUser.getPasswordSalt()).getValue().get();
+
+    Result<Void> result = AccountService.resetPassword(currentUsername, inputPasswordHash, newPassword);
     if (result.succeeded()) {
       currentPasswordField.clear();
       newPasswordField.clear();
       confirmPasswordField.clear();
+      setResultText("Password change succeeded.", Color.LIGHTGREEN);
+    } else {
+      setResultText("Password change failed. Please make sure the current password is correct.", Color.RED);
     }
   }
 
   @FXML
-  private void update_security_questions() {
-    String question1 = securityQuestion1Combo.getValue();
-    String question2 = securityQuestion2Combo.getValue();
-    String answer1 = securityAnswer1Field.getText();
-    String answer2 = securityAnswer2Field.getText();
+  private void updateSecurityQuestions() {
 
-    if (question1 == null || question2 == null || answer1.isEmpty() || answer2.isEmpty()) {
-      return;
-    }
+    String[] questions = {
+      securityQuestion1Combo.getValue(),
+      securityQuestion2Combo.getValue(),
+      securityQuestion3Combo.getValue(),
+      securityQuestion4Combo.getValue(),
+      securityQuestion5Combo.getValue()
+    };
 
-    if (question1.equals(question2)) {
-      return;
-    }
+    String[] answers = {
+      securityAnswer1Field.getText(),
+      securityAnswer2Field.getText(),
+      securityAnswer3Field.getText(),
+      securityAnswer4Field.getText(),
+      securityAnswer5Field.getText()
+    };
 
+    List<String> securityQuestionsList = new ArrayList<>();
+    List<String> securityAnswersList = new ArrayList<>();
     List<Pair<String, String>> securityQA = new ArrayList<>();
-    securityQA.add(new Pair<>(question1, answer1));
-    securityQA.add(new Pair<>(question2, answer2));
 
-    // Update the user's security questions
-    currentUser.setSecurityQA(securityQA);
-    userDatabase.saveUser(currentUser);
-  }
-
-  @FXML
-  private void save_settings() {
-    if (currentUser != null) {
-      String newUsername = usernameField.getText().trim();
-      String newEmail = emailField.getText().trim();
-
-      if (newUsername.isEmpty() || newEmail.isEmpty()) {
-        return;
+    for (int i = 0; i < questions.length; i++) {
+      if (questions[i] != null && answers[i] != null && !answers[i].isEmpty() && !questions[i].isEmpty()) {
+        securityQuestionsList.add(questions[i]);
+        securityAnswersList.add(answers[i]);
+        securityQA.add(new Pair<>(securityQuestionsList.get(i), securityAnswersList.get(i)));
       }
+    }
 
-      if (!newUsername.equals(currentUsername)) {
-        Result<Void> updateResult = userDatabase.updateUsername(currentUsername, newUsername);
-        if (updateResult.succeeded()) {
-          currentUsername = newUsername;
+    for (int i = 0; i < securityQuestionsList.size(); i++) {
+      for (int j = i + 1; j < securityQuestionsList.size(); j++) {
+        if (securityQuestionsList.get(i) != null && securityQuestionsList.get(i).equals(securityQuestionsList.get(j))) {
+          setResultText("Security question change failed. Do not repeat questions.", Color.RED);
+          return;
         }
       }
+    }
 
-      currentUser.setEmail(newEmail);
-      userDatabase.saveUser(currentUser);
+    if(securityQA.size() > 2) {
+      // Update the user's security questions
+      currentUser.setSecurityQA(securityQA);
+
+      Result<Void> result = ProfileService.updateSecurityQuestions(currentUsername, securityQA);
+      if (result.failed())
+      {
+        loggedInUser.get().setSecurityQA(securityQA);
+        setResultText("Security question change failed: " + result.getErrorMessage(), Color.RED);
+      }
+      else{
+        setResultText("Security question change succeeded.", Color.LIGHTGREEN);
+      }
+    } else {
+      setResultText("Security question change failed. You must have at least 3 questions.", Color.RED);
     }
   }
 
-  @FXML
-  private void cancel_changes() {
-    load_user_settings();
+  private void setResultText(String text, Color color) {
+    resultText.setText(text);
+    resultText.setFill(color);
   }
 
-  private void show_success(String header, String content) {
-    // Removed popup
-  }
-
-  private void show_error(String header, String content) {
-    // Removed popup
+  private User getUser() {
+    UserService userService = ServiceProvider.getInstance().getService(UserService.class);
+    return userService.getUser().orElse(null);
   }
 }
