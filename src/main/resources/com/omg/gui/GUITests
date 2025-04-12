@@ -1,9 +1,9 @@
-GUI Test Case 1:
-Purpose:             // (was "Objective") – What are we testing?
-Procedure:           // (was "Steps") – How to perform the test
-Expected Outcome:    // (was "Expected Result") – What should happen
-Result:              // (was "Pass/Fail") – Did it pass or fail?
-Comments:            // (was "Notes") – Any observations or issues
+GUI Test Format:
+Purpose:             // What are we testing?
+Procedure:           // How to perform the test
+Expected Outcome:    // What should happen
+Result:              // Did it pass or fail?
+Comments:            // Any observations or issues
 
 GUI Test Case: Edit Profile Controller
 Purpose:
@@ -78,3 +78,49 @@ Pass
 Comments:
 - All data displayed correctly for test accounts.
 - Consider adding a loading indicator for slower data loads.
+
+GUI Test Case: SignUpPage Controller
+
+Purpose:
+To verify that a new user can successfully create an account using the sign-up form, and that validation errors are shown for invalid or incomplete inputs.
+
+Procedure:
+1. Navigate to the Sign-Up page from the login screen.
+2. Fill in all required fields (username, email, password, confirm password, 3 security questions).
+3. Click the "Sign Up" button.
+4. Try signing up with missing fields, mismatched passwords, or less than security questions.
+
+Expected Outcome:
+- A valid form submission creates a new account and redirects the user to the login page.
+- Invalid input triggers appropriate error messages ("All fields are required", "Passwords do not match", "Please select and answer at least 3 security questions.").
+- Password fields should be masked.
+- Form cannot be submitted with empty required fields.
+
+Result:
+Pass
+
+Comments:
+- All validation rules working correctly.
+
+GUI Test Case: Login Controller
+
+Purpose:
+To verify that the login functionality allows registered users to authenticate using valid credentials and prevents access with incorrect inputs.
+
+Procedure:
+1. Start the program, the user gets directed to the login page.
+2. Enter a valid username and password.
+3. Click the "Login" button.
+4. Observe whether the user is redirected to the homepage.
+5. Try again with an incorrect username or/and incorrect password.
+
+Expected Outcome:
+- Valid credentials successfully log the user in and redirect to the home screen.
+- Invalid credentials trigger an error message ("Invalid username or password.").
+- Password field masks input for privacy and security.
+
+Result:
+Pass
+
+Comments:
+- Successful login and error handling both worked correctly.
