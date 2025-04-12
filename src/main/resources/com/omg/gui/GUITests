@@ -1,0 +1,186 @@
+UI Test Format:
+Purpose:             // What are we testing?
+Procedure:           // How to perform the test
+Expected Outcome:    // What should happen
+Result:              // Did it pass or fail?
+Comments:            // Any observations or issues
+
+GUI Test Case: Edit Profile Controller
+Purpose:
+Verify that the Edit Profile screen allows users to view, edit, and save changes to their profile information (username, profile image).
+
+Procedure:
+1. Navigate to the Profile page through the dropdown on the homepage
+2. Click on the "Edit Profile" button
+3. Select the "general information" tab to change your username or the "change your avatar" tab to change profile
+4. Update your username or your profile image
+3. Click on "Save changes" on the respective tab
+
+Expected Outcome:
+- The input fields are editable and accept valid input.
+- The avatars are clickable.
+- Upon clicking save, the updated information is displayed immediately on the profile page.
+- Changes persist if the page is refreshed or the app is restarted.
+- When the player attempts to cancel without saving changes, a confirmation pop up is shown.
+
+Result:
+Pass
+
+Comments:
+- UI properly handles valid and invalid inputs.
+- Might need to add a success message or confirmation popup after saving.
+
+GUI Test Case: Search Profile Controller
+
+Purpose:
+Verify that users can search for other profiles using the search bar, and that relevant profiles are displayed correctly based on the query.
+
+Procedure:
+1. Click on the "Find Friends" button on the Homepage.
+2. Enter a valid username or partial string into the search bar.
+3. Click the "Search" button.
+4. Observe the results displayed.
+5. Try entering an invalid or non-existent username.
+
+Expected Outcome:
+- Relevant user profiles matching the input are shown in a list.
+- If no matches are found, a "No results found" message is displayed.
+- Search results update immediately after each query.
+- Invalid inputs (e.g., empty strings) are handled gracefully.
+
+Result:
+Pass - for a valid username or string
+Pass - correctly shows "No results where found" for an invalid username
+
+Comments:
+- Works as expected with both full and partial username matches, using fuzzy search.
+
+GUI Test Case: Profile Controller
+
+Purpose:
+To confirm that the Profile screen correctly displays the logged-in user’s information and provides access to editing profile, and viewing game statistics
+
+Procedure:
+1. Log in to the application.
+2. Go to the Profile page via by clicking the username on the dashboard which opens a dropdown.
+3. Verify that the displayed information (username, profile image, game stats) matches the logged-in user.
+4. Check that button to "Edit Profile".
+
+Expected Outcome:
+- The user's profile data loads correctly and is displayed in the appropriate fields.
+- The "Edit Profile" button is functional and redirects to the expected view.
+- UI components are properly styled and aligned.
+- Different tabs for each game and its statistics are shown
+
+Result:
+Pass
+
+Comments:
+- All data displayed correctly for test accounts.
+- Consider adding a loading indicator for slower data loads.
+
+GUI Test Case: SignUpPage Controller
+
+Purpose:
+To verify that a new user can successfully create an account using the sign-up form, and that validation errors are shown for invalid or incomplete inputs.
+
+Procedure:
+1. Navigate to the Sign-Up page from the login screen.
+2. Fill in all required fields (username, email, password, confirm password, 3 security questions).
+3. Click the "Sign Up" button.
+4. Try signing up with missing fields, mismatched passwords, or less than security questions.
+
+Expected Outcome:
+- A valid form submission creates a new account and redirects the user to the login page.
+- Invalid input triggers appropriate error messages ("All fields are required", "Passwords do not match", "Please select and answer at least 3 security questions.").
+- Password fields should be masked.
+- Form cannot be submitted with empty required fields.
+
+Result:
+Pass
+
+Comments:
+- All validation rules working correctly.
+
+GUI Test Case: Login Controller
+
+Purpose:
+To verify that the login functionality allows registered users to authenticate using valid credentials and prevents access with incorrect inputs.
+
+Procedure:
+1. Start the program, the user gets directed to the login page.
+2. Enter a valid username and password.
+3. Click the "Login" button.
+4. Observe whether the user is redirected to the homepage.
+5. Try again with an incorrect username or/and incorrect password.
+
+Expected Outcome:
+- Valid credentials successfully log the user in and redirect to the home screen.
+- Invalid credentials trigger an error message ("Invalid username or password.").
+- Password field masks input for privacy and security.
+
+Result:
+Pass
+
+Comments:
+- Successful login and error handling both worked correctly.
+
+
+Tests For The Gameplay Controllers
+GUI Test Case:
+Purpose: Ensure the layout is responsive when resizing the game window.
+Procedure: Manually resize the application window and observe layout changes.
+Expected Outcome: UI components should realign or scale properly without clipping.
+Result: Pass
+Comments: Verified that game pages adjust layout correctly on width and height changes.
+
+GUI Test Case:
+Purpose: Verify blur effect activates when window size exceeds initial dimensions.
+Procedure: Set initialWidth and initialHeight; resize to larger dimensions.
+Expected Outcome: Image blur effect should be applied.
+Result: Pass
+Comments: Blur radius increases appropriately as expected.
+
+GUI Test Case:
+Purpose: Check that scrollable areas like game history and open lobbies render properly.
+Procedure: Load game page and scroll through history/lobbies sections.
+Expected Outcome: Smooth scrolling and content visibility.
+Result: Pass
+Comments: No visual bugs or clipping observed.
+
+GUI Test Case:
+Purpose: Validate leaderboard content loads visually and doesn't break layout.
+Procedure: Trigger leaderboard loading from UI.
+Expected Outcome: Leaderboard replaces or fills the correct section of the screen.
+Result: Pass
+Comments: Content is loaded dynamically and fits within the display pane.
+
+GUI Test Case:
+Purpose: Confirm images and icons (e.g. game thumbnails) appear without artifacts.
+Procedure: Launch each game page and inspect static images.
+Expected Outcome: All images load properly and are styled consistently.
+Result: Pass
+Comments: No missing image placeholders or misaligned visuals.
+
+GUI Test Case:
+Purpose: Verify that FXML bindings (like onAction, onClick) work on visual components.
+Procedure: Interact with buttons or clickable labels.
+Expected Outcome: Assigned functions are called without errors.
+Result: Pass
+Comments: Buttons correctly trigger methods; no unlinked events.
+
+GUI Test Case: Chess Leaderboard Controller
+Purpose: Verify that the chess leaderboard loads when "leaderboard" button is clicked from the chess game page.
+Procedure:
+1. Navigate to the chess game page by either clicking the "Chess" option on the left-hand panel or selecting the chess tile on the homepage.
+2. Click on the "Leaderboard" button.
+Expected Outcome:
+- The leaderboard is displayed on the screen.
+- A "Join Queue" button appears at the bottom. Clicking it should either:
+Display an error dialog if the user cannot join the matchmaking queue, or successfully allow the user to join the queue.
+- A "Back to Home" button is available to return to the main game page.
+- A "Refresh" button is also present to update the leaderboard display.
+Result:
+Pass
+Comments:
+- UI handles the expected outcomes.
