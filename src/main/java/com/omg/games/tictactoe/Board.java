@@ -55,7 +55,7 @@ public class Board {
    * @param col - the row of the cell to set
    * @param marker - the symbol to place in the cell
    */
-  protected void setCell(int row, int col, Marker marker) {
+  public void setCell(int row, int col, Marker marker) {
     this.cells[row][col].setMarker(marker);
   }
 
@@ -94,7 +94,7 @@ public class Board {
    * @param marker - the symbol that is being checked for 3 in a row
    * @return - true if there is a win, false otherwise
    */
-  protected boolean checkWin(Marker marker) {
+  public boolean checkWin(Marker marker) {
     for (int i = 0; i < 3; i++) {
       // Check if column has win
       if (cells[i][0].getMarker() == marker && cells[i][1].getMarker() == marker && cells[i][2].getMarker() == marker)
@@ -117,7 +117,7 @@ public class Board {
    * Check if the game board is full
    * @return - true if the game board is full, false otherwise
    */
-  protected boolean isFull() {
+  public boolean isFull() {
     for (int i = 0; i < 3; i++)
       for (int j = 0; j < 3; j++)
         if (this.cells[i][j].isEmpty())
