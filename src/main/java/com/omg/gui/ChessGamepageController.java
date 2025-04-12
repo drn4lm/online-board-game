@@ -43,7 +43,7 @@ public class ChessGamepageController {
   private GaussianBlur blurEffect = new GaussianBlur(0);
 
   @FXML
-  public void openChessGame(MouseEvent event) {
+  void openChessGame(MouseEvent event) {
     // Please write in the code for opening up a pop-up of the game instance
   }
 
