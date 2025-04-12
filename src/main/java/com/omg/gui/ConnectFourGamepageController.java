@@ -2,6 +2,7 @@ package com.omg.gui;
 
 import java.io.IOException;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
@@ -35,20 +36,7 @@ public class ConnectFourGamepageController {
 
   @FXML
   void initialize() {
-    loadLeaderboard();
-  }
 
-  private void loadLeaderboard() {
-    try {
-      FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/omg/gui/ConnectFourLeaderboard.fxml"));
-      AnchorPane leaderboardContent = loader.load();
-      ConnectFourLeaderboardController leaderboardController = loader.getController();
-
-      rankingsScrollPane.getChildren().add(leaderboardContent);
-
-    } catch (IOException e) {
-      e.printStackTrace();
-    }
   }
 
   @FXML
@@ -63,6 +51,25 @@ public class ConnectFourGamepageController {
   @FXML
   void openConnectFourGame(MouseEvent event) {
     // Please write in the code for opening up a pop-up of the game instance
+  }
+
+  @FXML
+  private void openConnectFourLeaderboard(ActionEvent event) {
+    try {
+      // Load the new VBox from the FXML file.
+      FXMLLoader loader  = new FXMLLoader(getClass().getResource("ConnectFourLeaderboard.fxml"));
+      VBox newPage = loader.load();
+
+      ConnectFourLeaderboardController connectFourLeaderboardController = loader.getController();
+      connectFourLeaderboardController.setBorderPane(mainPane);
+
+      mainPane.setCenter(newPage);
+
+      currentPage = newPage;
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
   }
 
   public void setInitialWidth(double initialWidth) {

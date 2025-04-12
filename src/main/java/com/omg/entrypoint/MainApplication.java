@@ -12,7 +12,7 @@ import com.omg.log.Log;
  */
 public class MainApplication
 {
-  private static boolean s_bIsServer = false;
+  public static boolean s_bIsServer = false;
 
   public static void main(String[] args)
   {

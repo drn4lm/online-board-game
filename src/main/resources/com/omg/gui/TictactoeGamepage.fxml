@@ -34,7 +34,7 @@
                      <children>
                         <HBox alignment="CENTER_LEFT" layoutY="38.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" spacing="10">
                            <children>
-                              <Button maxWidth="-Infinity" mnemonicParsing="false" onAction="#openTictactoeGame" prefHeight="63.0" prefWidth="160.0" text="Play" textFill="WHITE">
+                              <Button maxWidth="-Infinity" mnemonicParsing="false" onAction="#openRoomSelection" prefHeight="63.0" prefWidth="160.0" text="Play" textFill="WHITE">
                                  <font>
                                     <Font name="Century Gothic Bold" size="26.0" />
                                  </font>
@@ -54,19 +54,7 @@
                               </Button>
                            </children>
                         </HBox>
-                        <Text boundsType="VISUAL" fill="WHITE" layoutX="420.0" layoutY="23.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Open Lobbies" wrappingWidth="253.046875">
-                           <font>
-                              <Font name="Century Gothic Bold" size="32.0" />
-                           </font>
-                        </Text>
                         <ScrollPane fx:id="openLobbiesScrollPane" blendMode="SCREEN" layoutX="422.0" layoutY="38.0" prefHeight="157.0" prefWidth="452.0">
-                           <content>
-                              <AnchorPane fx:id="rankingsScrollPane1" minHeight="0.0" minWidth="0.0" prefHeight="139.0" prefWidth="169.0" style="-fx-background-color: #444444;" styleClass="scroll-pane" stylesheets="@style.css">
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
-                              </AnchorPane>
-                           </content>
                            <padding>
                               <Insets top="20.0" />
                            </padding>
@@ -87,48 +75,12 @@
                   </VBox>
                   <AnchorPane prefHeight="211.0" prefWidth="904.0">
                      <children>
-                        <VBox layoutX="424.0" layoutY="-220.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="427.0" prefWidth="213.0">
-                           <padding>
-                              <Insets top="2.0" />
-                           </padding>
-                           <children>
-                              <Text boundsType="VISUAL" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Game History" wrappingWidth="253.046875">
-                                 <font>
-                                    <Font name="Century Gothic Bold" size="32.0" />
-                                 </font>
-                              </Text>
-                              <ScrollPane blendMode="SCREEN" prefHeight="290.0" prefWidth="191.0">
-                                <content>
-                                  <AnchorPane fx:id="gameHistoryScrollPane" minHeight="0.0" minWidth="0.0" prefHeight="287.0" prefWidth="182.0" style="-fx-background-color: #444444;" styleClass="scroll-pane" stylesheets="@style.css">
-                                       <opaqueInsets>
-                                          <Insets />
-                                       </opaqueInsets>
-                                    </AnchorPane>
-                                </content>
-                                 <VBox.margin>
-                                    <Insets top="20.0" />
-                                 </VBox.margin>
-                              </ScrollPane>
-                           </children>
-                        </VBox>
                         <VBox layoutX="660.0" layoutY="-219.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="419.0" prefWidth="213.0">
                            <padding>
                               <Insets top="2.0" />
                            </padding>
                            <children>
-                              <Text boundsType="VISUAL" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Rankings" wrappingWidth="253.046875">
-                                 <font>
-                                    <Font name="Century Gothic Bold" size="32.0" />
-                                 </font>
-                              </Text>
                               <ScrollPane blendMode="SCREEN" prefHeight="290.0" prefWidth="211.0">
-                                 <content>
-                                    <AnchorPane fx:id="rankingsScrollPane" minHeight="0.0" minWidth="0.0" prefHeight="275.0" prefWidth="169.0" style="-fx-background-color: #444444;" styleClass="scroll-pane" stylesheets="@style.css">
-                                       <opaqueInsets>
-                                          <Insets />
-                                       </opaqueInsets>
-                                    </AnchorPane>
-                                 </content>
                                  <padding>
                                     <Insets top="20.0" />
                                  </padding>
