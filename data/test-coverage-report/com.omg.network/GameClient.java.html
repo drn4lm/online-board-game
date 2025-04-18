@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameClient.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.network</a> &gt; <span class="el_source">GameClient.java</span></div><h1>GameClient.java</h1><pre class="source lang-java linenums">package com.omg.network;
+
+import com.omg.log.Log;
+import com.omg.types.Result;
+import com.omg.utils.JSONParser;
+import com.omg.utils.NetworkUtilities;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.*;
+import java.nio.channels.*;
+import java.nio.charset.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.Function;
+
+/*
+ * @version 1.0.0
+ */
+public class GameClient
+{
+  private final String     m_sHost;
+  private final int        m_uiPort;
+  private SocketChannel    m_ClientChannel;
+  private Selector         m_ReadSelector;
+  private Thread           m_ReadThread;
+<span class="fc" id="L27">  private volatile boolean m_bIsRunning = true;</span>
+<span class="fc" id="L28">  private final Charset    m_Charset    = StandardCharsets.UTF_8;</span>
+
+  // Map tracking pending responses keyed by message ID.
+<span class="fc" id="L31">  private final ConcurrentMap&lt;String, CompletableFuture&lt;Map&lt;String, Object&gt;&gt;&gt; m_PendingResponses = new ConcurrentHashMap&lt;&gt;();</span>
+  // Accumulator for incoming data.
+<span class="fc" id="L33">  private final StringBuilder m_ReadAccumulator = new StringBuilder();</span>
+
+  // Map tracking message handlers keyed by message type.
+<span class="fc" id="L36">  private final ConcurrentMap&lt;String, List&lt;Object&gt;&gt; m_MessageHandlers = new ConcurrentHashMap&lt;&gt;();</span>
+
+  public GameClient(String sHost, int uiPort)
+<span class="fc" id="L39">  {</span>
+<span class="fc" id="L40">    m_sHost  = sHost;</span>
+<span class="fc" id="L41">    m_uiPort = uiPort;</span>
+<span class="fc" id="L42">  }</span>
+
+  /**
+   * Connects to the server. Returns a Result (SUCCESS or FAILURE).
+   */
+  public Result&lt;Void&gt; connect()
+  {
+    try
+    {
+<span class="fc" id="L51">      m_ClientChannel = SocketChannel.open();</span>
+<span class="fc" id="L52">      m_ClientChannel.configureBlocking(false);</span>
+<span class="fc" id="L53">      m_ClientChannel.connect(new InetSocketAddress(m_sHost, m_uiPort));</span>
+
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">      while (!m_ClientChannel.finishConnect())</span>
+      {
+<span class="nc" id="L57">        Thread.yield();</span>
+      }
+
+<span class="fc" id="L60">      m_ReadSelector = Selector.open();</span>
+<span class="fc" id="L61">      m_ClientChannel.register(m_ReadSelector, SelectionKey.OP_READ);</span>
+
+<span class="fc" id="L63">      startReadLoop();</span>
+
+<span class="fc" id="L65">      Log.info(&quot;Game Client connected to &quot; + m_sHost + &quot;:&quot; + m_uiPort);</span>
+<span class="fc" id="L66">      return Result.success();</span>
+<span class="nc" id="L67">    } catch (IOException e)</span>
+    {
+<span class="nc" id="L69">      return Result.failure(&quot;Connection failed: &quot; + e.getMessage());</span>
+    }
+  }
+
+  private void startReadLoop()
+  {
+<span class="fc" id="L75">    m_ReadThread = new Thread(() -&gt;</span>
+    {
+      try
+      {
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        while (m_bIsRunning)</span>
+        {
+<span class="fc bfc" id="L81" title="All 2 branches covered.">          if (m_ReadSelector.select(100) &gt; 0)</span>
+          {
+<span class="fc" id="L83">            Set&lt;SelectionKey&gt;      selectedKeys = m_ReadSelector.selectedKeys();</span>
+<span class="fc" id="L84">            Iterator&lt;SelectionKey&gt; iter         = selectedKeys.iterator();</span>
+
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            while (iter.hasNext())</span>
+            {
+<span class="fc" id="L88">              SelectionKey key = iter.next();</span>
+<span class="fc" id="L89">              iter.remove();</span>
+
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">              if (key.isReadable())</span>
+              {
+<span class="fc" id="L93">                readFromChannel();</span>
+              }
+<span class="fc" id="L95">            }</span>
+<span class="fc" id="L96">          }</span>
+        }
+<span class="nc" id="L98">      } catch (IOException e)</span>
+      {
+<span class="nc" id="L100">        Log.error(&quot;Read loop encountered an error: &quot; + e.getMessage());</span>
+<span class="fc" id="L101">      }</span>
+<span class="fc" id="L102">    });</span>
+<span class="fc" id="L103">    m_ReadThread.start();</span>
+<span class="fc" id="L104">  }</span>
+
+  private void readFromChannel() throws IOException
+  {
+<span class="fc" id="L108">    ByteBuffer buffer      = ByteBuffer.allocate(1024);</span>
+<span class="fc" id="L109">    int        uiBytesRead = m_ClientChannel.read(buffer);</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">    if (uiBytesRead == -1)</span>
+    {
+<span class="nc" id="L112">      disconnect();</span>
+<span class="nc" id="L113">      return;</span>
+    }
+<span class="fc" id="L115">    buffer.flip();</span>
+
+<span class="fc" id="L117">    String sData = m_Charset.decode(buffer).toString();</span>
+<span class="fc" id="L118">    synchronized (m_ReadAccumulator)</span>
+    {
+<span class="fc" id="L120">      m_ReadAccumulator.append(sData);</span>
+
+      int newlineIndex;
+<span class="fc bfc" id="L123" title="All 2 branches covered.">      while ((newlineIndex = m_ReadAccumulator.indexOf(&quot;\n&quot;)) != -1)</span>
+      {
+<span class="fc" id="L125">        String sLine = m_ReadAccumulator.substring(0, newlineIndex).trim();</span>
+
+<span class="fc" id="L127">        processResponse(sLine);</span>
+<span class="fc" id="L128">        m_ReadAccumulator.delete(0, newlineIndex + 1);</span>
+<span class="fc" id="L129">      }</span>
+<span class="fc" id="L130">    }</span>
+<span class="fc" id="L131">  }</span>
+
+  /**
+   * Processes a JSON response from the server. Expects a JSON object with keys
+   * &quot;messageId&quot; and &quot;content&quot;. If a matching pending Future is found, it is
+   * completed with the response content.
+   */
+  @SuppressWarnings(&quot;unchecked&quot;)
+  private void processResponse(String sJsonResponse)
+  {
+    try
+    {
+<span class="fc" id="L143">      Object parsed = new JSONParser(sJsonResponse).parse();</span>
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">      if (!(parsed instanceof Map))</span>
+      {
+<span class="nc" id="L146">        Log.warn(&quot;Invalid JSON response structure.&quot;);</span>
+<span class="nc" id="L147">        return;</span>
+      }
+
+      // Handle messageId for pending messages.
+<span class="fc" id="L151">      Map&lt;String, Object&gt;                    responseMap = (Map&lt;String, Object&gt;) parsed;</span>
+<span class="fc" id="L152">      String                                 sMessageId  = (String) responseMap.get(&quot;messageId&quot;);</span>
+<span class="fc" id="L153">      Map&lt;String, Object&gt;                    content     = (Map&lt;String, Object&gt;) responseMap.get(&quot;content&quot;);</span>
+<span class="fc" id="L154">      CompletableFuture&lt;Map&lt;String, Object&gt;&gt; future      = m_PendingResponses.remove(sMessageId);</span>
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">      if (future != null)</span>
+      {
+<span class="fc" id="L157">        future.complete(content);</span>
+      } else
+      {
+<span class="nc" id="L160">        Log.warn(&quot;No pending future for messageId: &quot; + sMessageId);</span>
+      }
+
+      // Handle &quot;type&quot; for dynamic callbacks.
+<span class="fc" id="L164">      String sType = (String) responseMap.get(&quot;type&quot;);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">      if (sType != null)</span>
+      {
+<span class="fc" id="L167">        List&lt;Object&gt; handlers = m_MessageHandlers.getOrDefault(sType, new ArrayList&lt;&gt;());</span>
+
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (Object handler : handlers)</span>
+        {
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">          if (handler instanceof Runnable)</span>
+          {
+<span class="nc" id="L173">            ((Runnable) handler).run(); // Execute Runnable.</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">          } else if (handler instanceof Function)</span>
+          {
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">            if (((Function&lt;Map&lt;String, Object&gt;, Result&lt;Void&gt;&gt;) handler).apply(content).failed())</span>
+            {
+<span class="nc" id="L178">              Log.error(&quot;Function handler failed to resolve response.&quot;);</span>
+            }
+          } else
+          {
+<span class="nc" id="L182">            Log.warn(&quot;Unsupported handler type: &quot; + handler.getClass().getName());</span>
+          }
+<span class="fc" id="L184">        }</span>
+      }
+<span class="nc" id="L186">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L188">      Log.error(&quot;Error processing JSON response: &quot; + e.getMessage());</span>
+<span class="fc" id="L189">    }</span>
+<span class="fc" id="L190">  }</span>
+
+  /**
+   * Sends a message to the server using a JSON payload.
+   * &lt;p&gt;
+   * This method constructs a message with a unique message ID, JSON content, and
+   * optional type. It uses the specified transmission mode to send the message
+   * either reliably with retry logic or unreliably without retries. If the
+   * transmission mode is RELIABLE, the message is tracked in
+   * {@code m_PendingResponses} to handle retry logic. In case of UNRELIABLE
+   * transmission mode, the message is sent only once.
+   * &lt;/p&gt;
+   * &lt;p&gt;
+   * The {@code jsonContent} parameter should be a valid JSON string representing
+   * the content of the message (e.g.,
+   * {&quot;action&quot;:&quot;move&quot;,&quot;player&quot;:&quot;player1&quot;,&quot;position&quot;:5}). The {@code sType}
+   * parameter provides an optional type for the message.
+   * &lt;/p&gt;
+   *
+   * @param jsonContent A {@code Map&lt;String, Object&gt;} containing the JSON payload
+   *                    of the message.
+   * @param sType       An {@code Optional&lt;String&gt;} representing the type of the
+   *                    message, if available.
+   * @param mode        A {@code TransmitMode} indicating the transmission mode
+   *                    (RELIABLE or UNRELIABLE).
+   * @return A {@code CompletableFuture&lt;Map&lt;String, Object&gt;&gt;} that will be
+   *         completed with the server's response or completed exceptionally in
+   *         case of errors during transmission.
+   * @throws IOException If an error occurs while sending the message.
+   */
+  public CompletableFuture&lt;Map&lt;String, Object&gt;&gt; sendMessage(Map&lt;String, Object&gt; jsonContent, Optional&lt;String&gt; sType, TransmitMode mode)
+  {
+<span class="fc" id="L222">    CompletableFuture&lt;Map&lt;String, Object&gt;&gt; future = new CompletableFuture&lt;&gt;();</span>
+    try
+    {
+<span class="fc" id="L225">      String              sMessageId = UUID.randomUUID().toString();</span>
+<span class="fc" id="L226">      Map&lt;String, Object&gt; messageMap = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L228">      messageMap.put(&quot;messageId&quot;, sMessageId);</span>
+<span class="fc" id="L229">      messageMap.put(&quot;content&quot;, jsonContent);</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">      if (sType.isPresent())</span>
+      {
+<span class="fc" id="L232">        messageMap.put(&quot;type&quot;, sType.get());</span>
+      }
+
+<span class="fc" id="L235">      String     sFullMessage = NetworkUtilities.toJson(messageMap) + &quot;\n&quot;;</span>
+<span class="fc" id="L236">      ByteBuffer buffer       = m_Charset.encode(sFullMessage);</span>
+
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">      if (mode == TransmitMode.RELIABLE)</span>
+      {
+<span class="fc" id="L240">        m_PendingResponses.put(sMessageId, future);</span>
+
+        // Retry logic
+<span class="fc" id="L243">        Executors.newSingleThreadScheduledExecutor().scheduleWithFixedDelay(() -&gt;</span>
+        {
+<span class="fc bfc" id="L245" title="All 2 branches covered.">          if (m_PendingResponses.containsKey(sMessageId))</span>
+          {
+            try
+            {
+<span class="fc" id="L249">              m_ClientChannel.write(buffer.duplicate()); // Resend message.</span>
+<span class="fc" id="L250">            } catch (IOException e)</span>
+            {
+<span class="fc" id="L252">              future.completeExceptionally(e);</span>
+<span class="fc" id="L253">            }</span>
+          }
+<span class="fc" id="L255">        }, 0, 1, TimeUnit.SECONDS);</span>
+      } else
+      {
+        // For UNRELIABLE, send only once without tracking or retries.
+<span class="nc" id="L259">        m_ClientChannel.write(buffer);</span>
+<span class="nc" id="L260">        future.complete(null); // Mark it as complete immediately.</span>
+      }
+<span class="nc" id="L262">    } catch (IOException e)</span>
+    {
+<span class="nc" id="L264">      future.completeExceptionally(e);</span>
+<span class="nc" id="L265">      Log.error(&quot;Error sending message: &quot; + e.getMessage());</span>
+<span class="fc" id="L266">    }</span>
+<span class="fc" id="L267">    return future;</span>
+  }
+
+  /**
+   * Disconnects from the server and returns a Result (SUCCESS or FAILURE).
+   */
+  public Result&lt;Void&gt; disconnect()
+  {
+    try
+    {
+<span class="fc" id="L277">      m_bIsRunning = false;</span>
+
+<span class="fc bfc" id="L279" title="All 2 branches covered.">      if (m_ClientChannel != null)</span>
+      {
+<span class="fc" id="L281">        m_ClientChannel.close();</span>
+<span class="fc" id="L282">        Log.info(&quot;Game Client disconnected.&quot;);</span>
+      }
+<span class="fc bfc" id="L284" title="All 2 branches covered.">      if (m_ReadSelector != null)</span>
+      {
+<span class="fc" id="L286">        m_ReadSelector.close();</span>
+      }
+<span class="fc" id="L288">      return Result.success();</span>
+<span class="nc" id="L289">    } catch (IOException e)</span>
+    {
+<span class="nc" id="L291">      return Result.failure(&quot;Disconnection failed: &quot; + e.getMessage());</span>
+    }
+  }
+
+  /*
+   * Returns true if the game client is connected to the server and processing
+   * requests, false otherwise.
+   */
+  public boolean isRunning()
+  {
+<span class="fc" id="L301">    return m_bIsRunning;</span>
+  }
+
+  /**
+   * Registers a Runnable handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The callback to execute.
+   */
+  public void registerHandler(String sType, Runnable handler)
+  {
+<span class="fc" id="L312">    m_MessageHandlers.computeIfAbsent(sType, _ -&gt; new ArrayList&lt;&gt;()).add(handler);</span>
+<span class="fc" id="L313">  }</span>
+
+  /**
+   * Registers a Function handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The Function callback to execute.
+   */
+  public &lt;T, R&gt; void registerHandler(String sType, Function&lt;T, R&gt; handler)
+  {
+<span class="fc" id="L323">    m_MessageHandlers.computeIfAbsent(sType, _ -&gt; new ArrayList&lt;&gt;()).add(handler);</span>
+<span class="fc" id="L324">  }</span>
+
+  /**
+   * Removes a specific handler for a message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The handler to remove (Runnable or Function).
+   * @return true if the handler was successfully removed, false otherwise.
+   */
+  public Result&lt;Void&gt; removeHandler(String sType, Object handler)
+  {
+<span class="nc" id="L335">    List&lt;Object&gt; handlers = m_MessageHandlers.get(sType);</span>
+
+<span class="nc bnc" id="L337" title="All 2 branches missed.">    if (handlers != null)</span>
+    {
+<span class="nc" id="L339">      return Result.toResult(handlers.remove(handler));</span>
+    }
+
+<span class="nc" id="L342">    return Result.failure(&quot;Handler or type does not exist.&quot;);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

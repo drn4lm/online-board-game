@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AbstractGameComponent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.gameframework</a> &gt; <span class="el_source">AbstractGameComponent.java</span></div><h1>AbstractGameComponent.java</h1><pre class="source lang-java linenums">package com.omg.gameframework;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+import com.omg.log.Log;
+import com.omg.network.MessageHandler;
+import com.omg.types.Result;
+
+/**
+ * Represents an abstract game component within the game framework. This class
+ * provides base functionality for game components such as managing the
+ * associated game framework and update rate.
+ *
+ * @version 1.0.0
+ */
+public abstract class AbstractGameComponent
+{
+  /**
+   * The game framework associated with this game component.
+   */
+  private GameFramework m_GameFramework;
+
+  /**
+   * The update rate of this game component, in milliseconds.
+   */
+<span class="fc" id="L30">  private int m_uiUpdateRateMilliseconds = 150;</span>
+
+  /**
+   * Data structure to store registrations for cleanup.
+   * &lt;p&gt;
+   * This structure maintains a list of registered message handlers, allowing for
+   * cleanup and management of message-handler mappings.
+   * &lt;/p&gt;
+   */
+<span class="fc" id="L39">  private final List&lt;RegisteredHandler&gt; m_RegisteredHandlers = new ArrayList&lt;&gt;();</span>
+
+  /**
+   * Inner class representing a registered handler tied to a specific message
+   * type.
+   * &lt;p&gt;
+   * Each {@code RegisteredHandler} instance associates a message type with its
+   * corresponding handler object, encapsulating the relationship for ease of
+   * management.
+   * &lt;/p&gt;
+   */
+  private static class RegisteredHandler
+  {
+    /** The message type associated with this handler. */
+    String m_sMessageType;
+
+    /** The handler object responsible for processing the message type. */
+    Object m_Handler;
+
+    /**
+     * Constructs a {@code RegisteredHandler} instance with a specified message type
+     * and handler object.
+     *
+     * @param sMessageType The type of message this handler processes.
+     * @param handler      The handler object responsible for processing the
+     *                     message.
+     */
+    RegisteredHandler(String sMessageType, Object handler)
+<span class="fc" id="L67">    {</span>
+<span class="fc" id="L68">      m_sMessageType = sMessageType;</span>
+<span class="fc" id="L69">      m_Handler      = handler;</span>
+<span class="fc" id="L70">    }</span>
+  }
+
+  /**
+   * Constructs a new AbstractGameComponent with the specified game framework.
+   *
+   * @param gameFramework The game framework to associate with this game
+   *                      component.
+   */
+  protected AbstractGameComponent(GameFramework gameFramework)
+<span class="fc" id="L80">  {</span>
+<span class="fc" id="L81">    m_GameFramework = gameFramework;</span>
+
+    // Automatically register annotated message handlers upon instantiation.
+<span class="fc" id="L84">    registerMessageHandlers();</span>
+<span class="fc" id="L85">  }</span>
+
+  /**
+   * Gets the game framework associated with this game component.
+   *
+   * @return The game framework.
+   */
+  public GameFramework getGameFramework()
+  {
+<span class="fc" id="L94">    return m_GameFramework;</span>
+  }
+
+  /**
+   * Sets the game framework associated with this game component.
+   *
+   * @param gameFramework The game framework to set.
+   */
+  public void setGameFramework(GameFramework gameFramework)
+  {
+<span class="nc" id="L104">    m_GameFramework = gameFramework;</span>
+<span class="nc" id="L105">  }</span>
+
+  /**
+   * Gets the update rate in milliseconds for this game component.
+   *
+   * @return The update rate in milliseconds.
+   */
+  public int getUpdateRateMilliseconds()
+  {
+<span class="fc" id="L114">    return m_uiUpdateRateMilliseconds;</span>
+  }
+
+  /**
+   * Sets the update rate in milliseconds for this game component.
+   *
+   * @param uiUpdateRateMilliseconds The update rate in milliseconds to set.
+   */
+  public void setUpdateRateMilliseconds(int uiUpdateRateMilliseconds)
+  {
+<span class="fc" id="L124">    m_uiUpdateRateMilliseconds = uiUpdateRateMilliseconds;</span>
+<span class="fc" id="L125">  }</span>
+
+  /**
+   * Scans the subclass for methods annotated with @MessageHandler, wraps them as
+   * handlers, registers them with the game server, and stores their references
+   * for potential cleanup.
+   */
+  public void registerMessageHandlers()
+  {
+<span class="pc bpc" id="L134" title="2 of 4 branches missed.">    if (m_GameFramework == null || m_GameFramework.getGameClient() == null)</span>
+<span class="nc" id="L135">      return;</span>
+
+<span class="fc" id="L137">    Class&lt;?&gt; clazz = this.getClass();</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">    for (Method method : clazz.getDeclaredMethods())</span>
+    {
+<span class="fc bfc" id="L140" title="All 2 branches covered.">      if (method.isAnnotationPresent(MessageHandler.class))</span>
+      {
+<span class="fc" id="L142">        MessageHandler annotation   = method.getAnnotation(MessageHandler.class);</span>
+<span class="fc" id="L143">        String         sMessageType = annotation.value();</span>
+
+        // Make sure the method is accessible (even if it's private/protected).
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">        if (!method.canAccess(this))</span>
+        {
+<span class="nc" id="L148">          method.setAccessible(true);</span>
+        }
+
+        // Wrap the method invocation in a lambda corresponding to our handler
+        // signature.
+        @SuppressWarnings(&quot;unchecked&quot;)
+<span class="fc" id="L154">        Function&lt;Map&lt;String, Object&gt;, Result&lt;Void&gt;&gt; handler = jsonMap -&gt;</span>
+        {
+          try
+          {
+<span class="fc" id="L158">            Object result = method.invoke(this, jsonMap);</span>
+<span class="pc bpc" id="L159" title="1 of 2 branches missed.">            if (result instanceof Result)</span>
+            {
+<span class="fc" id="L161">              return (Result&lt;Void&gt;) result;</span>
+            }
+<span class="nc" id="L163">          } catch (Exception e)</span>
+          {
+<span class="nc" id="L165">            e.printStackTrace();</span>
+<span class="nc" id="L166">          }</span>
+<span class="nc" id="L167">          return Result.failure(String.format(&quot;Error invoking handler method: %s&quot;, clazz.getName()));</span>
+        };
+
+        // Register the handler with the game server.
+<span class="fc" id="L171">        m_GameFramework.getGameClient().registerHandler(sMessageType, handler);</span>
+<span class="fc" id="L172">        Log.info(&quot;Registered message handler for type: &quot; + sMessageType + &quot; using method: &quot; + method.getName() + &quot; from class &quot; + clazz.getName());</span>
+
+        // Store for later cleanup.
+<span class="fc" id="L175">        m_RegisteredHandlers.add(new RegisteredHandler(sMessageType, handler));</span>
+      }
+    }
+<span class="fc" id="L178">  }</span>
+
+  /**
+   * Unregisters all message handlers that were registered by this component. This
+   * should be called when the component is being cleaned up (e.g., shutdown).
+   */
+  public void cleanupMessageHandlers()
+  {
+<span class="nc bnc" id="L186" title="All 2 branches missed.">    for (RegisteredHandler registration : m_RegisteredHandlers)</span>
+    {
+<span class="nc" id="L188">      Result&lt;Void&gt; result = m_GameFramework.getGameClient().removeHandler(registration.m_sMessageType, registration.m_Handler);</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">      if (result.failed())</span>
+      {
+<span class="nc" id="L191">        Log.warn(&quot;Failed to unregister message handler for type: &quot; + registration.m_sMessageType);</span>
+      } else
+      {
+<span class="nc" id="L194">        Log.info(&quot;Unregistered message handler for type: &quot; + registration.m_sMessageType);</span>
+      }
+<span class="nc" id="L196">    }</span>
+<span class="nc" id="L197">    m_RegisteredHandlers.clear();</span>
+<span class="nc" id="L198">  }</span>
+
+  /**
+   * Updates the state of this game component. This method should be implemented
+   * by subclasses to define specific update logic.
+   */
+  public void update()
+  {
+<span class="fc" id="L206">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

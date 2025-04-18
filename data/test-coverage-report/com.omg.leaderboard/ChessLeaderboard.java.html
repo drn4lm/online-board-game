@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChessLeaderboard.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.leaderboard</a> &gt; <span class="el_source">ChessLeaderboard.java</span></div><h1>ChessLeaderboard.java</h1><pre class="source lang-java linenums">package com.omg.leaderboard;
+
+import com.omg.profile.GameStats;
+import com.omg.profile.User;
+import com.omg.usermanagement.UserDatabase;
+import com.omg.types.Result;
+import java.util.*;
+
+<span class="nc" id="L9">public class ChessLeaderboard</span>
+{
+<span class="nc" id="L11">  private List&lt;User&gt;              rankings  = new ArrayList&lt;&gt;(); // List of ranked users</span>
+<span class="nc" id="L12">  private final Map&lt;String, User&gt; playerMap = new HashMap&lt;&gt;();</span>
+
+  /**
+   * Updates the rankings by sorting players based on ELO in descending order.
+   */
+  public void updateRankings()
+  {
+<span class="nc" id="L19">    rankings.sort(Comparator.comparingInt(this::calculateELO).reversed());</span>
+<span class="nc" id="L20">  }</span>
+
+  /**
+   * Loads all users from the UserDatabase and adds them to the leaderboard.
+   */
+  public void addPlayers()
+  {
+<span class="nc" id="L27">    Result&lt;Collection&lt;User&gt;&gt; result = UserDatabase.getInstance().getAllUsers();</span>
+<span class="nc" id="L28">    result.getValue().ifPresent(users -&gt;</span>
+    {
+<span class="nc bnc" id="L30" title="All 2 branches missed.">      for (User user : users)</span>
+      {
+<span class="nc" id="L32">        String username = user.getUsername();</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        if (!playerMap.containsKey(username))</span>
+        {
+<span class="nc" id="L35">          rankings.add(user);</span>
+<span class="nc" id="L36">          playerMap.put(username, user);</span>
+        }
+<span class="nc" id="L38">      }</span>
+<span class="nc" id="L39">      updateRankings();</span>
+<span class="nc" id="L40">    });</span>
+<span class="nc" id="L41">  }</span>
+
+  /**
+   * Looks up a player by username.
+   *
+   * @param username the username to find.
+   * @return the User object, or null if not found.
+   */
+  public GameStats playerLookUp(String username)
+  {
+<span class="nc" id="L51">    User user = playerMap.getOrDefault(username, null);</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">    if (user != null)</span>
+    {
+<span class="nc" id="L54">      return user.getGameStats(); // Returns the stats and info of the user or null if username dont exist</span>
+    } else
+    {
+<span class="nc" id="L57">      return null;</span>
+    }
+  }
+
+  /**
+   * Gets the current leaderboard rankings.
+   *
+   * @return a copy of the ranked user list.
+   */
+  public List&lt;User&gt; getRankings()
+  { // this is just there to be able to get the rankings from the arraylist that we
+    // have that holds all the sorted rankings
+<span class="nc" id="L69">    return new ArrayList&lt;&gt;(rankings);</span>
+  }
+
+  /**
+   * Calculates ELO for a given user based on chess performance.
+   *
+   * @param user the user whose ELO to calculate.
+   * @return the calculated ELO score.
+   */
+  private int calculateELO(User user)
+  {
+<span class="nc" id="L80">    GameStats stats = user.getGameStats();</span>
+
+<span class="nc" id="L82">    int wins       = stats.getChessWins();</span>
+<span class="nc" id="L83">    int losses     = stats.getChessLosses();</span>
+<span class="nc" id="L84">    int draws      = stats.getChessDraws();</span>
+<span class="nc" id="L85">    int bestStreak = stats.getChessBestWinStreak();</span>
+
+<span class="nc" id="L87">    int baseELO = 1000;</span>
+
+    // Core performance-based ELO logic:
+<span class="nc" id="L90">    int elo = baseELO;</span>
+<span class="nc" id="L91">    elo = elo + (wins * 15);      // Add points for wins</span>
+<span class="nc" id="L92">    elo = elo + (draws * 5);      // Add points for draws</span>
+<span class="nc" id="L93">    elo = elo - (losses * 10);    // penalize for losses</span>
+<span class="nc" id="L94">    elo = elo + (bestStreak * 2); // Add points for win streaks</span>
+
+<span class="nc" id="L96">    return elo;</span>
+  }
+
+  /**
+   * Refreshes the leaderboard periodically (e.g., if part of a game framework).
+   */
+  public void update()
+  {
+<span class="nc" id="L104">    addPlayers();</span>
+<span class="nc" id="L105">  }</span>
+
+  /**
+   * Retrieves the number of chess losses for a given player.
+   *
+   * @param username the username of the player
+   * @return the number of losses if the player exists; otherwise, 0
+   */
+  public int getLosses(String username)
+  {
+<span class="nc" id="L115">    GameStats stats = playerLookUp(username);</span>
+<span class="nc bnc" id="L116" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L118">      return stats.getChessLosses();</span>
+    } else
+    {
+<span class="nc" id="L121">      return 0;</span>
+    }
+  }
+
+  /**
+   * Retrieves the number of chess draws for a given player.
+   *
+   * @param username the username of the player
+   * @return the number of draws if the player exists; otherwise, 0
+   */
+  public int getDraws(String username)
+  {
+<span class="nc" id="L133">    GameStats stats = playerLookUp(username);</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L136">      return stats.getChessDraws();</span>
+    } else
+    {
+<span class="nc" id="L139">      return 0;</span>
+    }
+  }
+
+  /**
+   * Gets the win rate for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The win rate, or 0 if not found.
+   */
+  public double getWinRate(String username)
+  {
+<span class="nc" id="L151">    GameStats stats = playerLookUp(username);</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L154">      return stats.calculateChessWinRate();</span>
+    } else
+    {
+<span class="nc" id="L157">      return 0;</span>
+    }
+  }
+
+  /**
+   * Gets the best win streak for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The best win streak, or 0 if not found.
+   */
+  public int getBestWinStreak(String username)
+  {
+<span class="nc" id="L169">    GameStats stats = playerLookUp(username);</span>
+<span class="nc bnc" id="L170" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L172">      return stats.getChessBestWinStreak();</span>
+    } else
+    {
+<span class="nc" id="L175">      return 0;</span>
+    }
+  }
+
+  /**
+   * Gets the number of games played by a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of games played, or 0 if the user is not found.
+   */
+  public int getGamesPlayed(String username)
+  {
+<span class="nc" id="L187">    GameStats stats = playerLookUp(username);</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L190">      return stats.getChessGamesPlayed();</span>
+    } else
+    {
+<span class="nc" id="L193">      return 0;</span>
+    }
+  }
+
+  /**
+   * Gets the number of wins for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of wins, or 0 if the user is not found.
+   */
+  public int getWins(String username)
+  {
+<span class="nc" id="L205">    GameStats stats = playerLookUp(username);</span>
+<span class="nc bnc" id="L206" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L208">      return stats.getChessWins();</span>
+    } else
+    {
+<span class="nc" id="L211">      return 0;</span>
+    }
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

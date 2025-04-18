@@ -1,0 +1,718 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProfileService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.usermanagement</a> &gt; <span class="el_source">ProfileService.java</span></div><h1>ProfileService.java</h1><pre class="source lang-java linenums">package com.omg.usermanagement;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import com.omg.network.GameClient;
+import com.omg.network.HandlerComponent;
+import com.omg.network.MessageHandler;
+import com.omg.network.TransmitMode;
+import com.omg.profile.GameStats;
+import com.omg.profile.ProfileIcon;
+import com.omg.profile.Region;
+import com.omg.profile.User;
+import com.omg.serviceprovider.GameClientService;
+import com.omg.serviceprovider.ServiceProvider;
+import com.omg.types.Result;
+
+import javafx.util.Pair;
+
+/**
+ * ProfileService handles user profile-related operations such as retrieving,
+ * updating, and deleting user information. It acts as an interface between the
+ * application logic and the user database.
+ */
+@HandlerComponent()
+<span class="nc" id="L32">public class ProfileService</span>
+{
+  public static Result&lt;User&gt; findByUsername(String sUsername)
+  {
+<span class="nc" id="L36">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc bnc" id="L38" title="All 2 branches missed.">    if (gameClient.isPresent())</span>
+    {
+<span class="nc" id="L40">      Map&lt;String, Object&gt; response = gameClient.get().sendMessage(Map.of(&quot;username&quot;, sUsername), Optional.of(&quot;[PROFILE_FIND_USER]&quot;), TransmitMode.RELIABLE).join();</span>
+
+<span class="nc bnc" id="L42" title="All 2 branches missed.">      if (response.get(&quot;status&quot;).equals(&quot;succeeded&quot;))</span>
+      {
+<span class="nc" id="L44">        return parseUserMap(response, false);</span>
+      }
+    }
+
+<span class="nc" id="L48">    return Result.failure(&quot;Failed to retrieve user by username: &quot; + sUsername);</span>
+  }
+
+  @MessageHandler(&quot;[PROFILE_FIND_USER]&quot;)
+  private static Result&lt;Void&gt; serverFindByUsername(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc" id="L54">    String       sUsername  = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L55">    Result&lt;User&gt; userResult = UserDatabase.getInstance().findByUsername(sUsername);</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">    if (userResult.failed())</span>
+    {
+<span class="nc" id="L58">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L59">      return Result.success();</span>
+    }
+
+<span class="nc" id="L62">    result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+<span class="nc" id="L63">    result.putAll(packUserMap(userResult.getValue().get()).getValue().get());</span>
+
+<span class="nc" id="L65">    return Result.success();</span>
+  }
+
+  public static Result&lt;List&lt;User&gt;&gt; searchByUsername(String sSearchString)
+  {
+<span class="nc" id="L70">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc bnc" id="L72" title="All 2 branches missed.">    if (gameClient.isPresent())</span>
+    {
+<span class="nc" id="L74">      Map&lt;String, Object&gt; response = gameClient.get().sendMessage(Map.of(&quot;searchString&quot;, sSearchString), Optional.of(&quot;[PROFILE_SEARCH_USER]&quot;), TransmitMode.RELIABLE).join();</span>
+
+<span class="nc bnc" id="L76" title="All 2 branches missed.">      if (response.get(&quot;status&quot;).equals(&quot;succeeded&quot;))</span>
+      {
+<span class="nc" id="L78">        List&lt;User&gt; users = new ArrayList&lt;&gt;();</span>
+
+        @SuppressWarnings(&quot;unchecked&quot;)
+<span class="nc" id="L81">        List&lt;Map&lt;String, Object&gt;&gt; userList = (List&lt;Map&lt;String, Object&gt;&gt;) response.get(&quot;users&quot;);</span>
+
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        for (var userMap : userList)</span>
+        {
+<span class="nc" id="L85">          users.add(parseUserMap(userMap, false).getValue().get());</span>
+<span class="nc" id="L86">        }</span>
+
+<span class="nc" id="L88">        return Result.success(users);</span>
+      }
+    }
+
+<span class="nc" id="L92">    return Result.failure(&quot;Failed to search for users by username: &quot; + sSearchString);</span>
+  }
+
+  @MessageHandler(&quot;[PROFILE_SEARCH_USER]&quot;)
+  private static Result&lt;Void&gt; serverSearchByUsername(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc" id="L98">    String             sSearchString  = (String) content.get(&quot;searchString&quot;);</span>
+<span class="nc" id="L99">    Result&lt;List&lt;User&gt;&gt; userListResult = UserDatabase.getInstance().searchByUsername(sSearchString);</span>
+
+<span class="nc bnc" id="L101" title="All 2 branches missed.">    if (userListResult.failed())</span>
+    {
+<span class="nc" id="L103">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L104">      return Result.success();</span>
+    }
+
+<span class="nc" id="L107">    result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+
+    // Pack all found users into a list of maps.
+<span class="nc" id="L110">    List&lt;Map&lt;String, Object&gt;&gt; userList = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">    for (User user : userListResult.getValue().get())</span>
+    {
+<span class="nc" id="L113">      userList.add(packUserMap(user).getValue().get());</span>
+<span class="nc" id="L114">    }</span>
+<span class="nc" id="L115">    result.put(&quot;users&quot;, userList);</span>
+
+<span class="nc" id="L117">    return Result.success();</span>
+  }
+
+  /**
+   * Packs a User into a Map.
+   */
+  public static Result&lt;Map&lt;String, Object&gt;&gt; packUserMap(User user)
+  {
+<span class="fc" id="L125">    Map&lt;String, Object&gt; map = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L127">    map.put(&quot;username&quot;, user.getUsername());</span>
+<span class="fc" id="L128">    map.put(&quot;password&quot;, user.getPasswordHash());</span>
+<span class="fc" id="L129">    map.put(&quot;salt&quot;, user.getPasswordSalt());</span>
+<span class="fc" id="L130">    map.put(&quot;email&quot;, user.getEmail());</span>
+    // Convert Optional&lt;String&gt; to a String (or null if not present)
+<span class="fc" id="L132">    map.put(&quot;name&quot;, user.getName().orElse(null));</span>
+    // Convert Instant to long (milliseconds since epoch)
+<span class="fc" id="L134">    map.put(&quot;jointime&quot;, user.getJoinTime().toEpochMilli());</span>
+<span class="fc" id="L135">    map.put(&quot;profileicon&quot;, user.getProfileIcon());</span>
+
+<span class="fc" id="L137">    List&lt;String&gt; securityQuestions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L138">    List&lt;String&gt; securityAnswers   = new ArrayList&lt;&gt;();</span>
+
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">    for (var qa : user.getSecurityQA())</span>
+    {
+<span class="nc" id="L142">      securityQuestions.add(qa.getKey());</span>
+<span class="nc" id="L143">      securityAnswers.add(qa.getValue());</span>
+<span class="nc" id="L144">    }</span>
+
+<span class="fc" id="L146">    map.put(&quot;securityquestions&quot;, securityQuestions);</span>
+<span class="fc" id="L147">    map.put(&quot;securityanswers&quot;, securityAnswers);</span>
+
+<span class="fc" id="L149">    List&lt;String&gt; friendUsernames = new ArrayList&lt;&gt;();</span>
+
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">    for (var friend : user.getFriendUsernames())</span>
+    {
+<span class="nc" id="L153">      friendUsernames.add(friend);</span>
+<span class="nc" id="L154">    }</span>
+
+<span class="fc" id="L156">    map.put(&quot;friendusernames&quot;, friendUsernames);</span>
+
+    // Pack the gamestats into a map.
+<span class="fc" id="L159">    map.put(&quot;gamestats&quot;, packGameStats(user.getGameStats()).getValue().get());</span>
+
+<span class="fc" id="L161">    return Result.success(map);</span>
+  }
+
+  /**
+   * Packs a GameStats object into a Map.
+   */
+  public static Result&lt;Map&lt;String, Object&gt;&gt; packGameStats(GameStats stats)
+  {
+<span class="fc" id="L169">    Map&lt;String, Object&gt; gm = new HashMap&lt;&gt;();</span>
+
+    // TicTacToe stats
+<span class="fc" id="L172">    gm.put(&quot;tttGamesPlayed&quot;, stats.getTicTacToeGamesPlayed());</span>
+<span class="fc" id="L173">    gm.put(&quot;tttWins&quot;, stats.getTicTacToeWins());</span>
+<span class="fc" id="L174">    gm.put(&quot;tttLosses&quot;, stats.getTicTacToeLosses());</span>
+<span class="fc" id="L175">    gm.put(&quot;tttDraws&quot;, stats.getTicTacToeDraws());</span>
+<span class="fc" id="L176">    gm.put(&quot;tttBestWinStreak&quot;, stats.getTicTacToeBestWinStreak());</span>
+
+    // Chess stats
+<span class="fc" id="L179">    gm.put(&quot;chessGamesPlayed&quot;, stats.getChessGamesPlayed());</span>
+<span class="fc" id="L180">    gm.put(&quot;chessWins&quot;, stats.getChessWins());</span>
+<span class="fc" id="L181">    gm.put(&quot;chessLosses&quot;, stats.getChessLosses());</span>
+<span class="fc" id="L182">    gm.put(&quot;chessDraws&quot;, stats.getChessDraws());</span>
+<span class="fc" id="L183">    gm.put(&quot;chessBestWinStreak&quot;, stats.getChessBestWinStreak());</span>
+
+    // Connect4 stats
+<span class="fc" id="L186">    gm.put(&quot;c4GamesPlayed&quot;, stats.getConnect4GamesPlayed());</span>
+<span class="fc" id="L187">    gm.put(&quot;c4Wins&quot;, stats.getConnect4Wins());</span>
+<span class="fc" id="L188">    gm.put(&quot;c4Losses&quot;, stats.getConnect4Losses());</span>
+<span class="fc" id="L189">    gm.put(&quot;c4Draws&quot;, stats.getConnect4Draws());</span>
+<span class="fc" id="L190">    gm.put(&quot;c4BestWinStreak&quot;, stats.getConnect4BestWinStreak());</span>
+
+<span class="fc" id="L192">    return Result.success(gm);</span>
+  }
+
+  /**
+   * Parses a User from a Map.
+   *
+   * @param map                the map to parse.
+   * @param bCheckIfUserExists whether to check if the user exists in the
+   *                           database.
+   * @return a Result containing the parsed User.
+   */
+  @SuppressWarnings(&quot;unchecked&quot;)
+  public static Result&lt;User&gt; parseUserMap(Map&lt;String, Object&gt; map, boolean bCheckIfUserExists)
+  {
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">    if (!map.containsKey(&quot;username&quot;))</span>
+    {
+<span class="nc" id="L208">      return Result.failure(&quot;No username field provided.&quot;);</span>
+    }
+<span class="pc bpc" id="L210" title="2 of 4 branches missed.">    if (!UserDatabase.getInstance().userExists((String) map.get(&quot;username&quot;)) &amp;&amp; bCheckIfUserExists)</span>
+    {
+<span class="nc" id="L212">      return Result.failure(&quot;User does not exist.&quot;);</span>
+    }
+<span class="pc bpc" id="L214" title="1 of 2 branches missed.">    if (!map.containsKey(&quot;password&quot;))</span>
+    {
+<span class="nc" id="L216">      return Result.failure(&quot;No password field provided.&quot;);</span>
+    }
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">    if (!map.containsKey(&quot;salt&quot;))</span>
+    {
+<span class="nc" id="L220">      return Result.failure(&quot;No password salt field provided.&quot;);</span>
+    }
+<span class="pc bpc" id="L222" title="1 of 2 branches missed.">    if (!map.containsKey(&quot;email&quot;))</span>
+    {
+<span class="nc" id="L224">      return Result.failure(&quot;No email field provided.&quot;);</span>
+    }
+<span class="pc bpc" id="L226" title="1 of 2 branches missed.">    if (!map.containsKey(&quot;securityquestions&quot;))</span>
+    {
+<span class="nc" id="L228">      return Result.failure(&quot;No security questions field provided.&quot;);</span>
+    }
+<span class="pc bpc" id="L230" title="1 of 2 branches missed.">    if (!map.containsKey(&quot;securityanswers&quot;))</span>
+    {
+<span class="nc" id="L232">      return Result.failure(&quot;No security answers field provided.&quot;);</span>
+    }
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">    if (!map.containsKey(&quot;jointime&quot;))</span>
+    {
+<span class="nc" id="L236">      return Result.failure(&quot;No join time field provided.&quot;);</span>
+    }
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">    if (!map.containsKey(&quot;profileicon&quot;))</span>
+    {
+<span class="nc" id="L240">      return Result.failure(&quot;No profile icon field provided.&quot;);</span>
+    }
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">    if (!map.containsKey(&quot;gamestats&quot;))</span>
+    {
+<span class="nc" id="L244">      return Result.failure(&quot;No gamestats field provided.&quot;);</span>
+    }
+<span class="pc bpc" id="L246" title="1 of 2 branches missed.">    if (!map.containsKey(&quot;friendusernames&quot;))</span>
+    {
+<span class="nc" id="L248">      return Result.failure(&quot;No friend usernames field provided&quot;);</span>
+    }
+
+<span class="fc" id="L251">    String       sUsername         = (String) map.get(&quot;username&quot;);</span>
+<span class="fc" id="L252">    String       sPassword         = (String) map.get(&quot;password&quot;);</span>
+<span class="fc" id="L253">    String       sSalt             = (String) map.get(&quot;salt&quot;);</span>
+<span class="fc" id="L254">    String       sEmail            = (String) map.get(&quot;email&quot;);</span>
+<span class="fc" id="L255">    List&lt;String&gt; securityQuestions = (List&lt;String&gt;) map.get(&quot;securityquestions&quot;);</span>
+<span class="fc" id="L256">    List&lt;String&gt; securityAnswers   = (List&lt;String&gt;) map.get(&quot;securityanswers&quot;);</span>
+    // Convert name from String to Optional&lt;String&gt;
+<span class="fc" id="L258">    String           sName = (String) map.get(&quot;name&quot;);</span>
+<span class="fc" id="L259">    Optional&lt;String&gt; name  = Optional.ofNullable(sName);</span>
+    // Convert long (epoch millis) to Instant
+<span class="fc" id="L261">    long         joinTimeLong    = ((Number) map.get(&quot;jointime&quot;)).longValue();</span>
+<span class="fc" id="L262">    Instant      joinTime        = Instant.ofEpochMilli(joinTimeLong);</span>
+<span class="fc" id="L263">    String       sProfileIcon    = (String) map.get(&quot;profileicon&quot;);</span>
+<span class="fc" id="L264">    List&lt;String&gt; friendUsernames = (List&lt;String&gt;) map.get(&quot;friendusernames&quot;);</span>
+
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">    if (securityQuestions.size() != securityAnswers.size())</span>
+    {
+<span class="nc" id="L268">      return Result.failure(String.format(&quot;There is a mismatch between the number of security questions (%d) and answers (%d) provided.&quot;, securityQuestions.size(), securityAnswers.size()));</span>
+    }
+
+<span class="fc" id="L271">    User user = new User(sUsername, sPassword, sSalt, sEmail, name, Region.NORTH_AMERICA, joinTime, sProfileIcon);</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">    for (int i = 0; i &lt; securityQuestions.size(); ++i)</span>
+    {
+<span class="fc" id="L274">      user.addSecurityQA(securityQuestions.get(i), securityAnswers.get(i));</span>
+    }
+
+<span class="pc bpc" id="L277" title="1 of 2 branches missed.">    for (var friend : friendUsernames)</span>
+    {
+<span class="nc" id="L279">      user.befriend(friend);</span>
+<span class="nc" id="L280">    }</span>
+
+    // Parse gamestats.
+<span class="fc" id="L283">    Map&lt;String, Object&gt; gmMap           = (Map&lt;String, Object&gt;) map.get(&quot;gamestats&quot;);</span>
+<span class="fc" id="L284">    Result&lt;GameStats&gt;   gameStatsResult = parseGameStats(gmMap);</span>
+<span class="pc bpc" id="L285" title="1 of 2 branches missed.">    if (gameStatsResult.failed())</span>
+    {
+<span class="nc" id="L287">      return Result.failure(&quot;Failed to parse gamestats: &quot; + gameStatsResult.getErrorMessage());</span>
+    }
+<span class="fc" id="L289">    GameStats parsedStats = gameStatsResult.getValue().get();</span>
+    // Update the user's gamestats (since User creates its own GameStats, we update
+    // its fields)
+<span class="fc" id="L292">    user.getGameStats().setTicTacToeStats(parsedStats.getTicTacToeGamesPlayed(), parsedStats.getTicTacToeWins(), parsedStats.getTicTacToeLosses(), parsedStats.getTicTacToeDraws(), parsedStats.getTicTacToeBestWinStreak());</span>
+<span class="fc" id="L293">    user.getGameStats().setChessStats(parsedStats.getChessGamesPlayed(), parsedStats.getChessWins(), parsedStats.getChessLosses(), parsedStats.getChessDraws(), parsedStats.getChessBestWinStreak());</span>
+<span class="fc" id="L294">    user.getGameStats().setConnect4Stats(parsedStats.getConnect4GamesPlayed(), parsedStats.getConnect4Wins(), parsedStats.getConnect4Losses(), parsedStats.getConnect4Draws(), parsedStats.getConnect4BestWinStreak());</span>
+
+<span class="fc" id="L296">    return Result.success(user);</span>
+  }
+
+  /**
+   * Parses a GameStats object from a Map.
+   */
+  public static Result&lt;GameStats&gt; parseGameStats(Map&lt;String, Object&gt; gm)
+  {
+<span class="fc" id="L304">    GameStats stats = new GameStats();</span>
+    // Parse TicTacToe stats
+<span class="fc" id="L306">    int tttGamesPlayed   = ((Number) gm.get(&quot;tttGamesPlayed&quot;)).intValue();</span>
+<span class="fc" id="L307">    int tttWins          = ((Number) gm.get(&quot;tttWins&quot;)).intValue();</span>
+<span class="fc" id="L308">    int tttLosses        = ((Number) gm.get(&quot;tttLosses&quot;)).intValue();</span>
+<span class="fc" id="L309">    int tttDraws         = ((Number) gm.get(&quot;tttDraws&quot;)).intValue();</span>
+<span class="fc" id="L310">    int tttBestWinStreak = ((Number) gm.get(&quot;tttBestWinStreak&quot;)).intValue();</span>
+<span class="fc" id="L311">    stats.setTicTacToeStats(tttGamesPlayed, tttWins, tttLosses, tttDraws, tttBestWinStreak);</span>
+
+    // Parse Chess stats
+<span class="fc" id="L314">    int chessGamesPlayed   = ((Number) gm.get(&quot;chessGamesPlayed&quot;)).intValue();</span>
+<span class="fc" id="L315">    int chessWins          = ((Number) gm.get(&quot;chessWins&quot;)).intValue();</span>
+<span class="fc" id="L316">    int chessLosses        = ((Number) gm.get(&quot;chessLosses&quot;)).intValue();</span>
+<span class="fc" id="L317">    int chessDraws         = ((Number) gm.get(&quot;chessDraws&quot;)).intValue();</span>
+<span class="fc" id="L318">    int chessBestWinStreak = ((Number) gm.get(&quot;chessBestWinStreak&quot;)).intValue();</span>
+<span class="fc" id="L319">    stats.setChessStats(chessGamesPlayed, chessWins, chessLosses, chessDraws, chessBestWinStreak);</span>
+
+    // Parse Connect4 stats
+<span class="fc" id="L322">    int c4GamesPlayed   = ((Number) gm.get(&quot;c4GamesPlayed&quot;)).intValue();</span>
+<span class="fc" id="L323">    int c4Wins          = ((Number) gm.get(&quot;c4Wins&quot;)).intValue();</span>
+<span class="fc" id="L324">    int c4Losses        = ((Number) gm.get(&quot;c4Losses&quot;)).intValue();</span>
+<span class="fc" id="L325">    int c4Draws         = ((Number) gm.get(&quot;c4Draws&quot;)).intValue();</span>
+<span class="fc" id="L326">    int c4BestWinStreak = ((Number) gm.get(&quot;c4BestWinStreak&quot;)).intValue();</span>
+<span class="fc" id="L327">    stats.setConnect4Stats(c4GamesPlayed, c4Wins, c4Losses, c4Draws, c4BestWinStreak);</span>
+
+<span class="fc" id="L329">    return Result.success(stats);</span>
+  }
+
+  public static Result&lt;Void&gt; updateUsername(String sOldUsername, String sNewUsername)
+  {
+    // Dbg
+<span class="nc" id="L335">    System.out.println(&quot;ProfileService: Starting username update from '&quot; + sOldUsername + &quot;' to '&quot; + sNewUsername + &quot;'&quot;);</span>
+
+<span class="nc" id="L337">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc bnc" id="L339" title="All 2 branches missed.">    if (gameClient.isEmpty())</span>
+    {
+<span class="nc" id="L341">      return Result.failure(&quot;No game client available. Please check your connection.&quot;);</span>
+    }
+
+    try
+    {
+      // Dbg
+<span class="nc" id="L347">      System.out.println(&quot;ProfileService: Sending update username request to server&quot;);</span>
+
+<span class="nc" id="L349">      Map&lt;String, Object&gt; requestData = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L350">      requestData.put(&quot;oldUsername&quot;, sOldUsername);</span>
+<span class="nc" id="L351">      requestData.put(&quot;newUsername&quot;, sNewUsername);</span>
+
+<span class="nc" id="L353">      Map&lt;String, Object&gt; response = gameClient.get().sendMessage(requestData, Optional.of(&quot;[PROFILE_UPDATE_USERNAME]&quot;), TransmitMode.RELIABLE).join();</span>
+
+<span class="nc" id="L355">      System.out.println(&quot;ProfileService: Received response: &quot; + response);</span>
+
+<span class="nc bnc" id="L357" title="All 2 branches missed.">      if (response == null)</span>
+      {
+<span class="nc" id="L359">        return Result.failure(&quot;Server returned null response&quot;);</span>
+      }
+
+<span class="nc bnc" id="L362" title="All 2 branches missed.">      if (!response.containsKey(&quot;status&quot;))</span>
+      {
+<span class="nc" id="L364">        return Result.failure(&quot;Invalid server response: missing status field&quot;);</span>
+      }
+
+<span class="nc" id="L367">      String status = (String) response.get(&quot;status&quot;);</span>
+<span class="nc bnc" id="L368" title="All 2 branches missed.">      if (&quot;succeeded&quot;.equals(status))</span>
+      {
+<span class="nc" id="L370">        return Result.success();</span>
+      }
+
+<span class="nc bnc" id="L373" title="All 2 branches missed.">      if (response.containsKey(&quot;errorMessage&quot;))</span>
+      {
+<span class="nc" id="L375">        return Result.failure((String) response.get(&quot;errorMessage&quot;));</span>
+      }
+
+<span class="nc" id="L378">      return Result.failure(&quot;Server returned status '&quot; + status);</span>
+<span class="nc" id="L379">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L381">      e.printStackTrace();</span>
+<span class="nc" id="L382">      return Result.failure(&quot;Connection error: &quot; + e.getMessage());</span>
+    }
+  }
+
+  @MessageHandler(&quot;[PROFILE_UPDATE_USERNAME]&quot;)
+  public static Result&lt;Void&gt; serverUpdateUsername(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+    // Dbg
+<span class="nc" id="L390">    System.out.println(&quot;ProfileService (Server): Processing username update request: &quot; + content);</span>
+
+    try
+    {
+<span class="nc bnc" id="L394" title="All 4 branches missed.">      if (!content.containsKey(&quot;oldUsername&quot;) || !content.containsKey(&quot;newUsername&quot;))</span>
+      {
+<span class="nc" id="L396">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L397">        result.put(&quot;errorMessage&quot;, &quot;Missing required fields in request&quot;);</span>
+<span class="nc" id="L398">        return Result.success();</span>
+      }
+
+<span class="nc" id="L401">      String sOldUsername = (String) content.get(&quot;oldUsername&quot;);</span>
+<span class="nc" id="L402">      String sNewUsername = (String) content.get(&quot;newUsername&quot;);</span>
+
+<span class="nc" id="L404">      Result&lt;Void&gt; updateResult = UserDatabase.getInstance().updateUsername(sOldUsername, sNewUsername);</span>
+
+<span class="nc bnc" id="L406" title="All 2 branches missed.">      if (updateResult.failed())</span>
+      {
+<span class="nc" id="L408">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L409">        result.put(&quot;errorMessage&quot;, updateResult.getErrorMessage());</span>
+<span class="nc" id="L410">        return Result.success();</span>
+      }
+<span class="nc" id="L412">      result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+<span class="nc" id="L413">      return Result.success();</span>
+<span class="nc" id="L414">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L416">      e.printStackTrace();</span>
+<span class="nc" id="L417">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L418">      result.put(&quot;errorMessage&quot;, &quot;Server error: &quot; + e.getMessage());</span>
+<span class="nc" id="L419">      return Result.success();</span>
+    }
+  }
+
+  public static Result&lt;Void&gt; updateEmailAddress(String sUsername, String sNewEmailAddress)
+  {
+<span class="nc" id="L425">    System.out.println(&quot;ProfileService: Starting email update for '&quot; + sUsername + &quot;. New email address: '&quot; + sNewEmailAddress);</span>
+
+<span class="nc" id="L427">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc bnc" id="L429" title="All 2 branches missed.">    if (gameClient.isEmpty())</span>
+    {
+<span class="nc" id="L431">      return Result.failure(&quot;No game client available. Please check your connection.&quot;);</span>
+    }
+
+    try
+    {
+<span class="nc" id="L436">      Map&lt;String, Object&gt; requestData = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L437">      requestData.put(&quot;username&quot;, sUsername);</span>
+<span class="nc" id="L438">      requestData.put(&quot;newEmailAddress&quot;, sNewEmailAddress);</span>
+
+<span class="nc" id="L440">      Map&lt;String, Object&gt; response = gameClient.get().sendMessage(requestData, Optional.of(&quot;[PROFILE_UPDATE_EMAIL_ADDRESS]&quot;), TransmitMode.RELIABLE).join();</span>
+
+<span class="nc" id="L442">      System.out.println(&quot;ProfileService: Received response: &quot; + response);</span>
+
+<span class="nc bnc" id="L444" title="All 2 branches missed.">      if (response == null)</span>
+      {
+<span class="nc" id="L446">        return Result.failure(&quot;Server returned null response&quot;);</span>
+      }
+
+<span class="nc bnc" id="L449" title="All 2 branches missed.">      if (!response.containsKey(&quot;status&quot;))</span>
+      {
+<span class="nc" id="L451">        return Result.failure(&quot;Invalid server response: missing status field&quot;);</span>
+      }
+
+<span class="nc" id="L454">      String status = (String) response.get(&quot;status&quot;);</span>
+<span class="nc bnc" id="L455" title="All 2 branches missed.">      if (&quot;succeeded&quot;.equals(status))</span>
+      {
+<span class="nc" id="L457">        return Result.success();</span>
+      }
+
+<span class="nc bnc" id="L460" title="All 2 branches missed.">      if (response.containsKey(&quot;errorMessage&quot;))</span>
+      {
+<span class="nc" id="L462">        return Result.failure((String) response.get(&quot;errorMessage&quot;));</span>
+      }
+
+<span class="nc" id="L465">      return Result.failure(&quot;Server returned status '&quot; + status);</span>
+<span class="nc" id="L466">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L468">      e.printStackTrace();</span>
+<span class="nc" id="L469">      return Result.failure(&quot;Connection error: &quot; + e.getMessage());</span>
+    }
+  }
+
+  @MessageHandler(&quot;[PROFILE_UPDATE_EMAIL_ADDRESS]&quot;)
+  public static Result&lt;Void&gt; serverUpdateEmailAddress(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc" id="L476">    System.out.println(&quot;ProfileService: Processing email update request: &quot; + content);</span>
+
+    try
+    {
+<span class="nc bnc" id="L480" title="All 4 branches missed.">      if (!content.containsKey(&quot;username&quot;) || !content.containsKey(&quot;newEmailAddress&quot;))</span>
+      {
+<span class="nc" id="L482">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L483">        result.put(&quot;errorMessage&quot;, &quot;Missing required fields in request&quot;);</span>
+<span class="nc" id="L484">        return Result.success();</span>
+      }
+
+<span class="nc" id="L487">      String sUsername        = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L488">      String sNewEmailAddress = (String) content.get(&quot;newEmailAddress&quot;);</span>
+
+<span class="nc" id="L490">      System.out.println(&quot;Updating email for user '&quot; + sUsername + &quot;' to: &quot; + sNewEmailAddress);</span>
+
+<span class="nc" id="L492">      Result&lt;Void&gt; updateResult = UserDatabase.getInstance().updateEmailAddress(sUsername, sNewEmailAddress);</span>
+
+<span class="nc bnc" id="L494" title="All 2 branches missed.">      if (updateResult.failed())</span>
+      {
+<span class="nc" id="L496">        System.err.println(&quot;Failed to update email in database: &quot; + updateResult.getErrorMessage());</span>
+
+<span class="nc" id="L498">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L499">        result.put(&quot;errorMessage&quot;, updateResult.getErrorMessage());</span>
+<span class="nc" id="L500">        return Result.success();</span>
+      }
+<span class="nc" id="L502">      result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+<span class="nc" id="L503">      return Result.success();</span>
+<span class="nc" id="L504">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L506">      e.printStackTrace();</span>
+<span class="nc" id="L507">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L508">      result.put(&quot;errorMessage&quot;, &quot;Server error: &quot; + e.getMessage());</span>
+<span class="nc" id="L509">      return Result.success();</span>
+    }
+  }
+
+  public static Result&lt;Void&gt; updateProfileIcon(String sUsername, String sNewProfileIcon)
+  {
+<span class="nc" id="L515">    System.out.println(&quot;ProfileService: Starting profile icon update for '&quot; + sUsername + &quot;. New profile icon: '&quot; + sNewProfileIcon);</span>
+
+<span class="nc" id="L517">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc bnc" id="L519" title="All 2 branches missed.">    if (gameClient.isEmpty())</span>
+    {
+<span class="nc" id="L521">      return Result.failure(&quot;No game client available. Please check your connection.&quot;);</span>
+    }
+
+    try
+    {
+<span class="nc" id="L526">      Map&lt;String, Object&gt; requestData = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L527">      requestData.put(&quot;username&quot;, sUsername);</span>
+<span class="nc" id="L528">      requestData.put(&quot;newProfileIcon&quot;, sNewProfileIcon);</span>
+
+<span class="nc" id="L530">      Map&lt;String, Object&gt; response = gameClient.get().sendMessage(requestData, Optional.of(&quot;[PROFILE_UPDATE_ICON]&quot;), TransmitMode.RELIABLE).join();</span>
+
+<span class="nc" id="L532">      System.out.println(&quot;ProfileService: Received response: &quot; + response);</span>
+
+<span class="nc bnc" id="L534" title="All 2 branches missed.">      if (response == null)</span>
+      {
+<span class="nc" id="L536">        return Result.failure(&quot;Server returned null response&quot;);</span>
+      }
+
+<span class="nc bnc" id="L539" title="All 2 branches missed.">      if (!response.containsKey(&quot;status&quot;))</span>
+      {
+<span class="nc" id="L541">        return Result.failure(&quot;Invalid server response: missing status field&quot;);</span>
+      }
+
+<span class="nc" id="L544">      String status = (String) response.get(&quot;status&quot;);</span>
+<span class="nc bnc" id="L545" title="All 2 branches missed.">      if (&quot;succeeded&quot;.equals(status))</span>
+      {
+<span class="nc" id="L547">        return Result.success();</span>
+      }
+
+<span class="nc bnc" id="L550" title="All 2 branches missed.">      if (response.containsKey(&quot;errorMessage&quot;))</span>
+      {
+<span class="nc" id="L552">        return Result.failure((String) response.get(&quot;errorMessage&quot;));</span>
+      }
+
+<span class="nc" id="L555">      return Result.failure(&quot;Server returned status '&quot; + status);</span>
+<span class="nc" id="L556">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L558">      e.printStackTrace();</span>
+<span class="nc" id="L559">      return Result.failure(&quot;Connection error: &quot; + e.getMessage());</span>
+    }
+  }
+
+  @MessageHandler(&quot;[PROFILE_UPDATE_ICON]&quot;)
+  public static Result&lt;Void&gt; serverUpdateProfileIcon(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc" id="L566">    System.out.println(&quot;ProfileService: Processing email update request: &quot; + content);</span>
+
+    try
+    {
+<span class="nc bnc" id="L570" title="All 4 branches missed.">      if (!content.containsKey(&quot;username&quot;) || !content.containsKey(&quot;newProfileIcon&quot;))</span>
+      {
+<span class="nc" id="L572">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L573">        result.put(&quot;errorMessage&quot;, &quot;Missing required fields in request&quot;);</span>
+<span class="nc" id="L574">        return Result.success();</span>
+      }
+
+<span class="nc" id="L577">      String sUsername       = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L578">      String sNewProfileIcon = (String) content.get(&quot;newProfileIcon&quot;);</span>
+
+<span class="nc" id="L580">      System.out.println(&quot;Updating profile icon for user '&quot; + sUsername + &quot;' to: &quot; + sNewProfileIcon);</span>
+
+<span class="nc" id="L582">      Result&lt;Void&gt; updateResult = UserDatabase.getInstance().updateProfileIcon(sUsername, sNewProfileIcon);</span>
+
+<span class="nc bnc" id="L584" title="All 2 branches missed.">      if (updateResult.failed())</span>
+      {
+<span class="nc" id="L586">        System.err.println(&quot;Failed to update profile icon in database: &quot; + updateResult.getErrorMessage());</span>
+
+<span class="nc" id="L588">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L589">        result.put(&quot;errorMessage&quot;, updateResult.getErrorMessage());</span>
+<span class="nc" id="L590">        return Result.success();</span>
+      }
+<span class="nc" id="L592">      result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+<span class="nc" id="L593">      return Result.success();</span>
+<span class="nc" id="L594">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L596">      e.printStackTrace();</span>
+<span class="nc" id="L597">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L598">      result.put(&quot;errorMessage&quot;, &quot;Server error: &quot; + e.getMessage());</span>
+<span class="nc" id="L599">      return Result.success();</span>
+    }
+  }
+
+  public static Result&lt;Void&gt; updateSecurityQuestions(String sUsername, List&lt;Pair&lt;String, String&gt;&gt; securityQA)
+  {
+<span class="nc" id="L605">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc bnc" id="L607" title="All 2 branches missed.">    if (gameClient.isEmpty())</span>
+    {
+<span class="nc" id="L609">      return Result.failure(&quot;No game client available. Please check your connection.&quot;);</span>
+    }
+
+    try
+    {
+<span class="nc" id="L614">      Map&lt;String, Object&gt; requestData = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L615">      requestData.put(&quot;username&quot;, sUsername);</span>
+
+<span class="nc" id="L617">      List&lt;String&gt; securityQuestions = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L618">      List&lt;String&gt; securityAnswers   = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L620" title="All 2 branches missed.">      for (var qa : securityQA)</span>
+      {
+<span class="nc" id="L622">        securityQuestions.add(qa.getKey());</span>
+<span class="nc" id="L623">        securityAnswers.add(qa.getValue());</span>
+<span class="nc" id="L624">      }</span>
+
+<span class="nc" id="L626">      requestData.put(&quot;securityquestions&quot;, securityQuestions);</span>
+<span class="nc" id="L627">      requestData.put(&quot;securityanswers&quot;, securityAnswers);</span>
+
+<span class="nc" id="L629">      Map&lt;String, Object&gt; response = gameClient.get().sendMessage(requestData, Optional.of(&quot;[PROFILE_UPDATE_SECURITYQA]&quot;), TransmitMode.RELIABLE).join();</span>
+
+<span class="nc bnc" id="L631" title="All 2 branches missed.">      if (response == null)</span>
+      {
+<span class="nc" id="L633">        return Result.failure(&quot;Server returned null response&quot;);</span>
+      }
+
+<span class="nc bnc" id="L636" title="All 2 branches missed.">      if (!response.containsKey(&quot;status&quot;))</span>
+      {
+<span class="nc" id="L638">        return Result.failure(&quot;Invalid server response: missing status field&quot;);</span>
+      }
+
+<span class="nc" id="L641">      String status = (String) response.get(&quot;status&quot;);</span>
+<span class="nc bnc" id="L642" title="All 2 branches missed.">      if (&quot;succeeded&quot;.equals(status))</span>
+      {
+<span class="nc" id="L644">        return Result.success();</span>
+      }
+
+<span class="nc bnc" id="L647" title="All 2 branches missed.">      if (response.containsKey(&quot;errorMessage&quot;))</span>
+      {
+<span class="nc" id="L649">        return Result.failure((String) response.get(&quot;errorMessage&quot;));</span>
+      }
+
+<span class="nc" id="L652">      return Result.failure(&quot;Server returned status '&quot; + status);</span>
+<span class="nc" id="L653">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L655">      e.printStackTrace();</span>
+<span class="nc" id="L656">      return Result.failure(&quot;Connection error: &quot; + e.getMessage());</span>
+    }
+  }
+
+  @SuppressWarnings(&quot;unchecked&quot;)
+  @MessageHandler(&quot;[PROFILE_UPDATE_SECURITYQA]&quot;)
+  public static Result&lt;Void&gt; serverUpdateSecurityQA(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+    // Dbg
+<span class="nc" id="L665">    System.out.println(&quot;ProfileService (Server): Processing username update request: &quot; + content);</span>
+
+    try
+    {
+<span class="nc bnc" id="L669" title="All 2 branches missed.">      if (!content.containsKey(&quot;username&quot;))</span>
+      {
+<span class="nc" id="L671">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L672">        result.put(&quot;errorMessage&quot;, &quot;No username field provided.&quot;);</span>
+<span class="nc" id="L673">        return Result.success();</span>
+      }
+<span class="nc bnc" id="L675" title="All 2 branches missed.">      if (!content.containsKey(&quot;securityquestions&quot;))</span>
+      {
+<span class="nc" id="L677">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L678">        result.put(&quot;errorMessage&quot;, &quot;No security questions field provided.&quot;);</span>
+<span class="nc" id="L679">        return Result.success();</span>
+      }
+<span class="nc bnc" id="L681" title="All 2 branches missed.">      if (!content.containsKey(&quot;securityanswers&quot;))</span>
+      {
+<span class="nc" id="L683">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L684">        result.put(&quot;errorMessage&quot;, &quot;No security answers field provided.&quot;);</span>
+<span class="nc" id="L685">        return Result.success();</span>
+      }
+
+<span class="nc" id="L688">      String sUsername = (String) content.get(&quot;username&quot;);</span>
+
+<span class="nc" id="L690">      List&lt;String&gt; securityQuestions = (List&lt;String&gt;) content.get(&quot;securityquestions&quot;);</span>
+<span class="nc" id="L691">      List&lt;String&gt; securityAnswers   = (List&lt;String&gt;) content.get(&quot;securityanswers&quot;);</span>
+
+<span class="nc bnc" id="L693" title="All 2 branches missed.">      if (securityQuestions.size() != securityAnswers.size())</span>
+      {
+<span class="nc" id="L695">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L696">        result.put(&quot;errorMessage&quot;, String.format(&quot;There is a mismatch between the number of security questions (%d) and answers (%d) provided.&quot;, securityQuestions.size(), securityAnswers.size()));</span>
+<span class="nc" id="L697">        return Result.success();</span>
+      }
+
+<span class="nc" id="L700">      User user = UserDatabase.getInstance().findByUsername(sUsername).getValue().get();</span>
+<span class="nc" id="L701">      user.setSecurityQA(new ArrayList&lt;&gt;());</span>
+<span class="nc bnc" id="L702" title="All 2 branches missed.">      for (int i = 0; i &lt; securityQuestions.size(); ++i)</span>
+      {
+<span class="nc" id="L704">        user.addSecurityQA(securityQuestions.get(i), securityAnswers.get(i));</span>
+      }
+
+<span class="nc" id="L707">      result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+<span class="nc" id="L708">      return Result.success();</span>
+<span class="nc" id="L709">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L711">      e.printStackTrace();</span>
+<span class="nc" id="L712">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L713">      result.put(&quot;errorMessage&quot;, &quot;Server error: &quot; + e.getMessage());</span>
+<span class="nc" id="L714">      return Result.success();</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.serviceprovider</a> &gt; <span class="el_source">UserService.java</span></div><h1>UserService.java</h1><pre class="source lang-java linenums">package com.omg.serviceprovider;
+
+import java.util.Optional;
+
+import com.omg.profile.User;
+
+/**
+ * A singleton class that manages the User instance and provides centralized
+ * access to it. This service ensures that the User instance is available
+ * throughout the application lifecycle.
+ *
+ * @version 1.0.0
+ */
+public class UserService extends AbstractServiceProvider
+{
+  // Static instance of UserService (singleton).
+  private static UserService m_Instance;
+
+  // The User instance managed by this service.
+  private static Optional&lt;User&gt; m_User;
+
+  /**
+   * Private constructor to prevent direct instantiation. This ensures the
+   * singleton pattern and registers the instance with the ServiceProvider.
+   */
+  private UserService()
+  {
+<span class="fc" id="L28">    super(false);</span>
+
+<span class="fc" id="L30">    m_User = Optional.empty();</span>
+<span class="fc" id="L31">  }</span>
+
+  /**
+   * Returns the singleton instance of UserService. If the instance does not
+   * exist, it is created.
+   *
+   * @return The singleton instance of UserService.
+   */
+  static synchronized UserService getInstance()
+  {
+<span class="fc bfc" id="L41" title="All 2 branches covered.">    if (m_Instance == null)</span>
+    {
+<span class="fc" id="L43">      m_Instance = new UserService();</span>
+    }
+<span class="fc" id="L45">    return m_Instance;</span>
+  }
+
+  /**
+   * Sets the User instance to be managed by this service.
+   *
+   * @param user The User instance to manage.
+   */
+  public void setUser(User user)
+  {
+<span class="fc" id="L55">    m_User = Optional.of(user);</span>
+<span class="fc" id="L56">  }</span>
+
+  /**
+   * Retrieves the User instance managed by this service.
+   *
+   * @return The User instance, or {@code null} if no User is set.
+   */
+  public Optional&lt;User&gt; getUser()
+  {
+<span class="fc" id="L65">    return m_User;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MatchmakingManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.matchmaking</a> &gt; <span class="el_source">MatchmakingManager.java</span></div><h1>MatchmakingManager.java</h1><pre class="source lang-java linenums">package com.omg.games.matchmaking;
+
+import com.omg.types.Result;
+import com.omg.log.Log;
+import com.omg.profile.User;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Handles matchmaking and room management on the server side. It employs our
+ * Result API to report operation outcomes.
+ *
+ * @version 1.0.0
+ */
+public class MatchmakingManager
+{
+<span class="fc" id="L20">  private final ConcurrentHashMap&lt;String, Room&gt; m_RoomMap          = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L21">  private final ConcurrentLinkedQueue&lt;User&gt;     m_MatchmakingQueue = new ConcurrentLinkedQueue&lt;&gt;();</span>
+<span class="fc" id="L22">  private final AtomicInteger                   m_RoomCounter      = new AtomicInteger(0);</span>
+  private IRoomAssignmentAlgorithm              m_RoomAssignmentAlgorithm;
+  private final int                             m_uiDefaultRoomCapacity;
+
+  /**
+   * Constructs a MatchmakingManager with a specified default room capacity.
+   *
+   * @param uiDefaultRoomCapacity The maximum number of users allowed in a room.
+   */
+  public MatchmakingManager(int uiDefaultRoomCapacity)
+<span class="fc" id="L32">  {</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">    if (uiDefaultRoomCapacity &lt; 1)</span>
+    {
+<span class="nc" id="L35">      throw new IllegalArgumentException(&quot;Room capacity must be at least 1.&quot;);</span>
+    }
+<span class="fc" id="L37">    m_uiDefaultRoomCapacity = uiDefaultRoomCapacity;</span>
+<span class="fc" id="L38">  }</span>
+
+  /**
+   * Creates a new room with a given name and capacity.
+   *
+   * @param sRoomName  The desired room name.
+   * @param uiCapacity The maximum number of users in the room.
+   * @return A Result containing the new Room or an error message.
+   */
+  public Result&lt;Room&gt; createRoom(String sRoomName, int uiCapacity)
+  {
+<span class="fc" id="L49">    String sRoomId = &quot;Room-&quot; + m_RoomCounter.incrementAndGet();</span>
+<span class="fc" id="L50">    Room   room    = new Room(sRoomId, sRoomName, uiCapacity);</span>
+<span class="fc" id="L51">    m_RoomMap.put(sRoomId, room);</span>
+<span class="fc" id="L52">    return Result.success(room);</span>
+  }
+
+  /**
+   * Overloaded method to create a room using the default room capacity.
+   *
+   * @param sRoomName The desired room name.
+   * @return A Result containing the new Room.
+   */
+  public Result&lt;Room&gt; createRoom(String sRoomName)
+  {
+<span class="nc" id="L63">    return createRoom(sRoomName, m_uiDefaultRoomCapacity);</span>
+  }
+
+  /**
+   * Allows a user to join an existing room.
+   *
+   * @param sRoomId The identifier of the room.
+   * @param user    The user requesting to join.
+   * @return A Result&lt;Void&gt; indicating success or the reason for failure.
+   */
+  public Result&lt;Void&gt; joinRoom(String sRoomId, User user)
+  {
+<span class="fc bfc" id="L75" title="All 2 branches covered.">    for (Room room : m_RoomMap.values())</span>
+    {
+<span class="fc" id="L77">      List&lt;User&gt; roomUsers = room.getUsers();</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">      for (int i = 0; i &lt; roomUsers.size(); ++i)</span>
+      {
+<span class="nc" id="L80">        User roomUser = roomUsers.get(i);</span>
+
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (roomUser.getUsername().equals(user.getUsername()))</span>
+        {
+<span class="nc" id="L84">          room.removeUser(roomUser);</span>
+<span class="nc" id="L85">          roomUsers.remove(i);</span>
+<span class="nc" id="L86">          break;</span>
+        }
+      }
+<span class="fc" id="L89">    }</span>
+<span class="fc" id="L90">    Room room = m_RoomMap.get(sRoomId);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">    if (room != null)</span>
+    {
+<span class="fc" id="L93">      return room.addUser(user);</span>
+    }
+<span class="fc" id="L95">    return Result.failure(&quot;Room &quot; + sRoomId + &quot; does not exist.&quot;);</span>
+  }
+
+  /**
+   * Allows a user to leave a specified room. If the room becomes empty after
+   * removal, it is automatically removed.
+   *
+   * @param sRoomId The identifier of the room.
+   * @param user    The user leaving the room.
+   * @return A Result&lt;Void&gt; indicating the outcome.
+   */
+  public Result&lt;Void&gt; leaveRoom(String sRoomId, User user)
+  {
+<span class="fc" id="L108">    Room room = m_RoomMap.get(sRoomId);</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">    if (room != null)</span>
+    {
+<span class="fc" id="L111">      Result&lt;Void&gt; resultRemove = room.removeUser(user);</span>
+<span class="pc bpc" id="L112" title="2 of 4 branches missed.">      if (resultRemove.succeeded() &amp;&amp; room.isEmpty())</span>
+      {
+<span class="fc" id="L114">        m_RoomMap.remove(sRoomId);</span>
+      }
+<span class="fc" id="L116">      return resultRemove;</span>
+    }
+<span class="fc" id="L118">    return Result.failure(&quot;Room &quot; + sRoomId + &quot; does not exist.&quot;);</span>
+  }
+
+  /**
+   * Adds a user to the matchmaking queue.
+   *
+   * @param user The user to queue.
+   */
+  public void addToMatchmakingQueue(User user)
+  {
+<span class="fc" id="L128">    m_MatchmakingQueue.offer(user);</span>
+<span class="fc" id="L129">  }</span>
+
+  public void removeFromMatchmakingQueue(User user)
+  {
+<span class="nc" id="L133">    m_MatchmakingQueue.remove(user);</span>
+<span class="nc" id="L134">  }</span>
+
+  /**
+   * Sets a custom room assignment algorithm for processing the matchmaking queue.
+   *
+   * @param assignmentAlgorithm The algorithm to use.
+   */
+  public void setRoomAssignmentAlgorithm(IRoomAssignmentAlgorithm assignmentAlgorithm)
+  {
+<span class="nc" id="L143">    m_RoomAssignmentAlgorithm = assignmentAlgorithm;</span>
+<span class="nc" id="L144">  }</span>
+
+  /**
+   * Processes the matchmaking queue. When enough users are waiting (&gt;=
+   * m_uiDefaultRoomCapacity), an auto room is created and the users are added to
+   * that room.
+   */
+  public synchronized void processMatchmakingQueue()
+  {
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">    if (m_RoomAssignmentAlgorithm != null)</span>
+    {
+      // Delegate the grouping logic to the provided algorithm.
+<span class="nc" id="L156">      m_RoomAssignmentAlgorithm.processQueue(m_MatchmakingQueue, this, m_uiDefaultRoomCapacity);</span>
+    } else
+    {
+      // Default behavior: group users based solely on m_uiDefaultRoomCapacity.
+<span class="fc bfc" id="L160" title="All 2 branches covered.">      while (m_MatchmakingQueue.size() &gt;= m_uiDefaultRoomCapacity)</span>
+      {
+<span class="fc" id="L162">        List&lt;User&gt; listUsersForRoom = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        for (int i = 0; i &lt; m_uiDefaultRoomCapacity; ++i)</span>
+        {
+<span class="fc" id="L165">          User user = m_MatchmakingQueue.poll();</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">          if (user != null)</span>
+          {
+<span class="fc" id="L168">            listUsersForRoom.add(user);</span>
+          }
+        }
+
+        // Create a new auto-named room.
+<span class="fc" id="L173">        Result&lt;Room&gt; roomResult = createRoom(&quot;AutoRoom-&quot; + m_RoomCounter.get(), m_uiDefaultRoomCapacity);</span>
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">        if (roomResult.succeeded())</span>
+        {
+<span class="fc" id="L176">          Room room = roomResult.getValue().get();</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">          for (User user : listUsersForRoom)</span>
+          {
+<span class="fc" id="L179">            Result&lt;Void&gt; addResult = room.addUser(user);</span>
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">            if (addResult.failed())</span>
+            {
+              // Log error if a user cannot be added (e.g., duplicate or room full).
+<span class="nc" id="L183">              Log.error(&quot;Failed to add user &quot; + user.getUsername() + &quot;: &quot; + addResult.getErrorMessage());</span>
+            }
+<span class="fc" id="L185">          }</span>
+<span class="fc" id="L186">          Log.info(&quot;Created room: &quot; + room.getRoomId() + &quot; with users: &quot; + room.getUsers());</span>
+<span class="fc" id="L187">        } else</span>
+        {
+<span class="nc" id="L189">          Log.error(&quot;Failed to create room: &quot; + roomResult.getErrorMessage());</span>
+        }
+<span class="fc" id="L191">      }</span>
+    }
+<span class="fc" id="L193">  }</span>
+
+  /**
+   * Retrieves a room by its ID.
+   *
+   * @param sRoomId The room identifier.
+   * @return The Room object, or null if not found.
+   */
+  public Room getRoom(String sRoomId)
+  {
+<span class="fc" id="L203">    return m_RoomMap.get(sRoomId);</span>
+  }
+
+  /**
+   * Returns a list of all active rooms.
+   *
+   * @return A list of Room objects.
+   */
+  public List&lt;Room&gt; listRooms()
+  {
+<span class="fc" id="L213">    return new ArrayList&lt;&gt;(m_RoomMap.values());</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

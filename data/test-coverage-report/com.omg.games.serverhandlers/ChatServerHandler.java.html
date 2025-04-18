@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatServerHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.serverhandlers</a> &gt; <span class="el_source">ChatServerHandler.java</span></div><h1>ChatServerHandler.java</h1><pre class="source lang-java linenums">package com.omg.games.serverhandlers;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import com.omg.games.components.ChatComponent;
+import com.omg.network.HandlerComponent;
+import com.omg.network.MessageHandler;
+import com.omg.types.Result;
+
+@HandlerComponent()
+<span class="nc" id="L13">public class ChatServerHandler</span>
+{
+  @MessageHandler(&quot;[Chat-Message]&quot;)
+  private static Result&lt;Void&gt; serverReceiveChatMessage(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc bnc" id="L18" title="All 2 branches missed.">    if (!content.containsKey(&quot;username&quot;))</span>
+    {
+<span class="nc" id="L20">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L21">      result.put(&quot;message&quot;, &quot;No chat username provided.&quot;);</span>
+<span class="nc" id="L22">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L24" title="All 2 branches missed.">    if (!content.containsKey(&quot;chatmessage&quot;))</span>
+    {
+<span class="nc" id="L26">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L27">      result.put(&quot;message&quot;, &quot;No chat message provided.&quot;);</span>
+<span class="nc" id="L28">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L30" title="All 2 branches missed.">    if (!content.containsKey(&quot;roomid&quot;))</span>
+    {
+<span class="nc" id="L32">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L33">      result.put(&quot;message&quot;, &quot;No chat room ID provided.&quot;);</span>
+<span class="nc" id="L34">      return Result.success();</span>
+    }
+
+    // TODO(Networking): Store the chat message for a specific room ID.
+
+<span class="nc" id="L39">    String sUsername    = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L40">    String sChatMessage = (String) content.get(&quot;chatmessage&quot;);</span>
+<span class="nc" id="L41">    String sRoomID      = (String) content.get(&quot;roomid&quot;);</span>
+
+    // Filter chat message
+<span class="nc" id="L44">    String sFilteredMessage = ChatComponent.filterChatMessage(sChatMessage);</span>
+
+    // TODO(Networking): Insert message to the per-room chat.
+
+<span class="nc" id="L48">    result.put(&quot;status&quot;, &quot;success&quot;);</span>
+
+<span class="nc" id="L50">    return Result.success();</span>
+  }
+
+  @MessageHandler(&quot;[Chat-Update]&quot;)
+  private static Result&lt;Void&gt; serverUpdateChatMessages(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc bnc" id="L56" title="All 2 branches missed.">    if (!content.containsKey(&quot;roomid&quot;))</span>
+    {
+<span class="nc" id="L58">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L59">      result.put(&quot;message&quot;, &quot;No chat room ID provided.&quot;);</span>
+<span class="nc" id="L60">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L62" title="All 2 branches missed.">    if (!content.containsKey(&quot;cursor&quot;))</span>
+    {
+<span class="nc" id="L64">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L65">      result.put(&quot;message&quot;, &quot;No chat cursor provided.&quot;);</span>
+<span class="nc" id="L66">      return Result.success();</span>
+    }
+
+<span class="nc" id="L69">    List&lt;List&lt;String&gt;&gt; chatMessages = new ArrayList&lt;&gt;();</span>
+
+    // Fill the chat messages using the cursor as the starting point. In general, we
+    // return the chat messages in [0, chat message count].
+
+<span class="nc" id="L74">    result.put(&quot;messages&quot;, chatMessages);</span>
+
+<span class="nc" id="L76">    return Result.success();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

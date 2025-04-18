@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games</a> &gt; <span class="el_source">GameManager.java</span></div><h1>GameManager.java</h1><pre class="source lang-java linenums">package com.omg.games;
+
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Generic utility functions and state based functions for game-related code.
+ * It's a singleton used by calling `getInstance` to retrieve an instance of the
+ * class.
+ *
+ * @version 1.0.0
+ */
+public class GameManager
+{
+<span class="fc" id="L15">  private static final GameManager s_Instance = new GameManager();</span>
+  private final Set&lt;String&gt;        m_GameNamesSet;
+  private final List&lt;String&gt;       m_GameNamesList;
+
+  private GameManager()
+<span class="fc" id="L20">  {</span>
+<span class="fc" id="L21">    m_GameNamesList = List.of(&quot;chess&quot;, &quot;tictactoe&quot;, &quot;connectfour&quot;);</span>
+<span class="fc" id="L22">    m_GameNamesSet  = Set.copyOf(m_GameNamesList);</span>
+<span class="fc" id="L23">  }</span>
+
+  public static GameManager getInstance()
+  {
+<span class="fc" id="L27">    return s_Instance;</span>
+  }
+
+  /**
+   * Checks if the string input is &quot;chess&quot;, &quot;tictactoe&quot;, or &quot;connectfour&quot;
+   */
+  public boolean doesGameExist(String sGame)
+  {
+<span class="fc" id="L35">    return m_GameNamesSet.contains(sGame);</span>
+  }
+
+  public List&lt;String&gt; getGameNames()
+  {
+<span class="nc" id="L40">    return m_GameNamesList;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

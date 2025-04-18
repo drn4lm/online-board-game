@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChessPiece.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.chess</a> &gt; <span class="el_source">ChessPiece.java</span></div><h1>ChessPiece.java</h1><pre class="source lang-java linenums">package com.omg.games.chess;
+
+import com.omg.games.Vector2;
+import com.omg.types.Result;
+
+/**
+ * ChessPiece is a generic class which includes chess piece with type, color,
+ * and position. This is an abstract class to be extended by specific piece
+ * types .
+ */
+<span class="fc" id="L11">public abstract class ChessPiece</span>
+{
+  protected PieceType  type;     // Type of the piece
+  protected PieceColor color;    // Color of the piece
+  protected Vector2    position; // Current position on the board
+
+  /**
+   * Gets the type of the piece.
+   * 
+   * @return the type of the piece
+   */
+  public PieceType getType()
+  {
+<span class="fc" id="L24">    return type;</span>
+  }
+
+  /**
+   * Sets the type of the piece.
+   * 
+   * @param type the type to set
+   */
+  public void setType(PieceType type)
+  {
+<span class="nc" id="L34">    this.type = type;</span>
+<span class="nc" id="L35">  }</span>
+
+  /**
+   * Gets the color of the piece.
+   * 
+   * @return the color of the piece
+   */
+  public PieceColor getColor()
+  {
+<span class="fc" id="L44">    return color;</span>
+  }
+
+  /**
+   * Sets the color of the piece.
+   * 
+   * @param color the color to set
+   */
+  public void setColor(PieceColor color)
+  {
+<span class="nc" id="L54">    this.color = color;</span>
+<span class="nc" id="L55">  }</span>
+
+  /**
+   * Gets the position of the piece.
+   * 
+   * @return the current position of the piece
+   */
+  public Vector2 getPosition()
+  {
+<span class="fc" id="L64">    return position;</span>
+  }
+
+  /**
+   * Sets the position of the piece.
+   * 
+   * @param position the position to set
+   */
+  public void setPosition(Vector2 position)
+  {
+<span class="fc" id="L74">    this.position = position;</span>
+<span class="fc" id="L75">  }</span>
+
+  /**
+   * Checks if a move in the given direction and number of steps is valid.
+   * 
+   * @return true if the move is valid, false otherwise
+   */
+  public abstract boolean validMove(Vector2 position, ChessBoard board);
+
+  /**
+   * Moves the piece in the given direction and steps.
+   * 
+   * @param direction the direction to move
+   * @param steps     number of steps to move
+   * @return true if the move is successful, false otherwise
+   */
+  public Result&lt;Void&gt; move(Vector2 position, ChessBoard board)
+  {
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">    if (!validMove(position, board))</span>
+<span class="nc" id="L94">      return Result.failure(&quot;not a valid move&quot;);</span>
+
+<span class="fc" id="L96">    this.position.set(position);</span>
+<span class="fc" id="L97">    board.setPieceAt(this.position, this);</span>
+<span class="fc" id="L98">    return Result.success();</span>
+  }
+
+  /**
+   * Recursively checks that all squares along the path are free (i.e. no blocking
+   * pieces).
+   *
+   * @param current the current square to start checking from
+   * @param stepX   the horizontal step (e.g. 1 or -1 for diagonals)
+   * @param stepY   the vertical step (e.g. 1 or -1 for diagonals)
+   * @param steps   how many squares (not counting the final one) to check
+   * @param board   the board reference
+   * @return true if all squares in the path are clear; false otherwise
+   */
+  protected boolean isPathClearRecursive(Vector2 current, int stepX, int stepY, int steps, ChessBoard board)
+  {
+    // Base case: if there are no more intermediate squares to check
+<span class="fc bfc" id="L115" title="All 2 branches covered.">    if (steps == 0)</span>
+    {
+<span class="fc" id="L117">      return true;</span>
+    }
+
+    // Calculate the next square along the path
+<span class="fc" id="L121">    int     nextX   = current.getX() + stepX;</span>
+<span class="fc" id="L122">    int     nextY   = current.getY() + stepY;</span>
+<span class="fc" id="L123">    Vector2 nextPos = new Vector2(nextX, nextY);</span>
+
+    // If there's a piece on this intermediate square, path is blocked
+<span class="fc bfc" id="L126" title="All 2 branches covered.">    if (board.getPieceAt(nextPos) != null)</span>
+    {
+<span class="fc" id="L128">      return false;</span>
+    }
+
+    // Recursively check the remaining squares
+<span class="fc" id="L132">    return isPathClearRecursive(nextPos, stepX, stepY, steps - 1, board);</span>
+  }
+
+  protected boolean isFriendlyPieceAtDestination(Vector2 destination, ChessBoard board)
+  {
+<span class="fc" id="L137">    ChessPiece destinationPiece = board.getPieceAt(destination);</span>
+<span class="fc bfc" id="L138" title="All 4 branches covered.">    return destinationPiece != null &amp;&amp; destinationPiece.getColor() == this.color;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

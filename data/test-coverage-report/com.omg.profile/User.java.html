@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>User.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.profile</a> &gt; <span class="el_source">User.java</span></div><h1>User.java</h1><pre class="source lang-java linenums">package com.omg.profile;
+
+import javafx.util.Pair;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * The User class represents a user profile containing a username, hashed
+ * password, an email, and security questions for account recovery.
+ */
+public class User
+{
+  private String m_sUsername;
+  private String m_sPasswordHash;
+  private String m_sPasswordSalt;
+  private String m_sEmail;
+
+  private Optional&lt;String&gt;  m_Name;
+  private Region            m_Region;
+  private final GameStats   m_GameStats;
+  private final Set&lt;String&gt; m_FriendUsernames;
+  private String            m_sProfileIcon;
+  private Instant           m_JoinTime;
+  private int               m_iTotalExp;
+
+  private List&lt;Pair&lt;String, String&gt;&gt; m_SecurityQuestions;
+
+  public static final int MAX_LEVEL = 100;
+  public static final int MAX_EXP   = 495000;
+
+  /**
+   * Constructs a new User with username, password hash, password salt, and email.
+   *
+   * @param sUsername     the username.
+   * @param sPasswordHash the hashed password.
+   * @param sPasswordSalt the password salt.
+   * @param sEmail        the email address.
+   */
+  public User(String sUsername, String sPasswordHash, String sPasswordSalt, String sEmail, Optional&lt;String&gt; name, Region region, Instant joinTime, String sProfileIcon)
+<span class="fc" id="L45">  {</span>
+<span class="fc" id="L46">    m_sUsername     = sUsername;</span>
+<span class="fc" id="L47">    m_sPasswordHash = sPasswordHash;</span>
+<span class="fc" id="L48">    m_sPasswordSalt = sPasswordSalt;</span>
+<span class="fc" id="L49">    m_sEmail        = sEmail;</span>
+
+<span class="fc" id="L51">    m_Name         = name;</span>
+<span class="fc" id="L52">    m_Region       = region;</span>
+<span class="fc" id="L53">    m_JoinTime     = joinTime;</span>
+<span class="fc" id="L54">    m_sProfileIcon = sProfileIcon;</span>
+
+<span class="fc" id="L56">    m_iTotalExp = 0;</span>
+
+<span class="fc" id="L58">    m_FriendUsernames = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L59">    m_GameStats       = new GameStats();</span>
+
+<span class="fc" id="L61">    m_SecurityQuestions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L62">  }</span>
+
+  /**
+   * Constructs a new User with username, password hash, password salt, and email.
+   *
+   * @param sUsername     the username.
+   * @param sPasswordHash the hashed password.
+   * @param sPasswordSalt the password salt.
+   * @param sEmail        the email address.
+   */
+  public User(String sUsername, String sPasswordHash, String sPasswordSalt, String sEmail, Optional&lt;String&gt; name, Region region)
+<span class="fc" id="L73">  {</span>
+<span class="fc" id="L74">    m_sUsername     = sUsername;</span>
+<span class="fc" id="L75">    m_sPasswordHash = sPasswordHash;</span>
+<span class="fc" id="L76">    m_sPasswordSalt = sPasswordSalt;</span>
+<span class="fc" id="L77">    m_sEmail        = sEmail;</span>
+
+<span class="fc" id="L79">    m_Name         = name;</span>
+<span class="fc" id="L80">    m_Region       = region;</span>
+<span class="fc" id="L81">    m_JoinTime     = Instant.now();</span>
+<span class="fc" id="L82">    m_sProfileIcon = ProfileIcon.assignDefaultIcon();</span>
+
+<span class="fc" id="L84">    m_iTotalExp = 0;</span>
+
+<span class="fc" id="L86">    m_FriendUsernames = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L87">    m_GameStats       = new GameStats();</span>
+
+<span class="fc" id="L89">    m_SecurityQuestions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L90">  }</span>
+
+  /**
+   * Returns the username of the user.
+   *
+   * @return the username.
+   */
+  public String getUsername()
+  {
+<span class="fc" id="L99">    return m_sUsername;</span>
+  }
+
+  /**
+   *
+   * @return the level from 1 to 100 using the triangular number series starting
+   *         from 100
+   */
+  public int calculateLevel()
+  {
+<span class="fc" id="L109">    return (int) Math.floor((-1 + Math.sqrt(1 + 0.08 * m_iTotalExp)) / 2) + 1;</span>
+  }
+
+  /**
+   *
+   * @return total exp; starting from level 1, exp 0 to level 100, exp 0 (level
+   *         100 is max). Using the level formula, the max exp is 495000
+   */
+  public int getTotalExp()
+  {
+<span class="fc" id="L119">    return m_iTotalExp;</span>
+  }
+
+  /**
+   *
+   * @param iTotalExp the new total; starting from level 1, exp 0 to level 100,
+   *                  exp 0 (level 100 is max). the max exp is 495000
+   *
+   * @return the overflow exp which is discarded
+   */
+  public int setTotalExp(int iTotalExp)
+  {
+<span class="fc" id="L131">    m_iTotalExp = iTotalExp;</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">    if (m_iTotalExp &gt; MAX_EXP)</span>
+    {
+<span class="fc" id="L134">      m_iTotalExp = MAX_EXP;</span>
+<span class="fc" id="L135">      return iTotalExp - MAX_EXP;</span>
+    }
+<span class="fc" id="L137">    return 0;</span>
+  }
+
+  public void addExp(int iExp)
+  {
+<span class="fc" id="L142">    setTotalExp(m_iTotalExp + iExp);</span>
+<span class="fc" id="L143">  }</span>
+
+  /**
+   * Returns the hashed password of the user.
+   *
+   * @return the hashed password.
+   */
+  public String getPasswordHash()
+  {
+<span class="fc" id="L152">    return m_sPasswordHash;</span>
+  }
+
+  /**
+   * Returns the password salt of the user.
+   *
+   * @return the password salt.
+   */
+  public String getPasswordSalt()
+  {
+<span class="fc" id="L162">    return m_sPasswordSalt;</span>
+  }
+
+  /**
+   * Returns the email address of the user.
+   *
+   * @return the email address.
+   */
+  public String getEmail()
+  {
+<span class="fc" id="L172">    return m_sEmail;</span>
+  }
+
+  /**
+   * Sets the username of the user.
+   *
+   * @param sUsername the new username.
+   */
+  public void setUsername(String sUsername)
+  {
+<span class="fc" id="L182">    m_sUsername = sUsername;</span>
+<span class="fc" id="L183">  }</span>
+
+  /**
+   * Sets the user's password hash.
+   *
+   * @param sPasswordHash the new hashed password.
+   */
+  public void setPassword(String sPasswordHash)
+  {
+<span class="fc" id="L192">    m_sPasswordHash = sPasswordHash;</span>
+<span class="fc" id="L193">  }</span>
+
+  /**
+   * Sets the user's hashed password salt.
+   *
+   * @param sPasswordSalt the new hashed password salt.
+   */
+  public void setPasswordSalt(String sPasswordSalt)
+  {
+<span class="fc" id="L202">    m_sPasswordSalt = sPasswordSalt;</span>
+<span class="fc" id="L203">  }</span>
+
+  /**
+   * Sets the email address of the user.
+   *
+   * @param sEmail the new email address.
+   */
+  public void setEmail(String sEmail)
+  {
+<span class="fc" id="L212">    m_sEmail = sEmail;</span>
+<span class="fc" id="L213">  }</span>
+
+  /**
+   * Retrieves the list of security question–answer pairs.
+   *
+   * @return a list of pairs, where each pair contains a security question and its
+   *         corresponding answer.
+   */
+  public List&lt;Pair&lt;String, String&gt;&gt; getSecurityQA()
+  {
+<span class="fc" id="L223">    return m_SecurityQuestions;</span>
+  }
+
+  /**
+   * Sets the security questions and answers.
+   *
+   * @param securityQA a list of question–answer pairs.
+   */
+  public void setSecurityQA(List&lt;Pair&lt;String, String&gt;&gt; securityQA)
+  {
+<span class="fc" id="L233">    m_SecurityQuestions = securityQA;</span>
+<span class="fc" id="L234">  }</span>
+
+  /**
+   * Adds a security question and its corresponding answer.
+   *
+   * @param sQuestion the security question.
+   * @param sAnswer   the answer to the security question.
+   */
+  public void addSecurityQA(String sQuestion, String sAnswer)
+  {
+<span class="fc" id="L244">    m_SecurityQuestions.add(new Pair&lt;&gt;(sQuestion, sAnswer));</span>
+<span class="fc" id="L245">  }</span>
+
+  /**
+   * Returns the Optional name of the user.
+   *
+   * @return an Optional containing the user's name.
+   */
+  public Optional&lt;String&gt; getName()
+  {
+<span class="fc" id="L254">    return m_Name;</span>
+  }
+
+  /**
+   * Sets the name of the user.
+   *
+   * @param name the new name.
+   */
+  public void setName(Optional&lt;String&gt; name)
+  {
+<span class="nc" id="L264">    m_Name = name;</span>
+<span class="nc" id="L265">  }</span>
+
+  /**
+   * Returns the region of the user.
+   *
+   * @return the region.
+   */
+  public Region getRegion()
+  {
+<span class="nc" id="L274">    return m_Region;</span>
+  }
+
+  /**
+   * Sets the region of the user.
+   *
+   * @param region the new region.
+   */
+  public void setRegion(Region region)
+  {
+<span class="nc" id="L284">    m_Region = region;</span>
+<span class="nc" id="L285">  }</span>
+
+  /**
+   * Returns the profile icon of the user.
+   *
+   * @return the profile icon.
+   */
+  public String getProfileIcon()
+  {
+<span class="fc" id="L294">    return m_sProfileIcon;</span>
+  }
+
+  /**
+   * Sets the profile icon of the user.
+   *
+   * @param sProfileIcon the new profile icon.
+   */
+  public void setProfileIcon(String sProfileIcon)
+  {
+<span class="nc" id="L304">    m_sProfileIcon = sProfileIcon;</span>
+<span class="nc" id="L305">  }</span>
+
+  /**
+   * Returns the join time of the user.
+   *
+   * @return the join time.
+   */
+  public Instant getJoinTime()
+  {
+<span class="fc" id="L314">    return m_JoinTime;</span>
+  }
+
+  /**
+   * Sets the join time of the user.
+   *
+   * @param joinTime the new join time.
+   */
+  public void setJoinTime(Instant joinTime)
+  {
+<span class="nc" id="L324">    m_JoinTime = joinTime;</span>
+<span class="nc" id="L325">  }</span>
+
+  /**
+   * Returns the a copy of the set of friend usernames of the user.
+   *
+   * @return a set of friend usernames.
+   */
+  public Set&lt;String&gt; getFriendUsernames()
+  {
+<span class="fc" id="L334">    return new HashSet&lt;&gt;(m_FriendUsernames);</span>
+  }
+
+  /**
+   * Adds a friend username to the user's friend list.
+   *
+   * @param friendUsername the friend username to add.
+   * @return true if the friend username was added, false if it was already
+   *         present.
+   */
+  public boolean befriend(String friendUsername)
+  {
+<span class="fc" id="L346">    return m_FriendUsernames.add(friendUsername);</span>
+  }
+
+  /**
+   * Removes a friend username from the user's friend list.
+   *
+   * @param friendUsername the friend username to remove.
+   * @return true if the friend username was removed, false if it was not present.
+   */
+  public boolean unfriend(String friendUsername)
+  {
+<span class="fc" id="L357">    return m_FriendUsernames.remove(friendUsername);</span>
+  }
+
+  /**
+   * Returns the game statistics of the user.
+   *
+   * @return the game statistics.
+   */
+  public GameStats getGameStats()
+  {
+<span class="fc" id="L367">    return m_GameStats;</span>
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserDatabase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.usermanagement</a> &gt; <span class="el_source">UserDatabase.java</span></div><h1>UserDatabase.java</h1><pre class="source lang-java linenums">package com.omg.usermanagement;
+
+import com.omg.profile.User;
+import com.omg.types.Result;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+
+/**
+ * UserDatabase class provides functionality to manage users in a thread-safe,
+ * singleton manner. It supports adding, retrieving, updating, and deleting
+ * users while ensuring proper synchronization.
+ */
+public class UserDatabase
+{
+<span class="fc" id="L19">  private static final ConcurrentHashMap&lt;String, User&gt; m_UserMap = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L20">  private static final ReentrantLock                   m_Lock    = new ReentrantLock();</span>
+  private static UserDatabase                          m_Instance;
+
+  // Cache for advanced fuzzy search by username.
+  // The key is the normalized search query; the value is the list of users that
+  // matched.
+<span class="fc" id="L26">  private static final ConcurrentHashMap&lt;String, List&lt;User&gt;&gt; m_SearchCache = new ConcurrentHashMap&lt;&gt;();</span>
+
+  /**
+   * Private constructor to enforce Singleton pattern.
+   */
+  private UserDatabase()
+  {
+  }
+
+  /**
+   * Retrieves the singleton instance of UserDatabase.
+   *
+   * @return The singleton instance of UserDatabase.
+   */
+  public static UserDatabase getInstance()
+  {
+<span class="fc bfc" id="L42" title="All 2 branches covered.">    if (m_Instance == null)</span>
+    {
+<span class="fc" id="L44">      synchronized (UserDatabase.class)</span>
+      {
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        if (m_Instance == null)</span>
+        {
+<span class="fc" id="L48">          m_Instance = new UserDatabase();</span>
+        }
+<span class="fc" id="L50">      }</span>
+    }
+<span class="fc" id="L52">    return m_Instance;</span>
+  }
+
+  /**
+   * Retrieves a user by their username.
+   *
+   * @param sUsername The username of the user to retrieve.
+   * @return A Result object containing the user if found, or an error message if
+   *         not.
+   */
+  public Result&lt;User&gt; findByUsername(String sUsername)
+  {
+<span class="pc bpc" id="L64" title="2 of 4 branches missed.">    if (sUsername == null || sUsername.isEmpty())</span>
+    {
+<span class="nc" id="L66">      return Result.failure(&quot;Username cannot be null or empty.&quot;);</span>
+    }
+<span class="fc" id="L68">    User user = m_UserMap.get(sUsername);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">    if (user == null)</span>
+    {
+<span class="fc" id="L71">      return Result.failure(&quot;User not found.&quot;);</span>
+    }
+<span class="fc" id="L73">    return Result.success(user);</span>
+  }
+
+  /**
+   * Saves a user to the database.
+   *
+   * @param user The user object to save.
+   * @return A Result indicating success or failure of the save operation.
+   */
+  public Result&lt;Void&gt; saveUser(User user)
+  {
+<span class="pc bpc" id="L84" title="2 of 4 branches missed.">    if (user == null || user.getUsername() == null)</span>
+    {
+<span class="nc" id="L86">      return Result.failure(&quot;User or username cannot be null.&quot;);</span>
+    }
+<span class="fc" id="L88">    m_Lock.lock();</span>
+    try
+    {
+<span class="fc bfc" id="L91" title="All 2 branches covered.">      if (m_UserMap.containsKey(user.getUsername()))</span>
+      {
+<span class="fc" id="L93">        return Result.failure(&quot;Username already exists!&quot;);</span>
+      }
+<span class="fc" id="L95">      m_UserMap.put(user.getUsername(), user);</span>
+
+      // Invalidate search cache since data has changed.
+<span class="fc" id="L98">      invalidateSearchCache();</span>
+
+<span class="fc" id="L100">      return Result.success();</span>
+    } finally
+    {
+<span class="fc" id="L103">      m_Lock.unlock();</span>
+    }
+  }
+
+  /**
+   * Updates a user's username in the database.
+   *
+   * @param sOldUsername The current username of the user.
+   * @param sNewUsername The new username to assign to the user.
+   * @return A Result indicating success or failure of the update operation.
+   */
+  public Result&lt;Void&gt; updateUsername(String sOldUsername, String sNewUsername)
+  {
+<span class="pc bpc" id="L116" title="4 of 8 branches missed.">    if (sOldUsername == null || sOldUsername.isEmpty() || sNewUsername == null || sNewUsername.isEmpty())</span>
+    {
+<span class="nc" id="L118">      return Result.failure(&quot;Old username or new username cannot be null or empty.&quot;);</span>
+    }
+
+<span class="fc" id="L121">    m_Lock.lock();</span>
+    try
+    {
+<span class="fc" id="L124">      User existingUser = m_UserMap.get(sOldUsername);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">      if (existingUser == null)</span>
+      {
+<span class="fc" id="L127">        return Result.failure(&quot;User with the old username not found.&quot;);</span>
+      }
+<span class="fc bfc" id="L129" title="All 2 branches covered.">      if (m_UserMap.containsKey(sNewUsername))</span>
+      {
+<span class="fc" id="L131">        return Result.failure(&quot;The new username is already taken.&quot;);</span>
+      }
+      // Update the username and hashmap key.
+<span class="fc" id="L134">      m_UserMap.remove(sOldUsername);</span>
+<span class="fc" id="L135">      existingUser.setUsername(sNewUsername);</span>
+<span class="fc" id="L136">      m_UserMap.put(sNewUsername, existingUser);</span>
+
+      // Invalidate search cache since data has changed.
+<span class="fc" id="L139">      invalidateSearchCache();</span>
+
+<span class="fc" id="L141">      return Result.success();</span>
+    } finally
+    {
+<span class="fc" id="L144">      m_Lock.unlock();</span>
+    }
+  }
+
+  /**
+   * Updates a user's email address in the database.
+   *
+   * @param sUsername        The current username of the user.
+   * @param sNewEmailAddress The new email address to assign to the user.
+   * @return A Result indicating success or failure of the update operation.
+   */
+  public Result&lt;Void&gt; updateEmailAddress(String sUsername, String sNewEmailAddress)
+  {
+<span class="nc bnc" id="L157" title="All 8 branches missed.">    if (sUsername == null || sUsername.isEmpty() || sNewEmailAddress == null || sNewEmailAddress.isEmpty())</span>
+    {
+<span class="nc" id="L159">      return Result.failure(&quot;Username or new email address cannot be null or empty.&quot;);</span>
+    }
+
+<span class="nc" id="L162">    m_Lock.lock();</span>
+    try
+    {
+<span class="nc" id="L165">      User existingUser = m_UserMap.get(sUsername);</span>
+<span class="nc bnc" id="L166" title="All 2 branches missed.">      if (existingUser == null)</span>
+      {
+<span class="nc" id="L168">        return Result.failure(&quot;User not found.&quot;);</span>
+      }
+
+      // Update the email address
+<span class="nc" id="L172">      existingUser.setEmail(sNewEmailAddress);</span>
+
+      // Invalidate search cache since data has changed.
+<span class="nc" id="L175">      invalidateSearchCache();</span>
+
+<span class="nc" id="L177">      return Result.success();</span>
+    } finally
+    {
+<span class="nc" id="L180">      m_Lock.unlock();</span>
+    }
+  }
+
+  /**
+   * Updates a user's profile icon in the database.
+   *
+   * @param sUsername       The current username of the user.
+   * @param sNewProfileIcon The new profile icon to assign to the user.
+   * @return A Result indicating success or failure of the update operation.
+   */
+  public Result&lt;Void&gt; updateProfileIcon(String sUsername, String sNewProfileIcon)
+  {
+<span class="nc bnc" id="L193" title="All 8 branches missed.">    if (sUsername == null || sUsername.isEmpty() || sNewProfileIcon == null || sNewProfileIcon.isEmpty())</span>
+    {
+<span class="nc" id="L195">      return Result.failure(&quot;Username or new profile icon cannot be null or empty.&quot;);</span>
+    }
+
+<span class="nc" id="L198">    m_Lock.lock();</span>
+    try
+    {
+<span class="nc" id="L201">      User existingUser = m_UserMap.get(sUsername);</span>
+<span class="nc bnc" id="L202" title="All 2 branches missed.">      if (existingUser == null)</span>
+      {
+<span class="nc" id="L204">        return Result.failure(&quot;User not found.&quot;);</span>
+      }
+
+      // Update the profile icon
+<span class="nc" id="L208">      existingUser.setProfileIcon(sNewProfileIcon);</span>
+
+      // Invalidate search cache since data has changed.
+<span class="nc" id="L211">      invalidateSearchCache();</span>
+
+<span class="nc" id="L213">      return Result.success();</span>
+    } finally
+    {
+<span class="nc" id="L216">      m_Lock.unlock();</span>
+    }
+  }
+
+  /**
+   * Deletes a user from the database.
+   *
+   * @param sUsername The username of the user to delete.
+   * @return A Result indicating success or failure of the deletion operation.
+   */
+  public Result&lt;Void&gt; deleteUser(String sUsername)
+  {
+<span class="pc bpc" id="L228" title="2 of 4 branches missed.">    if (sUsername == null || sUsername.isEmpty())</span>
+    {
+<span class="nc" id="L230">      return Result.failure(&quot;Username cannot be null or empty.&quot;);</span>
+    }
+<span class="fc" id="L232">    m_Lock.lock();</span>
+    try
+    {
+<span class="fc bfc" id="L235" title="All 2 branches covered.">      if (!m_UserMap.containsKey(sUsername))</span>
+      {
+<span class="fc" id="L237">        return Result.failure(&quot;User not found.&quot;);</span>
+      }
+<span class="fc" id="L239">      m_UserMap.remove(sUsername);</span>
+
+      // Invalidate search cache since data has changed.
+<span class="fc" id="L242">      invalidateSearchCache();</span>
+
+<span class="fc" id="L244">      return Result.success();</span>
+    } finally
+    {
+<span class="fc" id="L247">      m_Lock.unlock();</span>
+    }
+  }
+
+  /**
+   * Retrieves all users currently in the database.
+   *
+   * @return A Result containing a collection of all users or an error if
+   *         retrieval fails.
+   */
+  public Result&lt;Collection&lt;User&gt;&gt; getAllUsers()
+  {
+<span class="fc" id="L259">    return Result.success(m_UserMap.values());</span>
+  }
+
+  /**
+   * Checks if a user exists in the database.
+   *
+   * @param username The username to check for existence.
+   * @return true if the user exists, false otherwise.
+   */
+  public boolean userExists(String username)
+  {
+<span class="fc" id="L270">    return m_UserMap.containsKey(username);</span>
+  }
+
+  /**
+   * Retrieves a list of users that fuzzy-match the search query by leveraging the
+   * usernames stored in the map. Instead of using regex, this implementation
+   * checks if every character of the normalized search query appears, in order,
+   * within the normalized username.
+   *
+   * @param sSearchString The search query (username or part of the username).
+   * @return A Result object containing the list of matched users, or an error
+   *         message if the search string is null or empty.
+   */
+  public Result&lt;List&lt;User&gt;&gt; searchByUsername(String sSearchString)
+  {
+<span class="pc bpc" id="L285" title="1 of 4 branches missed.">    if (sSearchString == null || sSearchString.isEmpty())</span>
+    {
+<span class="fc" id="L287">      return Result.failure(&quot;Search string cannot be null or empty.&quot;);</span>
+    }
+
+    // Normalize the search query.
+<span class="fc" id="L291">    String sNormalizedSearchString = normalize(sSearchString);</span>
+
+    // Check the cache first.
+<span class="pc bpc" id="L294" title="1 of 2 branches missed.">    if (m_SearchCache.containsKey(sNormalizedSearchString))</span>
+    {
+      // Return a new list to preserve immutability.
+<span class="nc" id="L297">      return Result.success(new ArrayList&lt;&gt;(m_SearchCache.get(sNormalizedSearchString)));</span>
+    }
+
+<span class="fc" id="L300">    List&lt;User&gt; matchedUsers = new ArrayList&lt;&gt;();</span>
+
+    // Iterate over the keys in the map (usernames) directly.
+<span class="fc bfc" id="L303" title="All 2 branches covered.">    for (String sUsername : m_UserMap.keySet())</span>
+    {
+      // Normalize the current username.
+<span class="fc" id="L306">      String sNormalizedUsername = normalize(sUsername);</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">      if (isSubsequenceMatch(sNormalizedUsername, sNormalizedSearchString))</span>
+      {
+<span class="fc" id="L309">        matchedUsers.add(m_UserMap.get(sUsername));</span>
+      }
+<span class="fc" id="L311">    }</span>
+
+    // Cache the result for this normalized query.
+<span class="fc" id="L314">    m_SearchCache.put(sNormalizedSearchString, matchedUsers);</span>
+
+<span class="fc" id="L316">    return Result.success(matchedUsers);</span>
+  }
+
+  /**
+   * Checks whether the normalized search query is a subsequence of the normalized
+   * username.
+   *
+   * For example, the search query &quot;jm&quot; will match &quot;johnmiller&quot; because 'j' and
+   * 'm' appear in order.
+   *
+   * @param sNormalizedUsername The normalized username.
+   * @param sNormalizedQuery    The normalized search query.
+   * @return true if sNormalizedQuery is a subsequence of sNormalizedUsername;
+   *         false otherwise.
+   */
+  private boolean isSubsequenceMatch(String sNormalizedUsername, String sNormalizedQuery)
+  {
+<span class="fc" id="L333">    int i = 0, j = 0;</span>
+<span class="fc bfc" id="L334" title="All 4 branches covered.">    while (i &lt; sNormalizedUsername.length() &amp;&amp; j &lt; sNormalizedQuery.length())</span>
+    {
+<span class="fc bfc" id="L336" title="All 2 branches covered.">      if (sNormalizedUsername.charAt(i) == sNormalizedQuery.charAt(j))</span>
+      {
+<span class="fc" id="L338">        ++j;</span>
+      }
+<span class="fc" id="L340">      ++i;</span>
+    }
+<span class="fc bfc" id="L342" title="All 2 branches covered.">    return j == sNormalizedQuery.length();</span>
+  }
+
+  /**
+   * Normalizes a string by converting it to lowercase and removing all
+   * non-alphanumeric characters.
+   *
+   * @param sInput The input string.
+   * @return The normalized string.
+   */
+  private String normalize(String sInput)
+  {
+<span class="fc" id="L354">    return sInput.toLowerCase().replaceAll(&quot;[^a-z0-9]&quot;, &quot;&quot;);</span>
+  }
+
+  /**
+   * Clears the search cache. This method is called whenever the underlying user
+   * database is modified (adding, updating, or deleting a user) to ensure that
+   * subsequent searches reflect the current data.
+   */
+  private void invalidateSearchCache()
+  {
+<span class="fc" id="L364">    m_SearchCache.clear();</span>
+<span class="fc" id="L365">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

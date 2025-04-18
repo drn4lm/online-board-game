@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Player.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.tictactoe</a> &gt; <span class="el_source">Player.java</span></div><h1>Player.java</h1><pre class="source lang-java linenums">package com.omg.games.tictactoe;
+
+import com.omg.gameframework.GameTimer;
+
+public class Player
+{
+  final private Integer playerID;   // Integer ID number of the player
+  final private String  playerName; // Username of the player
+  final private Marker  marker;     // Colour of the player
+  GameTimer             timer;
+
+  /**
+   * Constructor for the player class
+   *
+   * @param playerID           - The Integer ID number of the player
+   * @param playerName         - Username of the player
+   * @param marker             - Symbol of the player
+   * @param timeLimitInSeconds - the allotted time for the player to make all
+   *                           their moves in
+   */
+  public Player(Integer playerID, String playerName, Marker marker, int timeLimitInSeconds)
+<span class="fc" id="L22">  {</span>
+<span class="fc" id="L23">    this.playerID   = playerID;</span>
+<span class="fc" id="L24">    this.playerName = playerName;</span>
+<span class="fc" id="L25">    this.marker     = marker;</span>
+<span class="fc" id="L26">    timer           = new GameTimer(timeLimitInSeconds);</span>
+<span class="fc" id="L27">  }</span>
+
+  /**
+   * Getter for the playerID variable
+   *
+   * @return playerID - the Integer ID number of the player
+   */
+  protected Integer getPlayerID()
+  {
+<span class="nc" id="L36">    return playerID;</span>
+  }
+
+  /**
+   * Getter for the playerName variable
+   *
+   * @return playerName - the username of the player
+   */
+  protected String getPlayerName()
+  {
+<span class="nc" id="L46">    return playerName;</span>
+  }
+
+  /**
+   * Getter for the colour variable
+   *
+   * @return colour - the colour assigned to the player
+   */
+  public Marker getMarker()
+  {
+<span class="fc" id="L56">    return marker;</span>
+  }
+
+  public boolean makeMove(int row, int column, Board board)
+  {
+<span class="fc" id="L61">    Move move = new Move(row, column, getMarker());</span>
+    // Check if board is empty at specified cell
+<span class="fc bfc" id="L63" title="All 2 branches covered.">    if (board.getCell(row, column).isEmpty())</span>
+    {
+      // Make move at cell
+<span class="fc" id="L66">      board.markCell(move);</span>
+<span class="fc" id="L67">      return true;</span>
+    }
+    // Cell was occupied
+<span class="fc" id="L70">    return false;</span>
+  }
+
+  /**
+   * End the game and give the forfeiting player a loss
+   *
+   * @return GameState.O_FORFEIT if O forfeited, GameState.X_FORFEIT otherwise
+   */
+  protected GameState forfeitGame()
+  {
+<span class="nc bnc" id="L80" title="All 2 branches missed.">    if (getMarker() == Marker.X)</span>
+    {
+<span class="nc" id="L82">      return GameState.X_FORFEIT;</span>
+    } else
+    {
+<span class="nc" id="L85">      return GameState.O_FORFEIT;</span>
+    }
+  }
+
+  /**
+   * Set the game status to give the player who ran out of time a loss
+   *
+   * @return x_TIME_UP if X player ran out of time, O_TIME_UP otherwise
+   */
+  protected GameState timeUp()
+  {
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">    if (getMarker() == Marker.X)</span>
+    {
+<span class="nc" id="L98">      return GameState.X_TIME_UP;</span>
+    } else
+    {
+<span class="fc" id="L101">      return GameState.O_TIME_UP;</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

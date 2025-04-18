@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Player.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.chess</a> &gt; <span class="el_source">Player.java</span></div><h1>Player.java</h1><pre class="source lang-java linenums">package com.omg.games.chess;
+
+import com.omg.gameframework.GameTimer;
+import com.omg.games.Vector2;
+import com.omg.types.Result;
+
+import java.util.*;
+
+/**
+ * Class representing a player in the chess game. Each player has a name, a
+ * color (black or white), and a list of chess pieces they control.
+ */
+public class Player
+{
+  final private Integer playerID;   // Integer ID number of the player
+  final private String  playerName; // Username of the player
+  private PieceColor    color;      // Color assigned to the player
+  public GameTimer      timer;
+
+  /**
+   * Constructor for the player class
+   *
+   * @param playerID           - The Integer ID number of the player
+   * @param playerName         - Username of the player
+   * @param color              - Colour of the player
+   * @param timeLimitInSeconds - the amount of time that the player has to make
+   *                           all of their moves
+   */
+  protected Player(int playerID, String playerName, PieceColor color, int timeLimitInSeconds)
+<span class="fc" id="L30">  {</span>
+<span class="fc" id="L31">    this.playerID   = playerID;</span>
+<span class="fc" id="L32">    this.playerName = playerName;</span>
+<span class="fc" id="L33">    this.color      = color;</span>
+<span class="fc" id="L34">    timer           = new GameTimer(timeLimitInSeconds);</span>
+<span class="fc" id="L35">  }</span>
+
+  /**
+   * Gets the name of the player.
+   * 
+   * @return the player's name
+   */
+  public String getName()
+  {
+<span class="nc" id="L44">    return playerName;</span>
+  }
+
+  /**
+   * Gets the color of the player.
+   * 
+   * @return the player's color
+   */
+  public PieceColor getColor()
+  {
+<span class="fc" id="L54">    return color;</span>
+  }
+
+  /**
+   * Sets the color of the player.
+   * 
+   * @param color the color to assign
+   */
+  public void setColor(PieceColor color)
+  {
+<span class="nc" id="L64">    this.color = color;</span>
+<span class="nc" id="L65">  }</span>
+
+  /**
+   * Attempts to move a piece from the given source to destination using the game
+   * logic. This method is intended to be called via the GUI.
+   *
+   * @param from  the source position
+   * @param to    the destination position
+   * @param game  the current chess game instance
+   * @param board the chess board instance
+   * @return result of the success of the move
+   */
+  public Result&lt;Void&gt; makeMove(Vector2 from, Vector2 to, ChessGame game)
+  {
+<span class="nc" id="L79">    return game.movePiece(from, to);</span>
+  }
+
+  /**
+   * End the game and give the forfeiting player a loss
+   *
+   * @return GameStatus.WHITE_FORFEIT if red forfeited, GameStatus.BLACK_FORFEIT
+   *         otherwise
+   */
+  protected GameStatus forfeitGame()
+  {
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">    if (getColor() == PieceColor.BLACK)</span>
+    {
+<span class="nc" id="L92">      return GameStatus.BLACK_FORFEIT;</span>
+    } else
+    {
+<span class="fc" id="L95">      return GameStatus.WHITE_FORFEIT;</span>
+    }
+  }
+
+  /**
+   * Set the game status to give the player who ran out of time a loss
+   *
+   * @return BLACK_TIME_UP if black player ran out of time, WHITE_TIME_UP
+   *         otherwise
+   */
+  protected GameStatus timeUp()
+  {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">    if (getColor() == PieceColor.BLACK)</span>
+    {
+<span class="fc" id="L109">      return GameStatus.BLACK_TIME_UP;</span>
+    } else
+    {
+<span class="fc" id="L112">      return GameStatus.WHITE_TIME_UP;</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

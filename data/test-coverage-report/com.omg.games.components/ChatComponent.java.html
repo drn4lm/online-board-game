@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatComponent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.components</a> &gt; <span class="el_source">ChatComponent.java</span></div><h1>ChatComponent.java</h1><pre class="source lang-java linenums">package com.omg.games.components;
+
+import com.omg.gameframework.AbstractGameComponent;
+import com.omg.gameframework.GameFramework;
+import com.omg.log.Log;
+import com.omg.network.MessageHandler;
+import com.omg.network.TransmitMode;
+import com.omg.profile.User;
+import com.omg.serviceprovider.ServiceProvider;
+import com.omg.serviceprovider.UserService;
+import com.omg.types.Result;
+import com.omg.types.Types;
+
+import java.io.BufferedReader;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * The ChatComponent class manages in-game chat functionality including logging
+ * messages, filtering content, detecting spam, and communicating with the
+ * server.
+ */
+public class ChatComponent extends AbstractGameComponent
+{
+  /** List holding all chat messages. */
+  private final List&lt;ChatMessage&gt; m_MessageLog;
+
+  /** Cursor position for tracking message updates (a nonnegative integer). */
+  private int m_uiMessageCursor;
+
+  /** Set of banned words loaded from a resource file. */
+<span class="fc" id="L45">  private static final Set&lt;String&gt; s_BannedWords = new CopyOnWriteArraySet&lt;&gt;();</span>
+
+  /**
+   * Constructs a ChatComponent instance.
+   *
+   * @param gameFramework the game framework instance
+   */
+  public ChatComponent(GameFramework gameFramework)
+  {
+<span class="fc" id="L54">    super(gameFramework);</span>
+<span class="fc" id="L55">    m_MessageLog      = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L56">    m_uiMessageCursor = 0;</span>
+
+<span class="fc" id="L58">    setUpdateRateMilliseconds(1024);</span>
+
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">    if (s_BannedWords.isEmpty())</span>
+    {
+<span class="fc" id="L62">      Result&lt;Void&gt; result = readBannedWordsFromFile(&quot;src/main/resources/bad-words.txt&quot;);</span>
+
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">      if (result.failed())</span>
+      {
+<span class="nc" id="L66">        Log.error(result.getErrorMessage());</span>
+      }
+    }
+<span class="fc" id="L69">  }</span>
+
+  /**
+   * Logs a chat message.
+   *
+   * @param sUsername the sender's username
+   * @param sMessage  the content of the chat message
+   */
+  public void logMessage(String sUsername, String sMessage)
+  {
+<span class="fc" id="L79">    m_MessageLog.add(new ChatMessage(sUsername, sMessage));</span>
+<span class="fc" id="L80">  }</span>
+
+  /**
+   * Retrieves a copy of the chat message log.
+   *
+   * @return a list containing all chat messages
+   */
+  public List&lt;ChatMessage&gt; getMessageLog()
+  {
+<span class="fc" id="L89">    return new ArrayList&lt;&gt;(m_MessageLog);</span>
+  }
+
+  /**
+   * Clears the current chat message log.
+   */
+  public void clearMessageLog()
+  {
+<span class="fc" id="L97">    m_MessageLog.clear();</span>
+<span class="fc" id="L98">  }</span>
+
+  /**
+   * Sends a periodic update to the server with the current chat state.
+   */
+  @Override
+  public void update()
+  {
+<span class="fc" id="L106">    Map&lt;String, Object&gt; mMapMessageContent = Map.of(&quot;roomid&quot;, &quot;someval&quot;, &quot;cursor&quot;, m_uiMessageCursor);</span>
+
+    // Ignoring the result since this is an asynchronous update.
+<span class="fc" id="L109">    Types.ignoreUnused(getGameFramework().sendMessageWithTypeToServer(mMapMessageContent, &quot;[Chat-Update]&quot;, TransmitMode.RELIABLE));</span>
+<span class="fc" id="L110">  }</span>
+
+  /**
+   * Sends a chat message to the server.
+   *
+   * @param sChatMessageText the text of the chat message to send
+   */
+  public void sendChatMessage(String sChatMessageText)
+  {
+<span class="fc" id="L119">    Optional&lt;User&gt; optUser = ServiceProvider.getInstance().getService(UserService.class).getUser();</span>
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">    if (optUser.isEmpty())</span>
+    {
+<span class="nc" id="L122">      Log.error(&quot;User not found.&quot;);</span>
+<span class="nc" id="L123">      return;</span>
+    }
+
+<span class="fc" id="L126">    User        user        = optUser.get();</span>
+<span class="fc" id="L127">    ChatMessage chatMessage = new ChatMessage(user.getUsername(), sChatMessageText);</span>
+
+    // Invoke spam resolution (side-effect on the message if needed)
+<span class="fc" id="L130">    Types.ignoreUnused(resolveSpam(chatMessage));</span>
+
+<span class="fc" id="L132">    Map&lt;String, Object&gt; mMapMessageContent = Map.of(&quot;username&quot;, user.getUsername(), &quot;chatmessage&quot;, chatMessage.getMessage(), &quot;roomid&quot;, &quot;someval&quot;);</span>
+
+<span class="fc" id="L134">    getGameFramework().sendMessageWithTypeToServer(mMapMessageContent, &quot;[Chat-Message]&quot;, TransmitMode.RELIABLE).thenAccept(response -&gt;</span>
+    {
+<span class="pc bpc" id="L136" title="3 of 4 branches missed.">      if (response.containsKey(&quot;success&quot;) &amp;&amp; !response.get(&quot;status&quot;).equals(&quot;success&quot;))</span>
+      {
+<span class="nc" id="L138">        Log.error(&quot;Failed to send message content.&quot;);</span>
+      }
+<span class="fc" id="L140">    });</span>
+<span class="fc" id="L141">  }</span>
+
+  /**
+   * Handles a server update for chat messages.
+   *
+   * @param content a map containing update information from the server
+   * @return a success result if the update was processed correctly
+   */
+  @MessageHandler(&quot;[Chat-Update]&quot;)
+  public Result&lt;Void&gt; updateChatMessage(Map&lt;String, Object&gt; content)
+  {
+<span class="fc bfc" id="L152" title="All 2 branches covered.">    if (!content.containsKey(&quot;messages&quot;))</span>
+<span class="fc" id="L153">      return Result.success();</span>
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+<span class="fc" id="L156">    List&lt;List&lt;String&gt;&gt; chatMessages = (List&lt;List&lt;String&gt;&gt;) content.get(&quot;messages&quot;);</span>
+
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">    if (chatMessages == null)</span>
+<span class="nc" id="L159">      return Result.success();</span>
+
+<span class="fc bfc" id="L161" title="All 2 branches covered.">    for (List&lt;String&gt; chatMessageData : chatMessages)</span>
+    {
+<span class="fc" id="L163">      m_MessageLog.add(new ChatMessage(chatMessageData.get(0), chatMessageData.get(1)));</span>
+<span class="fc" id="L164">      ++m_uiMessageCursor;</span>
+<span class="fc" id="L165">    }</span>
+<span class="fc" id="L166">    return Result.success();</span>
+  }
+
+  /**
+   * Filters a chat message by replacing banned words with asterisks.
+   *
+   * @param sMessageContent the original chat message content
+   * @return the filtered message with banned words obscured
+   */
+  public static String filterChatMessage(String sMessageContent)
+  {
+<span class="fc" id="L177">    Set&lt;String&gt; sBannedWordsInMessage = Arrays.stream(sMessageContent.split(&quot;\\s+&quot;)).map(String::toLowerCase).filter(s_BannedWords::contains).collect(Collectors.toSet());</span>
+
+<span class="fc bfc" id="L179" title="All 2 branches covered.">    return sBannedWordsInMessage.isEmpty() ? sMessageContent : replaceWord(sMessageContent, sBannedWordsInMessage);</span>
+  }
+
+  /**
+   * Replaces instances of banned words in a message with asterisks.
+   *
+   * @param sMessage       the original message
+   * @param bannedWordsSet the set of banned words found in the message
+   * @return the message with banned words replaced by asterisks
+   */
+  public static String replaceWord(String sMessage, Set&lt;String&gt; bannedWordsSet)
+  {
+<span class="fc" id="L191">    String       sRegexPattern = bannedWordsSet.stream().map(Pattern::quote).collect(Collectors.joining(&quot;|&quot;, &quot;\\b&quot;, &quot;\\b&quot;));</span>
+<span class="fc" id="L192">    Pattern      pattern       = Pattern.compile(sRegexPattern, Pattern.CASE_INSENSITIVE);</span>
+<span class="fc" id="L193">    Matcher      matcher       = pattern.matcher(sMessage);</span>
+<span class="fc" id="L194">    StringBuffer sResult       = new StringBuffer();</span>
+
+<span class="fc bfc" id="L196" title="All 2 branches covered.">    while (matcher.find())</span>
+    {
+<span class="fc" id="L198">      String sWord        = matcher.group();</span>
+<span class="fc" id="L199">      String sReplacement = &quot;*&quot;.repeat(sWord.length());</span>
+<span class="fc" id="L200">      matcher.appendReplacement(sResult, sReplacement);</span>
+<span class="fc" id="L201">    }</span>
+<span class="fc" id="L202">    matcher.appendTail(sResult);</span>
+<span class="fc" id="L203">    return sResult.toString();</span>
+  }
+
+  /**
+   * Reads a list of banned words from a file and stores them in the banned words
+   * set.
+   *
+   * @param sFilePath the path to the banned words file
+   * @return a Result indicating success or failure, with an error message on
+   *         failure
+   */
+  public static Result&lt;Void&gt; readBannedWordsFromFile(String sFilePath)
+  {
+<span class="fc" id="L216">    try (BufferedReader oReader = new BufferedReader(new FileReader(sFilePath)))</span>
+    {
+<span class="fc" id="L218">      s_BannedWords.addAll(oReader.lines().map(String::trim).toList());</span>
+<span class="nc" id="L219">    } catch (FileNotFoundException e)</span>
+    {
+<span class="nc" id="L221">      return Result.failure(&quot;File not found: &quot; + e.getMessage());</span>
+<span class="nc" id="L222">    } catch (IOException e)</span>
+    {
+<span class="nc" id="L224">      return Result.failure(&quot;I/O error: &quot; + e.getMessage());</span>
+<span class="fc" id="L225">    }</span>
+<span class="fc" id="L226">    return Result.success();</span>
+  }
+
+  /**
+   * Checks whether a chat message should be flagged as spam based on its
+   * frequency or repetition patterns.
+   *
+   * @param chatMessage the chat message to evaluate
+   * @return true if the message is considered spam, false otherwise
+   */
+  public boolean resolveSpam(ChatMessage chatMessage)
+  {
+<span class="fc bfc" id="L238" title="All 2 branches covered.">    if (m_MessageLog.size() &gt;= 2)</span>
+    {
+<span class="fc" id="L240">      ChatMessage previousMessage = getMessageLog().get(getMessageLog().size() - 2);</span>
+<span class="fc" id="L241">      chatMessage.setMessageFlag(checkFrequency(chatMessage.getDateTime(), previousMessage.getDateTime()));</span>
+<span class="fc bfc" id="L242" title="All 2 branches covered.">      if (chatMessage.getMessageFlag() == MessageFlag.SPAM)</span>
+      {
+<span class="fc" id="L244">        return true;</span>
+      }
+    }
+
+<span class="fc" id="L248">    boolean bWasSpam = false;</span>
+<span class="fc" id="L249">    bWasSpam = bWasSpam | resolveCharacterRepetitions(chatMessage);</span>
+<span class="fc" id="L250">    bWasSpam = bWasSpam | resolveSubstringRepetitions(chatMessage);</span>
+
+<span class="fc" id="L252">    return bWasSpam;</span>
+  }
+
+  /**
+   * Checks the frequency between two messages to detect potential spam.
+   *
+   * @param currentTimestamp  the timestamp of the current message
+   * @param previousTimestamp the timestamp of the previous message
+   * @return MessageFlag.SPAM if the messages are sent too quickly together;
+   *         otherwise, MessageFlag.NONE
+   */
+  public static MessageFlag checkFrequency(LocalDateTime currentTimestamp, LocalDateTime previousTimestamp)
+  {
+<span class="fc" id="L265">    long uiTimeBetweenMillis = Duration.between(previousTimestamp, currentTimestamp).toMillis();</span>
+<span class="fc bfc" id="L266" title="All 2 branches covered.">    if (uiTimeBetweenMillis &lt; 1000)</span>
+    {
+<span class="fc" id="L268">      return MessageFlag.SPAM;</span>
+    }
+<span class="fc" id="L270">    return MessageFlag.NONE;</span>
+  }
+
+  /**
+   * Resolves excessive character repetitions in a chat message by truncating
+   * repeated sequences.
+   *
+   * @param chatMessage the chat message to evaluate
+   * @return true if the message has excessive character repetitions and is
+   *         flagged as spam, false otherwise
+   */
+  public static boolean resolveCharacterRepetitions(ChatMessage chatMessage)
+  {
+<span class="fc" id="L283">    String sMessage = chatMessage.getMessage();</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">    for (int uiIndex = 0; uiIndex &lt; sMessage.length(); ++uiIndex)</span>
+    {
+<span class="fc" id="L286">      int uiRepetitionCounter = 1;</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">      for (int uiInnerIndex = uiIndex + 1; uiInnerIndex &lt; sMessage.length(); ++uiInnerIndex)</span>
+      {
+<span class="fc bfc" id="L289" title="All 2 branches covered.">        if (sMessage.charAt(uiIndex) != sMessage.charAt(uiInnerIndex))</span>
+        {
+<span class="fc" id="L291">          break;</span>
+        }
+<span class="fc" id="L293">        ++uiRepetitionCounter;</span>
+      }
+<span class="fc bfc" id="L295" title="All 2 branches covered.">      if (uiRepetitionCounter &gt; 6)</span>
+      {
+<span class="fc" id="L297">        sMessage = sMessage.substring(0, uiIndex + 2) + sMessage.substring(uiIndex + uiRepetitionCounter);</span>
+<span class="fc" id="L298">        chatMessage.setMessage(sMessage);</span>
+<span class="fc" id="L299">        chatMessage.setMessageFlag(MessageFlag.SPAM);</span>
+<span class="fc" id="L300">        return true;</span>
+      }
+    }
+<span class="fc" id="L303">    return false;</span>
+  }
+
+  /**
+   * Resolves repeated substrings in a chat message by condensing them.
+   *
+   * @param chatMessage the chat message to evaluate
+   * @return true if the message consists entirely of repeated substrings, false
+   *         otherwise
+   */
+  public static boolean resolveSubstringRepetitions(ChatMessage chatMessage)
+  {
+<span class="fc" id="L315">    String sMessage        = chatMessage.getMessage();</span>
+<span class="fc" id="L316">    int    uiMessageLength = sMessage.length();</span>
+<span class="fc bfc" id="L317" title="All 2 branches covered.">    for (int uiIndex = 1; uiIndex &lt;= uiMessageLength / 2; ++uiIndex)</span>
+    {
+<span class="fc bfc" id="L319" title="All 2 branches covered.">      if (uiMessageLength % uiIndex == 0)</span>
+      {
+<span class="fc" id="L321">        String        sSubstring    = sMessage.substring(0, uiIndex);</span>
+<span class="fc" id="L322">        StringBuilder sb            = new StringBuilder();</span>
+<span class="fc" id="L323">        int           uiRepeatCount = uiMessageLength / uiIndex;</span>
+<span class="fc bfc" id="L324" title="All 2 branches covered.">        for (int uiCounter = 0; uiCounter &lt; uiRepeatCount; ++uiCounter)</span>
+        {
+<span class="fc" id="L326">          sb.append(sSubstring);</span>
+        }
+<span class="fc bfc" id="L328" title="All 2 branches covered.">        if (sb.toString().equals(sMessage))</span>
+        {
+<span class="fc" id="L330">          chatMessage.setMessage(sSubstring);</span>
+<span class="fc" id="L331">          chatMessage.setMessageFlag(MessageFlag.SPAM);</span>
+<span class="fc" id="L332">          return true;</span>
+        }
+      }
+    }
+<span class="fc" id="L336">    return false;</span>
+  }
+}
+
+/**
+ * The MessageFlag enum represents the state of a chat message regarding spam or
+ * inappropriateness.
+ */
+<span class="fc" id="L344">enum MessageFlag</span>
+{
+<span class="fc" id="L346">  NONE, SPAM, INAPPROPRIATE</span>
+}
+
+/**
+ * The ChatMessage class encapsulates a chat message with sender information,
+ * the actual message, a timestamp, and a flag to indicate if it is spam or
+ * otherwise inappropriate.
+ */
+class ChatMessage
+{
+
+  /** The username of the sender. */
+  private String m_Username;
+
+  /** The content of the chat message. */
+  private String m_sMessage;
+
+  /** The timestamp when the message was created. */
+  private LocalDateTime m_TimeStamp;
+
+  /** Flag indicating whether the message is spam or inappropriate. */
+  private MessageFlag m_MessageFlag;
+
+  /**
+   * Constructs a ChatMessage with the specified timestamp and flag.
+   *
+   * @param sUsername   the sender's username
+   * @param sMessage    the chat message content
+   * @param timeStamp   the timestamp of the message
+   * @param messageFlag the flag for the message
+   */
+  public ChatMessage(String sUsername, String sMessage, LocalDateTime timeStamp, MessageFlag messageFlag)
+<span class="fc" id="L378">  {</span>
+<span class="fc" id="L379">    m_Username    = sUsername;</span>
+<span class="fc" id="L380">    m_sMessage    = sMessage;</span>
+<span class="fc" id="L381">    m_TimeStamp   = timeStamp;</span>
+<span class="fc" id="L382">    m_MessageFlag = messageFlag;</span>
+<span class="fc" id="L383">  }</span>
+
+  /**
+   * Constructs a ChatMessage with the current timestamp and a default spam flag.
+   *
+   * @param sUsername the sender's username
+   * @param sMessage  the chat message content
+   */
+  public ChatMessage(String sUsername, String sMessage)
+  {
+<span class="fc" id="L393">    this(sUsername, sMessage, LocalDateTime.now(), MessageFlag.NONE);</span>
+<span class="fc" id="L394">  }</span>
+
+  /**
+   * Returns the username of the sender.
+   *
+   * @return the sender's username
+   */
+  public String getUsername()
+  {
+<span class="fc" id="L403">    return m_Username;</span>
+  }
+
+  /**
+   * Sets the chat message content.
+   *
+   * @param sMessage the new message content
+   */
+  public void setMessage(String sMessage)
+  {
+<span class="fc" id="L413">    m_sMessage = sMessage;</span>
+<span class="fc" id="L414">  }</span>
+
+  /**
+   * Returns the content of the chat message.
+   *
+   * @return the message content
+   */
+  public String getMessage()
+  {
+<span class="fc" id="L423">    return m_sMessage;</span>
+  }
+
+  /**
+   * Returns the timestamp of the chat message.
+   *
+   * @return the timestamp when the message was sent
+   */
+  public LocalDateTime getDateTime()
+  {
+<span class="fc" id="L433">    return m_TimeStamp;</span>
+  }
+
+  /**
+   * Sets the timestamp of the chat message.
+   *
+   * @param timeStamp the new timestamp for the message
+   */
+  public void setDateTime(LocalDateTime timeStamp)
+  {
+<span class="nc" id="L443">    m_TimeStamp = timeStamp;</span>
+<span class="nc" id="L444">  }</span>
+
+  /**
+   * Returns the message flag indicating spam or inappropriateness.
+   *
+   * @return the message flag
+   */
+  public MessageFlag getMessageFlag()
+  {
+<span class="fc" id="L453">    return m_MessageFlag;</span>
+  }
+
+  /**
+   * Sets the message flag.
+   *
+   * @param messageFlag the new flag for the message
+   */
+  public void setMessageFlag(MessageFlag messageFlag)
+  {
+<span class="fc" id="L463">    m_MessageFlag = messageFlag;</span>
+<span class="fc" id="L464">  }</span>
+
+  /**
+   * Returns a string representation of the chat message.
+   *
+   * @return the string in &quot;username:message&quot; format
+   */
+  @Override
+  public String toString()
+  {
+<span class="nc" id="L474">    return String.format(&quot;%s: %s&quot;, m_Username, m_sMessage);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

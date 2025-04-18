@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChessMatchmakingAlgorithm.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.matchmaking</a> &gt; <span class="el_source">ChessMatchmakingAlgorithm.java</span></div><h1>ChessMatchmakingAlgorithm.java</h1><pre class="source lang-java linenums">package com.omg.games.matchmaking;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+import com.omg.log.Log;
+import com.omg.profile.GameStats;
+import com.omg.profile.User;
+import com.omg.types.Result;
+import com.omg.types.Types;
+
+<span class="nc" id="L13">public class ChessMatchmakingAlgorithm implements IRoomAssignmentAlgorithm</span>
+{
+  // Chess requires exactly 2 players per room.
+<span class="nc" id="L16">  private final int m_uiPlayersNeeded = 2;</span>
+  // Maximum ELO difference allowed for matching
+<span class="nc" id="L18">  private final int MAX_ELO_DIFFERENCE = 200;</span>
+  // Default ELO rating for new players
+<span class="nc" id="L20">  private final int DEFAULT_ELO = 1000;</span>
+
+  @Override
+  public void processQueue(ConcurrentLinkedQueue&lt;User&gt; matchmakingQueue, MatchmakingManager matchmakingManager, int iDefaultCapacity)
+  {
+    // First try to match players based on ELO ratings
+<span class="nc" id="L26">    List&lt;User&gt; availablePlayers = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L27" title="All 2 branches missed.">    while (!matchmakingQueue.isEmpty())</span>
+    {
+<span class="nc" id="L29">      User user = matchmakingQueue.poll();</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">      if (user != null)</span>
+      {
+<span class="nc" id="L32">        availablePlayers.add(user);</span>
+      }
+<span class="nc" id="L34">    }</span>
+
+    // Try to find the best matches based on ELO
+<span class="nc bnc" id="L37" title="All 2 branches missed.">    while (availablePlayers.size() &gt;= m_uiPlayersNeeded)</span>
+    {
+<span class="nc" id="L39">      User player1 = availablePlayers.removeFirst();</span>
+<span class="nc" id="L40">      User player2 = findBestMatch(availablePlayers, player1);</span>
+
+<span class="nc bnc" id="L42" title="All 2 branches missed.">      if (player2 != null)</span>
+      {
+<span class="nc" id="L44">        availablePlayers.remove(player2);</span>
+<span class="nc" id="L45">        List&lt;User&gt; matchedPlayers = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L46">        matchedPlayers.add(player1);</span>
+<span class="nc" id="L47">        matchedPlayers.add(player2);</span>
+
+        // Create a room with a name that identifies it as a Chess room.
+<span class="nc" id="L50">        Result&lt;Room&gt; roomResult = matchmakingManager.createRoom(&quot;ChessRoom-&quot; + System.currentTimeMillis(), m_uiPlayersNeeded);</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (roomResult.succeeded())</span>
+        {
+<span class="nc" id="L53">          Room room = roomResult.getValue().get();</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">          for (User user : matchedPlayers)</span>
+          {
+<span class="nc" id="L56">            Types.ignoreUnused(room.addUser(user));</span>
+<span class="nc" id="L57">          }</span>
+<span class="nc" id="L58">          Log.info(&quot;Created Chess room: &quot; + room.getRoomId() + &quot; with players of similar ELO ratings&quot;);</span>
+<span class="nc" id="L59">        } else</span>
+        {
+<span class="nc" id="L61">          Log.error(&quot;Failed to create Chess room: &quot; + roomResult.getErrorMessage());</span>
+        }
+      }
+<span class="nc" id="L64">    }</span>
+
+    // Return any unmatched players to the queue
+<span class="nc bnc" id="L67" title="All 2 branches missed.">    for (User user : availablePlayers)</span>
+    {
+<span class="nc" id="L69">      matchmakingQueue.offer(user);</span>
+<span class="nc" id="L70">    }</span>
+
+    // Fallback to original matching logic if ELO matching didn't create enough
+    // rooms
+<span class="nc bnc" id="L74" title="All 2 branches missed.">    while (matchmakingQueue.size() &gt;= m_uiPlayersNeeded)</span>
+    {
+<span class="nc" id="L76">      List&lt;User&gt; listUsers = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L77" title="All 2 branches missed.">      for (int i = 0; i &lt; m_uiPlayersNeeded; ++i)</span>
+      {
+<span class="nc" id="L79">        User user = matchmakingQueue.poll();</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if (user != null)</span>
+        {
+<span class="nc" id="L82">          listUsers.add(user);</span>
+        }
+      }
+
+      // Create a room with a name that identifies it as a Chess room.
+<span class="nc" id="L87">      Result&lt;Room&gt; roomResult = matchmakingManager.createRoom(&quot;ChessRoom-&quot; + System.currentTimeMillis(), m_uiPlayersNeeded);</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">      if (roomResult.succeeded())</span>
+      {
+<span class="nc" id="L90">        Room room = roomResult.getValue().get();</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        for (User user : listUsers)</span>
+        {
+<span class="nc" id="L93">          Types.ignoreUnused(room.addUser(user));</span>
+<span class="nc" id="L94">        }</span>
+<span class="nc" id="L95">        Log.info(&quot;Created Chess room: &quot; + room.getRoomId());</span>
+<span class="nc" id="L96">      } else</span>
+      {
+<span class="nc" id="L98">        Log.error(&quot;Failed to create Chess room: &quot; + roomResult.getErrorMessage());</span>
+      }
+<span class="nc" id="L100">    }</span>
+<span class="nc" id="L101">  }</span>
+
+  /**
+   * Gets a player's ELO rating from their profile
+   * 
+   * @param player The player to get the rating for
+   * @return The player's ELO rating, or DEFAULT_ELO if not found
+   */
+  protected int getPlayerRating(User player)
+  {
+    try
+    {
+      // Get the player's game stats
+<span class="nc" id="L114">      GameStats stats       = player.getGameStats();</span>
+<span class="nc" id="L115">      int       gamesPlayed = stats.getChessGamesPlayed();</span>
+<span class="nc" id="L116">      int       wins        = stats.getChessWins();</span>
+<span class="nc" id="L117">      int       losses      = stats.getChessLosses();</span>
+
+      // Calculate win rate
+<span class="nc bnc" id="L120" title="All 2 branches missed.">      double winRate = gamesPlayed &gt; 0 ? (double) wins / gamesPlayed : 0.5;</span>
+
+      // Adjust the rating based on win rate and experience
+<span class="nc" id="L123">      int ratingAdjustment = (int) ((winRate - 0.5) * 400);   // Adjust by up to ±200 based on win rate</span>
+<span class="nc" id="L124">      int experienceBonus  = Math.min(gamesPlayed / 10, 100); // Bonus for experience, up to +100</span>
+
+<span class="nc" id="L126">      return DEFAULT_ELO + ratingAdjustment + experienceBonus;</span>
+<span class="nc" id="L127">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L129">      Log.error(&quot;Failed to retrieve player rating for &quot; + player.getUsername() + &quot;: &quot; + e.getMessage());</span>
+    }
+
+    // Return default rating if anything goes wrong
+<span class="nc" id="L133">    return DEFAULT_ELO;</span>
+  }
+
+  /**
+   * Finds the best match for a player based on ELO ratings
+   * 
+   * @param players       List of available players
+   * @param currentPlayer The player to find a match for
+   * @return The best matching player or null if no good match found
+   */
+  protected User findBestMatch(List&lt;User&gt; players, User currentPlayer)
+  {
+<span class="nc" id="L145">    int  currentRating = getPlayerRating(currentPlayer);</span>
+<span class="nc" id="L146">    User bestMatch     = null;</span>
+<span class="nc" id="L147">    int  smallestDiff  = MAX_ELO_DIFFERENCE;</span>
+
+<span class="nc bnc" id="L149" title="All 2 branches missed.">    for (User potentialMatch : players)</span>
+    {
+<span class="nc bnc" id="L151" title="All 2 branches missed.">      if (potentialMatch == currentPlayer)</span>
+<span class="nc" id="L152">        continue;</span>
+
+<span class="nc" id="L154">      int matchRating = getPlayerRating(potentialMatch);</span>
+<span class="nc" id="L155">      int ratingDiff  = Math.abs(currentRating - matchRating);</span>
+
+<span class="nc bnc" id="L157" title="All 2 branches missed.">      if (ratingDiff &lt; smallestDiff)</span>
+      {
+<span class="nc" id="L159">        smallestDiff = ratingDiff;</span>
+<span class="nc" id="L160">        bestMatch    = potentialMatch;</span>
+      }
+<span class="nc" id="L162">    }</span>
+
+<span class="nc" id="L164">    return bestMatch;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

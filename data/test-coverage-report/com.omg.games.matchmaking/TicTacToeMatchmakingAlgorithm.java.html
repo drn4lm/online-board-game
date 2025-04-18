@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TicTacToeMatchmakingAlgorithm.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.matchmaking</a> &gt; <span class="el_source">TicTacToeMatchmakingAlgorithm.java</span></div><h1>TicTacToeMatchmakingAlgorithm.java</h1><pre class="source lang-java linenums">package com.omg.games.matchmaking;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+import com.omg.log.Log;
+import com.omg.profile.GameStats;
+import com.omg.profile.User;
+import com.omg.types.Result;
+import com.omg.types.Types;
+
+<span class="nc" id="L13">public class TicTacToeMatchmakingAlgorithm implements IRoomAssignmentAlgorithm</span>
+{
+
+  @Override
+  public void processQueue(ConcurrentLinkedQueue&lt;User&gt; matchmakingQueue, MatchmakingManager matchmakingManager, int iDefaultCapacity)
+  {
+    // First try to match players based on win/loss ratios
+<span class="nc" id="L20">    List&lt;User&gt; availablePlayers = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L21" title="All 2 branches missed.">    while (!matchmakingQueue.isEmpty())</span>
+    {
+<span class="nc" id="L23">      User user = matchmakingQueue.poll();</span>
+<span class="nc bnc" id="L24" title="All 2 branches missed.">      if (user != null)</span>
+      {
+<span class="nc" id="L26">        availablePlayers.add(user);</span>
+      }
+<span class="nc" id="L28">    }</span>
+
+    // Try to find the best matches based on win/loss ratio
+    // TicTacToe requires exactly 2 players per room.
+<span class="nc" id="L32">    int m_uiPlayersNeeded = 2;</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">    while (availablePlayers.size() &gt;= m_uiPlayersNeeded)</span>
+    {
+<span class="nc" id="L35">      User player1 = availablePlayers.removeFirst();</span>
+<span class="nc" id="L36">      User player2 = findBestMatch(availablePlayers, player1);</span>
+
+<span class="nc bnc" id="L38" title="All 2 branches missed.">      if (player2 != null)</span>
+      {
+<span class="nc" id="L40">        availablePlayers.remove(player2);</span>
+<span class="nc" id="L41">        List&lt;User&gt; matchedPlayers = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L42">        matchedPlayers.add(player1);</span>
+<span class="nc" id="L43">        matchedPlayers.add(player2);</span>
+
+        // Create a room with a name that identifies it as a TicTacToe room.
+<span class="nc" id="L46">        Result&lt;Room&gt; roomResult = matchmakingManager.createRoom(&quot;TicTacToeRoom-&quot; + System.currentTimeMillis(), m_uiPlayersNeeded);</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        if (roomResult.succeeded())</span>
+        {
+<span class="nc" id="L49">          Room room = roomResult.getValue().get();</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">          for (User user : matchedPlayers)</span>
+          {
+<span class="nc" id="L52">            Types.ignoreUnused(room.addUser(user));</span>
+<span class="nc" id="L53">          }</span>
+<span class="nc" id="L54">          Log.info(&quot;Created TicTacToe room: &quot; + room.getRoomId() + &quot; with players of similar win/loss ratios&quot;);</span>
+<span class="nc" id="L55">        } else</span>
+        {
+<span class="nc" id="L57">          Log.error(&quot;Failed to create TicTacToe room: &quot; + roomResult.getErrorMessage());</span>
+        }
+      }
+<span class="nc" id="L60">    }</span>
+
+    // Return any unmatched players to the queue
+<span class="nc bnc" id="L63" title="All 2 branches missed.">    for (User user : availablePlayers)</span>
+    {
+<span class="nc" id="L65">      matchmakingQueue.offer(user);</span>
+<span class="nc" id="L66">    }</span>
+
+    // Fallback to original matching logic if ratio matching didn't create enough
+    // rooms
+<span class="nc bnc" id="L70" title="All 2 branches missed.">    while (matchmakingQueue.size() &gt;= m_uiPlayersNeeded)</span>
+    {
+<span class="nc" id="L72">      List&lt;User&gt; listUsers = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">      for (int i = 0; i &lt; m_uiPlayersNeeded; ++i)</span>
+      {
+<span class="nc" id="L75">        User user = matchmakingQueue.poll();</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        if (user != null)</span>
+        {
+<span class="nc" id="L78">          listUsers.add(user);</span>
+        }
+      }
+
+      // Create a room with a name that identifies it as a TicTacToe room.
+<span class="nc" id="L83">      Result&lt;Room&gt; roomResult = matchmakingManager.createRoom(&quot;TicTacToeRoom-&quot; + System.currentTimeMillis(), m_uiPlayersNeeded);</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">      if (roomResult.succeeded())</span>
+      {
+<span class="nc" id="L86">        Room room = roomResult.getValue().get();</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        for (User user : listUsers)</span>
+        {
+<span class="nc" id="L89">          Types.ignoreUnused(room.addUser(user));</span>
+<span class="nc" id="L90">        }</span>
+<span class="nc" id="L91">        Log.info(&quot;Created TicTacToe room: &quot; + room.getRoomId());</span>
+<span class="nc" id="L92">      } else</span>
+      {
+<span class="nc" id="L94">        Log.error(&quot;Failed to create TicTacToe room: &quot; + roomResult.getErrorMessage());</span>
+      }
+<span class="nc" id="L96">    }</span>
+<span class="nc" id="L97">  }</span>
+
+  /**
+   * Gets a player's win/loss ratio from their profile
+   * 
+   * @param player The player to get the ratio for
+   * @return The player's win/loss ratio, or 0.5 if not found
+   */
+  protected double getPlayerWinLossRatio(User player)
+  {
+    try
+    {
+      // Get the player's game stats
+<span class="nc" id="L110">      GameStats stats  = player.getGameStats();</span>
+<span class="nc" id="L111">      int       wins   = stats.getTicTacToeWins();</span>
+<span class="nc" id="L112">      int       losses = stats.getTicTacToeLosses();</span>
+
+      // Avoid division by zero
+<span class="nc bnc" id="L115" title="All 2 branches missed.">      if (losses == 0)</span>
+      {
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        return wins &gt; 0 ? 1.0 : 0.5;</span>
+      }
+
+<span class="nc" id="L120">      return (double) wins / losses;</span>
+<span class="nc" id="L121">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L123">      Log.error(&quot;Failed to retrieve player stats for &quot; + player.getUsername() + &quot;: &quot; + e.getMessage());</span>
+    }
+
+    // Return default ratio if anything goes wrong
+<span class="nc" id="L127">    return 0.5;</span>
+  }
+
+  /**
+   * Finds the best match for a player based on win/loss ratios
+   * 
+   * @param players       List of available players
+   * @param currentPlayer The player to find a match for
+   * @return The best matching player or null if no good match found
+   */
+  protected User findBestMatch(List&lt;User&gt; players, User currentPlayer)
+  {
+<span class="nc" id="L139">    double currentRatio = getPlayerWinLossRatio(currentPlayer);</span>
+<span class="nc" id="L140">    User   bestMatch    = null;</span>
+<span class="nc" id="L141">    double smallestDiff = 0.5;                                 // Maximum win/loss ratio difference allowed for matching</span>
+
+<span class="nc bnc" id="L143" title="All 2 branches missed.">    for (User potentialMatch : players)</span>
+    {
+<span class="nc bnc" id="L145" title="All 2 branches missed.">      if (potentialMatch == currentPlayer)</span>
+<span class="nc" id="L146">        continue;</span>
+
+<span class="nc" id="L148">      double matchRatio = getPlayerWinLossRatio(potentialMatch);</span>
+<span class="nc" id="L149">      double ratioDiff  = Math.abs(currentRatio - matchRatio);</span>
+
+<span class="nc bnc" id="L151" title="All 2 branches missed.">      if (ratioDiff &lt; smallestDiff)</span>
+      {
+<span class="nc" id="L153">        smallestDiff = ratioDiff;</span>
+<span class="nc" id="L154">        bestMatch    = potentialMatch;</span>
+      }
+<span class="nc" id="L156">    }</span>
+<span class="nc" id="L157">    return bestMatch;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

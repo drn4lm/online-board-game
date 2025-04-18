@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AccountService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.profile</a> &gt; <span class="el_source">AccountService.java</span></div><h1>AccountService.java</h1><pre class="source lang-java linenums">package com.omg.profile;
+
+import com.omg.log.Log;
+import com.omg.network.GameClient;
+import com.omg.network.HandlerComponent;
+import com.omg.network.MessageHandler;
+import com.omg.network.TransmitMode;
+import com.omg.serviceprovider.GameClientService;
+import com.omg.serviceprovider.ServiceProvider;
+import com.omg.serviceprovider.UserService;
+import com.omg.types.Result;
+import com.omg.usermanagement.ProfileService;
+import com.omg.usermanagement.UserDatabase;
+import com.omg.utils.PasswordUtilities;
+
+import javafx.util.Pair;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Service responsible for user account-related operations such as registration,
+ * login, logout, and password management.
+ *
+ * @version 1.0.0
+ */
+@HandlerComponent()
+<span class="nc" id="L32">public class AccountService</span>
+{
+  /**
+   * Registers a new user with the given username and password.
+   *
+   * @param sUsername the username for the new account
+   * @param sPassword the password for the new account
+   * @return a successful Result if registration is done, or a failure Result with
+   *         a reason message
+   */
+  public static Result&lt;Void&gt; register(String sUsername, String sPassword, String sEmail, List&lt;Pair&lt;String, String&gt;&gt; securityQA)
+  {
+<span class="pc bpc" id="L44" title="2 of 8 branches missed.">    if (sUsername == null || sPassword == null || sUsername.isEmpty() || sPassword.isEmpty())</span>
+    {
+<span class="fc" id="L46">      return Result.failure(&quot;Username and password cannot be empty.&quot;);</span>
+    }
+<span class="fc bfc" id="L48" title="All 2 branches covered.">    if (sEmail == null)</span>
+    {
+<span class="fc" id="L50">      return Result.failure(&quot;Email cannot be null.&quot;);</span>
+    }
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">    if (securityQA == null)</span>
+    {
+<span class="fc" id="L54">      return Result.failure(&quot;Security questions cannot be null.&quot;);</span>
+    }
+
+<span class="nc" id="L57">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc" id="L59">    Map&lt;String, Object&gt; jsonContent = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L60">    jsonContent.put(&quot;username&quot;, sUsername);</span>
+<span class="nc" id="L61">    jsonContent.put(&quot;password&quot;, sPassword);</span>
+<span class="nc" id="L62">    jsonContent.put(&quot;email&quot;, sEmail);</span>
+
+<span class="nc" id="L64">    List&lt;String&gt; securityQuestions = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L65">    List&lt;String&gt; securityAnswers   = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L67" title="All 2 branches missed.">    for (var qa : securityQA)</span>
+    {
+<span class="nc" id="L69">      securityQuestions.add(qa.getKey());</span>
+<span class="nc" id="L70">      securityAnswers.add(qa.getValue());</span>
+<span class="nc" id="L71">    }</span>
+
+<span class="nc" id="L73">    jsonContent.put(&quot;securityquestions&quot;, securityQuestions);</span>
+<span class="nc" id="L74">    jsonContent.put(&quot;securityanswers&quot;, securityAnswers);</span>
+
+<span class="nc" id="L76">    Map&lt;String, Object&gt; response = gameClient.get().sendMessage(jsonContent, Optional.of(&quot;[REGISTER]&quot;), TransmitMode.RELIABLE).join();</span>
+<span class="nc" id="L77">    Log.info(&quot;Register Content: &quot; + response);</span>
+
+<span class="nc bnc" id="L79" title="All 2 branches missed.">    if (response.get(&quot;status&quot;).equals(&quot;failed&quot;))</span>
+    {
+<span class="nc" id="L81">      return Result.failure((String) response.get(&quot;message&quot;));</span>
+    }
+<span class="nc" id="L83">    return Result.success();</span>
+  }
+
+  @SuppressWarnings(&quot;unchecked&quot;)
+  @MessageHandler(&quot;[REGISTER]&quot;)
+  private static Result&lt;Void&gt; serverRegister(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc" id="L90">    UserDatabase userDatabase = UserDatabase.getInstance();</span>
+
+<span class="nc bnc" id="L92" title="All 2 branches missed.">    if (!content.containsKey(&quot;username&quot;))</span>
+    {
+<span class="nc" id="L94">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L95">      result.put(&quot;message&quot;, &quot;No username field provided.&quot;);</span>
+<span class="nc" id="L96">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L98" title="All 2 branches missed.">    if (!content.containsKey(&quot;password&quot;))</span>
+    {
+<span class="nc" id="L100">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L101">      result.put(&quot;message&quot;, &quot;No password field provided.&quot;);</span>
+<span class="nc" id="L102">      return Result.success();</span>
+    }
+
+<span class="nc bnc" id="L105" title="All 2 branches missed.">    if (!content.containsKey(&quot;email&quot;))</span>
+    {
+<span class="nc" id="L107">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L108">      result.put(&quot;message&quot;, &quot;No email field provided.&quot;);</span>
+<span class="nc" id="L109">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L111" title="All 2 branches missed.">    if (!content.containsKey(&quot;securityquestions&quot;))</span>
+    {
+<span class="nc" id="L113">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L114">      result.put(&quot;message&quot;, &quot;No security questions field provided.&quot;);</span>
+<span class="nc" id="L115">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L117" title="All 2 branches missed.">    if (!content.containsKey(&quot;securityanswers&quot;))</span>
+    {
+<span class="nc" id="L119">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L120">      result.put(&quot;message&quot;, &quot;No security answers field provided.&quot;);</span>
+<span class="nc" id="L121">      return Result.success();</span>
+    }
+
+<span class="nc" id="L124">    String       sUsername         = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L125">    String       sPassword         = (String) content.get(&quot;password&quot;);</span>
+<span class="nc" id="L126">    String       sEmail            = (String) content.get(&quot;email&quot;);</span>
+<span class="nc" id="L127">    List&lt;String&gt; securityQuestions = (List&lt;String&gt;) content.get(&quot;securityquestions&quot;);</span>
+<span class="nc" id="L128">    List&lt;String&gt; securityAnswers   = (List&lt;String&gt;) content.get(&quot;securityanswers&quot;);</span>
+
+<span class="nc bnc" id="L130" title="All 2 branches missed.">    if (userDatabase.userExists(sUsername))</span>
+    {
+<span class="nc" id="L132">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L133">      result.put(&quot;message&quot;, String.format(&quot;A user with the username (%s) already exists in the database.&quot;, sUsername));</span>
+<span class="nc" id="L134">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L136" title="All 2 branches missed.">    if (securityQuestions.size() != securityAnswers.size())</span>
+    {
+<span class="nc" id="L138">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L139">      result.put(&quot;message&quot;, String.format(&quot;There is a mismatch between the number of security questions (%d) and answers (%d) provided.&quot;, securityQuestions.size(), securityAnswers.size()));</span>
+<span class="nc" id="L140">      return Result.success();</span>
+    }
+
+<span class="nc" id="L143">    String         sPasswordSalt = PasswordUtilities.generateSalt();</span>
+<span class="nc" id="L144">    Result&lt;String&gt; passwordHash  = PasswordUtilities.hashPassword(sPassword, sPasswordSalt);</span>
+<span class="nc bnc" id="L145" title="All 2 branches missed.">    if (passwordHash.failed())</span>
+    {
+<span class="nc" id="L147">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L148">      result.put(&quot;message&quot;, &quot;Encountered an internal server error. Please try again later.&quot;);</span>
+<span class="nc" id="L149">      return Result.success();</span>
+    }
+
+<span class="nc" id="L152">    User                       user       = new User(sUsername, passwordHash.getValue().get(), sPasswordSalt, sEmail, Optional.empty(), Region.NORTH_AMERICA, Instant.now(), ProfileIcon.assignDefaultIcon());</span>
+<span class="nc" id="L153">    List&lt;Pair&lt;String, String&gt;&gt; securityQA = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">    for (int i = 0; i &lt; securityQuestions.size(); ++i)</span>
+    {
+<span class="nc" id="L156">      securityQA.add(new Pair&lt;String, String&gt;(securityQuestions.get(i), securityAnswers.get(i)));</span>
+    }
+<span class="nc" id="L158">    user.setSecurityQA(securityQA);</span>
+
+<span class="nc" id="L160">    Result&lt;Void&gt; saveUserResult = userDatabase.saveUser(user);</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">    if (saveUserResult.succeeded())</span>
+    {
+<span class="nc" id="L163">      result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+    } else
+    {
+<span class="nc" id="L166">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L167">      result.put(&quot;message&quot;, saveUserResult.getErrorMessage());</span>
+    }
+
+<span class="nc" id="L170">    return Result.success();</span>
+  }
+
+  /**
+   * Attempts to log in a user with the given username and password.
+   *
+   * @param sUsername the username of the account
+   * @param sPassword the password for the account
+   * @return a successful Result if the login message was sent, or a failure
+   *         Result with a reason message if the input is invalid
+   */
+  public static Result&lt;Void&gt; login(String sUsername, String sPassword)
+  {
+<span class="pc bpc" id="L183" title="3 of 8 branches missed.">    if (sUsername == null || sPassword == null || sUsername.isEmpty() || sPassword.isEmpty())</span>
+    {
+<span class="fc" id="L185">      return Result.failure(&quot;Username and password cannot be empty.&quot;);</span>
+    }
+
+<span class="nc" id="L188">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc" id="L190">    Map&lt;String, Object&gt; jsonContent = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L191">    jsonContent.put(&quot;username&quot;, sUsername);</span>
+<span class="nc" id="L192">    jsonContent.put(&quot;password&quot;, sPassword);</span>
+
+<span class="nc" id="L194">    Map&lt;String, Object&gt; response = gameClient.get().sendMessage(jsonContent, Optional.of(&quot;[LOGIN]&quot;), TransmitMode.RELIABLE).join();</span>
+<span class="nc" id="L195">    Log.info(&quot;Login Content: &quot; + response);</span>
+
+<span class="nc bnc" id="L197" title="All 2 branches missed.">    if (response.get(&quot;status&quot;).equals(&quot;failed&quot;))</span>
+    {
+<span class="nc" id="L199">      return Result.failure((String) response.get(&quot;message&quot;));</span>
+    }
+
+<span class="nc" id="L202">    Result&lt;User&gt; user = ProfileService.parseUserMap(response, false);</span>
+<span class="nc bnc" id="L203" title="All 2 branches missed.">    if (user.failed())</span>
+<span class="nc" id="L204">      return Result.failure(&quot;Encountered an internal server error: &quot; + user.getErrorMessage());</span>
+
+<span class="nc" id="L206">    ServiceProvider.getInstance().getService(UserService.class).setUser(user.getValue().get());</span>
+
+<span class="nc" id="L208">    return Result.success();</span>
+  }
+
+  @MessageHandler(&quot;[LOGIN]&quot;)
+  private static Result&lt;Void&gt; serverLogin(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc" id="L214">    UserDatabase userDatabase = UserDatabase.getInstance();</span>
+
+<span class="nc bnc" id="L216" title="All 4 branches missed.">    if (!content.containsKey(&quot;username&quot;) || !content.containsKey(&quot;password&quot;))</span>
+    {
+<span class="nc" id="L218">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L219">      result.put(&quot;message&quot;, &quot;Username or password not provided.&quot;);</span>
+<span class="nc" id="L220">      return Result.success();</span>
+    }
+
+<span class="nc" id="L223">    String sUsername = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L224">    String sPassword = (String) content.get(&quot;password&quot;);</span>
+
+<span class="nc" id="L226">    Result&lt;User&gt; findResult = userDatabase.findByUsername(sUsername);</span>
+
+<span class="nc bnc" id="L228" title="All 4 branches missed.">    if (findResult.failed() || findResult.getValue().isEmpty())</span>
+    {
+<span class="nc" id="L230">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L231">      result.put(&quot;message&quot;, &quot;Invalid username or password.&quot;);</span>
+<span class="nc" id="L232">      return Result.success();</span>
+    }
+
+<span class="nc" id="L235">    User user = findResult.getValue().get();</span>
+
+<span class="nc bnc" id="L237" title="All 2 branches missed.">    if (!user.getPasswordHash().equals(PasswordUtilities.hashPassword(sPassword, user.getPasswordSalt()).getValue().get()))</span>
+    {
+<span class="nc" id="L239">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L240">      result.put(&quot;message&quot;, &quot;Incorrect password.&quot;);</span>
+<span class="nc" id="L241">      return Result.success();</span>
+    }
+
+<span class="nc" id="L244">    result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+<span class="nc" id="L245">    result.putAll(ProfileService.packUserMap(user).getValue().get());</span>
+
+<span class="nc" id="L247">    return Result.success();</span>
+  }
+
+  /**
+   * Sends a logout request for the given username.
+   *
+   * @param sUsername the username to log out.
+   * @return a Result indicating the logout request was sent.
+   */
+  public static Result&lt;Void&gt; logout(String sUsername)
+  {
+    // Checking if user is empty or null (needed in order to log out).
+<span class="nc bnc" id="L259" title="All 4 branches missed.">    if (sUsername == null || sUsername.isEmpty())</span>
+    {
+<span class="nc" id="L261">      return Result.failure(&quot;Username cannot be empty when logging out.&quot;);</span>
+    }
+
+<span class="nc" id="L264">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc" id="L266">    gameClient.get().sendMessage(Map.of(&quot;username&quot;, sUsername), Optional.of(&quot;[LOGOUT]&quot;), TransmitMode.RELIABLE).thenAccept(content -&gt;</span>
+    {
+<span class="nc" id="L268">      Log.info(content.toString());</span>
+
+<span class="nc" id="L270">      ServiceProvider.getInstance().getService(UserService.class).setUser(null);</span>
+<span class="nc" id="L271">    });</span>
+
+<span class="nc" id="L273">    return Result.success();</span>
+  }
+
+  @MessageHandler(&quot;[LOGOUT]&quot;)
+  private static Result&lt;Void&gt; serverLogout(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc bnc" id="L279" title="All 2 branches missed.">    if (!content.containsKey(&quot;username&quot;))</span>
+    {
+<span class="nc" id="L281">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L282">      result.put(&quot;message&quot;, &quot;No username field provided.&quot;);</span>
+<span class="nc" id="L283">      return Result.success();</span>
+    }
+
+<span class="nc" id="L286">    String sUsername = (String) content.get(&quot;username&quot;);</span>
+
+    // No session tracking?, we just acknowledge the request.
+<span class="nc" id="L289">    result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+<span class="nc" id="L290">    result.put(&quot;message&quot;, String.format(&quot;User %s logout processed.&quot;, sUsername));</span>
+
+<span class="nc" id="L292">    return Result.success();</span>
+  }
+
+  /**
+   * Sends a request to rese the user's password.
+   *
+   * @param sUsername   the username
+   * @param oldPassword the current password
+   * @param newPassword the new password to set
+   * @return a Result indicating the request was sent
+   */
+  public static Result&lt;Void&gt; resetPassword(String sUsername, String oldPassword, String newPassword)
+  {
+<span class="nc bnc" id="L305" title="All 12 branches missed.">    if (sUsername == null || oldPassword == null || newPassword == null || sUsername.isEmpty() || oldPassword.isEmpty() || newPassword.isEmpty())</span>
+    {
+<span class="nc" id="L307">      return Result.failure(&quot;Username, old password, and new password cannot be empty.&quot;);</span>
+    }
+
+<span class="nc" id="L310">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc" id="L312">    var content = gameClient.get().sendMessage(Map.of(&quot;username&quot;, sUsername, &quot;oldPassword&quot;, oldPassword, &quot;newPassword&quot;, newPassword), Optional.of(&quot;[RESET_PASSWORD]&quot;), TransmitMode.RELIABLE).join();</span>
+
+<span class="nc" id="L314">    Optional&lt;User&gt; user = ServiceProvider.getInstance().getService(UserService.class).getUser();</span>
+
+<span class="nc bnc" id="L316" title="All 2 branches missed.">    if (content.get(&quot;status&quot;).equals(&quot;succeeded&quot;))</span>
+    {
+<span class="nc bnc" id="L318" title="All 2 branches missed.">      if (user.isPresent())</span>
+      {
+<span class="nc" id="L320">        user.get().setPassword((String) content.get(&quot;newPassword&quot;));</span>
+      }
+    } else
+    {
+<span class="nc" id="L324">      return Result.failure((String) content.get(&quot;message&quot;));</span>
+    }
+<span class="nc" id="L326">    return Result.success();</span>
+  }
+
+  @MessageHandler(&quot;[RESET_PASSWORD]&quot;)
+  private static Result&lt;Void&gt; serverResetPassword(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc bnc" id="L332" title="All 6 branches missed.">    if (!content.containsKey(&quot;username&quot;) || !content.containsKey(&quot;oldPassword&quot;) || !content.containsKey(&quot;newPassword&quot;))</span>
+    {
+<span class="nc" id="L334">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L335">      result.put(&quot;message&quot;, &quot;Missing required fields: username, oldPassword, or newPassword.&quot;);</span>
+<span class="nc" id="L336">      return Result.success();</span>
+    }
+
+<span class="nc" id="L339">    String sUsername   = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L340">    String oldPassword = (String) content.get(&quot;oldPassword&quot;);</span>
+<span class="nc" id="L341">    String newPassword = (String) content.get(&quot;newPassword&quot;);</span>
+
+<span class="nc" id="L343">    UserDatabase userDatabase = UserDatabase.getInstance();</span>
+
+<span class="nc" id="L345">    Result&lt;User&gt; userResult = userDatabase.findByUsername(sUsername);</span>
+<span class="nc bnc" id="L346" title="All 4 branches missed.">    if (userResult == null || userResult.failed())</span>
+    {
+<span class="nc" id="L348">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L349">      result.put(&quot;message&quot;, &quot;User does not exist.&quot;);</span>
+<span class="nc" id="L350">      return Result.success();</span>
+    }
+
+<span class="nc" id="L353">    User user = userResult.getValue().get();</span>
+
+    // Validate the old password.
+<span class="nc" id="L356">    boolean isValid = oldPassword.equals(user.getPasswordHash());</span>
+<span class="nc bnc" id="L357" title="All 2 branches missed.">    if (!isValid)</span>
+    {
+<span class="nc" id="L359">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L360">      result.put(&quot;message&quot;, &quot;Old password is incorrect.&quot;);</span>
+<span class="nc" id="L361">      return Result.success();</span>
+    }
+
+<span class="nc" id="L364">    String sNewPasswordHash = PasswordUtilities.hashPassword(newPassword, user.getPasswordSalt()).getValue().get();</span>
+<span class="nc" id="L365">    user.setPassword(sNewPasswordHash);</span>
+
+<span class="nc" id="L367">    result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+<span class="nc" id="L368">    result.put(&quot;newPassword&quot;, sNewPasswordHash);</span>
+
+<span class="nc" id="L370">    return Result.success();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

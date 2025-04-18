@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameServer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.network</a> &gt; <span class="el_source">GameServer.java</span></div><h1>GameServer.java</h1><pre class="source lang-java linenums">package com.omg.network;
+
+import com.omg.log.Log;
+import com.omg.types.Result;
+import com.omg.utils.JSONParser;
+import com.omg.utils.NetworkUtilities;
+
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.net.InetSocketAddress;
+import java.net.SocketException;
+import java.net.URL;
+import java.net.URLDecoder;
+import java.nio.ByteBuffer;
+import java.nio.channels.*;
+import java.nio.charset.*;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
+
+/*
+ * @version 1.0.0
+ */
+<span class="fc" id="L35">public class GameServer</span>
+{
+  private final int         m_uiPort;
+<span class="fc" id="L38">  private final Charset     m_Charset             = StandardCharsets.UTF_8;</span>
+<span class="fc" id="L39">  private final Set&lt;String&gt; m_ProcessedMessageIds = ConcurrentHashMap.newKeySet();</span>
+
+  // Map tracking message handlers keyed by message type.
+<span class="fc" id="L42">  private final ConcurrentMap&lt;String, List&lt;Object&gt;&gt; m_MessageHandlers = new ConcurrentHashMap&lt;&gt;();</span>
+
+  // Cache instance per handler class.
+<span class="fc" id="L45">  Map&lt;Class&lt;?&gt;, Object&gt; m_HandlerInstanceCache = new HashMap&lt;&gt;();</span>
+
+  public GameServer(int uiPort)
+<span class="fc" id="L48">  {</span>
+<span class="fc" id="L49">    m_uiPort = uiPort;</span>
+<span class="fc" id="L50">  }</span>
+
+  // Container holding per‑client data.
+<span class="fc" id="L53">  private static class ClientAttachment</span>
+  {
+<span class="fc" id="L55">    ByteBuffer    readBuffer   = ByteBuffer.allocate(1024);</span>
+<span class="fc" id="L56">    StringBuilder messageAccum = new StringBuilder();</span>
+  }
+
+  /**
+   * Starts the server. In case of an unrecoverable error, a failure Result is
+   * returned.
+   */
+  public Result&lt;Void&gt; start()
+  {
+<span class="pc bnc" id="L65" title="All 4 branches missed.">    try (Selector selector = Selector.open(); ServerSocketChannel serverChannel = ServerSocketChannel.open())</span>
+    {
+<span class="fc" id="L67">      serverChannel.bind(new InetSocketAddress(m_uiPort));</span>
+<span class="fc" id="L68">      serverChannel.configureBlocking(false);</span>
+<span class="fc" id="L69">      serverChannel.register(selector, SelectionKey.OP_ACCEPT);</span>
+
+<span class="fc" id="L71">      Log.info(&quot;Game Server listening on port &quot; + m_uiPort);</span>
+
+      while (true)
+      {
+        // Blocks until an event is available.
+<span class="fc" id="L76">        selector.select();</span>
+<span class="fc" id="L77">        Set&lt;SelectionKey&gt;      selectedKeys = selector.selectedKeys();</span>
+<span class="fc" id="L78">        Iterator&lt;SelectionKey&gt; iter         = selectedKeys.iterator();</span>
+
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        while (iter.hasNext())</span>
+        {
+<span class="fc" id="L82">          SelectionKey key = iter.next();</span>
+<span class="fc" id="L83">          iter.remove();</span>
+
+<span class="fc bfc" id="L85" title="All 2 branches covered.">          if (key.isAcceptable())</span>
+          {
+            // Accept a new connection.
+<span class="fc" id="L88">            ServerSocketChannel ssc           = (ServerSocketChannel) key.channel();</span>
+<span class="fc" id="L89">            SocketChannel       clientChannel = ssc.accept();</span>
+<span class="fc" id="L90">            clientChannel.configureBlocking(false);</span>
+<span class="fc" id="L91">            ClientAttachment attach = new ClientAttachment();</span>
+<span class="fc" id="L92">            clientChannel.register(selector, SelectionKey.OP_READ, attach);</span>
+<span class="fc" id="L93">            Log.info(&quot;Accepted connection from &quot; + clientChannel.getRemoteAddress());</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">          } else if (key.isReadable())</span>
+          {
+            try
+            {
+              // Process incoming data.
+<span class="fc" id="L99">              SocketChannel    clientChannel = (SocketChannel) key.channel();</span>
+<span class="fc" id="L100">              ClientAttachment attach        = (ClientAttachment) key.attachment();</span>
+
+<span class="fc" id="L102">              int uiBytesRead = clientChannel.read(attach.readBuffer);</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">              if (uiBytesRead == -1)</span>
+              {
+<span class="fc" id="L105">                Log.info(&quot;Client disconnected.&quot;);</span>
+<span class="fc" id="L106">                attach.readBuffer.clear();</span>
+<span class="fc" id="L107">                attach.messageAccum.setLength(0);</span>
+<span class="fc" id="L108">                key.cancel();</span>
+<span class="fc" id="L109">                clientChannel.close();</span>
+<span class="fc" id="L110">                continue;</span>
+              }
+
+<span class="fc" id="L113">              attach.readBuffer.flip();</span>
+<span class="fc" id="L114">              String sReceived = m_Charset.decode(attach.readBuffer).toString();</span>
+<span class="fc" id="L115">              attach.readBuffer.clear();</span>
+<span class="fc" id="L116">              attach.messageAccum.append(sReceived);</span>
+
+              // Process complete JSON messages (each terminated with a newline).
+<span class="fc" id="L119">              String sStringAccumulation = attach.messageAccum.toString();</span>
+              int    uiNewlineIndex;
+<span class="fc bfc" id="L121" title="All 2 branches covered.">              while ((uiNewlineIndex = sStringAccumulation.indexOf(&quot;\n&quot;)) != -1)</span>
+              {
+<span class="fc" id="L123">                String sLine = sStringAccumulation.substring(0, uiNewlineIndex).trim();</span>
+
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">                if (!sLine.isEmpty())</span>
+                {
+<span class="fc" id="L127">                  Log.info(&quot;Server received JSON: &quot; + NetworkUtilities.prettyPrintJson(sLine));</span>
+
+                  // Parse the JSON message.
+<span class="fc" id="L130">                  Object parsed = new JSONParser(sLine).parse();</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">                  if (parsed instanceof Map)</span>
+                  {
+                    @SuppressWarnings(&quot;unchecked&quot;)
+<span class="fc" id="L134">                    Map&lt;String, Object&gt; messageMap = (Map&lt;String, Object&gt;) parsed;</span>
+
+<span class="fc" id="L136">                    processMessage(clientChannel, messageMap);</span>
+<span class="fc" id="L137">                  } else</span>
+                  {
+<span class="nc" id="L139">                    Log.warn(&quot;Invalid JSON message structure.&quot;);</span>
+                  }
+                }
+<span class="fc" id="L142">                sStringAccumulation = sStringAccumulation.substring(uiNewlineIndex + 1);</span>
+<span class="fc" id="L143">              }</span>
+<span class="fc" id="L144">              attach.messageAccum = new StringBuilder(sStringAccumulation);</span>
+<span class="nc" id="L145">            } catch (SocketException e)</span>
+            {
+<span class="nc" id="L147">              Log.error(&quot;Socket error: Connection reset by client. Cleaning up resources.&quot;);</span>
+<span class="nc" id="L148">              key.cancel(); // Cancel the key to avoid processing invalid data.</span>
+              try
+              {
+<span class="nc" id="L151">                key.channel().close(); // Close the channel safely.</span>
+<span class="nc" id="L152">              } catch (IOException closeException)</span>
+              {
+<span class="nc" id="L154">                Log.error(&quot;Failed to close channel: &quot; + closeException.getMessage());</span>
+<span class="nc" id="L155">              }</span>
+<span class="nc" id="L156">            } catch (IOException e)</span>
+            {
+<span class="nc" id="L158">              Log.error(&quot;IO error while processing client: &quot; + e.getMessage());</span>
+<span class="nc" id="L159">              key.cancel();</span>
+              try
+              {
+<span class="nc" id="L162">                key.channel().close();</span>
+<span class="nc" id="L163">              } catch (IOException closeException)</span>
+              {
+<span class="nc" id="L165">                Log.error(&quot;Failed to close channel: &quot; + closeException.getMessage());</span>
+<span class="nc" id="L166">              }</span>
+<span class="nc" id="L167">            } catch (Exception e)</span>
+            {
+<span class="nc" id="L169">              Log.error(e.getMessage());</span>
+<span class="pc" id="L170">            }</span>
+          }
+<span class="fc" id="L172">        }</span>
+<span class="fc" id="L173">      }</span>
+<span class="nc" id="L174">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L176">      e.printStackTrace();</span>
+<span class="nc" id="L177">      return Result.failure(&quot;Server encountered an error: &quot; + e.getMessage());</span>
+    }
+    // (Normally unreachable if the server runs indefinitely.)
+    // return Result.success();
+  }
+
+  /**
+   * Processes a message received from a client and handles it appropriately.
+   * &lt;p&gt;
+   * This method ensures that duplicate messages are ignored and marks each unique
+   * message as processed. It employs a cache mechanism to prevent memory growth
+   * by removing older message IDs. Based on the &quot;type&quot; field in the message, it
+   * resolves and invokes the appropriate handlers (Runnable or Function). After
+   * processing, the method generates a response and sends it back to the client
+   * through the provided {@link SocketChannel}.
+   * &lt;/p&gt;
+   *
+   * @param clientChannel A {@link SocketChannel} representing the connection to
+   *                      the client.
+   * @param messageMap    A {@code Map&lt;String, Object&gt;} containing the message
+   *                      details, including fields such as &quot;messageId&quot;, &quot;type&quot;,
+   *                      and &quot;content&quot;.
+   * @throws IOException If an error occurs while writing the response to the
+   *                     client.
+   */
+  @SuppressWarnings(&quot;unchecked&quot;)
+  private void processMessage(SocketChannel clientChannel, Map&lt;String, Object&gt; messageMap) throws IOException
+  {
+<span class="fc" id="L205">    String sMessageId = (String) messageMap.get(&quot;messageId&quot;);</span>
+
+    // Check if this message has already been processed.
+<span class="fc bfc" id="L208" title="All 2 branches covered.">    if (m_ProcessedMessageIds.contains(sMessageId))</span>
+    {
+<span class="fc" id="L210">      Log.warn(&quot;Duplicate message received. Ignoring: &quot; + sMessageId);</span>
+<span class="fc" id="L211">      return;</span>
+    }
+
+    // Mark this message as processed.
+<span class="fc" id="L215">    m_ProcessedMessageIds.add(sMessageId);</span>
+
+    // Remove older message IDs to prevent memory growth.
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">    if (m_ProcessedMessageIds.size() &gt; 1024)</span>
+    {
+      // Arbitrary cache size.
+<span class="nc" id="L221">      Iterator&lt;String&gt; iterator = m_ProcessedMessageIds.iterator();</span>
+<span class="nc bnc" id="L222" title="All 2 branches missed.">      for (int i = 0; i &lt; 128; ++i)</span>
+      {
+<span class="nc bnc" id="L224" title="All 2 branches missed.">        if (iterator.hasNext())</span>
+        {
+<span class="nc" id="L226">          iterator.next();</span>
+<span class="nc" id="L227">          iterator.remove();</span>
+        } else
+        {
+          break;
+        }
+      }
+    }
+
+    // Handle the &quot;type&quot; field to resolve and invoke handlers.
+<span class="fc" id="L236">    String              sType           = (String) messageMap.get(&quot;type&quot;);</span>
+<span class="fc" id="L237">    Map&lt;String, Object&gt; content         = (Map&lt;String, Object&gt;) messageMap.get(&quot;content&quot;);</span>
+<span class="fc" id="L238">    Map&lt;String, Object&gt; responseContent = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L240">    List&lt;Map&lt;String, Object&gt;&gt; functionArguments = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L241">    functionArguments.add(content);</span>
+<span class="fc" id="L242">    functionArguments.add(responseContent);</span>
+
+<span class="fc bfc" id="L244" title="All 2 branches covered.">    if (sType != null)</span>
+    {
+<span class="fc" id="L246">      List&lt;Object&gt; handlers = m_MessageHandlers.getOrDefault(sType, new ArrayList&lt;&gt;());</span>
+<span class="pc bpc" id="L247" title="1 of 2 branches missed.">      for (Object handler : handlers)</span>
+      {
+<span class="nc bnc" id="L249" title="All 2 branches missed.">        if (handler instanceof Runnable)</span>
+        {
+<span class="nc" id="L251">          ((Runnable) handler).run(); // Execute Runnable.</span>
+<span class="nc bnc" id="L252" title="All 2 branches missed.">        } else if (handler instanceof Function)</span>
+        {
+<span class="nc bnc" id="L254" title="All 2 branches missed.">          if (((Function&lt;List&lt;Map&lt;String, Object&gt;&gt;, Result&lt;Void&gt;&gt;) handler).apply(functionArguments).failed())</span>
+          {
+<span class="nc" id="L256">            Log.error(&quot;Function handler failed to resolve response.&quot;);</span>
+          }
+        } else
+        {
+<span class="nc" id="L260">          Log.warn(&quot;Unsupported handler type: &quot; + handler.getClass().getName());</span>
+        }
+<span class="nc" id="L262">      }</span>
+    }
+
+<span class="fc" id="L265">    Map&lt;String, Object&gt; responseMap = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L266">    responseMap.put(&quot;messageId&quot;, sMessageId);</span>
+<span class="fc" id="L267">    responseMap.put(&quot;content&quot;, responseContent);</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">    if (sType != null)</span>
+    {
+<span class="fc" id="L270">      responseMap.put(&quot;type&quot;, sType);</span>
+    }
+
+<span class="fc" id="L273">    String     sResponseJson = NetworkUtilities.toJson(responseMap) + &quot;\n&quot;;</span>
+<span class="fc" id="L274">    ByteBuffer writeBuffer   = m_Charset.encode(sResponseJson);</span>
+<span class="fc" id="L275">    clientChannel.write(writeBuffer);</span>
+<span class="fc" id="L276">  }</span>
+
+  /**
+   * Registers a Runnable handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The Runnable callback to execute.
+   */
+  public void registerHandler(String sType, Runnable handler)
+  {
+<span class="fc" id="L286">    m_MessageHandlers.computeIfAbsent(sType, _ -&gt; new ArrayList&lt;&gt;()).add(handler);</span>
+<span class="fc" id="L287">  }</span>
+
+  /**
+   * Registers a Function handler for a specific message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The Function callback to execute.
+   */
+  public &lt;T, R&gt; void registerHandler(String sType, Function&lt;T, R&gt; handler)
+  {
+<span class="fc" id="L297">    m_MessageHandlers.computeIfAbsent(sType, _ -&gt; new ArrayList&lt;&gt;()).add(handler);</span>
+<span class="fc" id="L298">  }</span>
+
+  /**
+   * Removes a specific handler for a message type.
+   *
+   * @param sType   The message type (string).
+   * @param handler The handler to remove (Runnable or Function).
+   * @return true if the handler was successfully removed, false otherwise.
+   */
+  public Result&lt;Void&gt; removeHandler(String sType, Object handler)
+  {
+<span class="nc" id="L309">    List&lt;Object&gt; handlers = m_MessageHandlers.get(sType);</span>
+
+<span class="nc bnc" id="L311" title="All 2 branches missed.">    if (handlers != null)</span>
+    {
+<span class="nc" id="L313">      return Result.toResult(handlers.remove(handler));</span>
+    }
+
+<span class="nc" id="L316">    return Result.failure(&quot;Handler or type does not exist.&quot;);</span>
+  }
+
+  /**
+   * Scans the given package (file-based only) for classes, looks for methods
+   * annotated with @MessageHandler, and then registers them. For non‑static
+   * methods, it instantiates the declaring class exactly once.
+   *
+   * @param sPackageName the package in which to search for handler classes.
+   */
+  public void registerAnnotatedHandlersRaw(String sPackageName)
+  {
+    try
+    {
+      // Get all classes within the package.
+<span class="nc" id="L331">      Set&lt;Class&lt;?&gt;&gt; classes = getClasses(sPackageName);</span>
+
+<span class="nc bnc" id="L333" title="All 2 branches missed.">      for (Class&lt;?&gt; clazz : classes)</span>
+      {
+        // We restrict this to classes annotated with @HandlerComponent.
+<span class="nc bnc" id="L336" title="All 2 branches missed.">        if (!clazz.isAnnotationPresent(HandlerComponent.class))</span>
+        {
+<span class="nc" id="L338">          continue;</span>
+        }
+
+        // Now iterate over every method to find our MessageHandler methods.
+<span class="nc bnc" id="L342" title="All 2 branches missed.">        for (Method method : clazz.getDeclaredMethods())</span>
+        {
+<span class="nc bnc" id="L344" title="All 2 branches missed.">          if (method.isAnnotationPresent(MessageHandler.class))</span>
+          {
+<span class="nc" id="L346">            MessageHandler annotation   = method.getAnnotation(MessageHandler.class);</span>
+<span class="nc" id="L347">            String         sMessageType = annotation.value();</span>
+
+<span class="nc" id="L349">            boolean bIsStatic = Modifier.isStatic(method.getModifiers());</span>
+            // Object instance = null;
+<span class="nc" id="L351">            final AtomicReference&lt;Object&gt; instance = new AtomicReference&lt;&gt;(null);</span>
+
+            // For non-static methods, instantiate once per class.
+<span class="nc bnc" id="L354" title="All 2 branches missed.">            if (!bIsStatic)</span>
+            {
+<span class="nc bnc" id="L356" title="All 2 branches missed.">              if (m_HandlerInstanceCache.containsKey(clazz))</span>
+              {
+<span class="nc" id="L358">                instance.set(m_HandlerInstanceCache.get(clazz));</span>
+                // instance = m_HandlerInstanceCache.get(clazz);
+              } else
+              {
+                try
+                {
+                  // instance = clazz.getDeclaredConstructor().newInstance();
+<span class="nc" id="L365">                  instance.set(clazz.getDeclaredConstructor().newInstance());</span>
+<span class="nc" id="L366">                  m_HandlerInstanceCache.put(clazz, instance.get());</span>
+<span class="nc" id="L367">                } catch (Exception e)</span>
+                {
+<span class="nc" id="L369">                  Log.error(String.format(&quot;Failed to instantiate handler class: %s, %s&quot;, clazz.getName(), e));</span>
+<span class="nc" id="L370">                  continue;</span>
+<span class="nc" id="L371">                }</span>
+              }
+            }
+
+            // Make the method accessible if it isn't public.
+<span class="nc bnc" id="L376" title="All 4 branches missed.">            if (!bIsStatic &amp;&amp; !method.canAccess(instance))</span>
+            {
+<span class="nc" id="L378">              method.setAccessible(true);</span>
+            } else
+            {
+<span class="nc" id="L381">              method.setAccessible(true);</span>
+            }
+
+            // Wrap the method invocation into a lambda compatible with our handler
+            // interface:
+            @SuppressWarnings(&quot;unchecked&quot;)
+<span class="nc" id="L387">            Function&lt;List&lt;Map&lt;String, Object&gt;&gt;, Result&lt;Void&gt;&gt; handler = params -&gt;</span>
+            {
+              try
+              {
+<span class="nc" id="L391">                Object result = method.invoke(instance, params.get(0), params.get(1));</span>
+<span class="nc bnc" id="L392" title="All 2 branches missed.">                if (result instanceof Result)</span>
+                {
+<span class="nc" id="L394">                  return (Result&lt;Void&gt;) result;</span>
+                }
+<span class="nc" id="L396">              } catch (Exception e)</span>
+              {
+<span class="nc" id="L398">                Log.error(String.format(&quot;Error invoking handler method: %s, %s&quot;, method.getName(), e));</span>
+<span class="nc" id="L399">              }</span>
+              // Default to SUCCESS if nothing else is returned.
+<span class="nc" id="L401">              return Result.success();</span>
+            };
+
+            // Register this handler.
+<span class="nc" id="L405">            registerHandler(sMessageType, handler);</span>
+<span class="nc" id="L406">            Log.info(&quot;Registered raw annotated handler for message type: &quot; + sMessageType + &quot; using method: &quot; + method.getName() + &quot; from class &quot; + clazz.getName());</span>
+          }
+        }
+<span class="nc" id="L409">      }</span>
+<span class="nc" id="L410">    } catch (Exception e)</span>
+    {
+<span class="nc" id="L412">      Log.error(&quot;Error scanning package for annotated handlers: &quot; + e);</span>
+<span class="nc" id="L413">    }</span>
+<span class="nc" id="L414">  }</span>
+
+  /**
+   * Recursively finds all classes in a given directory and subdirectories.
+   *
+   * @param directory    the base directory.
+   * @param sPackageName the package name for classes found inside the base
+   *                     directory.
+   * @return a Set of Classes.
+   */
+  private static Set&lt;Class&lt;?&gt;&gt; findClasses(File directory, String sPackageName) throws ClassNotFoundException
+  {
+<span class="nc" id="L426">    Set&lt;Class&lt;?&gt;&gt; classes = new HashSet&lt;&gt;();</span>
+<span class="nc bnc" id="L427" title="All 2 branches missed.">    if (!directory.exists())</span>
+<span class="nc" id="L428">      return classes;</span>
+
+<span class="nc" id="L430">    File[] files = directory.listFiles();</span>
+<span class="nc bnc" id="L431" title="All 2 branches missed.">    if (files == null)</span>
+<span class="nc" id="L432">      return classes;</span>
+
+<span class="nc bnc" id="L434" title="All 2 branches missed.">    for (File file : files)</span>
+    {
+<span class="nc bnc" id="L436" title="All 2 branches missed.">      if (file.isDirectory())</span>
+      {
+<span class="nc" id="L438">        classes.addAll(findClasses(file, sPackageName + &quot;.&quot; + file.getName()));</span>
+<span class="nc bnc" id="L439" title="All 2 branches missed.">      } else if (file.getName().endsWith(&quot;.class&quot;))</span>
+      {
+        // Remove the .class extension to get the class name.
+<span class="nc" id="L442">        String sClassName = sPackageName + '.' + file.getName().substring(0, file.getName().length() - 6);</span>
+<span class="nc" id="L443">        classes.add(Class.forName(sClassName));</span>
+      }
+    }
+<span class="nc" id="L446">    return classes;</span>
+  }
+
+  /**
+   * Retrieves all classes within the given package.
+   *
+   * @param sPackageName the package name to search in.
+   * @return a Set of Classes in the package (file-based only).
+   */
+  private static Set&lt;Class&lt;?&gt;&gt; getClasses(String sPackageName) throws IOException, ClassNotFoundException
+  {
+<span class="nc" id="L457">    ClassLoader classLoader = Thread.currentThread().getContextClassLoader();</span>
+<span class="nc bnc" id="L458" title="All 2 branches missed.">    assert classLoader != null;</span>
+
+<span class="nc" id="L460">    String           path      = sPackageName.replace('.', '/');</span>
+<span class="nc" id="L461">    Enumeration&lt;URL&gt; resources = classLoader.getResources(path);</span>
+<span class="nc" id="L462">    Set&lt;File&gt;        dirs      = new HashSet&lt;&gt;();</span>
+<span class="nc bnc" id="L463" title="All 2 branches missed.">    while (resources.hasMoreElements())</span>
+    {
+<span class="nc" id="L465">      URL resource = resources.nextElement();</span>
+      // Decode URL (e.g., %20 for spaces) and add to directory set.
+<span class="nc" id="L467">      dirs.add(new File(URLDecoder.decode(resource.getFile(), &quot;UTF-8&quot;)));</span>
+<span class="nc" id="L468">    }</span>
+
+<span class="nc" id="L470">    Set&lt;Class&lt;?&gt;&gt; classes = new HashSet&lt;&gt;();</span>
+<span class="nc bnc" id="L471" title="All 2 branches missed.">    for (File directory : dirs)</span>
+    {
+<span class="nc" id="L473">      classes.addAll(findClasses(directory, sPackageName));</span>
+<span class="nc" id="L474">    }</span>
+<span class="nc" id="L475">    return classes;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

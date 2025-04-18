@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Room.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.matchmaking</a> &gt; <span class="el_source">Room.java</span></div><h1>Room.java</h1><pre class="source lang-java linenums">package com.omg.games.matchmaking;
+
+import com.omg.types.Result;
+import com.omg.usermanagement.ProfileService;
+import com.omg.profile.User;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Represents a game room that holds a list of Users.
+ *
+ * @version 1.0.0
+ */
+public class Room
+{
+  // Member variables using m_ prefix and Hungarian notation:
+  private final String m_sRoomId;
+  private final String m_sRoomName;
+  private final int    m_uiCapacity;
+
+  // List of users in the room.
+<span class="fc" id="L24">  private final List&lt;User&gt; m_UserList = new ArrayList&lt;&gt;();</span>
+
+  /**
+   * Constructs a new Room.
+   *
+   * @param sRoomId    The unique room identifier.
+   * @param sRoomName  The human-readable name of the room.
+   * @param uiCapacity The maximum number of users allowed.
+   */
+  public Room(String sRoomId, String sRoomName, int uiCapacity)
+<span class="fc" id="L34">  {</span>
+<span class="fc" id="L35">    m_sRoomId    = sRoomId;</span>
+<span class="fc" id="L36">    m_sRoomName  = sRoomName;</span>
+<span class="fc" id="L37">    m_uiCapacity = uiCapacity;</span>
+<span class="fc" id="L38">  }</span>
+
+  /**
+   * Adds a user to the room.
+   *
+   * @param user The user to add.
+   * @return A Result indicating success or failure. Failure occurs if the room is
+   *         full or if the user is already present.
+   */
+  public synchronized Result&lt;Void&gt; addUser(User user)
+  {
+<span class="fc bfc" id="L49" title="All 2 branches covered.">    if (isFull())</span>
+    {
+<span class="fc" id="L51">      return Result.failure(&quot;Room &quot; + m_sRoomId + &quot; is full.&quot;);</span>
+    }
+<span class="fc bfc" id="L53" title="All 2 branches covered.">    if (m_UserList.contains(user))</span>
+    {
+<span class="fc" id="L55">      return Result.failure(&quot;User &quot; + user.getUsername() + &quot; is already in the room.&quot;);</span>
+    }
+<span class="fc" id="L57">    m_UserList.add(user);</span>
+<span class="fc" id="L58">    return Result.success();</span>
+  }
+
+  /**
+   * Removes a user from the room.
+   *
+   * @param user The user to remove.
+   * @return A Result indicating success or failure if the user was not found.
+   */
+  public synchronized Result&lt;Void&gt; removeUser(User user)
+  {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">    if (!m_UserList.contains(user))</span>
+    {
+<span class="fc" id="L71">      return Result.failure(&quot;User &quot; + user.getUsername() + &quot; not found in room &quot; + m_sRoomId + &quot;.&quot;);</span>
+    }
+<span class="fc" id="L73">    m_UserList.remove(user);</span>
+<span class="fc" id="L74">    return Result.success();</span>
+  }
+
+  /**
+   * Checks if the room is full.
+   *
+   * @return true if the number of users reaches the capacity.
+   */
+  public synchronized boolean isFull()
+  {
+<span class="fc bfc" id="L84" title="All 2 branches covered.">    return m_UserList.size() &gt;= m_uiCapacity;</span>
+  }
+
+  /**
+   * Checks if the room is empty.
+   *
+   * @return true if no users remain.
+   */
+  public synchronized boolean isEmpty()
+  {
+<span class="fc" id="L94">    return m_UserList.isEmpty();</span>
+  }
+
+  /**
+   * Returns a copy of the list of users in the room.
+   *
+   * @return The list of users.
+   */
+  public synchronized List&lt;User&gt; getUsers()
+  {
+<span class="fc" id="L104">    return new ArrayList&lt;&gt;(m_UserList);</span>
+  }
+
+  public String getRoomId()
+  {
+<span class="fc" id="L109">    return m_sRoomId;</span>
+  }
+
+  public String getRoomName()
+  {
+<span class="fc" id="L114">    return m_sRoomName;</span>
+  }
+
+  public int getCapacity()
+  {
+<span class="fc" id="L119">    return m_uiCapacity;</span>
+  }
+
+  @Override
+  public synchronized String toString()
+  {
+<span class="nc" id="L125">    return &quot;Room{&quot; + &quot;roomId='&quot; + m_sRoomId + '\'' + &quot;, roomName='&quot; + m_sRoomName + '\'' + &quot;, capacity=&quot; + m_uiCapacity + &quot;, users=&quot; + m_UserList + '}';</span>
+  }
+
+  public static Result&lt;Map&lt;String, Object&gt;&gt; packRoomMap(Room room)
+  {
+<span class="nc" id="L130">    Map&lt;String, Object&gt; roomMap = new HashMap&lt;&gt;();</span>
+
+<span class="nc" id="L132">    roomMap.put(&quot;class&quot;, Room.class.toString());</span>
+<span class="nc" id="L133">    roomMap.put(&quot;id&quot;, room.getRoomId());</span>
+<span class="nc" id="L134">    roomMap.put(&quot;name&quot;, room.getRoomName());</span>
+<span class="nc" id="L135">    roomMap.put(&quot;capacity&quot;, room.getCapacity());</span>
+
+<span class="nc" id="L137">    List&lt;Map&lt;String, Object&gt;&gt; userList = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">    for (var user : room.getUsers())</span>
+    {
+<span class="nc" id="L140">      Result&lt;Map&lt;String, Object&gt;&gt; userMap = ProfileService.packUserMap(user);</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">      if (userMap.failed())</span>
+      {
+<span class="nc" id="L143">        return Result.failure(userMap.getErrorMessage());</span>
+      }
+<span class="nc" id="L145">      userList.add(userMap.getValue().get());</span>
+<span class="nc" id="L146">    }</span>
+
+<span class="nc" id="L148">    roomMap.put(&quot;users&quot;, userList);</span>
+
+<span class="nc" id="L150">    return Result.success(roomMap);</span>
+  }
+
+  public static Result&lt;Room&gt; parseRoomMap(Map&lt;String, Object&gt; roomMap)
+  {
+<span class="nc bnc" id="L155" title="All 2 branches missed.">    if (!roomMap.containsKey(&quot;class&quot;))</span>
+    {
+<span class="nc" id="L157">      return Result.failure(&quot;No class field provided.&quot;);</span>
+    }
+<span class="nc bnc" id="L159" title="All 2 branches missed.">    if (!roomMap.containsKey(&quot;id&quot;))</span>
+    {
+<span class="nc" id="L161">      return Result.failure(&quot;No ID field provided.&quot;);</span>
+    }
+<span class="nc bnc" id="L163" title="All 2 branches missed.">    if (!roomMap.containsKey(&quot;name&quot;))</span>
+    {
+<span class="nc" id="L165">      return Result.failure(&quot;No name field provided.&quot;);</span>
+    }
+<span class="nc bnc" id="L167" title="All 2 branches missed.">    if (!roomMap.containsKey(&quot;capacity&quot;))</span>
+    {
+<span class="nc" id="L169">      return Result.failure(&quot;No capacity field provided.&quot;);</span>
+    }
+<span class="nc bnc" id="L171" title="All 2 branches missed.">    if (!roomMap.containsKey(&quot;users&quot;))</span>
+    {
+<span class="nc" id="L173">      return Result.failure(&quot;No users field provided.&quot;);</span>
+    }
+
+<span class="nc" id="L176">    String sClassName = (String) roomMap.get(&quot;class&quot;);</span>
+<span class="nc bnc" id="L177" title="All 2 branches missed.">    if (!sClassName.equals(Room.class.toString()))</span>
+    {
+<span class="nc" id="L179">      return Result.failure(&quot;Mismatched class type.&quot;);</span>
+    }
+
+<span class="nc" id="L182">    String  sID        = (String) roomMap.get(&quot;id&quot;);</span>
+<span class="nc" id="L183">    String  sRoomName  = (String) roomMap.get(&quot;name&quot;);</span>
+<span class="nc" id="L184">    Integer uiCapacity = (Integer) roomMap.get(&quot;capacity&quot;);</span>
+
+<span class="nc" id="L186">    Room room = new Room(sID, sRoomName, uiCapacity);</span>
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+<span class="nc" id="L189">    List&lt;Map&lt;String, Object&gt;&gt; userList = (List&lt;Map&lt;String, Object&gt;&gt;) roomMap.get(&quot;users&quot;);</span>
+
+<span class="nc bnc" id="L191" title="All 2 branches missed.">    for (var userMap : userList)</span>
+    {
+<span class="nc" id="L193">      Result&lt;User&gt; userResult = ProfileService.parseUserMap(userMap, false);</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">      if (userResult.failed())</span>
+      {
+<span class="nc" id="L196">        return Result.failure(userResult.getErrorMessage());</span>
+      }
+<span class="nc" id="L198">      room.addUser(userResult.getValue().get());</span>
+<span class="nc" id="L199">    }</span>
+
+<span class="nc" id="L201">    return Result.success(room);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
