@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserDatabaseSerializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.usermanagement</a> &gt; <span class="el_source">UserDatabaseSerializer.java</span></div><h1>UserDatabaseSerializer.java</h1><pre class="source lang-java linenums">package com.omg.usermanagement;
+
+import com.omg.log.Log;
+import com.omg.profile.User;
+import com.omg.types.Result;
+import com.omg.utils.JSONParser;
+import com.omg.utils.NetworkUtilities;
+
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Collection;
+import java.util.Date;
+import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Integrates periodic serialization using a rotating file approach. Each run
+ * creates a new file named with a timestamp and cleans up older files based on
+ * a retention policy.
+ *
+ * @version 1.0.0
+ */
+<span class="nc" id="L30">public class UserDatabaseSerializer</span>
+{
+  /**
+   * Serializes the entire user database to a file by writing each user as a JSON
+   * string on a separate line.
+   *
+   * @param outFile The file to write the serialized user data.
+   * @return A Result indicating success or failure.
+   */
+  public static Result&lt;Void&gt; serializeUserDatabase(File outFile)
+  {
+<span class="fc" id="L41">    Result&lt;Collection&lt;User&gt;&gt; usersResult = UserDatabase.getInstance().getAllUsers();</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">    if (usersResult.failed())</span>
+    {
+<span class="nc" id="L44">      return Result.failure(&quot;Could not retrieve the user database for serialization.&quot;);</span>
+    }
+
+<span class="fc" id="L47">    Collection&lt;User&gt; users = usersResult.getValue().get();</span>
+
+<span class="fc" id="L49">    try (BufferedWriter writer = new BufferedWriter(new FileWriter(outFile)))</span>
+    {
+<span class="fc bfc" id="L51" title="All 2 branches covered.">      for (User user : users)</span>
+      {
+<span class="fc" id="L53">        Result&lt;Map&lt;String, Object&gt;&gt; mapResult = ProfileService.packUserMap(user);</span>
+<span class="pc bpc" id="L54" title="2 of 4 branches missed.">        if (mapResult.failed() || mapResult.getValue().isEmpty())</span>
+        {
+<span class="nc" id="L56">          Log.error(&quot;Failed to pack user map &quot; + user.getUsername() + &quot;: &quot; + mapResult.getErrorMessage());</span>
+<span class="nc" id="L57">          continue;</span>
+        }
+<span class="fc" id="L59">        Map&lt;String, Object&gt; userMap = mapResult.getValue().get();</span>
+
+<span class="fc" id="L61">        String sJsonLine = NetworkUtilities.toJson(userMap);</span>
+
+<span class="fc" id="L63">        writer.write(sJsonLine);</span>
+<span class="fc" id="L64">        writer.newLine();</span>
+<span class="fc" id="L65">      }</span>
+      // Ensure all data is flushed to disk.
+<span class="fc" id="L67">      writer.flush();</span>
+<span class="nc" id="L68">    } catch (IOException e)</span>
+    {
+<span class="nc" id="L70">      return Result.failure(&quot;Error writing to file: &quot; + e.getMessage());</span>
+<span class="fc" id="L71">    }</span>
+<span class="fc" id="L72">    return Result.success();</span>
+  }
+
+  /**
+   * Deserializes the user database by reading each line of the file.
+   *
+   * @param inFile The file containing one JSON user per line.
+   * @return A Result indicating success or failure.
+   */
+  public static Result&lt;Void&gt; deserializeUserDatabase(File inFile)
+  {
+<span class="pc bpc" id="L83" title="2 of 4 branches missed.">    if (inFile == null || !inFile.exists())</span>
+    {
+<span class="nc" id="L85">      return Result.failure(&quot;File does not exist: &quot; + inFile);</span>
+    }
+<span class="fc" id="L87">    try (BufferedReader reader = new BufferedReader(new FileReader(inFile)))</span>
+    {
+      String sLine;
+<span class="fc bfc" id="L90" title="All 2 branches covered.">      while ((sLine = reader.readLine()) != null)</span>
+      {
+        // Skip empty lines.
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        if (sLine.trim().isEmpty())</span>
+        {
+<span class="nc" id="L95">          continue;</span>
+        }
+        try
+        {
+<span class="fc" id="L99">          Object parsed = new JSONParser(sLine).parse();</span>
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">          if (parsed instanceof Map)</span>
+          {
+            @SuppressWarnings(&quot;unchecked&quot;)
+<span class="fc" id="L103">            Map&lt;String, Object&gt; userMap = (Map&lt;String, Object&gt;) parsed;</span>
+
+<span class="fc" id="L105">            Result&lt;User&gt; userResult = ProfileService.parseUserMap(userMap, false);</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">            if (userResult.failed())</span>
+            {
+<span class="nc" id="L108">              Log.error(&quot;Failed to parse user from map: &quot; + userResult.getErrorMessage());</span>
+<span class="nc" id="L109">              continue;</span>
+            }
+
+<span class="fc" id="L112">            User         user       = userResult.getValue().get();</span>
+<span class="fc" id="L113">            Result&lt;Void&gt; saveResult = UserDatabase.getInstance().saveUser(user);</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">            if (saveResult.failed())</span>
+            {
+<span class="nc" id="L116">              Log.error(&quot;Failed to save user &quot; + user.getUsername() + &quot;: &quot; + saveResult.getErrorMessage());</span>
+            }
+<span class="fc" id="L118">          } else</span>
+          {
+<span class="nc" id="L120">            Log.error(&quot;Invalid JSON format; expected object but got: &quot; + parsed.getClass().getSimpleName());</span>
+          }
+<span class="nc" id="L122">        } catch (Exception e)</span>
+        {
+<span class="nc" id="L124">          Log.error(&quot;Error processing line: &quot; + e.getMessage());</span>
+<span class="pc" id="L125">        }</span>
+      }
+<span class="nc" id="L127">    } catch (IOException e)</span>
+    {
+<span class="nc" id="L129">      return Result.failure(&quot;Error reading file: &quot; + e.getMessage());</span>
+<span class="fc" id="L130">    }</span>
+<span class="fc" id="L131">    return Result.success();</span>
+  }
+
+  // Scheduler to run the periodic background task.
+<span class="fc" id="L135">  private static ScheduledExecutorService s_Scheduler = Executors.newSingleThreadScheduledExecutor();</span>
+
+  /**
+   * Returns a new output file based on a rotating file naming convention.
+   *
+   * @param baseDir The base directory for storing files.
+   * @param sPrefix The filename prefix.
+   * @param sSuffix The filename suffix.
+   * @return A new File instance with the generated name.
+   */
+  private static File getRotatingOutputFile(File baseDir, String sPrefix, String sSuffix)
+  {
+    // Format the current date and time (e.g., &quot;20250408_175325&quot;).
+<span class="fc" id="L148">    SimpleDateFormat sdf        = new SimpleDateFormat(&quot;yyyyMMdd_HHmmss&quot;);</span>
+<span class="fc" id="L149">    String           sTimestamp = sdf.format(new Date());</span>
+<span class="fc" id="L150">    String           sFileName  = sPrefix + &quot;_&quot; + sTimestamp + sSuffix;</span>
+<span class="fc" id="L151">    return new File(baseDir, sFileName);</span>
+  }
+
+  /**
+   * Deletes files in the given directory that match the specified naming pattern
+   * and are older than the provided retention time.
+   *
+   * @param baseDir           The directory to scan.
+   * @param sPrefix           The file prefix to match.
+   * @param sSuffix           The file suffix to match.
+   * @param uiRetentionMillis Files older than this period (in milliseconds) will
+   *                          be deleted.
+   */
+  private static void cleanupOldFiles(File baseDir, String sPrefix, String sSuffix, long uiRetentionMillis)
+  {
+<span class="pc bpc" id="L166" title="2 of 4 branches missed.">    if (!baseDir.exists() || !baseDir.isDirectory())</span>
+    {
+<span class="nc" id="L168">      return;</span>
+    }
+
+<span class="pc bpc" id="L171" title="2 of 4 branches missed.">    File[] files = baseDir.listFiles((dir, sName) -&gt; sName.startsWith(sPrefix) &amp;&amp; sName.endsWith(sSuffix));</span>
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">    if (files == null)</span>
+    {
+<span class="nc" id="L174">      return;</span>
+    }
+
+<span class="fc" id="L177">    long uiTimeNow = System.currentTimeMillis();</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">    for (File file : files)</span>
+    {
+<span class="fc bfc" id="L180" title="All 2 branches covered.">      if (uiTimeNow - file.lastModified() &gt; uiRetentionMillis)</span>
+      {
+<span class="fc" id="L182">        boolean bIsDeleted = file.delete();</span>
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">        if (!bIsDeleted)</span>
+        {
+<span class="nc" id="L185">          Log.error(&quot;Failed to delete old file: &quot; + file.getAbsolutePath());</span>
+        } else
+        {
+<span class="fc" id="L188">          Log.info(&quot;Deleted stale file: &quot; + file.getAbsolutePath());</span>
+        }
+      }
+    }
+<span class="fc" id="L192">  }</span>
+
+  /**
+   * Starts an indefinite periodic task which serializes the current state of the
+   * user database into a rotated file. After a successful serialization, the
+   * scheduler cleans up any files older than the retention period.
+   *
+   * @param baseDir           The directory where serialized files will be saved.
+   * @param sFilePrefix       The prefix used for file names.
+   * @param sFileSuffix       The suffix used for file names (e.g., &quot;.json&quot;).
+   * @param uiRetentionMillis Retention period (in milliseconds) after which files
+   *                          are deleted.
+   * @param uiInitialDelay    Delay before the first serialization.
+   * @param uiPeriod          Interval between serializations.
+   * @param unit              Time unit for uiInitialDelay and period.
+   */
+  public static void startPeriodicSerializationRotating(File baseDir, String sFilePrefix, String sFileSuffix, long uiRetentionMillis, long uiInitialDelay, long uiPeriod, TimeUnit unit)
+  {
+<span class="fc" id="L210">    Runnable serializerTask = new Runnable()</span>
+<span class="fc" id="L211">    {</span>
+      @Override
+      public void run()
+      {
+        // Generate a new file name based on the rotation policy.
+<span class="fc" id="L216">        File         outFile = getRotatingOutputFile(baseDir, sFilePrefix, sFileSuffix);</span>
+<span class="fc" id="L217">        Result&lt;Void&gt; result  = serializeUserDatabase(outFile);</span>
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">        if (result.failed())</span>
+        {
+<span class="nc" id="L220">          Log.error(&quot;Periodic serialization failed: &quot; + result.getErrorMessage());</span>
+        } else
+        {
+<span class="fc" id="L223">          Log.info(&quot;User database serialized successfully at &quot; + new Date() + &quot; to &quot; + outFile.getAbsolutePath());</span>
+          // Clean up old files as per the configured retention policy.
+<span class="fc" id="L225">          cleanupOldFiles(baseDir, sFilePrefix, sFileSuffix, uiRetentionMillis);</span>
+        }
+<span class="fc" id="L227">      }</span>
+    };
+
+<span class="pc bpc" id="L230" title="3 of 4 branches missed.">    if (s_Scheduler.isShutdown() || s_Scheduler.isTerminated())</span>
+    {
+      // Recreate the scheduler if terminated.
+<span class="fc" id="L233">      s_Scheduler = Executors.newSingleThreadScheduledExecutor();</span>
+    }
+    // Schedule the task to run at fixed intervals.
+<span class="fc" id="L236">    s_Scheduler.scheduleAtFixedRate(serializerTask, uiInitialDelay, uiPeriod, unit);</span>
+<span class="fc" id="L237">  }</span>
+
+  /**
+   * Shuts down the periodic serialization scheduler.
+   */
+  public static void stopPeriodicSerialization()
+  {
+<span class="fc" id="L244">    s_Scheduler.shutdown();</span>
+    try
+    {
+<span class="pc bpc" id="L247" title="1 of 2 branches missed.">      if (!s_Scheduler.awaitTermination(60, TimeUnit.SECONDS))</span>
+      {
+<span class="nc" id="L249">        s_Scheduler.shutdownNow();</span>
+      }
+<span class="nc" id="L251">    } catch (InterruptedException e)</span>
+    {
+<span class="nc" id="L253">      s_Scheduler.shutdownNow();</span>
+<span class="nc" id="L254">      Thread.currentThread().interrupt();</span>
+<span class="fc" id="L255">    }</span>
+<span class="fc" id="L256">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

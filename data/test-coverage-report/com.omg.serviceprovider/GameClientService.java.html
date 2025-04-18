@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameClientService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.serviceprovider</a> &gt; <span class="el_source">GameClientService.java</span></div><h1>GameClientService.java</h1><pre class="source lang-java linenums">package com.omg.serviceprovider;
+
+import java.util.Optional;
+
+import com.omg.network.GameClient;
+
+/**
+ * A singleton class that manages the GameClient instance and provides
+ * centralized access to it. This service ensures that the GameClient instance
+ * is available throughout the application lifecycle.
+ *
+ * @version 1.0.0
+ */
+public class GameClientService extends AbstractServiceProvider
+{
+  // Static instance of GameClientService (singleton).
+  private static GameClientService m_Instance;
+
+  // The GameClient instance managed by this service.
+  private static Optional&lt;GameClient&gt; m_GameClient;
+
+  /**
+   * Private constructor to prevent direct instantiation. This ensures the
+   * singleton pattern and registers the instance with the ServiceProvider.
+   */
+  private GameClientService()
+  {
+<span class="fc" id="L28">    super(false);</span>
+<span class="fc" id="L29">  }</span>
+
+  /**
+   * Returns the singleton instance of GameClientService. If the instance does not
+   * exist, it is created.
+   *
+   * @return The singleton instance of GameClientService.
+   */
+  static synchronized GameClientService getInstance()
+  {
+<span class="fc bfc" id="L39" title="All 2 branches covered.">    if (m_Instance == null)</span>
+    {
+<span class="fc" id="L41">      m_Instance = new GameClientService();</span>
+    }
+<span class="fc" id="L43">    return m_Instance;</span>
+  }
+
+  /**
+   * Sets the GameClient instance to be managed by this service.
+   *
+   * @param gameClient The GameClient instance to manage.
+   */
+  public void setGameClient(GameClient gameClient)
+  {
+<span class="nc" id="L53">    m_GameClient = Optional.of(gameClient);</span>
+<span class="nc" id="L54">  }</span>
+
+  /**
+   * Retrieves the GameClient instance managed by this service.
+   *
+   * @return The GameClient instance, or {@code null} if no GameClient is set.
+   */
+  public Optional&lt;GameClient&gt; getGameClient()
+  {
+<span class="nc" id="L63">    return m_GameClient;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

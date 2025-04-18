@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JSONParser.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.utils</a> &gt; <span class="el_source">JSONParser.java</span></div><h1>JSONParser.java</h1><pre class="source lang-java linenums">package com.omg.utils;
+
+import java.util.*;
+
+/**
+ * A complete JSON parser implemented in Java.
+ *
+ * This recursive descent parser handles: - Objects: { &quot;key&quot; : value, ... } -
+ * Arrays: [ value, value, ... ] - Strings (with escape sequences) - Numbers
+ * (integers, decimals, exponents) - Booleans: true, false - Null literal: null
+ *
+ * @version 1.0.0
+ */
+public class JSONParser
+{
+  private String m_sInput;
+  private int    m_iPosition;
+  private int    m_uiLength;
+
+  public JSONParser(String sInput)
+<span class="fc" id="L21">  {</span>
+<span class="fc" id="L22">    m_sInput    = sInput;</span>
+<span class="fc" id="L23">    m_iPosition = 0;</span>
+<span class="fc" id="L24">    m_uiLength  = sInput.length();</span>
+<span class="fc" id="L25">  }</span>
+
+  /**
+   * Parses the entire JSON input.
+   *
+   * @return Parsed JSON as a Java object. JSON objects become Map&lt;String,
+   *         Object&gt;, arrays become List&lt;Object&gt;, and primitives become their
+   *         equivalent types.
+   */
+  public Object parse()
+  {
+<span class="fc" id="L36">    skipWhiteSpace();</span>
+
+<span class="fc" id="L38">    Object result = parseValue();</span>
+
+<span class="fc" id="L40">    skipWhiteSpace();</span>
+
+<span class="fc bfc" id="L42" title="All 2 branches covered.">    if (m_iPosition != m_uiLength)</span>
+    {
+<span class="fc" id="L44">      throw new RuntimeException(&quot;Extra characters after the end of JSON input&quot;);</span>
+    }
+<span class="fc" id="L46">    return result;</span>
+  }
+
+  /**
+   * Recursively parses a JSON value.
+   */
+  private Object parseValue()
+  {
+<span class="fc" id="L54">    skipWhiteSpace();</span>
+
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">    if (m_iPosition &gt;= m_uiLength)</span>
+    {
+<span class="nc" id="L58">      throw new RuntimeException(&quot;Unexpected end of input&quot;);</span>
+    }
+
+<span class="fc" id="L61">    char ch = m_sInput.charAt(m_iPosition);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">    if (ch == '{')</span>
+    {
+<span class="fc" id="L64">      return parseObject();</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">    } else if (ch == '[')</span>
+    {
+<span class="fc" id="L67">      return parseArray();</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">    } else if (ch == '&quot;')</span>
+    {
+<span class="fc" id="L70">      return parseString();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">    } else if (ch == 't')</span>
+    {
+<span class="fc" id="L73">      return parseTrue();</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">    } else if (ch == 'f')</span>
+    {
+<span class="fc" id="L76">      return parseFalse();</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">    } else if (ch == 'n')</span>
+    {
+<span class="fc" id="L79">      return parseNull();</span>
+<span class="pc bpc" id="L80" title="1 of 4 branches missed.">    } else if (ch == '-' || isDigit(ch))</span>
+    {
+<span class="fc" id="L82">      return parseNumber();</span>
+    }
+<span class="nc" id="L84">    throw new RuntimeException(&quot;Unexpected character: &quot; + ch);</span>
+  }
+
+  /**
+   * Parses a JSON object.
+   */
+  private Map&lt;String, Object&gt; parseObject()
+  {
+<span class="fc" id="L92">    Map&lt;String, Object&gt; obj = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L94">    expectChar('{');</span>
+<span class="fc" id="L95">    skipWhiteSpace();</span>
+
+    // Check for empty object
+<span class="fc bfc" id="L98" title="All 2 branches covered.">    if (peekChar() == '}')</span>
+    {
+<span class="fc" id="L100">      m_iPosition++; // consume '}'</span>
+<span class="fc" id="L101">      return obj;</span>
+    }
+
+    while (true)
+    {
+<span class="fc" id="L106">      skipWhiteSpace();</span>
+
+<span class="fc" id="L108">      String sKey = parseString(); // Parse the key (always a string)</span>
+
+<span class="fc" id="L110">      skipWhiteSpace();</span>
+<span class="fc" id="L111">      expectChar(':'); // Expect a colon after the key</span>
+<span class="fc" id="L112">      skipWhiteSpace();</span>
+
+<span class="fc" id="L114">      Object value = parseValue(); // Parse the associated value</span>
+<span class="fc" id="L115">      obj.put(sKey, value);</span>
+
+<span class="fc" id="L117">      skipWhiteSpace();</span>
+
+<span class="fc" id="L119">      char ch = nextChar();</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">      if (ch == '}')</span>
+      {
+<span class="fc" id="L122">        break;</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">      } else if (ch != ',')</span>
+      {
+<span class="nc" id="L125">        throw new RuntimeException(&quot;Expected a comma in object at position &quot; + m_iPosition);</span>
+      }
+<span class="fc" id="L127">    }</span>
+<span class="fc" id="L128">    return obj;</span>
+  }
+
+  /**
+   * Parses a JSON array.
+   */
+  private List&lt;Object&gt; parseArray()
+  {
+<span class="fc" id="L136">    List&lt;Object&gt; arr = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L138">    expectChar('[');</span>
+<span class="fc" id="L139">    skipWhiteSpace();</span>
+
+    // Check for empty array
+<span class="fc bfc" id="L142" title="All 2 branches covered.">    if (peekChar() == ']')</span>
+    {
+<span class="fc" id="L144">      m_iPosition++; // consume ']'</span>
+<span class="fc" id="L145">      return arr;</span>
+    }
+
+    while (true)
+    {
+<span class="fc" id="L150">      skipWhiteSpace();</span>
+
+<span class="fc" id="L152">      Object value = parseValue();</span>
+<span class="fc" id="L153">      arr.add(value);</span>
+
+<span class="fc" id="L155">      skipWhiteSpace();</span>
+
+<span class="fc" id="L157">      char ch = nextChar();</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">      if (ch == ']')</span>
+      {
+<span class="fc" id="L160">        break;</span>
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">      } else if (ch != ',')</span>
+      {
+<span class="nc" id="L163">        throw new RuntimeException(&quot;Expected a comma in array at position &quot; + m_iPosition);</span>
+      }
+<span class="fc" id="L165">    }</span>
+<span class="fc" id="L166">    return arr;</span>
+  }
+
+  /**
+   * Parses a JSON string.
+   */
+  private String parseString()
+  {
+<span class="fc" id="L174">    expectChar('&quot;');</span>
+
+<span class="fc" id="L176">    StringBuilder sb = new StringBuilder();</span>
+
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">    while (m_iPosition &lt; m_uiLength)</span>
+    {
+<span class="fc" id="L180">      char ch = nextChar();</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">      if (ch == '&quot;')</span>
+      {
+<span class="fc" id="L183">        return sb.toString();</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">      } else if (ch == '\\')</span>
+      {
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        if (m_iPosition &gt;= m_uiLength)</span>
+        {
+<span class="nc" id="L188">          throw new RuntimeException(&quot;Unexpected end of string escape sequence&quot;);</span>
+        }
+<span class="fc" id="L190">        char esc = nextChar();</span>
+<span class="pc bpc" id="L191" title="6 of 10 branches missed.">        switch (esc)</span>
+        {
+          case '&quot;':
+<span class="fc" id="L194">            sb.append('&quot;');</span>
+<span class="fc" id="L195">          break;</span>
+          case '\\':
+<span class="nc" id="L197">            sb.append('\\');</span>
+<span class="nc" id="L198">          break;</span>
+          case '/':
+<span class="fc" id="L200">            sb.append('/');</span>
+<span class="fc" id="L201">          break;</span>
+          case 'b':
+<span class="nc" id="L203">            sb.append('\b');</span>
+<span class="nc" id="L204">          break;</span>
+          case 'f':
+<span class="nc" id="L206">            sb.append('\f');</span>
+<span class="nc" id="L207">          break;</span>
+          case 'n':
+<span class="fc" id="L209">            sb.append('\n');</span>
+<span class="fc" id="L210">          break;</span>
+          case 'r':
+<span class="nc" id="L212">            sb.append('\r');</span>
+<span class="nc" id="L213">          break;</span>
+          case 't':
+<span class="nc" id="L215">            sb.append('\t');</span>
+<span class="nc" id="L216">          break;</span>
+          case 'u': // Unicode sequence.
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">            if (m_iPosition + 4 &gt; m_uiLength)</span>
+            {
+<span class="nc" id="L220">              throw new RuntimeException(&quot;Invalid Unicode escape sequence&quot;);</span>
+            }
+<span class="fc" id="L222">            String sHex = m_sInput.substring(m_iPosition, m_iPosition + 4);</span>
+            try
+            {
+<span class="fc" id="L225">              int code = Integer.parseInt(sHex, 16);</span>
+<span class="fc" id="L226">              sb.append((char) code);</span>
+<span class="nc" id="L227">            } catch (NumberFormatException e)</span>
+            {
+<span class="nc" id="L229">              throw new RuntimeException(&quot;Invalid Unicode escape sequence: &quot; + sHex);</span>
+<span class="fc" id="L230">            }</span>
+<span class="fc" id="L231">            m_iPosition += 4;</span>
+<span class="fc" id="L232">          break;</span>
+          default:
+<span class="nc" id="L234">            throw new RuntimeException(&quot;Invalid escape character: \\&quot; + esc);</span>
+        }
+<span class="fc" id="L236">      } else</span>
+      {
+<span class="fc" id="L238">        sb.append(ch);</span>
+      }
+<span class="fc" id="L240">    }</span>
+<span class="nc" id="L241">    throw new RuntimeException(&quot;Unterminated string literal&quot;);</span>
+  }
+
+  /**
+   * Parses a JSON number.
+   */
+  private Object parseNumber()
+  {
+<span class="fc" id="L249">    int start = m_iPosition;</span>
+
+    // Optional minus sign
+<span class="fc bfc" id="L252" title="All 2 branches covered.">    if (peekChar() == '-')</span>
+    {
+<span class="fc" id="L254">      m_iPosition++;</span>
+    }
+
+<span class="fc bfc" id="L257" title="All 2 branches covered.">    if (peekChar() == '0')</span>
+    {
+<span class="fc" id="L259">      m_iPosition++;</span>
+<span class="pc bpc" id="L260" title="1 of 2 branches missed.">    } else if (isDigit(peekChar()))</span>
+    {
+<span class="fc bfc" id="L262" title="All 4 branches covered.">      while (m_iPosition &lt; m_uiLength &amp;&amp; isDigit(peekChar()))</span>
+      {
+<span class="fc" id="L264">        m_iPosition++;</span>
+      }
+    } else
+    {
+<span class="nc" id="L268">      throw new RuntimeException(&quot;Invalid number format at position &quot; + m_iPosition);</span>
+    }
+
+    // Fractional part
+<span class="fc bfc" id="L272" title="All 4 branches covered.">    if (m_iPosition &lt; m_uiLength &amp;&amp; peekChar() == '.')</span>
+    {
+<span class="fc" id="L274">      m_iPosition++; // consume the dot</span>
+<span class="pc bpc" id="L275" title="1 of 2 branches missed.">      if (!isDigit(peekChar()))</span>
+      {
+<span class="nc" id="L277">        throw new RuntimeException(&quot;Digit expected after decimal point at position &quot; + m_iPosition);</span>
+      }
+<span class="fc bfc" id="L279" title="All 4 branches covered.">      while (m_iPosition &lt; m_uiLength &amp;&amp; isDigit(peekChar()))</span>
+      {
+<span class="fc" id="L281">        m_iPosition++;</span>
+      }
+    }
+
+    // Exponent part
+<span class="pc bpc" id="L286" title="1 of 6 branches missed.">    if (m_iPosition &lt; m_uiLength &amp;&amp; (peekChar() == 'e' || peekChar() == 'E'))</span>
+    {
+<span class="fc" id="L288">      m_iPosition++; // consume 'e' or 'E'</span>
+<span class="pc bpc" id="L289" title="2 of 4 branches missed.">      if (peekChar() == '+' || peekChar() == '-')</span>
+      {
+<span class="nc" id="L291">        m_iPosition++;</span>
+      }
+<span class="pc bpc" id="L293" title="1 of 2 branches missed.">      if (!isDigit(peekChar()))</span>
+      {
+<span class="nc" id="L295">        throw new RuntimeException(&quot;Digit expected in exponent at position &quot; + m_iPosition);</span>
+      }
+<span class="pc bpc" id="L297" title="1 of 4 branches missed.">      while (m_iPosition &lt; m_uiLength &amp;&amp; isDigit(peekChar()))</span>
+      {
+<span class="fc" id="L299">        m_iPosition++;</span>
+      }
+    }
+
+<span class="fc" id="L303">    String sNumber = m_sInput.substring(start, m_iPosition);</span>
+    try
+    {
+<span class="pc bpc" id="L306" title="2 of 6 branches missed.">      if (sNumber.contains(&quot;.&quot;) || sNumber.contains(&quot;e&quot;) || sNumber.contains(&quot;E&quot;))</span>
+      {
+<span class="fc" id="L308">        return Double.parseDouble(sNumber);</span>
+      } else
+      {
+        // If the number fits into an integer range, return Integer; otherwise, Long.
+<span class="fc" id="L312">        long value = Long.parseLong(sNumber);</span>
+<span class="pc bpc" id="L313" title="1 of 4 branches missed.">        if (value &lt;= Integer.MAX_VALUE &amp;&amp; value &gt;= Integer.MIN_VALUE)</span>
+        {
+<span class="fc" id="L315">          return (int) value;</span>
+        }
+<span class="fc" id="L317">        return value;</span>
+      }
+<span class="nc" id="L319">    } catch (NumberFormatException e)</span>
+    {
+<span class="nc" id="L321">      throw new RuntimeException(&quot;Invalid number: &quot; + sNumber, e);</span>
+    }
+  }
+
+  /**
+   * Parses the JSON literal &quot;true&quot;.
+   */
+  private Object parseTrue()
+  {
+<span class="pc bpc" id="L330" title="2 of 4 branches missed.">    if (m_iPosition + 3 &gt;= m_uiLength || !m_sInput.startsWith(&quot;true&quot;, m_iPosition))</span>
+    {
+<span class="nc" id="L332">      throw new RuntimeException(&quot;Expected literal 'true' at position &quot; + m_iPosition);</span>
+    }
+<span class="fc" id="L334">    m_iPosition += 4;</span>
+<span class="fc" id="L335">    return Boolean.TRUE;</span>
+  }
+
+  /**
+   * Parses the JSON literal &quot;false&quot;.
+   */
+  private Object parseFalse()
+  {
+<span class="pc bpc" id="L343" title="2 of 4 branches missed.">    if (m_iPosition + 4 &gt;= m_uiLength || !m_sInput.startsWith(&quot;false&quot;, m_iPosition))</span>
+    {
+<span class="nc" id="L345">      throw new RuntimeException(&quot;Expected literal 'false' at position &quot; + m_iPosition);</span>
+    }
+<span class="fc" id="L347">    m_iPosition += 5;</span>
+<span class="fc" id="L348">    return Boolean.FALSE;</span>
+  }
+
+  /**
+   * Parses the JSON literal &quot;null&quot;.
+   */
+  private Object parseNull()
+  {
+<span class="pc bpc" id="L356" title="2 of 4 branches missed.">    if (m_iPosition + 3 &gt;= m_uiLength || !m_sInput.startsWith(&quot;null&quot;, m_iPosition))</span>
+    {
+<span class="nc" id="L358">      throw new RuntimeException(&quot;Expected literal 'null' at position &quot; + m_iPosition);</span>
+    }
+<span class="fc" id="L360">    m_iPosition += 4;</span>
+<span class="fc" id="L361">    return null;</span>
+  }
+
+  /**
+   * Skips whitespace characters.
+   */
+  private void skipWhiteSpace()
+  {
+<span class="fc bfc" id="L369" title="All 2 branches covered.">    while (m_iPosition &lt; m_uiLength)</span>
+    {
+<span class="fc" id="L371">      char ch = m_sInput.charAt(m_iPosition);</span>
+<span class="pc bpc" id="L372" title="3 of 8 branches missed.">      if (ch == ' ' || ch == '\n' || ch == '\r' || ch == '\t')</span>
+      {
+<span class="fc" id="L374">        m_iPosition++;</span>
+      } else
+      {
+        break;
+      }
+<span class="fc" id="L379">    }</span>
+<span class="fc" id="L380">  }</span>
+
+  /**
+   * Returns the next character and advances the position.
+   */
+  private char nextChar()
+  {
+<span class="pc bpc" id="L387" title="1 of 2 branches missed.">    if (m_iPosition &gt;= m_uiLength)</span>
+    {
+<span class="nc" id="L389">      throw new RuntimeException(&quot;Unexpected end of input&quot;);</span>
+    }
+<span class="fc" id="L391">    return m_sInput.charAt(m_iPosition++);</span>
+  }
+
+  /**
+   * Peeks at the next character without consuming it.
+   */
+  private char peekChar()
+  {
+<span class="pc bpc" id="L399" title="1 of 2 branches missed.">    if (m_iPosition &gt;= m_uiLength)</span>
+    {
+<span class="nc" id="L401">      return '\0';</span>
+    }
+<span class="fc" id="L403">    return m_sInput.charAt(m_iPosition);</span>
+  }
+
+  /**
+   * Expects the next non-whitespace character to be the specified character.
+   */
+  private void expectChar(char expected)
+  {
+<span class="fc" id="L411">    skipWhiteSpace();</span>
+
+<span class="pc bpc" id="L413" title="1 of 4 branches missed.">    if (m_iPosition &gt;= m_uiLength || m_sInput.charAt(m_iPosition) != expected)</span>
+    {
+<span class="fc" id="L415">      throw new RuntimeException(&quot;Expected '&quot; + expected + &quot;' at position &quot; + m_iPosition);</span>
+    }
+<span class="fc" id="L417">    m_iPosition++;</span>
+<span class="fc" id="L418">  }</span>
+
+  /**
+   * Checks if the character is between '0' and '9'.
+   */
+  private boolean isDigit(char ch)
+  {
+<span class="fc bfc" id="L425" title="All 4 branches covered.">    return ch &gt;= '0' &amp;&amp; ch &lt;= '9';</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChessBoard.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.chess</a> &gt; <span class="el_source">ChessBoard.java</span></div><h1>ChessBoard.java</h1><pre class="source lang-java linenums">package com.omg.games.chess;
+
+import com.omg.games.Vector2;
+
+/**
+ * Represents an 8x8 chess board.
+ */
+public class ChessBoard
+{
+  private ChessPiece[][] board;
+
+  public ChessBoard()
+<span class="fc" id="L13">  {</span>
+<span class="fc" id="L14">    setBoard();</span>
+<span class="fc" id="L15">  }</span>
+
+  @Override
+  public String toString()
+  {
+<span class="fc" id="L20">    StringBuilder sb = new StringBuilder();</span>
+
+    // Column labels
+<span class="fc" id="L23">    sb.append(&quot;   a  b  c  d  e  f  g  h\n&quot;);</span>
+
+<span class="fc bfc" id="L25" title="All 2 branches covered.">    for (int rank = 7; rank &gt;= 0; rank--)</span>
+    {
+      // Row label
+<span class="fc" id="L28">      sb.append(rank + 1).append(&quot; &quot;); // chess ranks are 1..8 in display</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">      for (int file = 0; file &lt; 8; file++)</span>
+      {
+<span class="fc" id="L31">        ChessPiece piece = board[file][rank];</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (piece != null)</span>
+        {
+<span class="fc" id="L34">          sb.append(&quot; &quot;).append(getAsciiSymbol(piece)).append(&quot; &quot;);</span>
+        } else
+        {
+<span class="fc" id="L37">          sb.append(&quot; . &quot;);</span>
+        }
+      }
+<span class="fc" id="L40">      sb.append(&quot; &quot;).append(rank + 1).append(&quot;\n&quot;);</span>
+    }
+<span class="fc" id="L42">    sb.append(&quot;   a  b  c  d  e  f  g  h\n&quot;);</span>
+
+<span class="fc" id="L44">    return sb.toString();</span>
+  }
+
+  private String getAsciiSymbol(ChessPiece piece)
+  {
+<span class="fc" id="L49">    PieceColor color = piece.getColor();</span>
+<span class="fc" id="L50">    PieceType  type  = piece.getType();</span>
+
+    // White pieces (uppercase)
+<span class="fc bfc" id="L53" title="All 2 branches covered.">    if (color == PieceColor.WHITE)</span>
+    {
+<span class="pc bpc" id="L55" title="1 of 7 branches missed.">      switch (type)</span>
+      {
+        case KING:
+<span class="fc" id="L58">          return &quot;K&quot;;</span>
+        case QUEEN:
+<span class="fc" id="L60">          return &quot;Q&quot;;</span>
+        case ROOK:
+<span class="fc" id="L62">          return &quot;R&quot;;</span>
+        case BISHOP:
+<span class="fc" id="L64">          return &quot;B&quot;;</span>
+        case KNIGHT:
+<span class="fc" id="L66">          return &quot;N&quot;;</span>
+        case PAWN:
+<span class="pc" id="L68">          return &quot;P&quot;;</span>
+      }
+    }
+    // Black pieces (lowercase)
+    else
+    {
+<span class="pc bpc" id="L74" title="1 of 7 branches missed.">      switch (type)</span>
+      {
+        case KING:
+<span class="fc" id="L77">          return &quot;k&quot;;</span>
+        case QUEEN:
+<span class="fc" id="L79">          return &quot;q&quot;;</span>
+        case ROOK:
+<span class="fc" id="L81">          return &quot;r&quot;;</span>
+        case BISHOP:
+<span class="fc" id="L83">          return &quot;b&quot;;</span>
+        case KNIGHT:
+<span class="fc" id="L85">          return &quot;n&quot;;</span>
+        case PAWN:
+<span class="fc" id="L87">          return &quot;p&quot;;</span>
+      }
+    }
+<span class="nc" id="L90">    return &quot;?&quot;;</span>
+  }
+
+  /**
+   * Initializes the board as an empty 8x8 grid.
+   */
+  public void setBoard()
+  {
+<span class="fc" id="L98">    board = new ChessPiece[8][8];</span>
+<span class="fc" id="L99">  }</span>
+
+  /**
+   * Returns the 2D chess board array.
+   *
+   * @return the board
+   */
+  public ChessPiece[][] getBoard()
+  {
+<span class="nc" id="L108">    return board;</span>
+  }
+
+  /**
+   * Gets the piece at the given position.
+   *
+   * @param position the position to check
+   * @return the piece at that position or null if empty
+   */
+  public ChessPiece getPieceAt(Vector2 position)
+  {
+<span class="fc" id="L119">    int x = position.getX();</span>
+<span class="fc" id="L120">    int y = position.getY();</span>
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">    if (isWithinBounds(position))</span>
+    {
+<span class="fc" id="L123">      return board[x][y];</span>
+    }
+<span class="nc" id="L125">    return null;</span>
+  }
+
+  /**
+   * Places a piece at the given position on the board.
+   *
+   * @param position the position to place the piece
+   * @param piece    the piece to place
+   */
+  public void setPieceAt(Vector2 position, ChessPiece piece)
+  {
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">    if (isWithinBounds(position))</span>
+    {
+<span class="fc" id="L138">      var pieceAtPosition = board[position.getX()][position.getY()];</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">      if (pieceAtPosition != null)</span>
+      {
+<span class="fc" id="L141">        pieceAtPosition.setPosition(null);</span>
+      }
+<span class="fc" id="L143">      board[position.getX()][position.getY()] = piece;</span>
+<span class="fc bfc" id="L144" title="All 2 branches covered.">      if (piece != null)</span>
+      {
+<span class="fc" id="L146">        piece.setPosition(position);</span>
+      }
+    }
+<span class="fc" id="L149">  }</span>
+
+  /**
+   * Checks if the given position is within the board bounds.
+   *
+   * @param position the position to check
+   * @return true if the position is on the board
+   */
+  public boolean isWithinBounds(Vector2 position)
+  {
+<span class="fc" id="L159">    int x = position.getX();</span>
+<span class="fc" id="L160">    int y = position.getY();</span>
+<span class="pc bpc" id="L161" title="4 of 8 branches missed.">    return x &gt;= 0 &amp;&amp; x &lt; 8 &amp;&amp; y &gt;= 0 &amp;&amp; y &lt; 8;</span>
+  }
+
+  /**
+   * Checks if the given position is free or not
+   *
+   * @param position the position to check
+   * @return true if there's a piece on the square
+   */
+  public boolean PositionFree(Vector2 position)
+  {
+<span class="nc bnc" id="L172" title="All 4 branches missed.">    return isWithinBounds(position) &amp;&amp; board[position.getX()][position.getY()] != null;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

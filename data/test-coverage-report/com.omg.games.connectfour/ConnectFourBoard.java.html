@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConnectFourBoard.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.connectfour</a> &gt; <span class="el_source">ConnectFourBoard.java</span></div><h1>ConnectFourBoard.java</h1><pre class="source lang-java linenums">package com.omg.games.connectfour;
+
+public class ConnectFourBoard
+{
+
+  Cell[][] connectFourBoard; // Board that connect four is played on
+
+  /**
+   * Connector for ConnectFourBoard class
+   */
+  ConnectFourBoard()
+<span class="fc" id="L12">  {</span>
+<span class="fc" id="L13">    connectFourBoard = new Cell[6][7];</span>
+    // Initialize cells and place them inside the board
+<span class="fc bfc" id="L15" title="All 2 branches covered.">    for (int row = 0; row &lt; 6; row++)</span>
+    {
+<span class="fc bfc" id="L17" title="All 2 branches covered.">      for (int column = 0; column &lt; 7; column++)</span>
+      {
+<span class="fc" id="L19">        Cell cell = new Cell();</span>
+<span class="fc" id="L20">        connectFourBoard[row][column] = cell;</span>
+      }
+    }
+<span class="fc" id="L23">  }</span>
+
+  /**
+   * Getter for the connectFourBoard array
+   *
+   * @return connectFourBoard - the board that connect four is played on
+   */
+  protected Cell[][] getConnectFourBoard()
+  {
+<span class="fc" id="L32">    return connectFourBoard;</span>
+  }
+
+  /**
+   * Setter for the connectFourBoard array
+   *
+   * @param connectFourBoard - the board that is being set
+   */
+  protected void setConnectFourBoard(Cell[][] connectFourBoard)
+  {
+<span class="fc" id="L42">    this.connectFourBoard = connectFourBoard;</span>
+<span class="fc" id="L43">  }</span>
+
+  /**
+   * Getter for the specified cell in the connectFourBoard array
+   *
+   * @param row    - the row that the cell being retrieved is from
+   * @param column - the column that the cell being retrieved is from
+   *
+   * @return connectFourBoard - the board that connect four is played on
+   */
+  public Cell getCell(int row, int column)
+  {
+<span class="fc" id="L55">    return getConnectFourBoard()[row][column];</span>
+  }
+
+  /**
+   * Setter for the specified cell in the connectFourBoard array
+   *
+   * @param row    - the row that the cell being set is located in
+   * @param column - the column that the cell being set is located in
+   * @param cell   - the cell that is being set in connectFourBoard[row][column]
+   */
+  protected void setCell(int row, int column, Cell cell)
+  {
+<span class="fc" id="L67">    getConnectFourBoard()[row][column] = cell;</span>
+<span class="fc" id="L68">  }</span>
+
+  /**
+   * Checks if there is an empty space to play in the column selected by the
+   * player
+   *
+   * @param column - The column which the user intends to play their checker in
+   * @return true if there is space in the column selected by the player, false
+   *         otherwise
+   */
+  protected boolean checkValidColumn(int column)
+  {
+    // Check to see if top row of selected column is empty
+<span class="fc" id="L81">    return connectFourBoard[0][column].emptyCell();</span>
+  }
+
+  /**
+   * Finds the lowest empty cell in the column to place a checker into
+   *
+   * @param column - an integer representing the selected column on the board
+   *
+   * @return - the lowest empty cell in the column
+   */
+  protected Cell findEmptyCellInColumn(int column)
+  {
+<span class="fc" id="L93">    int row = 5; // Initialize row to bottom row of board</span>
+    // Find the lowest row that is empty
+
+<span class="fc bfc" id="L96" title="All 2 branches covered.">    while (!getCell(row, column).emptyCell())</span>
+    {
+<span class="fc" id="L98">      row--;</span>
+    }
+<span class="fc" id="L100">    return getCell(row, column);</span>
+  }
+
+  /**
+   * Checks if there is a draw (all columns are full and there wasn't a win)
+   *
+   * @return - true if all columns are full, false otherwise
+   */
+  protected boolean CheckDraw()
+  {
+    // Check if all columns are full
+<span class="fc bfc" id="L111" title="All 2 branches covered.">    for (int i = 0; i &lt; 7; i++)</span>
+    {
+      // Check if column full
+<span class="fc bfc" id="L114" title="All 2 branches covered.">      if (checkValidColumn(i))</span>
+      {
+<span class="fc" id="L116">        return false;</span>
+      }
+    }
+    // All columns are full
+<span class="fc" id="L120">    return true;</span>
+  }
+
+  /**
+   * Checks if there is 4 checkers of the same colour in a row orthogonally or
+   * diagonally
+   *
+   * @param playerColour - the colour of the checkers played by the player
+   *
+   * @return true if there is 4 checkers of the same colour in a row orthogonally
+   *         or diagonally, false otherwise
+   */
+  protected boolean CheckWin(Colour playerColour)
+  {
+    // Check all possible vertical positions
+<span class="fc bfc" id="L135" title="All 2 branches covered.">    for (int row = 0; row &lt; getConnectFourBoard().length - 3; row++)</span>
+    {
+<span class="fc bfc" id="L137" title="All 2 branches covered.">      for (int column = 0; column &lt; getConnectFourBoard()[0].length; column++)</span>
+      {
+        // Check if any of the 4 cells being checked for a win are empty
+<span class="pc bpc" id="L140" title="2 of 8 branches missed.">        if (!getCell(row, column).emptyCell() &amp;&amp; !getCell(row + 1, column).emptyCell() &amp;&amp; !getCell(row + 2, column).emptyCell() &amp;&amp; !getCell(row + 3, column).emptyCell())</span>
+        {
+
+          // Check if 4 vertically adjacent tiles are of the current player's colour
+<span class="fc bfc" id="L144" title="All 8 branches covered.">          if (getCell(row, column).getChecker().getColour() == playerColour &amp;&amp; getCell(row + 1, column).getChecker().getColour() == playerColour &amp;&amp; getCell(row + 2, column).getChecker().getColour() == playerColour &amp;&amp; getCell(row + 3, column).getChecker().getColour() == playerColour)</span>
+          {
+<span class="fc" id="L146">            return true;</span>
+          }
+        }
+      }
+    }
+
+    // Check all possible horizontal positions
+<span class="fc bfc" id="L153" title="All 2 branches covered.">    for (int row = 0; row &lt; getConnectFourBoard().length; row++)</span>
+    {
+<span class="fc bfc" id="L155" title="All 2 branches covered.">      for (int column = 0; column &lt; getConnectFourBoard()[0].length - 3; column++)</span>
+      {
+        // Check if any of the 4 cells being checked for a win are empty
+<span class="fc bfc" id="L158" title="All 8 branches covered.">        if (!getCell(row, column).emptyCell() &amp;&amp; !getCell(row, column + 1).emptyCell() &amp;&amp; !getCell(row, column + 2).emptyCell() &amp;&amp; !getCell(row, column + 3).emptyCell())</span>
+        {
+          // Check if 4 horizontally adjacent tiles are of the current player's colour
+<span class="fc bfc" id="L161" title="All 8 branches covered.">          if (getCell(row, column).getChecker().getColour() == playerColour &amp;&amp; getCell(row, column + 1).getChecker().getColour() == playerColour &amp;&amp; getCell(row, column + 2).getChecker().getColour() == playerColour &amp;&amp; getCell(row, column + 3).getChecker().getColour() == playerColour)</span>
+          {
+<span class="fc" id="L163">            return true;</span>
+          }
+        }
+      }
+    }
+
+    // Check all possible / diagonal positions
+<span class="fc bfc" id="L170" title="All 2 branches covered.">    for (int row = 3; row &lt; getConnectFourBoard().length; row++)</span>
+    {
+<span class="fc bfc" id="L172" title="All 2 branches covered.">      for (int column = 0; column &lt; getConnectFourBoard()[0].length - 3; column++)</span>
+      {
+        // Check if any of the 4 cells being checked for a win are empty
+<span class="fc bfc" id="L175" title="All 8 branches covered.">        if (!getCell(row, column).emptyCell() &amp;&amp; !getCell(row - 1, column + 1).emptyCell() &amp;&amp; !getCell(row - 2, column + 2).emptyCell() &amp;&amp; !getCell(row - 3, column + 3).emptyCell())</span>
+        {
+          // Check if 4 / diagonal adjacent tiles are of the current player's colour
+<span class="fc bfc" id="L178" title="All 8 branches covered.">          if (getCell(row, column).getChecker().getColour() == playerColour &amp;&amp; getCell(row - 1, column + 1).getChecker().getColour() == playerColour &amp;&amp; getCell(row - 2, column + 2).getChecker().getColour() == playerColour &amp;&amp; getCell(row - 3, column + 3).getChecker().getColour() == playerColour)</span>
+          {
+<span class="fc" id="L180">            return true;</span>
+          }
+        }
+      }
+    }
+
+    // Check all possible \ diagonal positions
+<span class="fc bfc" id="L187" title="All 2 branches covered.">    for (int row = 0; row &lt; getConnectFourBoard().length - 3; row++)</span>
+    {
+<span class="fc bfc" id="L189" title="All 2 branches covered.">      for (int column = 0; column &lt; getConnectFourBoard()[0].length - 3; column++)</span>
+      {
+        // Check if 4 \ diagonal adjacent tiles are of the current player's colour
+<span class="pc bpc" id="L192" title="1 of 8 branches missed.">        if (!getCell(row, column).emptyCell() &amp;&amp; !getCell(row + 1, column + 1).emptyCell() &amp;&amp; !getCell(row + 2, column + 2).emptyCell() &amp;&amp; !getCell(row + 3, column + 3).emptyCell())</span>
+        {
+          // Check if any of the 4 cells being checked for a win are empty
+<span class="pc bpc" id="L195" title="1 of 8 branches missed.">          if (getCell(row, column).getChecker().getColour() == playerColour &amp;&amp; getCell(row + 1, column + 1).getChecker().getColour() == playerColour &amp;&amp; getCell(row + 2, column + 2).getChecker().getColour() == playerColour &amp;&amp; getCell(row + 3, column + 3).getChecker().getColour() == playerColour)</span>
+          {
+<span class="fc" id="L197">            return true;</span>
+          }
+        }
+      }
+    }
+
+    // No winning configurations
+<span class="fc" id="L204">    return false;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

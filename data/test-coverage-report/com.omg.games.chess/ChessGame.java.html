@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChessGame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.chess</a> &gt; <span class="el_source">ChessGame.java</span></div><h1>ChessGame.java</h1><pre class="source lang-java linenums">package com.omg.games.chess;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.CountDownLatch;
+
+import com.omg.games.Vector2;
+import com.omg.types.Result;
+
+/**
+ * ChessGame is a class consisting of the chess game with two players and the
+ * current game status.
+ */
+public class ChessGame
+{
+
+  private ChessBoard           board;
+  private final Player         player1;
+  private final Player         player2;
+  private Player               currentPlayer;
+  private GameStatus           gameStatus;
+  private final List&lt;Player&gt;   players;                                     // A list containing the two players in the game
+<span class="fc" id="L24">  private boolean              secondPlayerStarted = false;                 // Tracks if the player who goes second has taken a turn yet</span>
+  private final Random         random;                                      // Random number generator
+<span class="fc" id="L26">  private final CountDownLatch countDownLatch      = new CountDownLatch(1); // latch to wait for a final game status</span>
+
+  /**
+   * Constructor for the ChessGame class
+   */
+  public ChessGame(int playerOneID, String playerOneName, int playerTwoID, String playerTwoName, int timeLimitInSeconds)
+<span class="fc" id="L32">  {</span>
+    // Initialize random to randomly set player color and who starts first
+<span class="fc" id="L34">    random = new Random();</span>
+
+    // Initialize player list
+<span class="fc" id="L37">    players = new ArrayList&lt;&gt;();</span>
+
+    // Randomly assign colors to player1 / player2
+    // and decide who goes first (white always goes first).
+<span class="fc bfc" id="L41" title="All 2 branches covered.">    if (random.nextBoolean())</span>
+    {
+      // If true, player1 is BLACK, player2 is WHITE
+<span class="fc" id="L44">      player1 = new Player(playerOneID, playerOneName, PieceColor.BLACK, timeLimitInSeconds);</span>
+<span class="fc" id="L45">      player2 = new Player(playerTwoID, playerTwoName, PieceColor.WHITE, timeLimitInSeconds);</span>
+<span class="fc" id="L46">      players.add(player1);</span>
+<span class="fc" id="L47">      players.add(player2);</span>
+      // White (player2) goes first
+<span class="fc" id="L49">      setCurrentPlayer(players.get(1));</span>
+    } else
+    {
+      // player1 is WHITE, player2 is BLACK
+<span class="fc" id="L53">      player1 = new Player(playerOneID, playerOneName, PieceColor.WHITE, timeLimitInSeconds);</span>
+<span class="fc" id="L54">      player2 = new Player(playerTwoID, playerTwoName, PieceColor.BLACK, timeLimitInSeconds);</span>
+<span class="fc" id="L55">      players.add(player1);</span>
+<span class="fc" id="L56">      players.add(player2);</span>
+      // White (player1) goes first
+<span class="fc" id="L58">      setCurrentPlayer(players.get(0));</span>
+    }
+
+    // Create and initialize the chessboard
+<span class="fc" id="L62">    board = new ChessBoard();</span>
+
+    // Set up pawns
+<span class="fc bfc" id="L65" title="All 2 branches covered.">    for (int i = 0; i &lt; 8; i++)</span>
+    {
+<span class="fc" id="L67">      ChessPiece whitePawn = new Pawn(PieceType.PAWN, PieceColor.WHITE, new Vector2(i, 1));</span>
+<span class="fc" id="L68">      ChessPiece blackPawn = new Pawn(PieceType.PAWN, PieceColor.BLACK, new Vector2(i, 6));</span>
+
+<span class="fc" id="L70">      board.setPieceAt(whitePawn.getPosition(), whitePawn);</span>
+<span class="fc" id="L71">      board.setPieceAt(blackPawn.getPosition(), blackPawn);</span>
+    }
+
+    // White major pieces
+<span class="fc" id="L75">    ChessPiece[] whitePieces = { new Rook(PieceColor.WHITE, new Vector2(0, 0)), new Knight(PieceColor.WHITE, new Vector2(1, 0)), new Bishop(PieceColor.WHITE, new Vector2(2, 0)), new Queen(PieceColor.WHITE, new Vector2(3, 0)), new King(PieceColor.WHITE, new Vector2(4, 0)), new Bishop(PieceColor.WHITE, new Vector2(5, 0)), new Knight(PieceColor.WHITE, new Vector2(6, 0)), new Rook(PieceColor.WHITE, new Vector2(7, 0)) };</span>
+
+    // Black major pieces
+<span class="fc" id="L78">    ChessPiece[] blackPieces = { new Rook(PieceColor.BLACK, new Vector2(0, 7)), new Knight(PieceColor.BLACK, new Vector2(1, 7)), new Bishop(PieceColor.BLACK, new Vector2(2, 7)), new Queen(PieceColor.BLACK, new Vector2(3, 7)), new King(PieceColor.BLACK, new Vector2(4, 7)), new Bishop(PieceColor.BLACK, new Vector2(5, 7)), new Knight(PieceColor.BLACK, new Vector2(6, 7)), new Rook(PieceColor.BLACK, new Vector2(7, 7)) };</span>
+
+    // Assign the white array
+<span class="fc bfc" id="L81" title="All 2 branches covered.">    for (ChessPiece piece : whitePieces)</span>
+    {
+<span class="fc" id="L83">      board.setPieceAt(piece.getPosition(), piece);</span>
+    }
+
+    // Assign the black array
+<span class="fc bfc" id="L87" title="All 2 branches covered.">    for (ChessPiece piece : blackPieces)</span>
+    {
+<span class="fc" id="L89">      board.setPieceAt(piece.getPosition(), piece);</span>
+    }
+<span class="fc" id="L91">  }</span>
+
+  /** Returns the current status of the game. */
+  public GameStatus getGameStatus()
+  {
+<span class="fc" id="L96">    return gameStatus;</span>
+  }
+
+  /** Sets the current status of the game. */
+  private void setGameStatus(GameStatus gameStatus)
+  {
+<span class="fc" id="L102">    this.gameStatus = gameStatus;</span>
+<span class="fc" id="L103">  }</span>
+
+  /** Returns the chessboard. */
+  public ChessBoard getBoard()
+  {
+<span class="fc" id="L108">    return board;</span>
+  }
+
+  /** Returns the current player (whose turn it is). */
+  public Player getCurrentPlayer()
+  {
+<span class="fc" id="L114">    return currentPlayer;</span>
+  }
+
+  /** Sets the current player (whose turn it is). */
+  private void setCurrentPlayer(Player currentPlayer)
+  {
+<span class="fc" id="L120">    this.currentPlayer = currentPlayer;</span>
+<span class="fc" id="L121">  }</span>
+
+  /** Switches the active player (and handles timer start/stop logic). */
+  public void switchPlayer()
+  {
+    // If the current player is the first in the list
+<span class="fc bfc" id="L127" title="All 2 branches covered.">    if (players.get(0) == getCurrentPlayer())</span>
+    {
+<span class="fc" id="L129">      getCurrentPlayer().timer.pause();</span>
+      // Switch to second player
+<span class="fc" id="L131">      setCurrentPlayer(players.get(1));</span>
+
+      // Start or resume second player's timer
+<span class="fc bfc" id="L134" title="All 2 branches covered.">      if (!secondPlayerStarted)</span>
+      {
+<span class="fc" id="L136">        getCurrentPlayer().timer.start(new playerTimeUp());</span>
+<span class="fc" id="L137">        secondPlayerStarted = true;</span>
+      } else
+      {
+<span class="fc" id="L140">        getCurrentPlayer().timer.resume();</span>
+      }
+    } else
+    {
+      // Current player is the second, so switch to first
+<span class="fc" id="L145">      getCurrentPlayer().timer.pause();</span>
+<span class="fc" id="L146">      setCurrentPlayer(players.get(0));</span>
+
+      // Start or resume first player's timer
+<span class="fc bfc" id="L149" title="All 2 branches covered.">      if (!secondPlayerStarted)</span>
+      {
+<span class="fc" id="L151">        getCurrentPlayer().timer.start(new playerTimeUp());</span>
+<span class="fc" id="L152">        secondPlayerStarted = true;</span>
+      } else
+      {
+<span class="fc" id="L155">        getCurrentPlayer().timer.resume();</span>
+      }
+    }
+<span class="fc" id="L158">  }</span>
+
+  /**
+   * Attempts to move a piece from 'from' to 'to' on the board.
+   *
+   * @param from  the source square
+   * @param to    the destination square
+   * @param board the chessboard
+   * @return a Result indicating success/failure
+   */
+  public Result&lt;Void&gt; movePiece(Vector2 from, Vector2 to)
+  {
+    // Find a piece at 'from'
+<span class="fc" id="L171">    ChessPiece movingPiece = board.getPieceAt(from);</span>
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">    if (movingPiece == null)</span>
+    {
+<span class="nc" id="L174">      return Result.failure(&quot;No piece at the 'from' position.&quot;);</span>
+    }
+
+    // Check that the piece belongs to the current player
+<span class="fc bfc" id="L178" title="All 2 branches covered.">    if (movingPiece.getColor() != getCurrentPlayer().getColor())</span>
+    {
+<span class="fc" id="L180">      return Result.failure(&quot;That piece does not belong to the current player.&quot;);</span>
+    }
+
+    // Attempt the move
+<span class="fc" id="L184">    Vector2      originalPosition = new Vector2(movingPiece.getPosition());</span>
+<span class="fc" id="L185">    Result&lt;Void&gt; moveResult       = movingPiece.move(to, board);</span>
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">    if (moveResult.failed())</span>
+    {
+<span class="nc" id="L188">      return Result.failure(&quot;Piece cannot move there: &quot; + moveResult.getErrorMessage());</span>
+    }
+
+    // If this move leaves the current player's king in check, rollback
+<span class="fc bfc" id="L192" title="All 2 branches covered.">    if (isKingInCheck(getCurrentPlayer()))</span>
+    {
+      // revert the piece's position
+<span class="fc" id="L195">      movingPiece.getPosition().set(originalPosition);</span>
+<span class="fc" id="L196">      return Result.failure(&quot;Illegal move: would leave own king in check.&quot;);</span>
+    }
+
+    // Handle capture (if the square was occupied by an opponent)
+<span class="fc" id="L200">    ChessPiece target = board.getPieceAt(to);</span>
+<span class="fc bfc" id="L201" title="All 4 branches covered.">    if (target != null &amp;&amp; target != movingPiece)</span>
+    {
+      // If same color, revert
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">      if (movingPiece.getColor() == target.getColor())</span>
+      {
+<span class="nc" id="L206">        movingPiece.getPosition().set(originalPosition);</span>
+<span class="nc" id="L207">        return Result.failure(&quot;Cannot capture a piece of the same color.&quot;);</span>
+      }
+    }
+
+    // Update the board itself
+<span class="fc" id="L212">    board.setPieceAt(originalPosition, null);</span>
+<span class="fc" id="L213">    board.setPieceAt(to, movingPiece);</span>
+
+    // Check game-end conditions
+<span class="fc bfc" id="L216" title="All 2 branches covered.">    if (isCheckmate())</span>
+    {
+      // currentPlayer just moved, so the opponent is checkmated
+<span class="pc bpc" id="L219" title="1 of 2 branches missed.">      if (getCurrentPlayer().getColor() == PieceColor.WHITE)</span>
+      {
+<span class="fc" id="L221">        setGameStatus(GameStatus.BLACK_CHECKMATE);</span>
+      } else
+      {
+<span class="nc" id="L224">        setGameStatus(GameStatus.WHITE_CHECKMATE);</span>
+      }
+      // Release the latch so startGame() can end
+<span class="fc" id="L227">      countDownLatch.countDown();</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">    } else if (isStalemate())</span>
+    {
+<span class="nc" id="L230">      setGameStatus(GameStatus.STALEMATE);</span>
+<span class="nc" id="L231">      countDownLatch.countDown();</span>
+    } else
+    {
+      // Continue the game with the next player
+<span class="fc" id="L235">      switchPlayer();</span>
+    }
+
+<span class="fc" id="L238">    return Result.success();</span>
+  }
+
+  private ArrayList&lt;ChessPiece&gt; findPiecesOfColor(PieceColor color)
+  {
+<span class="fc" id="L243">    ArrayList&lt;ChessPiece&gt; pieces = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L244" title="All 2 branches covered.">    for (int x = 0; x &lt; 8; x++)</span>
+    {
+<span class="fc bfc" id="L246" title="All 2 branches covered.">      for (int y = 0; y &lt; 8; y++)</span>
+      {
+<span class="fc" id="L248">        var piece = board.getPieceAt(new Vector2(x, y));</span>
+<span class="fc bfc" id="L249" title="All 4 branches covered.">        if (piece != null &amp;&amp; piece.getColor() == color)</span>
+        {
+<span class="fc" id="L251">          pieces.add(piece);</span>
+        }
+      }
+    }
+<span class="fc" id="L255">    return pieces;</span>
+  }
+
+  /**
+   * Checks if the opponent's king has been checkmated.
+   */
+  public boolean isCheckmate()
+  {
+    // If the current player's king is not in check, not checkmate.
+<span class="fc bfc" id="L264" title="All 2 branches covered.">    if (!isKingInCheck(getOpponent()))</span>
+    {
+<span class="fc" id="L266">      return false;</span>
+    }
+
+    // Attempt to find at least one move that removes the check
+<span class="fc bfc" id="L270" title="All 2 branches covered.">    for (ChessPiece piece : findPiecesOfColor(getOpponent().getColor()))</span>
+    {
+<span class="fc" id="L272">      Vector2 original = new Vector2(piece.getPosition());</span>
+      // Try every square on the board
+<span class="fc bfc" id="L274" title="All 2 branches covered.">      for (int x = 0; x &lt; 8; x++)</span>
+      {
+<span class="fc bfc" id="L276" title="All 2 branches covered.">        for (int y = 0; y &lt; 8; y++)</span>
+        {
+<span class="fc" id="L278">          Vector2 target = new Vector2(x, y);</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">          if (piece.validMove(target, board))</span>
+          {
+<span class="fc" id="L281">            ChessPiece captured = board.getPieceAt(target);</span>
+            // Simulate
+<span class="fc" id="L283">            board.setPieceAt(original, null);</span>
+<span class="fc" id="L284">            board.setPieceAt(target, piece);</span>
+<span class="fc" id="L285">            piece.setPosition(target);</span>
+
+            // If not in check after this hypothetical move, not checkmate
+<span class="fc bfc" id="L288" title="All 2 branches covered.">            if (!isKingInCheck(getOpponent()))</span>
+            {
+              // Undo
+<span class="fc" id="L291">              piece.setPosition(original);</span>
+<span class="fc" id="L292">              board.setPieceAt(target, captured);</span>
+<span class="fc" id="L293">              board.setPieceAt(original, piece);</span>
+<span class="fc" id="L294">              return false;</span>
+            }
+            // Undo
+<span class="fc" id="L297">            piece.setPosition(original);</span>
+<span class="fc" id="L298">            board.setPieceAt(target, captured);</span>
+<span class="fc" id="L299">            board.setPieceAt(original, piece);</span>
+          }
+        }
+      }
+<span class="fc" id="L303">    }</span>
+<span class="fc" id="L304">    return true;</span>
+  }
+
+  /**
+   * Checks for stalemate (no legal moves for current player, and king not in
+   * check).
+   */
+  public boolean isStalemate()
+  {
+    // If the king is in check, it's not stalemate.
+<span class="fc bfc" id="L314" title="All 2 branches covered.">    if (isKingInCheck(getOpponent()))</span>
+    {
+<span class="fc" id="L316">      return false;</span>
+    }
+    // If any piece can move in a way that does NOT put (or leave) the king in
+    // check, no stalemate.
+<span class="pc bpc" id="L320" title="1 of 2 branches missed.">    for (ChessPiece piece : findPiecesOfColor(getOpponent().getColor()))</span>
+    {
+<span class="fc" id="L322">      Vector2 original = new Vector2(piece.getPosition());</span>
+      // Try every square
+<span class="fc bfc" id="L324" title="All 2 branches covered.">      for (int x = 0; x &lt; 8; x++)</span>
+      {
+<span class="fc bfc" id="L326" title="All 2 branches covered.">        for (int y = 0; y &lt; 8; y++)</span>
+        {
+<span class="fc" id="L328">          Vector2 target = new Vector2(x, y);</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">          if (piece.validMove(target, board))</span>
+          {
+<span class="fc" id="L331">            ChessPiece captured = board.getPieceAt(target);</span>
+            // Simulate
+<span class="fc" id="L333">            board.setPieceAt(original, null);</span>
+<span class="fc" id="L334">            board.setPieceAt(target, piece);</span>
+<span class="fc" id="L335">            piece.setPosition(target);</span>
+
+            // If not in check, then it's not stalemate
+<span class="pc bpc" id="L338" title="1 of 2 branches missed.">            if (!isKingInCheck(getOpponent()))</span>
+            {
+              // Undo
+<span class="fc" id="L341">              piece.setPosition(original);</span>
+<span class="fc" id="L342">              board.setPieceAt(target, captured);</span>
+<span class="fc" id="L343">              board.setPieceAt(original, piece);</span>
+<span class="fc" id="L344">              return false;</span>
+            }
+            // Undo
+<span class="nc" id="L347">            piece.setPosition(original);</span>
+<span class="nc" id="L348">            board.setPieceAt(target, captured);</span>
+<span class="nc" id="L349">            board.setPieceAt(original, piece);</span>
+          }
+        }
+      }
+<span class="fc" id="L353">    }</span>
+<span class="nc" id="L354">    return true;</span>
+  }
+
+  /**
+   * Checks if the player's king is in check.
+   */
+  private boolean isKingInCheck(Player player)
+  {
+    // Find the king
+<span class="fc" id="L363">    ChessPiece king = null;</span>
+<span class="pc bpc" id="L364" title="1 of 2 branches missed.">    for (ChessPiece piece : findPiecesOfColor(player.getColor()))</span>
+    {
+<span class="fc bfc" id="L366" title="All 2 branches covered.">      if (piece.getType() == PieceType.KING)</span>
+      {
+<span class="fc" id="L368">        king = piece;</span>
+<span class="fc" id="L369">        break;</span>
+      }
+<span class="fc" id="L371">    }</span>
+    // If somehow no king found, treat as not in check
+<span class="pc bpc" id="L373" title="1 of 2 branches missed.">    if (king == null)</span>
+    {
+<span class="nc" id="L375">      return false;</span>
+    }
+<span class="fc" id="L377">    Vector2 kingPos = king.getPosition();</span>
+
+    // Get opponent
+<span class="fc bfc" id="L380" title="All 2 branches covered.">    Player opponent = (player == player1) ? player2 : player1;</span>
+
+    // If any opponent piece can move to king's position, king is in check
+<span class="fc bfc" id="L383" title="All 2 branches covered.">    for (ChessPiece enemy : findPiecesOfColor(opponent.getColor()))</span>
+    {
+<span class="fc bfc" id="L385" title="All 2 branches covered.">      if (enemy.validMove(kingPos, board))</span>
+      {
+<span class="fc" id="L387">        return true;</span>
+      }
+<span class="fc" id="L389">    }</span>
+<span class="fc" id="L390">    return false;</span>
+  }
+
+  /**
+   * Player chooses to forfeit.
+   */
+  public void playerForfeit(Player player)
+  {
+    // Update status to reflect the forfeit
+<span class="fc" id="L399">    setGameStatus(player.forfeitGame());</span>
+    // Let startGame() proceed
+<span class="fc" id="L401">    countDownLatch.countDown();</span>
+<span class="fc" id="L402">  }</span>
+
+  /**
+   * Runnable triggered if a player's timer runs out.
+   */
+<span class="fc" id="L407">  public class playerTimeUp implements Runnable</span>
+  {
+    @Override
+    public void run()
+    {
+      // Current player's clock ran out =&gt; time-based loss
+<span class="fc" id="L413">      setGameStatus(getCurrentPlayer().timeUp());</span>
+<span class="fc" id="L414">      countDownLatch.countDown();</span>
+<span class="fc" id="L415">    }</span>
+  }
+
+  /**
+   * Returns the player who is not the current one.
+   */
+  public Player getOpponent()
+  {
+<span class="fc bfc" id="L423" title="All 2 branches covered.">    if (currentPlayer == players.get(0))</span>
+    {
+<span class="fc" id="L425">      return players.get(1);</span>
+    } else
+    {
+<span class="fc" id="L428">      return players.get(0);</span>
+    }
+  }
+
+  /**
+   * Runs the game until it ends, returning the final result (GameStatus).
+   */
+  public GameStatus startGame() throws InterruptedException
+  {
+    // Mark as in progress
+<span class="fc" id="L438">    setGameStatus(GameStatus.IN_PROGRESS);</span>
+
+    // Start timer for the player who goes first
+<span class="fc" id="L441">    getCurrentPlayer().timer.start(new playerTimeUp());</span>
+
+    // Wait until the latch is released (game ends by checkmate, forfeit, time,
+    // etc.)
+<span class="fc" id="L445">    countDownLatch.await();</span>
+
+    // Game ended. Stop the current player's timer
+<span class="fc" id="L448">    getCurrentPlayer().timer.stop();</span>
+<span class="fc" id="L449">    return getGameStatus();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

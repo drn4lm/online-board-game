@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConnectFourGame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.connectfour</a> &gt; <span class="el_source">ConnectFourGame.java</span></div><h1>ConnectFourGame.java</h1><pre class="source lang-java linenums">package com.omg.games.connectfour;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import java.util.concurrent.CountDownLatch;
+
+public class ConnectFourGame
+{
+
+  private ConnectFourBoard connectFourBoard;                            // The board that the game is being played on
+  private GameStatus       gameStatus;                                  // The current status of the game
+  private Player           currentPlayer;                               // The player whose turn it is currently
+  private List&lt;Player&gt;     players;                                     // A list containing the two players in the game
+<span class="fc" id="L16">  private boolean          secondPlayerStarted = false;                 // Boolean representing whether the player whose turn</span>
+                                                                        // is second has had a turn or not
+  Random                   random;                                      // Random number generator
+<span class="fc" id="L19">  CountDownLatch           countDownLatch      = new CountDownLatch(1); // A latch to wait for a game ending status</span>
+                                                                        // before ending the game
+
+  /**
+   * Constructor for connectFourGame
+   * 
+   * @param playerOneID        - The profile ID of player 1
+   * @param playerOneName      - The username of player 1
+   * @param playerTwoID        - The profile ID of player 2
+   * @param playerTwoName      - The username of player 2
+   * @param timeLimitInSeconds - The amount of time each player can use over the
+   *                           course of the game
+   */
+  public ConnectFourGame(int playerOneID, String playerOneName, int playerTwoID, String playerTwoName, int timeLimitInSeconds)
+<span class="fc" id="L33">  {</span>
+
+    // Initialize random to randomly set player colour and who starts first
+<span class="fc" id="L36">    random = new Random();</span>
+
+    // Create game board
+<span class="fc" id="L39">    connectFourBoard = new ConnectFourBoard();</span>
+
+    // Initialize players
+<span class="fc" id="L42">    players = new ArrayList&lt;&gt;();</span>
+
+    // Randomly select player colour
+<span class="fc bfc" id="L45" title="All 2 branches covered.">    if (random.nextBoolean())</span>
+    {
+      // Create black player 1 and add them to players list
+<span class="fc" id="L48">      Player player1 = new Player(playerOneID, playerOneName, Colour.BLACK, timeLimitInSeconds);</span>
+<span class="fc" id="L49">      addPlayerToPlayers(player1);</span>
+
+      // Create red player 2 and add them to players list
+<span class="fc" id="L52">      Player player2 = new Player(playerTwoID, playerTwoName, Colour.RED, timeLimitInSeconds);</span>
+<span class="fc" id="L53">      addPlayerToPlayers(player2);</span>
+<span class="fc" id="L54">    } else</span>
+    {
+      // Create red player 1 and add them to players list
+<span class="fc" id="L57">      Player player1 = new Player(playerOneID, playerOneName, Colour.RED, timeLimitInSeconds);</span>
+<span class="fc" id="L58">      addPlayerToPlayers(player1);</span>
+
+      // Create black player 2 and add them to players list
+<span class="fc" id="L61">      Player player2 = new Player(playerTwoID, playerTwoName, Colour.BLACK, timeLimitInSeconds);</span>
+<span class="fc" id="L62">      addPlayerToPlayers(player2);</span>
+    }
+
+    // randomly select player to go first
+<span class="fc bfc" id="L66" title="All 2 branches covered.">    if (random.nextBoolean())</span>
+    {
+<span class="fc" id="L68">      setCurrentPlayer(getPlayers().getFirst());</span>
+    } else
+    {
+<span class="fc" id="L71">      setCurrentPlayer(getPlayers().get(1));</span>
+    }
+<span class="fc" id="L73">  }</span>
+
+  /**
+   * Getter for the gameStatus variable
+   *
+   * @return gameStatus - the current status of the game
+   */
+  public GameStatus getGameStatus()
+  {
+<span class="fc" id="L82">    return gameStatus;</span>
+  }
+
+  /**
+   * Setter for the gameStatus variable
+   *
+   * @param gameStatus - the current status of the game
+   */
+  private void setGameStatus(GameStatus gameStatus)
+  {
+<span class="fc" id="L92">    this.gameStatus = gameStatus;</span>
+<span class="fc" id="L93">  }</span>
+
+  /**
+   * Getter for the connectFourBoard variable
+   *
+   * @return connectFourBoard - the board that the game is being played on
+   */
+  public ConnectFourBoard getConnectFourBoard()
+  {
+<span class="fc" id="L102">    return connectFourBoard;</span>
+  }
+
+  /**
+   * Getter for the currentPlayer variable
+   *
+   * @return currentPlayer - The player whose turn it is currently
+   */
+  public Player getCurrentPlayer()
+  {
+<span class="fc" id="L112">    return currentPlayer;</span>
+  }
+
+  /**
+   * Setter for the currentPlayer variable
+   *
+   * @param currentPlayer - The player whose turn it is currently
+   */
+  private void setCurrentPlayer(Player currentPlayer)
+  {
+<span class="fc" id="L122">    this.currentPlayer = currentPlayer;</span>
+<span class="fc" id="L123">  }</span>
+
+  /**
+   * Getter for Players list
+   *
+   * @return players - the list of players in the game of connect four
+   */
+  public List&lt;Player&gt; getPlayers()
+  {
+<span class="fc" id="L132">    return players;</span>
+  }
+
+  /**
+   * Function to add a player to the player list
+   *
+   * @param player - The player being added to the players list
+   */
+  private void addPlayerToPlayers(Player player)
+  {
+<span class="fc" id="L142">    players.add(player);</span>
+<span class="fc" id="L143">  }</span>
+
+  /**
+   * Function to stop the timer of the current player, switch the current player
+   * to the player whose turn it now is and start their timer.
+   */
+  private void switchPlayer()
+  {
+    // Stop player 1 timer and switch to player 2
+<span class="fc bfc" id="L152" title="All 2 branches covered.">    if (getPlayers().get(0) == getCurrentPlayer())</span>
+    {
+      // Stop player 1 timer
+<span class="fc" id="L155">      getCurrentPlayer().timer.pause();</span>
+      // Switch to player 2
+<span class="fc" id="L157">      setCurrentPlayer(getPlayers().get(1));</span>
+      // Check whether timer should be started or resumed
+<span class="fc bfc" id="L159" title="All 2 branches covered.">      if (!secondPlayerStarted)</span>
+      {
+        // Start player 2 timer
+<span class="fc" id="L162">        getCurrentPlayer().timer.start(new playerTimeUp());</span>
+<span class="fc" id="L163">        secondPlayerStarted = true;</span>
+      } else
+      {
+        // Resume player 2 timer
+<span class="fc" id="L167">        getCurrentPlayer().timer.resume();</span>
+      }
+    }
+    // Stop player 2 timer and switch to player 1
+    else
+    {
+      // Stop player 2 timer
+<span class="fc" id="L174">      getCurrentPlayer().timer.pause();</span>
+      // Switch to player 1
+<span class="fc" id="L176">      setCurrentPlayer(getPlayers().getFirst());</span>
+      // Check whether timer should be started or resumed
+<span class="fc bfc" id="L178" title="All 2 branches covered.">      if (!secondPlayerStarted)</span>
+      {
+        // Start player 1 timer
+<span class="fc" id="L181">        getCurrentPlayer().timer.start(new playerTimeUp());</span>
+<span class="fc" id="L182">        secondPlayerStarted = true;</span>
+      } else
+      {
+        // resume player 1 timer
+<span class="fc" id="L186">        getCurrentPlayer().timer.resume();</span>
+      }
+    }
+<span class="fc" id="L189">  }</span>
+
+  /**
+   * Player chooses to forfeit
+   *
+   * @param player - the player who is forfeiting
+   */
+  public void playerForfeit(Player player)
+  {
+    // Set game status to reflect the forfeit of the player
+<span class="fc" id="L199">    setGameStatus(player.forfeitGame());</span>
+    // Allow startGame to finish
+<span class="fc" id="L201">    countDownLatch.countDown();</span>
+<span class="fc" id="L202">  }</span>
+
+  // Runnable class that is instantiated when the player's timer runs out
+<span class="fc" id="L205">  private class playerTimeUp implements Runnable</span>
+  {
+
+    /**
+     * The function that is triggered upon timer run out
+     */
+    @Override
+    public void run()
+    {
+      // Set the game state to reflect that a player ran out of time
+<span class="fc" id="L215">      setGameStatus(getCurrentPlayer().timeUp());</span>
+      // Allow startGame to finish
+<span class="fc" id="L217">      countDownLatch.countDown();</span>
+<span class="fc" id="L218">    }</span>
+  }
+
+  /**
+   * Function to perform all game actions related to a player moving.
+   *
+   * @param column - the column that the current player wishes to play their
+   *               checker in
+   *
+   * @return false if the player selected a column that is full, true otherwise
+   */
+  public boolean playerMove(int column)
+  {
+    // Attempt to drop the checker in the current player selected column
+<span class="pc bpc" id="L232" title="1 of 2 branches missed.">    if (!getCurrentPlayer().dropChecker(column, getConnectFourBoard()))</span>
+    {
+      // Checker could not be dropped as the column is full
+<span class="nc" id="L235">      return false;</span>
+    }
+
+    // Check if there is 4 in a row
+<span class="fc bfc" id="L239" title="All 2 branches covered.">    if (getConnectFourBoard().CheckWin(getCurrentPlayer().getColour()))</span>
+    {
+      // Set win according to player colour
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">      if (currentPlayer.getColour() == Colour.BLACK)</span>
+      {
+        // Set the game state to reflect that black player won
+<span class="nc" id="L245">        setGameStatus(GameStatus.BLACK_WON);</span>
+        // Allow startGame to finish
+<span class="nc" id="L247">        countDownLatch.countDown();</span>
+      } else
+      {
+        // Set the game state to reflect that the red player won
+<span class="fc" id="L251">        setGameStatus(GameStatus.RED_WON);</span>
+        // Allow startGame to finish
+<span class="fc" id="L253">        countDownLatch.countDown();</span>
+      }
+    }
+    // No win
+<span class="pc bpc" id="L257" title="1 of 2 branches missed.">    else if (getGameStatus() == GameStatus.IN_PROGRESS)</span>
+    {
+      // If there was not a win, check if there is a draw
+<span class="fc bfc" id="L260" title="All 2 branches covered.">      if (getConnectFourBoard().CheckDraw())</span>
+      {
+        // Set the game state to reflect that a draw was reached
+<span class="fc" id="L263">        setGameStatus(GameStatus.DRAW);</span>
+        // Allow startGame to finish
+<span class="fc" id="L265">        countDownLatch.countDown();</span>
+      }
+      // Switch to other player if game is continuing
+      else
+      {
+        // Switch to the other player
+<span class="fc" id="L271">        switchPlayer();</span>
+      }
+    }
+
+    // Checker was placed into the selected column
+<span class="fc" id="L276">    return true;</span>
+  }
+
+  /**
+   * Function to run the game. Contains the game loop
+   *
+   * @return - the result of the game
+   */
+  public GameStatus startGame() throws InterruptedException
+  {
+    // Set game status to be in progress to reflect the game starting
+<span class="fc" id="L287">    setGameStatus(GameStatus.IN_PROGRESS);</span>
+
+    // Start timer for the player who is going first
+<span class="fc" id="L290">    getCurrentPlayer().timer.start(new playerTimeUp());</span>
+
+    // Wait until a gameStatus change releases latch
+<span class="fc" id="L293">    countDownLatch.await();</span>
+
+    // Stop the timer of the current player as the game is over
+<span class="fc" id="L296">    getCurrentPlayer().timer.stop();</span>
+    // End the game and return the result
+<span class="fc" id="L298">    return getGameStatus();</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

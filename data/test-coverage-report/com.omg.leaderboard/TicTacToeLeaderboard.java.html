@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TicTacToeLeaderboard.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.leaderboard</a> &gt; <span class="el_source">TicTacToeLeaderboard.java</span></div><h1>TicTacToeLeaderboard.java</h1><pre class="source lang-java linenums">package com.omg.leaderboard;
+
+import com.omg.profile.GameStats;
+import com.omg.profile.User;
+import com.omg.types.Result;
+import com.omg.usermanagement.UserDatabase;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Class to process data used to display the Tic Tac Toe leaderboard
+ */
+public class TicTacToeLeaderboard
+{
+  private final Result&lt;Collection&lt;User&gt;&gt; usersResult; // Stores the return of database
+                                                      // query for all users
+  protected ArrayList&lt;User&gt;              rankings;    // Stores the rank of users on the leaderboard
+  private final Map&lt;String, User&gt;        usersMap;    // Map to store users gotten from database
+
+  /**
+   * Constructor for the TicTacToeLeaderboard class
+   */
+  public TicTacToeLeaderboard()
+<span class="nc" id="L28">  {</span>
+    // Stores the UserDatabase
+<span class="nc" id="L30">    usersResult = UserDatabase.getInstance().getAllUsers();</span>
+    // Arraylist to rank players based on sorting criteria
+<span class="nc" id="L32">    rankings = new ArrayList&lt;&gt;();</span>
+    // Hashmap to store users
+<span class="nc" id="L34">    usersMap = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L35">  }</span>
+
+  /**
+   * Function to add users to the rankings ArrayList
+   */
+  public void addUserToRanking()
+  {
+<span class="nc" id="L42">    usersResult.getValue().ifPresent(users -&gt;</span>
+    {
+      // Iterate through users
+<span class="nc bnc" id="L45" title="All 2 branches missed.">      for (User user : users)</span>
+      {
+<span class="nc" id="L47">        String username = user.getUsername();</span>
+        // Check if user is already in rankings
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        if (!usersMap.containsKey(username))</span>
+        {
+<span class="nc" id="L51">          rankings.add(user);</span>
+<span class="nc" id="L52">          usersMap.put(username, user);</span>
+          // Set ranking to sort by win rate by default
+<span class="nc" id="L54">          updateRankings(&quot;winRate&quot;);</span>
+        }
+<span class="nc" id="L56">      }</span>
+<span class="nc" id="L57">    });</span>
+<span class="nc" id="L58">  }</span>
+
+  /**
+   * Update the ranking based on what category the user wants to see the rankings
+   * for
+   */
+  public void updateRankings(String category)
+  {
+<span class="nc bnc" id="L66" title="All 7 branches missed.">    switch (category)</span>
+    {
+<span class="nc" id="L68">      case &quot;gamesPlayed&quot; -&gt; rankings.sort(Comparator.comparingInt((User user) -&gt; user.getGameStats().getTicTacToeGamesPlayed()).reversed());</span>
+<span class="nc" id="L69">      case &quot;wins&quot; -&gt; rankings.sort(Comparator.comparingInt((User user) -&gt; user.getGameStats().getTicTacToeWins()).reversed());</span>
+<span class="nc" id="L70">      case &quot;losses&quot; -&gt; rankings.sort(Comparator.comparingInt((User user) -&gt; user.getGameStats().getTicTacToeLosses()));</span>
+<span class="nc" id="L71">      case &quot;draws&quot; -&gt; rankings.sort(Comparator.comparingInt((User user) -&gt; user.getGameStats().getTicTacToeDraws()));</span>
+<span class="nc" id="L72">      case &quot;bestWinStreak&quot; -&gt; rankings.sort(Comparator.comparingInt((User user) -&gt; user.getGameStats().getTicTacToeBestWinStreak()).reversed());</span>
+<span class="nc" id="L73">      case &quot;winRate&quot; -&gt; rankings.sort(Comparator.comparingDouble((User user) -&gt; user.getGameStats().calculateTicTacToeWinRate()).reversed());</span>
+    }
+<span class="nc" id="L75">  }</span>
+
+  /**
+   * Function to look up a player on the leaderboard
+   *
+   * @param username - the username the leaderboard is being searched for
+   * @return - the user searched for, or null if no user was found with that name
+   */
+  public User playerLookUp(String username)
+  {
+<span class="nc" id="L85">    return usersMap.getOrDefault(username, null);</span>
+  }
+
+  /**
+   * Gets the current rankings.
+   *
+   * @return A list of users sorted by ranking.
+   */
+  public ArrayList&lt;User&gt; getRankings()
+  {
+<span class="nc" id="L95">    return new ArrayList&lt;&gt;(rankings);</span>
+  }
+
+  /**
+   * Gets the game stats for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The player's game stats, or null if not found.
+   */
+  public GameStats getPlayerStats(String username)
+  {
+<span class="nc" id="L106">    User user = playerLookUp(username);</span>
+    // Check if user exists
+<span class="nc bnc" id="L108" title="All 2 branches missed.">    if (user != null)</span>
+    {
+<span class="nc" id="L110">      return user.getGameStats();</span>
+    } else
+    {
+<span class="nc" id="L113">      return null;</span>
+    }
+  }
+
+  /**
+   * Function to get the current rank of the player
+   *
+   * @param username - the username of the player
+   * @return - the rank of the player, or null if there is no user with the
+   *         specified username
+   */
+  public Integer getPlayerRank(String username)
+  {
+<span class="nc" id="L126">    User user = playerLookUp(username);</span>
+    // Check if user exists
+<span class="nc bnc" id="L128" title="All 2 branches missed.">    if (user != null)</span>
+    {
+      // Iterate through rankings
+<span class="nc bnc" id="L131" title="All 2 branches missed.">      for (int i = 0; i &lt; rankings.size(); i++)</span>
+      {
+        // Check if User matches username
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        if (rankings.get(i).getUsername().equals(username))</span>
+        {
+          // Return user rank
+<span class="nc" id="L137">          return i + 1;</span>
+          // Return User
+        }
+      }
+    }
+    // No user found
+<span class="nc" id="L143">    return null;</span>
+  }
+
+  /**
+   * Gets the games played for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of games played, or 0 if not found.
+   */
+  public int getGamesPlayed(String username)
+  {
+<span class="nc" id="L154">    GameStats stats = getPlayerStats(username);</span>
+    // Check if user stats could be found
+<span class="nc bnc" id="L156" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L158">      return stats.getConnect4GamesPlayed();</span>
+    }
+<span class="nc" id="L160">    return 0;</span>
+  }
+
+  /**
+   * Gets the wins for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of wins, or 0 if not found.
+   */
+  public int getWins(String username)
+  {
+<span class="nc" id="L171">    GameStats stats = getPlayerStats(username);</span>
+    // Check if user stats could be found
+<span class="nc bnc" id="L173" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L175">      return stats.getConnect4Wins();</span>
+    }
+<span class="nc" id="L177">    return 0;</span>
+
+  }
+
+  /**
+   * Gets the losses for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of losses, or 0 if not found.
+   */
+  public int getLosses(String username)
+  {
+<span class="nc" id="L189">    GameStats stats = getPlayerStats(username);</span>
+    // Check if user stats could be found
+<span class="nc bnc" id="L191" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L193">      return stats.getConnect4Losses();</span>
+    }
+<span class="nc" id="L195">    return 0;</span>
+  }
+
+  /**
+   * Gets the draws for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The number of draws, or 0 if not found.
+   */
+  public int getDraws(String username)
+  {
+<span class="nc" id="L206">    GameStats stats = getPlayerStats(username);</span>
+    // Check if user stats could be found
+<span class="nc bnc" id="L208" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L210">      return stats.getConnect4Draws();</span>
+    }
+<span class="nc" id="L212">    return 0;</span>
+  }
+
+  /**
+   * Gets the win rate for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The win rate, or 0 if not found.
+   */
+  public double getWinRate(String username)
+  {
+<span class="nc" id="L223">    GameStats stats = getPlayerStats(username);</span>
+    // Check if user stats could be found
+<span class="nc bnc" id="L225" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L227">      return stats.calculateConnect4WinRate();</span>
+    }
+<span class="nc" id="L229">    return 0;</span>
+  }
+
+  /**
+   * Gets the best win streak for a specific user.
+   *
+   * @param username The username of the player.
+   * @return The best win streak, or 0 if not found.
+   */
+  public int getBestWinStreak(String username)
+  {
+<span class="nc" id="L240">    GameStats stats = getPlayerStats(username);</span>
+    // Check if user stats could be found
+<span class="nc bnc" id="L242" title="All 2 branches missed.">    if (stats != null)</span>
+    {
+<span class="nc" id="L244">      return stats.getConnect4BestWinStreak();</span>
+    }
+<span class="nc" id="L246">    return 0;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

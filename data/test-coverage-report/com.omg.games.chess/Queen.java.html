@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Queen.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.chess</a> &gt; <span class="el_source">Queen.java</span></div><h1>Queen.java</h1><pre class="source lang-java linenums">package com.omg.games.chess;
+
+import com.omg.games.Vector2;
+
+public class Queen extends ChessPiece
+{
+
+  public Queen(PieceColor color, Vector2 position)
+<span class="fc" id="L9">  {</span>
+<span class="fc" id="L10">    this.type     = PieceType.QUEEN;</span>
+<span class="fc" id="L11">    this.color    = color;</span>
+<span class="fc" id="L12">    this.position = position;</span>
+<span class="fc" id="L13">  }</span>
+
+  @Override
+  public boolean validMove(Vector2 newPosition, ChessBoard board)
+  {
+    // 1. Check if the new position is on the board
+<span class="pc bpc" id="L19" title="1 of 2 branches missed.">    if (!board.isWithinBounds(newPosition))</span>
+    {
+<span class="nc" id="L21">      return false;</span>
+    }
+
+<span class="fc" id="L24">    int startX  = this.position.getX();</span>
+<span class="fc" id="L25">    int startY  = this.position.getY();</span>
+<span class="fc" id="L26">    int targetX = newPosition.getX();</span>
+<span class="fc" id="L27">    int targetY = newPosition.getY();</span>
+
+    // Differences for x and y
+<span class="fc" id="L30">    int dx = targetX - startX;</span>
+<span class="fc" id="L31">    int dy = targetY - startY;</span>
+
+    // 2. Check if it's a rook-like (straight) or bishop-like (diagonal) move
+<span class="fc bfc" id="L34" title="All 4 branches covered.">    boolean isRookLike   = (dx == 0 || dy == 0);</span>
+<span class="fc bfc" id="L35" title="All 4 branches covered.">    boolean isBishopLike = (Math.abs(dx) == Math.abs(dy) &amp;&amp; dx != 0);</span>
+
+<span class="fc bfc" id="L37" title="All 4 branches covered.">    if (!isRookLike &amp;&amp; !isBishopLike)</span>
+    {
+<span class="fc" id="L39">      return false;</span>
+    }
+
+    // 3. Determine the step for x and y
+<span class="fc" id="L43">    int stepX = 0, stepY = 0;</span>
+
+<span class="fc bfc" id="L45" title="All 2 branches covered.">    if (isRookLike)</span>
+    {
+      // Vertical move
+<span class="fc bfc" id="L48" title="All 2 branches covered.">      if (dx != 0)</span>
+      {
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        stepX = (dx &gt; 0) ? 1 : -1;</span>
+      }
+      // Horizontal move
+<span class="fc bfc" id="L53" title="All 2 branches covered.">      if (dy != 0)</span>
+      {
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        stepY = (dy &gt; 0) ? 1 : -1;</span>
+      }
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">    } else if (isBishopLike)</span>
+    {
+<span class="fc bfc" id="L59" title="All 2 branches covered.">      stepX = (dx &gt; 0) ? 1 : -1;</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">      stepY = (dy &gt; 0) ? 1 : -1;</span>
+    }
+
+    // Distance for the path check (only need to check intermediate squares)
+    // For diagonals, dx == dy, for straights, one is zero, so max(...) works for
+    // both.
+<span class="fc" id="L66">    int distance = Math.max(Math.abs(dx), Math.abs(dy));</span>
+
+    // Recursively check all intermediate squares (distance - 1).
+    // The final square is allowed to be occupied by an opponent piece.
+<span class="fc bfc" id="L70" title="All 2 branches covered.">    if (!isPathClearRecursive(this.position, stepX, stepY, distance - 1, board))</span>
+    {
+<span class="fc" id="L72">      return false;</span>
+    }
+
+<span class="fc bfc" id="L75" title="All 2 branches covered.">    if (isFriendlyPieceAtDestination(newPosition, board))</span>
+    {
+<span class="fc" id="L77">      return false;</span>
+    }
+
+<span class="fc" id="L80">    return true;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

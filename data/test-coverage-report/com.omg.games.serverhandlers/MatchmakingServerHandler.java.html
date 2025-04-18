@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MatchmakingServerHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.serverhandlers</a> &gt; <span class="el_source">MatchmakingServerHandler.java</span></div><h1>MatchmakingServerHandler.java</h1><pre class="source lang-java linenums">package com.omg.games.serverhandlers;
+
+import com.omg.games.matchmaking.MatchmakingManager;
+import com.omg.games.matchmaking.Room;
+import com.omg.log.Log;
+import com.omg.network.GameClient;
+import com.omg.network.HandlerComponent;
+import com.omg.network.MessageHandler;
+import com.omg.network.TransmitMode;
+import com.omg.profile.User;
+import com.omg.types.Result;
+import com.omg.usermanagement.UserDatabase;
+import com.omg.serviceprovider.GameClientService;
+import com.omg.serviceprovider.MatchmakingService;
+import com.omg.serviceprovider.ServiceProvider;
+import com.omg.serviceprovider.UserService;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@HandlerComponent()
+<span class="nc" id="L24">public class MatchmakingServerHandler</span>
+{
+  public static Result&lt;List&lt;Room&gt;&gt; getAllRoomsForGameType(String sGameType)
+  {
+<span class="nc" id="L28">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+
+<span class="nc bnc" id="L30" title="All 2 branches missed.">    if (gameClient.isPresent())</span>
+    {
+<span class="nc" id="L32">      Map&lt;String, Object&gt; response = gameClient.get().sendMessage(Map.of(&quot;gametype&quot;, sGameType), Optional.of(&quot;[Get-All-Rooms]&quot;), TransmitMode.RELIABLE).join();</span>
+
+<span class="nc" id="L34">      List&lt;Room&gt; allRooms = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">      if (response.get(&quot;status&quot;).equals(&quot;succeeded&quot;))</span>
+      {
+        @SuppressWarnings(&quot;unchecked&quot;)
+<span class="nc" id="L38">        List&lt;Map&lt;String, Object&gt;&gt; roomMaps = (List&lt;Map&lt;String, Object&gt;&gt;) response.get(&quot;rooms&quot;);</span>
+
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        for (var roomMap : roomMaps)</span>
+        {
+<span class="nc" id="L42">          Result&lt;Room&gt; roomMapResult = Room.parseRoomMap(roomMap);</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">          if (roomMapResult.failed())</span>
+          {
+<span class="nc" id="L45">            return Result.failure(roomMapResult.getErrorMessage());</span>
+          }
+<span class="nc" id="L47">          allRooms.add(roomMapResult.getValue().get());</span>
+<span class="nc" id="L48">        }</span>
+<span class="nc" id="L49">        return Result.success(allRooms);</span>
+      } else
+      {
+<span class="nc" id="L52">        return Result.failure((String) response.get(&quot;message&quot;));</span>
+      }
+    }
+
+<span class="nc" id="L56">    return Result.failure(&quot;Failed to retrieve all rooms for game type: &quot; + sGameType);</span>
+  }
+
+  @MessageHandler(&quot;[Get-All-Rooms]&quot;)
+  private static Result&lt;Void&gt; serverGetAllRoomsForGameType(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc bnc" id="L62" title="All 2 branches missed.">    if (!content.containsKey(&quot;gametype&quot;))</span>
+    {
+<span class="nc" id="L64">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L65">      result.put(&quot;message&quot;, &quot;No game type provided.&quot;);</span>
+<span class="nc" id="L66">      return Result.success();</span>
+    }
+
+<span class="nc" id="L69">    String             sGameType          = (String) content.get(&quot;gametype&quot;);</span>
+<span class="nc" id="L70">    MatchmakingManager matchmakingManager = getMatchmakingManager(sGameType);</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">    if (matchmakingManager == null)</span>
+    {
+<span class="nc" id="L73">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L74">      result.put(&quot;message&quot;, &quot;Invalid game type.&quot;);</span>
+<span class="nc" id="L75">      return Result.success();</span>
+    }
+
+<span class="nc" id="L78">    result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+
+<span class="nc" id="L80">    List&lt;Room&gt;                allRooms = matchmakingManager.listRooms();</span>
+<span class="nc" id="L81">    List&lt;Map&lt;String, Object&gt;&gt; roomList = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">    for (var room : allRooms)</span>
+    {
+<span class="nc" id="L84">      Result&lt;Map&lt;String, Object&gt;&gt; roomResult = Room.packRoomMap(room);</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">      if (roomResult.failed())</span>
+      {
+<span class="nc" id="L87">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L88">        result.put(&quot;message&quot;, roomResult.getErrorMessage());</span>
+      }
+<span class="nc" id="L90">      roomList.add(roomResult.getValue().get());</span>
+<span class="nc" id="L91">    }</span>
+
+<span class="nc" id="L93">    result.put(&quot;rooms&quot;, roomList);</span>
+
+<span class="nc" id="L95">    return Result.success();</span>
+  }
+
+  @MessageHandler(&quot;[Join-Queue]&quot;)
+  private static Result&lt;Void&gt; handleJoinQueue(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc bnc" id="L101" title="All 2 branches missed.">    if (!content.containsKey(&quot;username&quot;))</span>
+    {
+<span class="nc" id="L103">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L104">      result.put(&quot;message&quot;, &quot;No user provided.&quot;);</span>
+<span class="nc" id="L105">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L107" title="All 2 branches missed.">    if (!content.containsKey(&quot;skillLevel&quot;))</span>
+    {
+<span class="nc" id="L109">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L110">      result.put(&quot;message&quot;, &quot;No skill level provided.&quot;);</span>
+<span class="nc" id="L111">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L113" title="All 2 branches missed.">    if (!content.containsKey(&quot;gameType&quot;))</span>
+    {
+<span class="nc" id="L115">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L116">      result.put(&quot;message&quot;, &quot;No game type provided.&quot;);</span>
+<span class="nc" id="L117">      return Result.success();</span>
+    }
+
+<span class="nc" id="L120">    String         sUsername    = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L121">    int            sSkillLevel  = (int) content.get(&quot;skillLevel&quot;);</span>
+<span class="nc" id="L122">    String         sGameType    = (String) content.get(&quot;gameType&quot;);</span>
+<span class="nc" id="L123">    UserDatabase   db           = UserDatabase.getInstance();</span>
+<span class="nc" id="L124">    Optional&lt;User&gt; userOptional = db.findByUsername(sUsername).getValue();</span>
+
+<span class="nc bnc" id="L126" title="All 2 branches missed.">    if (!userOptional.isPresent())</span>
+    {
+<span class="nc" id="L128">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L129">      result.put(&quot;message&quot;, &quot;User not found.&quot;);</span>
+<span class="nc" id="L130">      return Result.success();</span>
+    }
+
+<span class="nc" id="L133">    User               user    = userOptional.get();</span>
+<span class="nc" id="L134">    MatchmakingManager manager = getMatchmakingManager(sGameType);</span>
+
+<span class="nc bnc" id="L136" title="All 2 branches missed.">    if (manager == null)</span>
+    {
+<span class="nc" id="L138">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L139">      result.put(&quot;message&quot;, &quot;Invalid game type specified.&quot;);</span>
+<span class="nc" id="L140">      return Result.success();</span>
+    }
+
+<span class="nc" id="L143">    manager.addToMatchmakingQueue(user);</span>
+<span class="nc" id="L144">    result.put(&quot;status&quot;, &quot;success&quot;);</span>
+<span class="nc" id="L145">    result.put(&quot;message&quot;, &quot;Added to matchmaking queue.&quot;);</span>
+<span class="nc" id="L146">    return Result.success();</span>
+  }
+
+  @MessageHandler(&quot;[Leave-Queue]&quot;)
+  private static Result&lt;Void&gt; handleLeaveQueue(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc bnc" id="L152" title="All 2 branches missed.">    if (!content.containsKey(&quot;username&quot;))</span>
+    {
+<span class="nc" id="L154">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L155">      result.put(&quot;message&quot;, &quot;No username provided.&quot;);</span>
+<span class="nc" id="L156">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L158" title="All 2 branches missed.">    if (!content.containsKey(&quot;gameType&quot;))</span>
+    {
+<span class="nc" id="L160">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L161">      result.put(&quot;message&quot;, &quot;No game type provided.&quot;);</span>
+<span class="nc" id="L162">      return Result.success();</span>
+    }
+
+<span class="nc" id="L165">    String         sUsername    = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L166">    String         sGameType    = (String) content.get(&quot;gameType&quot;);</span>
+<span class="nc" id="L167">    UserDatabase   db           = UserDatabase.getInstance();</span>
+<span class="nc" id="L168">    Optional&lt;User&gt; userOptional = db.findByUsername(sUsername).getValue();</span>
+
+<span class="nc bnc" id="L170" title="All 2 branches missed.">    if (!userOptional.isPresent())</span>
+    {
+<span class="nc" id="L172">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L173">      result.put(&quot;message&quot;, &quot;User not found.&quot;);</span>
+<span class="nc" id="L174">      return Result.success();</span>
+    }
+
+<span class="nc" id="L177">    User               user    = userOptional.get();</span>
+<span class="nc" id="L178">    MatchmakingManager manager = getMatchmakingManager(sGameType);</span>
+
+<span class="nc bnc" id="L180" title="All 2 branches missed.">    if (manager == null)</span>
+    {
+<span class="nc" id="L182">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L183">      result.put(&quot;message&quot;, &quot;Invalid game type specified.&quot;);</span>
+<span class="nc" id="L184">      return Result.success();</span>
+    }
+
+<span class="nc" id="L187">    manager.removeFromMatchmakingQueue(user);</span>
+<span class="nc" id="L188">    result.put(&quot;status&quot;, &quot;success&quot;);</span>
+<span class="nc" id="L189">    result.put(&quot;message&quot;, &quot;Removed from matchmaking queue.&quot;);</span>
+<span class="nc" id="L190">    return Result.success();</span>
+  }
+
+  @SuppressWarnings(&quot;unchecked&quot;)
+  public static Result&lt;Room&gt; createRoom(String sGameType, String sRoomName)
+  {
+<span class="nc" id="L196">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+<span class="nc" id="L197">    Optional&lt;User&gt;       user       = ServiceProvider.getInstance().getService(UserService.class).getUser();</span>
+
+<span class="nc bnc" id="L199" title="All 2 branches missed.">    if (!user.isPresent())</span>
+    {
+<span class="nc" id="L201">      return Result.failure(&quot;No user present.&quot;);</span>
+    }
+<span class="nc bnc" id="L203" title="All 2 branches missed.">    if (gameClient.isPresent())</span>
+    {
+<span class="nc" id="L205">      Map&lt;String, Object&gt; response = gameClient.get().sendMessage(Map.of(&quot;gameType&quot;, sGameType, &quot;roomName&quot;, sRoomName, &quot;username&quot;, user.get().getUsername()), Optional.of(&quot;[Create-Room]&quot;), TransmitMode.RELIABLE).join();</span>
+
+<span class="nc bnc" id="L207" title="All 2 branches missed.">      if (response.get(&quot;status&quot;).equals(&quot;succeeded&quot;))</span>
+      {
+<span class="nc" id="L209">        return Room.parseRoomMap((Map&lt;String, Object&gt;) response.get(&quot;room&quot;));</span>
+      } else
+      {
+<span class="nc" id="L212">        return Result.failure((String) response.get(&quot;message&quot;));</span>
+      }
+    }
+
+<span class="nc" id="L216">    return Result.failure(&quot;Failed to create matchmaking room: &quot; + sRoomName);</span>
+  }
+
+  @MessageHandler(&quot;[Create-Room]&quot;)
+  private static Result&lt;Void&gt; serverCreateRoom(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+<span class="nc bnc" id="L222" title="All 2 branches missed.">    if (!content.containsKey(&quot;username&quot;))</span>
+    {
+<span class="nc" id="L224">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L225">      result.put(&quot;message&quot;, &quot;No username provided.&quot;);</span>
+<span class="nc" id="L226">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L228" title="All 2 branches missed.">    if (!content.containsKey(&quot;gameType&quot;))</span>
+    {
+<span class="nc" id="L230">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L231">      result.put(&quot;message&quot;, &quot;No game type provided.&quot;);</span>
+<span class="nc" id="L232">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L234" title="All 2 branches missed.">    if (!content.containsKey(&quot;roomName&quot;))</span>
+    {
+<span class="nc" id="L236">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L237">      result.put(&quot;message&quot;, &quot;No room name provided.&quot;);</span>
+<span class="nc" id="L238">      return Result.success();</span>
+    }
+
+<span class="nc" id="L241">    String sUsername = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L242">    String sGameType = (String) content.get(&quot;gameType&quot;);</span>
+<span class="nc" id="L243">    String sRoomName = (String) content.get(&quot;roomName&quot;);</span>
+
+    // Get optional capacity parameter, default to 2 if not specified
+<span class="nc" id="L246">    int uiCapacity = 2;</span>
+<span class="nc bnc" id="L247" title="All 2 branches missed.">    if (content.containsKey(&quot;capacity&quot;))</span>
+    {
+<span class="nc" id="L249">      uiCapacity = (int) content.get(&quot;capacity&quot;);</span>
+<span class="nc bnc" id="L250" title="All 2 branches missed.">      if (uiCapacity &lt; 2)</span>
+      {
+<span class="nc" id="L252">        result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L253">        result.put(&quot;message&quot;, &quot;Room capacity must be at least 2.&quot;);</span>
+<span class="nc" id="L254">        return Result.success();</span>
+      }
+    }
+
+    // Get user from database
+<span class="nc" id="L259">    UserDatabase   db           = UserDatabase.getInstance();</span>
+<span class="nc" id="L260">    Optional&lt;User&gt; userOptional = db.findByUsername(sUsername).getValue();</span>
+<span class="nc bnc" id="L261" title="All 2 branches missed.">    if (!userOptional.isPresent())</span>
+    {
+<span class="nc" id="L263">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L264">      result.put(&quot;message&quot;, &quot;User not found.&quot;);</span>
+<span class="nc" id="L265">      return Result.success();</span>
+    }
+
+    // Get matchmaking manager
+<span class="nc" id="L269">    MatchmakingManager manager = getMatchmakingManager(sGameType);</span>
+<span class="nc bnc" id="L270" title="All 2 branches missed.">    if (manager == null)</span>
+    {
+<span class="nc" id="L272">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L273">      result.put(&quot;message&quot;, &quot;Invalid game type specified.&quot;);</span>
+<span class="nc" id="L274">      return Result.success();</span>
+    }
+
+    // Create the room
+<span class="nc" id="L278">    Result&lt;Room&gt; roomResult = manager.createRoom(sRoomName, uiCapacity);</span>
+<span class="nc bnc" id="L279" title="All 2 branches missed.">    if (roomResult.failed())</span>
+    {
+<span class="nc" id="L281">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L282">      result.put(&quot;message&quot;, roomResult.getErrorMessage());</span>
+<span class="nc" id="L283">      return Result.success();</span>
+    }
+
+    // Add the creator to the room
+<span class="nc" id="L287">    Room         room      = roomResult.getValue().get();</span>
+<span class="nc" id="L288">    Result&lt;Void&gt; addResult = manager.joinRoom(room.getRoomId(), userOptional.get());</span>
+<span class="nc bnc" id="L289" title="All 2 branches missed.">    if (addResult.failed())</span>
+    {
+<span class="nc" id="L291">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L292">      result.put(&quot;message&quot;, addResult.getErrorMessage());</span>
+<span class="nc" id="L293">      return Result.success();</span>
+    }
+
+<span class="nc" id="L296">    Result&lt;Map&lt;String, Object&gt;&gt; roomMapResult = Room.packRoomMap(room);</span>
+<span class="nc bnc" id="L297" title="All 2 branches missed.">    if (roomMapResult.failed())</span>
+    {
+<span class="nc" id="L299">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L300">      result.put(&quot;message&quot;, roomMapResult.getErrorMessage());</span>
+<span class="nc" id="L301">      return Result.success();</span>
+    }
+
+    // Return success with room details
+<span class="nc" id="L305">    result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+<span class="nc" id="L306">    result.put(&quot;room&quot;, roomMapResult.getValue().get());</span>
+<span class="nc" id="L307">    return Result.success();</span>
+  }
+
+  @SuppressWarnings(&quot;unchecked&quot;)
+  public static Result&lt;Room&gt; joinRoom(String sGameType, String sRoomID)
+  {
+<span class="nc" id="L313">    Optional&lt;GameClient&gt; gameClient = ServiceProvider.getInstance().getService(GameClientService.class).getGameClient();</span>
+<span class="nc" id="L314">    Optional&lt;User&gt;       user       = ServiceProvider.getInstance().getService(UserService.class).getUser();</span>
+
+<span class="nc bnc" id="L316" title="All 2 branches missed.">    if (!user.isPresent())</span>
+    {
+<span class="nc" id="L318">      return Result.failure(&quot;No user present.&quot;);</span>
+    }
+<span class="nc bnc" id="L320" title="All 2 branches missed.">    if (gameClient.isPresent())</span>
+    {
+<span class="nc" id="L322">      Map&lt;String, Object&gt; response = gameClient.get().sendMessage(Map.of(&quot;gameType&quot;, sGameType, &quot;roomID&quot;, sRoomID, &quot;username&quot;, user.get().getUsername()), Optional.of(&quot;[Join-Room]&quot;), TransmitMode.RELIABLE).join();</span>
+
+<span class="nc bnc" id="L324" title="All 2 branches missed.">      if (response.get(&quot;status&quot;).equals(&quot;succeeded&quot;))</span>
+      {
+<span class="nc" id="L326">        return Room.parseRoomMap((Map&lt;String, Object&gt;) response.get(&quot;room&quot;));</span>
+      } else
+      {
+<span class="nc" id="L329">        return Result.failure((String) response.get(&quot;message&quot;));</span>
+      }
+    }
+
+<span class="nc" id="L333">    return Result.failure(&quot;Failed to join matchmaking room with ID: &quot; + sRoomID);</span>
+  }
+
+  @MessageHandler(&quot;[Join-Room]&quot;)
+  private static Result&lt;Void&gt; serverJoinRoom(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+    // Validate required parameters
+<span class="nc bnc" id="L340" title="All 2 branches missed.">    if (!content.containsKey(&quot;username&quot;))</span>
+    {
+<span class="nc" id="L342">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L343">      result.put(&quot;message&quot;, &quot;No username provided.&quot;);</span>
+<span class="nc" id="L344">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L346" title="All 2 branches missed.">    if (!content.containsKey(&quot;gameType&quot;))</span>
+    {
+<span class="nc" id="L348">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L349">      result.put(&quot;message&quot;, &quot;No game type provided.&quot;);</span>
+<span class="nc" id="L350">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L352" title="All 2 branches missed.">    if (!content.containsKey(&quot;roomID&quot;))</span>
+    {
+<span class="nc" id="L354">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L355">      result.put(&quot;message&quot;, &quot;No room ID provided.&quot;);</span>
+<span class="nc" id="L356">      return Result.success();</span>
+    }
+
+<span class="nc" id="L359">    String sUsername = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L360">    String sGameType = (String) content.get(&quot;gameType&quot;);</span>
+<span class="nc" id="L361">    String sRoomId   = (String) content.get(&quot;roomID&quot;);</span>
+
+    // Get user from database
+<span class="nc" id="L364">    UserDatabase   db           = UserDatabase.getInstance();</span>
+<span class="nc" id="L365">    Optional&lt;User&gt; userOptional = db.findByUsername(sUsername).getValue();</span>
+<span class="nc bnc" id="L366" title="All 2 branches missed.">    if (!userOptional.isPresent())</span>
+    {
+<span class="nc" id="L368">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L369">      result.put(&quot;message&quot;, &quot;User not found.&quot;);</span>
+<span class="nc" id="L370">      return Result.success();</span>
+    }
+
+    // Get appropriate matchmaking manager
+<span class="nc" id="L374">    MatchmakingManager manager = getMatchmakingManager(sGameType);</span>
+<span class="nc bnc" id="L375" title="All 2 branches missed.">    if (manager == null)</span>
+    {
+<span class="nc" id="L377">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L378">      result.put(&quot;message&quot;, &quot;Invalid game type specified.&quot;);</span>
+<span class="nc" id="L379">      return Result.success();</span>
+    }
+
+    // Join the room
+<span class="nc" id="L383">    Result&lt;Void&gt; joinResult = manager.joinRoom(sRoomId, userOptional.get());</span>
+<span class="nc bnc" id="L384" title="All 2 branches missed.">    if (joinResult.failed())</span>
+    {
+<span class="nc" id="L386">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L387">      result.put(&quot;message&quot;, joinResult.getErrorMessage());</span>
+<span class="nc" id="L388">      return Result.success();</span>
+    }
+
+    // Get room details for response
+<span class="nc" id="L392">    Room room = manager.getRoom(sRoomId);</span>
+<span class="nc bnc" id="L393" title="All 2 branches missed.">    if (room == null)</span>
+    {
+<span class="nc" id="L395">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L396">      result.put(&quot;message&quot;, &quot;Room not found.&quot;);</span>
+<span class="nc" id="L397">      return Result.success();</span>
+    }
+
+<span class="nc" id="L400">    Result&lt;Map&lt;String, Object&gt;&gt; roomMapResult = Room.packRoomMap(room);</span>
+<span class="nc bnc" id="L401" title="All 2 branches missed.">    if (roomMapResult.failed())</span>
+    {
+<span class="nc" id="L403">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L404">      result.put(&quot;message&quot;, roomMapResult.getErrorMessage());</span>
+<span class="nc" id="L405">      return Result.success();</span>
+    }
+
+    // Return success with room details
+<span class="nc" id="L409">    result.put(&quot;status&quot;, &quot;succeeded&quot;);</span>
+<span class="nc" id="L410">    result.put(&quot;room&quot;, roomMapResult.getValue().get());</span>
+<span class="nc" id="L411">    return Result.success();</span>
+  }
+
+  @MessageHandler(&quot;[Leave-Room]&quot;)
+  private static Result&lt;Void&gt; serverLeaveRoom(Map&lt;String, Object&gt; content, Map&lt;String, Object&gt; result)
+  {
+    // Validate required parameters
+<span class="nc bnc" id="L418" title="All 2 branches missed.">    if (!content.containsKey(&quot;username&quot;))</span>
+    {
+<span class="nc" id="L420">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L421">      result.put(&quot;message&quot;, &quot;No username provided.&quot;);</span>
+<span class="nc" id="L422">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L424" title="All 2 branches missed.">    if (!content.containsKey(&quot;gameType&quot;))</span>
+    {
+<span class="nc" id="L426">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L427">      result.put(&quot;message&quot;, &quot;No game type provided.&quot;);</span>
+<span class="nc" id="L428">      return Result.success();</span>
+    }
+<span class="nc bnc" id="L430" title="All 2 branches missed.">    if (!content.containsKey(&quot;roomId&quot;))</span>
+    {
+<span class="nc" id="L432">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L433">      result.put(&quot;message&quot;, &quot;No room ID provided.&quot;);</span>
+<span class="nc" id="L434">      return Result.success();</span>
+    }
+
+<span class="nc" id="L437">    String sUsername = (String) content.get(&quot;username&quot;);</span>
+<span class="nc" id="L438">    String sGameType = (String) content.get(&quot;gameType&quot;);</span>
+<span class="nc" id="L439">    String sRoomId   = (String) content.get(&quot;roomId&quot;);</span>
+
+    // Get user from database
+<span class="nc" id="L442">    UserDatabase   db           = UserDatabase.getInstance();</span>
+<span class="nc" id="L443">    Optional&lt;User&gt; userOptional = db.findByUsername(sUsername).getValue();</span>
+<span class="nc bnc" id="L444" title="All 2 branches missed.">    if (!userOptional.isPresent())</span>
+    {
+<span class="nc" id="L446">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L447">      result.put(&quot;message&quot;, &quot;User not found.&quot;);</span>
+<span class="nc" id="L448">      return Result.success();</span>
+    }
+
+    // Get appropriate matchmaking manager
+<span class="nc" id="L452">    MatchmakingManager manager = getMatchmakingManager(sGameType);</span>
+<span class="nc bnc" id="L453" title="All 2 branches missed.">    if (manager == null)</span>
+    {
+<span class="nc" id="L455">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L456">      result.put(&quot;message&quot;, &quot;Invalid game type specified.&quot;);</span>
+<span class="nc" id="L457">      return Result.success();</span>
+    }
+
+    // Leave the room
+<span class="nc" id="L461">    Result&lt;Void&gt; leaveResult = manager.leaveRoom(sRoomId, userOptional.get());</span>
+<span class="nc bnc" id="L462" title="All 2 branches missed.">    if (leaveResult.failed())</span>
+    {
+<span class="nc" id="L464">      result.put(&quot;status&quot;, &quot;failed&quot;);</span>
+<span class="nc" id="L465">      result.put(&quot;message&quot;, leaveResult.getErrorMessage());</span>
+<span class="nc" id="L466">      return Result.success();</span>
+    }
+
+    // Return success
+<span class="nc" id="L470">    result.put(&quot;status&quot;, &quot;success&quot;);</span>
+<span class="nc" id="L471">    result.put(&quot;message&quot;, &quot;Left room successfully.&quot;);</span>
+<span class="nc" id="L472">    return Result.success();</span>
+  }
+
+  private static MatchmakingManager getMatchmakingManager(String gameType)
+  {
+<span class="nc bnc" id="L477" title="All 4 branches missed.">    switch (gameType.toLowerCase())</span>
+    {
+      case &quot;chess&quot;:
+<span class="nc" id="L480">        return ServiceProvider.getInstance().getService(MatchmakingService.class).getChessManager();</span>
+      case &quot;connect4&quot;:
+<span class="nc" id="L482">        return ServiceProvider.getInstance().getService(MatchmakingService.class).getConnect4Manager();</span>
+      case &quot;tictactoe&quot;:
+<span class="nc" id="L484">        return ServiceProvider.getInstance().getService(MatchmakingService.class).getTicTacToeManager();</span>
+      default:
+<span class="nc" id="L486">        return null;</span>
+    }
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

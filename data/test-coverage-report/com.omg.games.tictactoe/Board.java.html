@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Board.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.games.tictactoe</a> &gt; <span class="el_source">Board.java</span></div><h1>Board.java</h1><pre class="source lang-java linenums">package com.omg.games.tictactoe;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.omg.log.Log;
+
+public class Board
+{
+
+<span class="fc" id="L11">  private Cell[][] cells = new Cell[3][3]; // Array of cells representing the game board</span>
+
+  /**
+   * Constructor for the game board
+   */
+  protected Board()
+<span class="fc" id="L17">  {</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">    for (int i = 0; i &lt; 3; i++)</span>
+    {
+<span class="fc bfc" id="L20" title="All 2 branches covered.">      for (int j = 0; j &lt; 3; j++)</span>
+      {
+<span class="fc" id="L22">        cells[i][j] = new Cell();</span>
+      }
+    }
+<span class="fc" id="L25">  }</span>
+
+  /**
+   * Getter for the game board
+   * 
+   * @return - the 2d array of cells representing the game board
+   */
+  protected Cell[][] getBoard()
+  {
+<span class="nc" id="L34">    return cells;</span>
+  }
+
+  /**
+   * Setter for the game board
+   * 
+   * @param cells - the 2d array of cells representing the game board
+   */
+  protected void setboard(Cell[][] cells)
+  {
+<span class="nc" id="L44">    this.cells = cells;</span>
+<span class="nc" id="L45">  }</span>
+
+  /**
+   * Getter for the specified cell in the board
+   * 
+   * @param row - the row of the cell to get
+   * @param col - the column of the cell to get
+   * @return - the cell in the row and column specified
+   */
+  protected Cell getCell(int row, int col)
+  {
+<span class="fc" id="L56">    return this.cells[row][col];</span>
+  }
+
+  /**
+   * Setter for the specified cell in the board
+   * 
+   * @param row    - the row of the cell to set
+   * @param col    - the row of the cell to set
+   * @param marker - the symbol to place in the cell
+   */
+  public void setCell(int row, int col, Marker marker)
+  {
+<span class="fc" id="L68">    this.cells[row][col].setMarker(marker);</span>
+<span class="fc" id="L69">  }</span>
+
+  public void display()
+  {
+<span class="nc" id="L73">    Log.info(&quot;Board:&quot;);</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">    for (int i = 0; i &lt; 3; i++)</span>
+    {
+<span class="nc bnc" id="L76" title="All 2 branches missed.">      for (int j = 0; j &lt; 3; j++)</span>
+      {
+<span class="nc" id="L78">        Marker m = cells[i][j].getMarker();</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        System.out.print(m == Marker.EMPTY ? &quot;-&quot; : m);</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if (j &lt; 2)</span>
+<span class="nc" id="L81">          System.out.print(&quot; | &quot;);</span>
+      }
+<span class="nc" id="L83">      Log.info(&quot;&quot;);</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">      if (i &lt; 2)</span>
+<span class="nc" id="L85">        Log.info(&quot;---------&quot;);</span>
+    }
+<span class="nc" id="L87">  }</span>
+
+  /**
+   * Marks cells
+   * 
+   * @param move - the move that the player wishes to make
+   * @return - Returns true if the symbol could be placed in the cell, false
+   *         otherwise
+   */
+  protected boolean markCell(Move move)
+  {
+    // Check if cell is empty
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">    if (this.cells[move.getRow()][move.getCol()].isEmpty())</span>
+    {
+      // Set cell marker to marker of player whose move it is
+<span class="fc" id="L102">      this.setCell(move.getRow(), move.getCol(), move.getMarker());</span>
+<span class="fc" id="L103">      return true;</span>
+    } else
+    {
+      // Cell is occupied already
+<span class="nc" id="L107">      return false;</span>
+    }
+  }
+
+  /**
+   * Checks if the game board is in a winning configuration
+   * 
+   * @param marker - the symbol that is being checked for 3 in a row
+   * @return - true if there is a win, false otherwise
+   */
+  public boolean checkWin(Marker marker)
+  {
+<span class="fc bfc" id="L119" title="All 2 branches covered.">    for (int i = 0; i &lt; 3; i++)</span>
+    {
+      // Check if column has win
+<span class="fc bfc" id="L122" title="All 6 branches covered.">      if (cells[i][0].getMarker() == marker &amp;&amp; cells[i][1].getMarker() == marker &amp;&amp; cells[i][2].getMarker() == marker)</span>
+<span class="fc" id="L123">        return true;</span>
+      // Check if row has win
+<span class="fc bfc" id="L125" title="All 6 branches covered.">      if (cells[0][i].getMarker() == marker &amp;&amp; cells[1][i].getMarker() == marker &amp;&amp; cells[2][i].getMarker() == marker)</span>
+<span class="fc" id="L126">        return true;</span>
+    }
+    // Check if \ diagonal has win
+<span class="fc bfc" id="L129" title="All 6 branches covered.">    if (cells[0][0].getMarker() == marker &amp;&amp; cells[1][1].getMarker() == marker &amp;&amp; cells[2][2].getMarker() == marker)</span>
+<span class="fc" id="L130">      return true;</span>
+    // Check if / diagonal has win
+<span class="fc bfc" id="L132" title="All 6 branches covered.">    if (cells[0][2].getMarker() == marker &amp;&amp; cells[1][1].getMarker() == marker &amp;&amp; cells[2][0].getMarker() == marker)</span>
+<span class="fc" id="L133">      return true;</span>
+
+<span class="fc" id="L135">    return false;</span>
+  }
+
+  /**
+   * Check if the game board is full
+   * 
+   * @return - true if the game board is full, false otherwise
+   */
+  public boolean isFull()
+  {
+<span class="fc bfc" id="L145" title="All 2 branches covered.">    for (int i = 0; i &lt; 3; i++)</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">      for (int j = 0; j &lt; 3; j++)</span>
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        if (this.cells[i][j].isEmpty())</span>
+<span class="fc" id="L148">          return false;</span>
+<span class="fc" id="L149">    return true;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

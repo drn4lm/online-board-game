@@ -3,6 +3,7 @@ plugins {
   id 'eclipse'
   id 'application'
   id 'org.openjfx.javafxplugin' version '0.1.0'
+  id 'jacoco'
 }
 
 group = 'com.omg'
@@ -79,6 +80,18 @@ javafx {
 tasks.withType(Test) {
   // Force UTF-8
   systemProperty 'file.encoding', 'UTF-8'
+}
+
+jacocoTestReport {
+  dependsOn test // Ensure tests run before generating the report
+  afterEvaluate {
+    classDirectories.setFrom(files(classDirectories.files.collect {
+    fileTree(dir: it, exclude: [
+      "com/omg/gui/**",
+      "com/omg/entrypoint/**",
+      ])
+    }))
+  }
 }
 
 run {

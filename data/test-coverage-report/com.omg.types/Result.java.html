@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Result.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">OnlineMultiplayerBoardGame</a> &gt; <a href="index.source.html" class="el_package">com.omg.types</a> &gt; <span class="el_source">Result.java</span></div><h1>Result.java</h1><pre class="source lang-java linenums">package com.omg.types;
+
+import java.util.Optional;
+
+/**
+ * Represents a result with a specific status and associated optional payload or
+ * error message. The result can indicate either success or failure, with a
+ * payload or error message accordingly.
+ *
+ * @param &lt;T&gt; The type of the payload value contained in the Result.
+ * @version 1.0.0
+ */
+public final class Result&lt;T&gt;
+{
+  private final ResultEnum  m_Result;
+  private final Optional&lt;T&gt; m_Value;
+  private final String      m_sErrorMessage;
+
+  /**
+   * Constructs a Result object with the given status, payload, and error message.
+   *
+   * @param result        The ResultEnum indicating the status (SUCCESS or
+   *                      FAILURE).
+   * @param value         The payload associated with a successful result. Can be
+   *                      null for void results.
+   * @param sErrorMessage The error message associated with a failed result. Must
+   *                      be non-null.
+   * @throws IllegalArgumentException if the parameters are inconsistent with the
+   *                                  result status.
+   */
+  private Result(ResultEnum result, T value, String sErrorMessage, boolean bPermitVoid)
+<span class="fc" id="L32">  {</span>
+<span class="fc" id="L33">    m_Result = result;</span>
+<span class="fc" id="L34">    m_Value  = Optional.ofNullable(value);</span>
+
+<span class="fc bfc" id="L36" title="All 2 branches covered.">    if (m_Result == ResultEnum.FAILURE)</span>
+    {
+<span class="fc bfc" id="L38" title="All 2 branches covered.">      if (sErrorMessage == null)</span>
+      {
+<span class="fc" id="L40">        throw new IllegalArgumentException(&quot;The error message cannot be null for a failed result.&quot;);</span>
+      }
+<span class="fc" id="L42">      m_sErrorMessage = sErrorMessage;</span>
+    } else
+    {
+<span class="fc bfc" id="L45" title="All 4 branches covered.">      if (value == null &amp;&amp; !bPermitVoid)</span>
+      {
+<span class="fc" id="L47">        throw new IllegalArgumentException(&quot;The payload cannot be null for a successful result, except for void results.&quot;);</span>
+      }
+<span class="fc" id="L49">      m_sErrorMessage = &quot;&quot;;</span>
+    }
+<span class="fc" id="L51">  }</span>
+
+  /**
+   * Checks whether the result indicates success.
+   *
+   * @return true if the result is successful; false otherwise.
+   */
+  public boolean succeeded()
+  {
+<span class="fc bfc" id="L60" title="All 2 branches covered.">    return m_Result == ResultEnum.SUCCESS;</span>
+  }
+
+  /**
+   * Checks whether the result indicates failure.
+   *
+   * @return true if the result indicates failure; false otherwise.
+   */
+  public boolean failed()
+  {
+<span class="fc bfc" id="L70" title="All 2 branches covered.">    return m_Result == ResultEnum.FAILURE;</span>
+  }
+
+  /**
+   * Retrieves the optional payload of a successful result.
+   *
+   * @return An Optional containing the payload, or empty if there is none.
+   * @throws IllegalStateException if the result is a failure.
+   */
+  public Optional&lt;T&gt; getValue()
+  {
+<span class="fc bfc" id="L81" title="All 2 branches covered.">    if (failed())</span>
+    {
+<span class="fc" id="L83">      throw new IllegalStateException(&quot;Cannot retrieve the payload from a failed result.&quot;);</span>
+    }
+<span class="fc" id="L85">    return m_Value;</span>
+  }
+
+  /**
+   * Retrieves the error message from a failed result.
+   *
+   * @return The error message as a string.
+   * @throws IllegalStateException if the result is a success.
+   */
+  public String getErrorMessage()
+  {
+<span class="fc bfc" id="L96" title="All 2 branches covered.">    if (succeeded())</span>
+    {
+<span class="fc" id="L98">      throw new IllegalStateException(&quot;Cannot retrieve the error message from a successful result.&quot;);</span>
+    }
+<span class="fc" id="L100">    return m_sErrorMessage;</span>
+  }
+
+  /**
+   * Asserts that the result is successful, throwing a ResultException otherwise.
+   *
+   * @param sMessage The exception message if the assertion fails.
+   * @throws ResultException if the result is a failure.
+   */
+  public void assertSuccess(String sMessage) throws ResultException
+  {
+<span class="fc bfc" id="L111" title="All 2 branches covered.">    if (!succeeded())</span>
+    {
+<span class="fc" id="L113">      throw new ResultException(sMessage);</span>
+    }
+<span class="fc" id="L115">  }</span>
+
+  /**
+   * Ignores the result without any action or consequence.
+   */
+  public void ignoreResult()
+  {
+<span class="fc" id="L122">  }</span>
+
+  /**
+   * Compares this Result instance with another object for equality.
+   *
+   * @param rhs The object to compare to.
+   * @return true if the objects are equal; false otherwise.
+   */
+  @Override
+  public boolean equals(Object rhs)
+  {
+<span class="fc bfc" id="L133" title="All 2 branches covered.">    if (this == rhs)</span>
+    {
+<span class="fc" id="L135">      return true;</span>
+    }
+<span class="fc bfc" id="L137" title="All 4 branches covered.">    if (rhs == null || getClass() != rhs.getClass())</span>
+    {
+<span class="fc" id="L139">      return false;</span>
+    }
+<span class="fc" id="L141">    Result&lt;?&gt; result = (Result&lt;?&gt;) rhs;</span>
+<span class="fc bfc" id="L142" title="All 4 branches covered.">    return m_Result == result.m_Result &amp;&amp; m_Value.equals(result.m_Value);</span>
+  }
+
+  /**
+   * Computes the hash code for this Result instance.
+   *
+   * @return The computed hash code.
+   */
+  @Override
+  public int hashCode()
+  {
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">    int uiResult = m_Result != null ? m_Result.hashCode() : 0;</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">    uiResult = 31 * uiResult + (m_Value != null ? m_Value.hashCode() : 0); // Uses 31 * uiResult to ensure good hash distribution.</span>
+<span class="fc" id="L155">    return uiResult;</span>
+  }
+
+  /**
+   * Creates a successful Result instance with no payload.
+   *
+   * @return A Result&lt;Void&gt; object indicating success.
+   */
+  public static Result&lt;Void&gt; success()
+  {
+<span class="fc" id="L165">    return new Result&lt;&gt;(ResultEnum.SUCCESS, null, &quot;&quot;, true);</span>
+  }
+
+  /**
+   * Creates a successful Result instance with a specified payload.
+   *
+   * @param &lt;T&gt;   The type parameter for the Result payload.
+   * @param value The payload value to associate with the success result.
+   * @return A Result object indicating success with the given payload.
+   */
+  public static &lt;T&gt; Result&lt;T&gt; success(T value)
+  {
+<span class="fc" id="L177">    return new Result&lt;&gt;(ResultEnum.SUCCESS, value, &quot;&quot;, false);</span>
+  }
+
+  /**
+   * Creates a failed Result instance with a specified error message.
+   *
+   * @param &lt;T&gt;           The type parameter for the Result payload.
+   * @param sErrorMessage The error message to associate with the failed result.
+   * @return A Result object indicating failure with the given error message.
+   */
+  public static &lt;T&gt; Result&lt;T&gt; failure(String sErrorMessage)
+  {
+<span class="fc" id="L189">    return new Result&lt;&gt;(ResultEnum.FAILURE, null, sErrorMessage, true);</span>
+  }
+
+  /**
+   * Converts a boolean value into a Result object.
+   *
+   * @param &lt;T&gt;     The type of the payload contained in the Result.
+   * @param bResult The boolean value indicating success (true) or failure
+   *                (false).
+   * @return A Result object. If bResult is true, it returns a successful Result
+   *         with no payload (void). If bResult is false, it returns a failed
+   *         Result with a default error message.
+   */
+  public static Result&lt;Void&gt; toResult(boolean bResult)
+  {
+<span class="fc bfc" id="L204" title="All 2 branches covered.">    if (bResult)</span>
+    {
+<span class="fc" id="L206">      return Result.success();</span>
+    } else
+    {
+<span class="fc" id="L209">      return Result.failure(&quot;Operation failed due to unknown reasons.&quot;);</span>
+    }
+  }
+
+  /**
+   * Represents exceptions thrown by Result methods when an error occurs.
+   */
+  public static final class ResultException extends Exception
+  {
+    /**
+     * Constructs a ResultException with the given error message.
+     *
+     * @param sMessage The message describing the exception.
+     */
+    public ResultException(String sMessage)
+    {
+<span class="fc" id="L225">      super(sMessage);</span>
+<span class="fc" id="L226">    }</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
